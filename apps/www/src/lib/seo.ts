@@ -22,6 +22,7 @@ export function ogMeta({
 	description,
 	path,
 	image,
+	imageHeight = 630,
 	type = "website",
 	label,
 }: {
@@ -29,6 +30,8 @@ export function ogMeta({
 	description: string;
 	path: string;
 	image?: string;
+	/** For an `image` that isn't the generated card's height. */
+	imageHeight?: number;
 	type?: "website" | "article";
 	/** Section shown on the generated share image, e.g. "Blog". Ignored when `image` is given. */
 	label?: string;
@@ -46,7 +49,7 @@ export function ogMeta({
 		{ property: "og:locale", content: "en_US" },
 		{ property: "og:image", content: absoluteImage },
 		{ property: "og:image:width", content: "1200" },
-		{ property: "og:image:height", content: "630" },
+		{ property: "og:image:height", content: String(imageHeight) },
 		{ property: "og:image:alt", content: title },
 		{ name: "twitter:card", content: "summary_large_image" },
 		{ name: "twitter:title", content: title },

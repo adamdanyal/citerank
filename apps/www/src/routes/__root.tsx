@@ -22,7 +22,7 @@ import appCss from "../styles.css?url";
 
 const ROOT_TITLE = `${SITE_NAME} · AI Visibility Tracker`;
 /* The designed brand card; pages with their own title still get a generated card from /og.png. */
-const ROOT_OG_IMAGE = `${SITE_URL}/og-home.png`;
+const ROOT_OG_IMAGE = `${SITE_URL}/og-cover.jpg`;
 
 export const Route = createRootRoute({
 	notFoundComponent: NotFound,
@@ -43,7 +43,7 @@ export const Route = createRootRoute({
 			{ property: "og:description", content: SITE_DESCRIPTION },
 			{ property: "og:image", content: ROOT_OG_IMAGE },
 			{ property: "og:image:width", content: "1200" },
-			{ property: "og:image:height", content: "630" },
+			{ property: "og:image:height", content: "628" },
 			{ property: "og:image:alt", content: ROOT_TITLE },
 			{ name: "twitter:card", content: "summary_large_image" },
 			{ name: "twitter:title", content: ROOT_TITLE },
