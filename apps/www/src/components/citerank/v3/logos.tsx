@@ -10,7 +10,7 @@ export function Logos() {
 					id="customers"
 					className={`text-center font-(family-name:--v3-display) text-[1.1875rem] leading-[1.3] font-semibold text-balance ${TEXT}`}
 				>
-					Built on an open-source platform trusted by 200+ brands
+					Built on an open-source platform trusted by 300+ brands
 				</h2>
 				<ul className="grid w-full grid-cols-2 items-center justify-items-center gap-x-10 gap-y-8 sm:grid-cols-3 lg:flex lg:max-w-[72rem] lg:justify-between lg:gap-x-8">
 					{CUSTOMERS.map((customer) => (

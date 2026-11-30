@@ -6,7 +6,7 @@ export function Logos() {
 		<section aria-labelledby="customers" className="bg-white">
 			<Container className="py-12 lg:py-16">
 				<h2 id="customers" className="caption-1 text-center text-zinc-500">
-					Built on an open-source platform trusted by 200+ brands
+					Built on an open-source platform trusted by 300+ brands
 				</h2>
 				<ul className="mt-8 flex flex-wrap items-center justify-center gap-x-10 gap-y-6 md:gap-x-14">
 					{CUSTOMERS.map((customer) => (
