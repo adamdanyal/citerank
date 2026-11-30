@@ -159,7 +159,7 @@ export function DirectoryCiteRankBanner({
 				</div>
 				<div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap lg:col-span-5 lg:justify-end">
 					<a href={SIGN_UP_URL} className={ACTION}>
-						Start tracking
+						Get started
 					</a>
 					<Link
 						to="/ai-visibility-tools/$slug"

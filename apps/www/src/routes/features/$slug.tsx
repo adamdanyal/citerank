@@ -90,7 +90,7 @@ function FeatureHero({ feature }: { feature: ProductFeature }) {
 		<PageHead title={feature.title} lede={feature.lede}>
 			<div className="flex flex-col gap-3 sm:flex-row">
 				<a href={signupUrl} onClick={() => trackEvent("signup_click", { from: FROM })} className={ACTION}>
-					Start tracking
+					Get started
 				</a>
 				<Link to="/agency" className={ACTION_QUIET}>
 					Have us do the work

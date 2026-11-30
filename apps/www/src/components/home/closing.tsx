@@ -23,7 +23,7 @@ export function Closing({ from = "marketing-closing" }: { from?: ReferralSource 
 				</p>
 				<div className="mt-9 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center">
 					<a href={signupUrl} className={`${BUTTON} bg-blue-600 text-white hover:bg-blue-700`}>
-						Start tracking
+						Get started
 						<ArrowRight className="size-4" aria-hidden="true" />
 					</a>
 					<Link

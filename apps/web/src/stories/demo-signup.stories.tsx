@@ -43,7 +43,7 @@ export const Bar: StoryObj = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const link = await canvas.findByRole("link", { name: "Track Your Brand" });
+		const link = await canvas.findByRole("link", { name: "Sign Up" });
 		await expect(canvasElement).toHaveTextContent("This is a demo with sample data.");
 		await expect(link).toHaveAttribute("href", "https://app.citerank.com/auth/register?ref=demo-header");
 		await expect(link).toHaveAttribute("target", "_blank");

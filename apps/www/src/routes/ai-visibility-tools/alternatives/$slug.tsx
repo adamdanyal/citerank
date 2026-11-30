@@ -58,7 +58,7 @@ function AlternativesPage() {
 			<DirectoryHero back title={`${competitor.name} alternatives`} lead={getAlternativesVerdict(competitor)}>
 				<div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
 					<a href={cloudSignupUrl(FROM)} onClick={() => trackEvent("signup_click", { from: FROM })} className={ACTION}>
-						Start tracking
+						Get started
 					</a>
 					<Link
 						to="/ai-visibility-tools/$slug"

@@ -20,7 +20,7 @@ export function Closing({ from = "marketing-closing" }: { from?: ReferralSource 
 					</p>
 					<div className="mt-8 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center">
 						<a href={signupUrl} onClick={() => trackEvent("signup_click", { from })} className={PRIMARY_BUTTON_LG}>
-							Start tracking
+							Get started
 							<ArrowRight className="size-4" aria-hidden="true" />
 						</a>
 						<a

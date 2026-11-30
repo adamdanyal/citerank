@@ -78,7 +78,7 @@ function EnginePage() {
 					lede={engine.short}
 				>
 					<a href={signupUrl} className={ACTION}>
-						Start tracking
+						Get started
 					</a>
 				</GuideHead>
 
@@ -101,7 +101,7 @@ function EnginePage() {
 								<p className={`${PROSE} mt-3`}>{engine.tracking}</p>
 								<p className="mt-5">
 									<a href={signupUrl} className={`${LINK} font-medium text-ink`}>
-										Start tracking
+										Get started
 									</a>
 								</p>
 							</div>

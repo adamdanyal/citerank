@@ -21,7 +21,7 @@ export function AiReferralBanner() {
 						href={CLOUD_URL}
 						className="rounded-sm font-medium whitespace-nowrap underline decoration-dotted underline-offset-4 transition-colors duration-200 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
 					>
-						Start tracking
+						Get started
 					</a>
 				</p>
 			</div>

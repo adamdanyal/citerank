@@ -187,7 +187,7 @@ export function Navbar() {
 							onClick={() => trackEvent("signup_click", { from: "nav" })}
 							className={`${ACTION_SM} max-[479px]:px-3.5 max-[479px]:text-[0.875rem] max-[349px]:hidden`}
 						>
-							Start tracking
+							Sign up
 						</a>
 						<button
 							type="button"
@@ -266,7 +266,7 @@ export function Navbar() {
 						onClick={() => trackEvent("signup_click", { from: "nav-menu" })}
 						className={`${ACTION} w-full`}
 					>
-						Start tracking
+						Sign up
 					</a>
 				</div>
 			</div>

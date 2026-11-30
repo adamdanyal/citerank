@@ -153,7 +153,7 @@ function Playbook({ vertical }: { vertical: AeoVertical }) {
 					</div>
 					<div className="flex shrink-0 flex-col gap-3 sm:flex-row md:flex-col lg:flex-row">
 						<a href={signupUrl} className={ACTION}>
-							Start tracking
+							Get started
 						</a>
 						<Link to="/agency" className={ACTION_QUIET_ON_INK}>
 							Have us do the work

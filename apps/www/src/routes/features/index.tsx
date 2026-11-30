@@ -46,7 +46,7 @@ function FeaturesPage() {
 			<PageHead title="All you need to grow AI visibility" lede="See how AI tools mention you, and what to fix.">
 				<div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
 					<a href={signupUrl} onClick={() => trackEvent("signup_click", { from: FROM })} className={ACTION}>
-						Start tracking
+						Get started
 					</a>
 					<a
 						href={demoUrl}

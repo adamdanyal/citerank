@@ -124,7 +124,7 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 				{notice ? <div className="mb-8">{notice}</div> : null}
 				<div className="flex flex-col gap-3 sm:flex-row">
 					<a href={signupUrl} onClick={() => trackEvent("signup_click", { from: FROM })} className={ACTION}>
-						Start tracking
+						Get started
 					</a>
 					<a
 						href={demoUrl}

@@ -95,7 +95,7 @@ export function Closing({
 					</p>
 					<div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
 						<a href={signupUrl} onClick={() => trackEvent("signup_click", { from })} className={ACTION}>
-							Start tracking
+							Get started
 						</a>
 						<a
 							href={demoUrl}

@@ -130,7 +130,7 @@ export function AiVisibilitySoftwareHub() {
 						</p>
 						<div className="flex flex-col gap-3 pt-3 sm:flex-row sm:flex-wrap">
 							<a href={cloudSignupUrl("marketing-page-cta")} className={ACTION}>
-								Start tracking
+								Get started
 							</a>
 							<Link to="/agency" className={ACTION_QUIET}>
 								Let us do the work

@@ -24,7 +24,7 @@ export function DemoBar() {
 					rel="noopener"
 					className={cn(buttonVariants({ size: "sm" }), "h-7 px-2.5 text-xs sm:text-[13px]")}
 				>
-					Track Your Brand
+					Sign Up
 				</a>
 			)}
 		</div>

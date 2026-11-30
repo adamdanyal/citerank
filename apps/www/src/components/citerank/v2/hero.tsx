@@ -20,7 +20,7 @@ const NEXT_STEPS = [
 	"Get ongoing list of what to fix",
 ];
 
-/* What happens after Start tracking. Each number turns into a tick in turn, once, so the list ends looking done. */
+/* What happens after Get started. Each number turns into a tick in turn, once, so the list ends looking done. */
 function NextSteps() {
 	return (
 		<ol aria-label="What happens after you start tracking" className="mt-8 grid gap-4">
@@ -86,7 +86,7 @@ export function Hero({
 					</p>
 					<div className="mt-8 flex flex-col gap-3 sm:flex-row sm:max-xl:*:flex-1">
 						<a href={signupUrl} onClick={() => trackEvent("signup_click", { from })} className={ACTION}>
-							Start tracking
+							Get started
 						</a>
 						<a
 							href={demoUrl}

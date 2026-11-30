@@ -58,7 +58,7 @@ export function CompetitorDirectory() {
 						</p>
 						<div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
 							<a href={SIGN_UP_URL} onClick={() => trackEvent("signup_click", { from: FROM })} className={ACTION}>
-								Start tracking
+								Get started
 							</a>
 							<Link to="/agency" className={ACTION_QUIET}>
 								Let us do the work

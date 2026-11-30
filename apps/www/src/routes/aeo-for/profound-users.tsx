@@ -166,7 +166,7 @@ function Reasons() {
 						</p>
 					</div>
 					<a href={signupUrl} className={`${ACTION} shrink-0 self-start md:self-center`}>
-						Start tracking
+						Get started
 					</a>
 				</div>
 			</Page>
@@ -247,7 +247,7 @@ function Switching() {
 				<StepRows className="mt-12" steps={STEPS.map((step) => ({ title: step.name, body: step.text }))} />
 				<p className="mt-10">
 					<a href={signupUrl} className={ACTION}>
-						Start tracking
+						Get started
 					</a>
 				</p>
 			</Page>

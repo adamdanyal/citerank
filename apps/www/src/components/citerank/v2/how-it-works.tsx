@@ -164,7 +164,7 @@ export function HowItWorks() {
 						onClick={() => trackEvent("signup_click", { from: "marketing-how-it-works" })}
 						className={ACTION}
 					>
-						Start tracking
+						Get started
 					</a>
 					<a
 						href={demoUrl}
