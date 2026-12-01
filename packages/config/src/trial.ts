@@ -37,4 +37,4 @@ export function timesADay(runsPerDay: number): string {
 }
 
 /** Worded for someone who has not used the product yet, so it never says "prompts" or "sampling". */
-export const TRIAL_RATE_NOTE = `In the free ${TRIAL_DAYS} days we ask the AI tools your questions ${timesADay(TRIAL_RUNS_PER_DAY)}. Once you pay, ${timesADay(PLANS[TRIAL_PLAN].standardRunsPerDay)}.`;
+export const TRIAL_RATE_NOTE = `In the free ${TRIAL_DAYS} days we ask the AI tools your questions ${timesADay(TRIAL_RUNS_PER_DAY)}. When you start paying on day ${TRIAL_DAYS + 1}, ${timesADay(PLANS[TRIAL_PLAN].standardRunsPerDay)}.`;
