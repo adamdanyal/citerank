@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { cloudSignupUrl } from "@workspace/config/referrals";
 import { Fragment, type ReactNode } from "react";
+import { TRIAL_BUTTON } from "@/lib/trial";
 import { Closing } from "./citerank/v2/closing";
 import {
 	ACTION,
@@ -159,7 +160,7 @@ export function DirectoryCiteRankBanner({
 				</div>
 				<div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap lg:col-span-5 lg:justify-end">
 					<a href={SIGN_UP_URL} className={ACTION}>
-						Get started
+						{TRIAL_BUTTON}
 					</a>
 					<Link
 						to="/ai-visibility-tools/$slug"

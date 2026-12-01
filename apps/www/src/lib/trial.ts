@@ -7,6 +7,9 @@ export const TRIAL_OFFER = `Try ${plan.name} free for ${TRIAL_DAYS} days`;
 
 export const TRIAL_OFFER_WITH_PRICE = `${TRIAL_OFFER}, then $${plan.monthlyPriceUsd} a month.`;
 
+/** The site's main sign-up button, so the button itself says what starting costs. */
+export const TRIAL_BUTTON = `Start ${TRIAL_DAYS}-day free trial`;
+
 /** Goes wherever the trial is offered beside the plans, so nobody starts one expecting the paid rate. */
 export const TRIAL_RATE_NOTE = `The free trial checks ${timesADay(TRIAL_RUNS_PER_DAY)}. Paid plans check ${timesADay(plan.standardRunsPerDay)}.`;
 

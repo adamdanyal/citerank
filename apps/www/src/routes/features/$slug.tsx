@@ -31,6 +31,7 @@ import { type FeatureLink, getProductFeature, type ProductFeature } from "@/data
 import { FEATURE_SLUGS, getFeatureLabel, indexableFeatureKeys } from "@/lib/competitors";
 import { trackEvent } from "@/lib/posthog";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
+import { TRIAL_BUTTON } from "@/lib/trial";
 
 const FROM = "marketing-features-hero";
 
@@ -90,7 +91,7 @@ function FeatureHero({ feature }: { feature: ProductFeature }) {
 		<PageHead title={feature.title} lede={feature.lede}>
 			<div className="flex flex-col gap-3 sm:flex-row">
 				<a href={signupUrl} onClick={() => trackEvent("signup_click", { from: FROM })} className={ACTION}>
-					Get started
+					{TRIAL_BUTTON}
 				</a>
 				<Link to="/agency" className={ACTION_QUIET}>
 					Have us do the work

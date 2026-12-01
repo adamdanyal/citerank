@@ -18,6 +18,7 @@ import {
 } from "@/lib/competitors";
 import { externalRel } from "@/lib/external-link";
 import { trackEvent } from "@/lib/posthog";
+import { TRIAL_BUTTON } from "@/lib/trial";
 import { DEMO_BRAND_PATH } from "./citerank/product/data";
 import {
 	ACTION,
@@ -124,7 +125,7 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 				{notice ? <div className="mb-8">{notice}</div> : null}
 				<div className="flex flex-col gap-3 sm:flex-row">
 					<a href={signupUrl} onClick={() => trackEvent("signup_click", { from: FROM })} className={ACTION}>
-						Get started
+						{TRIAL_BUTTON}
 					</a>
 					<a
 						href={demoUrl}

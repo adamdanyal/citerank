@@ -2,7 +2,7 @@ import { cloudSignupUrl, demoSiteUrl } from "@workspace/config/referrals";
 import { externalRel } from "@/lib/external-link";
 import { FOUNDERS } from "@/lib/founders";
 import { trackEvent } from "@/lib/posthog";
-import { TRIAL_OFFER_WITH_PRICE } from "@/lib/trial";
+import { TRIAL_BUTTON, TRIAL_OFFER_WITH_PRICE } from "@/lib/trial";
 import { DEMO_BRAND_PATH } from "../product/data";
 import { LinkedInMark } from "../socials";
 import {
@@ -90,7 +90,7 @@ export function Closing() {
 					</p>
 					<div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
 						<a href={signupUrl} onClick={() => trackEvent("signup_click", { from })} className={ACTION}>
-							Get started
+							{TRIAL_BUTTON}
 						</a>
 						<a
 							href={demoUrl}

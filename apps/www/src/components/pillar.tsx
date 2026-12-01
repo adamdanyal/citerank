@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import type { Pillar } from "@/data/pillars";
 import { externalRel } from "@/lib/external-link";
 import { trackEvent } from "@/lib/posthog";
+import { TRIAL_BUTTON } from "@/lib/trial";
 import { DEMO_BRAND_PATH } from "./citerank/product/data";
 import { Closing } from "./citerank/v2/closing";
 import {
@@ -124,14 +125,14 @@ export function CiteRankCta() {
 	return <Closing from="marketing-page-cta" />;
 }
 
-/** "Get started", and with `demo` the live demo beside it, for under a page head's lede. */
+/** The sign-up button, and with `demo` the live demo beside it, for under a page head's lede. */
 export function TrackingActions({ from, event = from }: { from: ReferralSource; event?: string }) {
 	const signupUrl = cloudSignupUrl(from);
 	const demoUrl = demoSiteUrl(from, DEMO_BRAND_PATH);
 	return (
 		<div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
 			<a href={signupUrl} onClick={() => trackEvent("signup_click", { from: event })} className={ACTION}>
-				Get started
+				{TRIAL_BUTTON}
 			</a>
 			<a
 				href={demoUrl}

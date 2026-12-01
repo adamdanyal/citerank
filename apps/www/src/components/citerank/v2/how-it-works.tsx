@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { EngineIcon } from "@/components/home/engines";
 import { externalRel } from "@/lib/external-link";
 import { trackEvent } from "@/lib/posthog";
+import { TRIAL_BUTTON } from "@/lib/trial";
 import { DEMO_BRAND_PATH, engineOf, PREVIEW, percent } from "../product/data";
 import { Mark } from "../product/parts";
 import { ACTION, ACTION_QUIET, BODY, PANEL_PAD_WIDE, Page, PanelHead, SMALL, StepDisc, SUBHEAD } from "./kit";
@@ -164,7 +165,7 @@ export function HowItWorks() {
 						onClick={() => trackEvent("signup_click", { from: "marketing-how-it-works" })}
 						className={ACTION}
 					>
-						Get started
+						{TRIAL_BUTTON}
 					</a>
 					<a
 						href={demoUrl}

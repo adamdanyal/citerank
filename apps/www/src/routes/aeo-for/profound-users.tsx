@@ -23,7 +23,7 @@ import { Pricing } from "@/components/citerank/v2/pricing";
 import { PageShell } from "@/components/citerank/v2/shell";
 import { Hero } from "@/components/citerank/v3/hero";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
-import { TRIAL_OFFER } from "@/lib/trial";
+import { TRIAL_BUTTON, TRIAL_OFFER } from "@/lib/trial";
 
 const PATH = "/aeo-for/profound-users";
 const TITLE = "The simpler Profound alternative";
@@ -167,7 +167,7 @@ function Reasons() {
 						</p>
 					</div>
 					<a href={signupUrl} className={`${ACTION} shrink-0 self-start md:self-center`}>
-						Get started
+						{TRIAL_BUTTON}
 					</a>
 				</div>
 			</Page>
@@ -248,7 +248,7 @@ function Switching() {
 				<StepRows className="mt-12" steps={STEPS.map((step) => ({ title: step.name, body: step.text }))} />
 				<p className="mt-10">
 					<a href={signupUrl} className={ACTION}>
-						Get started
+						{TRIAL_BUTTON}
 					</a>
 				</p>
 			</Page>

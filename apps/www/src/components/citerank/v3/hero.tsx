@@ -5,7 +5,7 @@ import { Check } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { externalRel } from "@/lib/external-link";
 import { trackEvent } from "@/lib/posthog";
-import { TRIAL_OFFER_WITH_PRICE } from "@/lib/trial";
+import { TRIAL_BUTTON, TRIAL_OFFER_WITH_PRICE } from "@/lib/trial";
 import { DEMO_BRAND_PATH } from "../product/data";
 import { Product, type ScreenId } from "../product/product";
 import { ACTION, ACTION_QUIET_ON_INK, HERO_TITLE, LEAD, Pen, SMALL, WRAP } from "./kit";
@@ -22,7 +22,7 @@ const NEXT_STEPS = [
 	"Get ongoing list of what to fix",
 ];
 
-/* What happens after Get started. Each number turns into a tick in turn, once, so the list ends looking done. */
+/* What happens after the sign-up button. Each number turns into a tick in turn, once, so the list ends looking done. */
 function NextSteps() {
 	return (
 		<ol aria-label="What happens after you start tracking" className="mt-8 grid gap-4">
@@ -96,7 +96,7 @@ export function Hero({
 					</p>
 					<div className="mt-8 flex flex-col gap-3 sm:flex-row">
 						<a href={signupUrl} onClick={() => trackEvent("signup_click", { from })} className={ACTION}>
-							Get started
+							{TRIAL_BUTTON}
 						</a>
 						<a
 							href={demoUrl}

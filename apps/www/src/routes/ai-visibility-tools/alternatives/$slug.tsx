@@ -16,6 +16,7 @@ import {
 } from "@/lib/competitors";
 import { trackEvent } from "@/lib/posthog";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
+import { TRIAL_BUTTON } from "@/lib/trial";
 
 const FROM = "marketing-page-cta";
 
@@ -58,7 +59,7 @@ function AlternativesPage() {
 			<DirectoryHero back title={`${competitor.name} alternatives`} lead={getAlternativesVerdict(competitor)}>
 				<div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
 					<a href={cloudSignupUrl(FROM)} onClick={() => trackEvent("signup_click", { from: FROM })} className={ACTION}>
-						Get started
+						{TRIAL_BUTTON}
 					</a>
 					<Link
 						to="/ai-visibility-tools/$slug"

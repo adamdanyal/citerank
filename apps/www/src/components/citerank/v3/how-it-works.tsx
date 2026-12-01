@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { externalRel } from "@/lib/external-link";
 import { trackEvent } from "@/lib/posthog";
+import { TRIAL_BUTTON } from "@/lib/trial";
 import { DEMO_BRAND_PATH, engineOf, PREVIEW, percent } from "../product/data";
 import { Mark } from "../product/parts";
 import { AppLogo, appIconId } from "../v2/app-logo";
@@ -178,7 +179,7 @@ export function HowItWorks() {
 						onClick={() => trackEvent("signup_click", { from: "marketing-how-it-works" })}
 						className={ACTION}
 					>
-						Get started
+						{TRIAL_BUTTON}
 					</a>
 					<a
 						href={demoUrl}
