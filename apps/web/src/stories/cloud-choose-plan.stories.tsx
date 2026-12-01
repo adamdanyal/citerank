@@ -123,7 +123,9 @@ export const OffersTheFreeTrial: Story = {
 		for (const key of PLAN_KEYS.filter((plan) => plan !== TRIAL_PLAN)) {
 			await expect(await canvas.findByRole("button", { name: `Subscribe to ${PLANS[key].name}` })).toBeEnabled();
 		}
-		await expect(await canvas.findByText(new RegExp(`${TRIAL_DAYS}-day free trial`))).toBeVisible();
+		await expect(
+			await canvas.findByRole("heading", { name: `Try ${trialPlan.name} free for ${TRIAL_DAYS} days` }),
+		).toBeVisible();
 		await expect(await canvas.findByText(new RegExp(timesADay(TRIAL_RUNS_PER_DAY)))).toBeVisible();
 	},
 };

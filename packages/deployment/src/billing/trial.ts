@@ -4,9 +4,8 @@
  * here to once per person.
  */
 
-import { PLANS } from "@workspace/config/plans";
 import { ORG_ADMIN_ROLES } from "@workspace/config/roles";
-import { TRIAL_DAYS, TRIAL_PLAN, TRIAL_RUNS_PER_DAY, timesADay } from "@workspace/config/trial";
+import { TRIAL_DAYS, TRIAL_PLAN, TRIAL_RATE_NOTE } from "@workspace/config/trial";
 import { db } from "@workspace/lib/db/db";
 import { member, subscription } from "@workspace/lib/db/schema";
 import { and, eq, inArray, isNotNull, or } from "drizzle-orm";
@@ -49,8 +48,6 @@ export async function trialDaysOffered(input: {
 	return (await hasBeenCustomer(input.userId, input.organizationId)) ? null : TRIAL_DAYS;
 }
 
-export const TRIAL_CHECKOUT_NOTE = `Your prompts are checked ${timesADay(TRIAL_RUNS_PER_DAY)} during the ${TRIAL_DAYS}-day free trial and ${timesADay(PLANS[TRIAL_PLAN].standardRunsPerDay)} after it.`;
-
 /**
  * Merged into the Checkout Session. The plugin spreads `subscription_data` over
  * its own, so an undefined `trial_period_days` is what withholds the plan's trial.
@@ -58,5 +55,5 @@ export const TRIAL_CHECKOUT_NOTE = `Your prompts are checked ${timesADay(TRIAL_R
 export function trialCheckoutParams(trialDays: number | null) {
 	return trialDays === null
 		? { subscription_data: { trial_period_days: undefined } }
-		: { custom_text: { submit: { message: TRIAL_CHECKOUT_NOTE } } };
+		: { custom_text: { submit: { message: TRIAL_RATE_NOTE } } };
 }

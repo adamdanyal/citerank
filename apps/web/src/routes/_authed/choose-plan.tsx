@@ -9,10 +9,11 @@
  * app.
  */
 
+import { IconCheck } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { isPlanKey, PLANS, type PlanKey } from "@workspace/config/plans";
-import { TRIAL_PLAN, TRIAL_RUNS_PER_DAY, timesADay } from "@workspace/config/trial";
+import { TRIAL_PLAN, TRIAL_RATE_NOTE } from "@workspace/config/trial";
 import { authClient } from "@workspace/lib/auth/client";
 import { Alert, AlertDescription } from "@workspace/ui/components/alert";
 import { Badge } from "@workspace/ui/components/badge";
@@ -122,6 +123,31 @@ function ActivatingOrganization({ organizationId }: { organizationId?: string })
 	);
 }
 
+/** What the trial costs, when the card is charged and what the free days get, each on its own line. */
+function TrialOffer({ planName, days, price }: { planName: string; days: number; price: string }) {
+	const points = [
+		// A no-break space, so the day number never drops onto a line of its own.
+		`You pay $0 today. Your card is charged ${price} from day\u00a0${days + 1}.`,
+		`Cancel in the first ${days} days and you pay nothing.`,
+		TRIAL_RATE_NOTE,
+	];
+	return (
+		<section className="mx-auto max-w-3xl rounded-lg border border-primary/40 bg-primary/5 px-5 py-4">
+			<h2 className="text-lg font-semibold">
+				Try {planName} free for {days} days
+			</h2>
+			<ul className="mt-3 space-y-2">
+				{points.map((point) => (
+					<li key={point} className="flex items-start gap-2.5">
+						<IconCheck className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+						<span>{point}</span>
+					</li>
+				))}
+			</ul>
+		</section>
+	);
+}
+
 function PlanPicker({ paywall }: { paywall: PaywallRequired }) {
 	const { session } = Route.useRouteContext();
 	const { id: userId, email } = session.user;
@@ -174,13 +200,15 @@ function PlanPicker({ paywall }: { paywall: PaywallRequired }) {
 			</div>
 
 			{trialDays !== null && (
-				<Alert>
-					<AlertDescription>
-						{trialPlan.name} starts with a {trialDays}-day free trial. Your prompts are checked{" "}
-						{timesADay(TRIAL_RUNS_PER_DAY)} during the trial and {timesADay(trialPlan.standardRunsPerDay)} after it.
-						Cancel before the trial ends and you pay nothing.
-					</AlertDescription>
-				</Alert>
+				<TrialOffer
+					planName={trialPlan.name}
+					days={trialDays}
+					price={
+						annual
+							? `$${trialPlan.annualPriceUsd.toLocaleString()} a year`
+							: `$${trialPlan.monthlyPriceUsd.toLocaleString()} a month`
+					}
+				/>
 			)}
 			{!isAdmin && (
 				<Alert>

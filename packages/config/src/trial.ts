@@ -3,7 +3,7 @@
  * first payment, so a trial costs a fraction of a paid week to run.
  */
 
-import type { PlanKey } from "./plans";
+import { PLANS, type PlanKey } from "./plans";
 
 export const TRIAL_PLAN: PlanKey = "basic";
 
@@ -35,3 +35,6 @@ export function isOnTrialTerms(subscription: TrialTermsSnapshot | null): boolean
 export function timesADay(runsPerDay: number): string {
 	return runsPerDay === 1 ? "once a day" : `${runsPerDay} times a day`;
 }
+
+/** Worded for someone who has not used the product yet, so it never says "prompts" or "sampling". */
+export const TRIAL_RATE_NOTE = `In the free ${TRIAL_DAYS} days we ask the AI tools your questions ${timesADay(TRIAL_RUNS_PER_DAY)}. Once you pay, ${timesADay(PLANS[TRIAL_PLAN].standardRunsPerDay)}.`;

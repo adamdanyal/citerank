@@ -23,7 +23,7 @@ const OTHER_PLANS = new Intl.ListFormat("en", { type: "conjunction" }).format(
 	PLAN_KEYS.filter((key) => key !== TRIAL_PLAN).map((key) => PLANS[key].name),
 );
 
-const FREE = `No, but ${TRIAL.name} starts with a ${TRIAL_DAYS}-day free trial. You add a card to start it, and your prompts are checked ${TRIAL_RATE} during the trial. Cancel before it ends and you pay nothing, or keep it for $${TRIAL.monthlyPriceUsd}/mo with ${TRIAL.standardRunsPerDay} checks a day.`;
+const FREE = `No, but ${TRIAL.name} starts with a ${TRIAL_DAYS}-day free trial. You add a card to start it, and we ask the AI tools your questions ${TRIAL_RATE} during the trial. Cancel before it ends and you pay nothing, or keep it for $${TRIAL.monthlyPriceUsd}/mo with ${TRIAL.standardRunsPerDay} checks a day.`;
 
 // Homepage FAQ. Rendered visibly on "/" and emitted as FAQPage JSON-LD from the
 // same route, so the structured data always matches what a reader (or an AI

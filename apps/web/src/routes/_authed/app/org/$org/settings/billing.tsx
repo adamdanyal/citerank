@@ -10,7 +10,7 @@ import {
 	summarizeSubscriptionCost,
 } from "@workspace/config/plans";
 import { isOrgAdminRole } from "@workspace/config/roles";
-import { TRIAL_RUNS_PER_DAY, timesADay } from "@workspace/config/trial";
+import { TRIAL_RATE_NOTE } from "@workspace/config/trial";
 import { authClient } from "@workspace/lib/auth/client";
 import { Alert, AlertDescription, AlertTitle } from "@workspace/ui/components/alert";
 import { Badge } from "@workspace/ui/components/badge";
@@ -201,8 +201,7 @@ function billingCadenceLine(state: BillingState, annual: boolean): string {
 	const { entitlements, subscription } = state;
 	if (subscription?.status === "trialing") {
 		const billing = subscription.cancelAtPeriodEnd ? "" : `, then ${annual ? "annual" : "monthly"} billing`;
-		const rate = timesADay(entitlements.standardRunsPerDay ?? TRIAL_RUNS_PER_DAY);
-		return `Free trial until ${formatDate(subscription.periodEnd)}${billing}. Prompts are checked ${rate} during the trial.`;
+		return `Free trial until ${formatDate(subscription.periodEnd)}${billing}. ${TRIAL_RATE_NOTE}`;
 	}
 	if (subscription) return `${annual ? "Annual" : "Monthly"} billing · renews ${formatDate(subscription.periodEnd)}`;
 	if (entitlements.planKey === "custom") return "Custom agreement billed outside self-serve.";

@@ -22,7 +22,6 @@ describe("free trial", () => {
 		const params = trialCheckoutParams(TRIAL_DAYS);
 		expect(params.subscription_data).toBeUndefined();
 		const note = params.custom_text?.submit.message ?? "";
-		expect(note).toContain(`${TRIAL_DAYS}-day free trial`);
 		expect(note).toContain(timesADay(TRIAL_RUNS_PER_DAY));
 		expect(note).toContain(timesADay(PLANS[TRIAL_PLAN].standardRunsPerDay));
 	});
