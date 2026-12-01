@@ -23,6 +23,7 @@ import { Pricing } from "@/components/citerank/v2/pricing";
 import { PageShell } from "@/components/citerank/v2/shell";
 import { Hero } from "@/components/citerank/v3/hero";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
+import { TRIAL_OFFER } from "@/lib/trial";
 
 const PATH = "/aeo-for/profound-users";
 const TITLE = "The simpler Profound alternative";
@@ -60,7 +61,7 @@ const REASONS = [
 const COMPARISON: { label: string; ours: string; profound: string; profoundHas?: boolean }[] = [
 	{
 		label: "Getting started",
-		ours: `Sign up and pay by card, from $${CLOUD_ENTRY_PRICE_USD}/mo`,
+		ours: `${TRIAL_OFFER}, then $${CLOUD_ENTRY_PRICE_USD}/mo by card`,
 		profound: "7-day trial, then a call with sales",
 	},
 	{ label: "Published pricing", ours: "Every plan, on the pricing page", profound: "Enterprise is custom-quoted" },

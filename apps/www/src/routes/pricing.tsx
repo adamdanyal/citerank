@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CLOUD_ENTRY_PRICE_USD } from "@workspace/config/plans";
+import { TRIAL_DAYS } from "@workspace/config/trial";
 import { Compare } from "@/components/citerank/pricing/compare";
 import { Closing } from "@/components/citerank/v2/closing";
 import { Faq } from "@/components/citerank/v2/faq";
@@ -9,9 +10,10 @@ import { PlanTable } from "@/components/citerank/v2/pricing";
 import { PageHead, PageShell, PanelSection } from "@/components/citerank/v2/shell";
 import { PRICING_FAQS } from "@/lib/faqs";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
+import { TRIAL_OFFER } from "@/lib/trial";
 
 const title = "Pricing: AI Visibility Tracker Plans · CiteRank.com";
-const description = `CiteRank.com is a self-serve AI visibility tracker from $${CLOUD_ENTRY_PRICE_USD}/mo, with an AI search agency and custom plans on request.`;
+const description = `CiteRank.com is a self-serve AI visibility tracker from $${CLOUD_ENTRY_PRICE_USD}/mo with a ${TRIAL_DAYS}-day free trial, plus an AI search agency and custom plans on request.`;
 
 export const Route = createFileRoute("/pricing")({
 	head: () => ({
@@ -36,7 +38,7 @@ export const Route = createFileRoute("/pricing")({
 function PricingPage() {
 	return (
 		<PageShell>
-			<PageHead title="AI visibility tracker pricing" lede="Start in minutes. Cancel any time." />
+			<PageHead title="AI visibility tracker pricing" lede={`${TRIAL_OFFER}. Cancel any time.`} />
 
 			<PanelSection>
 				<h2 className="sr-only">Plans</h2>

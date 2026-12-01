@@ -12,6 +12,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { isPlanKey, PLANS, type PlanKey } from "@workspace/config/plans";
+import { TRIAL_PLAN, TRIAL_RUNS_PER_DAY, timesADay } from "@workspace/config/trial";
 import { authClient } from "@workspace/lib/auth/client";
 import { Alert, AlertDescription } from "@workspace/ui/components/alert";
 import { Badge } from "@workspace/ui/components/badge";
@@ -73,6 +74,8 @@ function ChoosePlanPage() {
 async function reportPurchase(organizationId: string, email: string): Promise<void> {
 	const { subscription } = await getBillingStateFn({ data: { organizationId } });
 	if (!subscription?.stripeSubscriptionId || !isPlanKey(subscription.plan)) return;
+	// A trial has taken no money yet, so it isn't revenue to report.
+	if (subscription.status === "trialing") return;
 	const plan = PLANS[subscription.plan];
 	trackAdConversion("purchase", {
 		id: subscription.stripeSubscriptionId,
@@ -114,7 +117,7 @@ function ActivatingOrganization({ organizationId }: { organizationId?: string })
 		<div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 p-8 text-center">
 			<Spinner className="size-8 text-muted-foreground" />
 			<h1 className="text-2xl font-bold">Activating your organization…</h1>
-			<p className="text-muted-foreground">Payment received — finishing setup. This takes a few seconds.</p>
+			<p className="text-muted-foreground">Checkout complete. Finishing setup, which takes a few seconds.</p>
 		</div>
 	);
 }
@@ -126,6 +129,8 @@ function PlanPicker({ paywall }: { paywall: PaywallRequired }) {
 	const [subscribing, setSubscribing] = useState<PlanKey | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const isAdmin = paywall.isOrgAdmin;
+	const { trialDays } = paywall;
+	const trialPlan = PLANS[TRIAL_PLAN];
 
 	// Every new cloud account lands here first, whether it signed up with a
 	// password or with Google, so this is where a signup is complete.
@@ -168,6 +173,15 @@ function PlanPicker({ paywall }: { paywall: PaywallRequired }) {
 				</div>
 			</div>
 
+			{trialDays !== null && (
+				<Alert>
+					<AlertDescription>
+						{trialPlan.name} starts with a {trialDays}-day free trial. Your prompts are checked{" "}
+						{timesADay(TRIAL_RUNS_PER_DAY)} during the trial and {timesADay(trialPlan.standardRunsPerDay)} after it.
+						Cancel before the trial ends and you pay nothing.
+					</AlertDescription>
+				</Alert>
+			)}
 			{!isAdmin && (
 				<Alert>
 					<AlertDescription>
@@ -184,19 +198,22 @@ function PlanPicker({ paywall }: { paywall: PaywallRequired }) {
 			<PlanComparison
 				annual={annual}
 				highlightPlan="pro"
-				renderAction={(plan) => (
-					<Button
-						className="w-full"
-						size="sm"
-						// The column header carries the plan name; a screen reader
-						// reaching the button on its own would hear four of "Subscribe".
-						aria-label={`Subscribe to ${plan.name}`}
-						disabled={!isAdmin || subscribing !== null}
-						onClick={() => subscribe(plan.key)}
-					>
-						{subscribing === plan.key ? <Spinner /> : "Subscribe"}
-					</Button>
-				)}
+				renderAction={(plan) => {
+					const action = trialDays !== null && plan.key === TRIAL_PLAN ? "Start Free Trial" : "Subscribe";
+					return (
+						<Button
+							className="w-full"
+							size="sm"
+							// The column header carries the plan name; a screen reader
+							// reaching the button on its own would hear four of "Subscribe".
+							aria-label={action === "Subscribe" ? `Subscribe to ${plan.name}` : `${action} on ${plan.name}`}
+							disabled={!isAdmin || subscribing !== null}
+							onClick={() => subscribe(plan.key)}
+						>
+							{subscribing === plan.key ? <Spinner /> : action}
+						</Button>
+					);
+				}}
 			/>
 
 			<LegalConsentNotice action="subscribing" />

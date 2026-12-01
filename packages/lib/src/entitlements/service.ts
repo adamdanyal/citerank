@@ -52,6 +52,8 @@ function toEntitlements(
 					status: subscriptionRow.status ?? "incomplete",
 					plan: subscriptionRow.plan,
 					periodEnd: subscriptionRow.periodEnd,
+					periodStart: subscriptionRow.periodStart,
+					trialEnd: subscriptionRow.trialEnd,
 				}
 			: null,
 		premiumAddonQuantity: settingsRow?.premiumAddonQuantity ?? 0,

@@ -1,8 +1,8 @@
-import { CLOUD_ENTRY_PRICE_USD } from "@workspace/config/plans";
 import { cloudSignupUrl, demoSiteUrl } from "@workspace/config/referrals";
 import { externalRel } from "@/lib/external-link";
 import { FOUNDERS } from "@/lib/founders";
 import { trackEvent } from "@/lib/posthog";
+import { TRIAL_OFFER_WITH_PRICE } from "@/lib/trial";
 import { DEMO_BRAND_PATH } from "../product/data";
 import { LinkedInMark } from "../socials";
 import {
@@ -103,8 +103,8 @@ export function Closing() {
 						</a>
 					</div>
 					<p className={`${SMALL} mt-4 text-(--v3-on-ink-3)`}>
-						<span className="inline-block">Set up takes minutes.</span>{" "}
-						<span className="inline-block">Plans from ${CLOUD_ENTRY_PRICE_USD} a month, cancel any time.</span>
+						<span className="inline-block">{TRIAL_OFFER_WITH_PRICE}</span>{" "}
+						<span className="inline-block">Cancel any time.</span>
 					</p>
 				</div>
 			</Page>

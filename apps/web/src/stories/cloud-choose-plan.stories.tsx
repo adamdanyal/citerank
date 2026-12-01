@@ -5,6 +5,7 @@
  */
 import type { Meta, StoryObj } from "@storybook/react";
 import { PLAN_KEYS, PLANS, PLATFORM_TIER_LABELS, PREMIUM_RUNS_PER_DAY } from "@workspace/config/plans";
+import { TRIAL_DAYS, TRIAL_PLAN, TRIAL_RUNS_PER_DAY, timesADay } from "@workspace/config/trial";
 import type { ComponentType, ReactNode } from "react";
 import { expect, userEvent, within } from "storybook/test";
 import { Route } from "@/routes/_authed/choose-plan";
@@ -19,6 +20,7 @@ const NEEDS_PLAN: PaywallRequired = {
 	organizationId: "org-1",
 	organizationName: "Acme",
 	isOrgAdmin: true,
+	trialDays: null,
 };
 
 function Shell({ children }: { children: ReactNode }) {
@@ -102,6 +104,27 @@ export const ShowsWhatEachPlanOmits: Story = {
 		await expect(included.length).toBeGreaterThan(0);
 		await expect(excluded.length).toBeGreaterThan(0);
 		await expect(await canvas.findByText(`${PLANS.pro.premiumIncluded} prompt/model pairings`)).toBeVisible();
+	},
+};
+
+/**
+ * A new customer is offered the trial on the one plan that carries it, and is
+ * told before paying that a trial is checked less often than the plan it becomes.
+ */
+export const OffersTheFreeTrial: Story = {
+	render: () => {
+		setMockLoaderData({ ...NEEDS_PLAN, trialDays: TRIAL_DAYS });
+		return <ChoosePlanPage />;
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const trialPlan = PLANS[TRIAL_PLAN];
+		await expect(await canvas.findByRole("button", { name: `Start Free Trial on ${trialPlan.name}` })).toBeEnabled();
+		for (const key of PLAN_KEYS.filter((plan) => plan !== TRIAL_PLAN)) {
+			await expect(await canvas.findByRole("button", { name: `Subscribe to ${PLANS[key].name}` })).toBeEnabled();
+		}
+		await expect(await canvas.findByText(new RegExp(`${TRIAL_DAYS}-day free trial`))).toBeVisible();
+		await expect(await canvas.findByText(new RegExp(timesADay(TRIAL_RUNS_PER_DAY)))).toBeVisible();
 	},
 };
 

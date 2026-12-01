@@ -10,6 +10,7 @@ import {
 	summarizeSubscriptionCost,
 } from "@workspace/config/plans";
 import { isOrgAdminRole } from "@workspace/config/roles";
+import { TRIAL_RUNS_PER_DAY, timesADay } from "@workspace/config/trial";
 import { authClient } from "@workspace/lib/auth/client";
 import { Alert, AlertDescription, AlertTitle } from "@workspace/ui/components/alert";
 import { Badge } from "@workspace/ui/components/badge";
@@ -124,6 +125,7 @@ function BillingSettingsPage() {
 				<PlanPicker
 					annual={state.subscription?.billingInterval === "year"}
 					activePlan={entitlements.planKey}
+					trialing={state.subscription?.status === "trialing"}
 					busy={busy}
 					onSwitch={changePlan}
 				/>
@@ -197,6 +199,11 @@ function resolveSubscriptionCost(state: BillingState, annual: boolean) {
 
 function billingCadenceLine(state: BillingState, annual: boolean): string {
 	const { entitlements, subscription } = state;
+	if (subscription?.status === "trialing") {
+		const billing = subscription.cancelAtPeriodEnd ? "" : `, then ${annual ? "annual" : "monthly"} billing`;
+		const rate = timesADay(entitlements.standardRunsPerDay ?? TRIAL_RUNS_PER_DAY);
+		return `Free trial until ${formatDate(subscription.periodEnd)}${billing}. Prompts are checked ${rate} during the trial.`;
+	}
 	if (subscription) return `${annual ? "Annual" : "Monthly"} billing · renews ${formatDate(subscription.periodEnd)}`;
 	if (entitlements.planKey === "custom") return "Custom agreement billed outside self-serve.";
 	return "No subscription on file.";
@@ -331,6 +338,7 @@ function UsagePanel({ state }: { state: BillingState }) {
 
 /** Stripe's status ids are snake_case and lowercase; a badge shouldn't be. */
 function humanizeStatus(status: string): string {
+	if (status === "trialing") return "Free Trial";
 	const words = status.replace(/_/g, " ");
 	return words.charAt(0).toUpperCase() + words.slice(1);
 }
@@ -429,11 +437,13 @@ function PremiumAddonSection({
 function PlanPicker({
 	annual,
 	activePlan,
+	trialing,
 	busy,
 	onSwitch,
 }: {
 	annual: boolean;
 	activePlan: Entitlements["planKey"];
+	trialing: boolean;
 	busy: string | null;
 	onSwitch: (plan: string) => void;
 }) {
@@ -442,7 +452,9 @@ function PlanPicker({
 			<div>
 				<h2 className="text-lg font-semibold">Plans</h2>
 				<p className="text-sm text-muted-foreground">
-					Switching takes effect immediately; Stripe prorates the difference.
+					{trialing
+						? "Switching ends the free trial and bills the new plan today."
+						: "Switching takes effect immediately; Stripe prorates the difference."}
 				</p>
 			</div>
 			<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

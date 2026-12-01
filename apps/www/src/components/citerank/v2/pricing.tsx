@@ -11,6 +11,7 @@ import { cloudAppUrl } from "@workspace/config/referrals";
 import { Plus } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { trackEvent } from "@/lib/posthog";
+import { planButtonLabel, TRIAL_OFFER, TRIAL_RATE_NOTE } from "@/lib/trial";
 import { GROUP_NAMES } from "../pricing/compare";
 import { AppLogo, appIconId } from "./app-logo";
 import {
@@ -270,7 +271,7 @@ export function PlanTable({
 									onClick={() => trackEvent("plan_click", { plan: key, from })}
 									className={`w-full ${isRecommended ? ACTION : ACTION_QUIET}`}
 								>
-									Get {plan.name}
+									{planButtonLabel(key, plan.name)}
 								</a>
 							}
 						>
@@ -289,13 +290,14 @@ export function PlanTable({
 					);
 				})}
 			</div>
-			<p className={`${SMALL} mt-8 text-zinc-600`}>Prices in US dollars{children ? <>. {children}</> : null}</p>
+			<p className={`${SMALL} mt-8 text-zinc-600`}>{TRIAL_RATE_NOTE}</p>
+			<p className={`${SMALL} mt-2 text-zinc-600`}>Prices in US dollars{children ? <>. {children}</> : null}</p>
 		</div>
 	);
 }
 
 export function Pricing({
-	lede = "Start in minutes. Cancel any time.",
+	lede = `${TRIAL_OFFER}. Cancel any time.`,
 	recommended,
 	foldApps = false,
 }: {

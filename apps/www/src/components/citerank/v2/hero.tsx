@@ -1,9 +1,10 @@
-import { CLOUD_ENTRY_PRICE_USD, CLOUD_PLATFORMS } from "@workspace/config/plans";
+import { CLOUD_PLATFORMS } from "@workspace/config/plans";
 import type { ReferralSource } from "@workspace/config/referrals";
 import { cloudSignupUrl, demoSiteUrl } from "@workspace/config/referrals";
 import type { CSSProperties, ReactNode } from "react";
 import { externalRel } from "@/lib/external-link";
 import { trackEvent } from "@/lib/posthog";
+import { TRIAL_OFFER_WITH_PRICE } from "@/lib/trial";
 import { DEMO_BRAND_PATH } from "../product/data";
 import { Product, type ScreenId } from "../product/product";
 import { ACTION, ACTION_QUIET_ON_INK, DISPLAY, SMALL } from "./kit";
@@ -99,8 +100,8 @@ export function Hero({
 						</a>
 					</div>
 					<p className={`${SMALL} mt-4 text-center text-zinc-400 xl:text-left`}>
-						<span className="inline-block">Plans from ${CLOUD_ENTRY_PRICE_USD} a month.</span>{" "}
-						<span className="inline-block">No contract, cancel any time.</span>
+						<span className="inline-block">{TRIAL_OFFER_WITH_PRICE}</span>{" "}
+						<span className="inline-block">Cancel any time.</span>
 					</p>
 					<NextSteps />
 				</div>

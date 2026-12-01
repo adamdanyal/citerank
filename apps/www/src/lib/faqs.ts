@@ -1,4 +1,5 @@
-import { CLOUD_ENTRY_PRICE_USD, CLOUD_PLATFORMS, PLANS } from "@workspace/config/plans";
+import { CLOUD_ENTRY_PRICE_USD, CLOUD_PLATFORMS, PLAN_KEYS, PLANS } from "@workspace/config/plans";
+import { TRIAL_DAYS, TRIAL_PLAN, TRIAL_RUNS_PER_DAY, timesADay } from "@workspace/config/trial";
 import { AGENCY_FROM_USD, formatUsd } from "@/lib/agency-plans";
 
 export interface FaqItem {
@@ -16,7 +17,13 @@ export interface FaqItem {
  */
 const ENGINE_COUNT = Object.keys(CLOUD_PLATFORMS).length;
 
-const FREE = `No. CiteRank.com has no free plan or free trial, and no per-seat pricing either. Plans start at $${CLOUD_ENTRY_PRICE_USD}/mo with no sales call, and you can cancel any time from your billing settings. The AI search agency can do the work for you.`;
+const TRIAL = PLANS[TRIAL_PLAN];
+const TRIAL_RATE = timesADay(TRIAL_RUNS_PER_DAY);
+const OTHER_PLANS = new Intl.ListFormat("en", { type: "conjunction" }).format(
+	PLAN_KEYS.filter((key) => key !== TRIAL_PLAN).map((key) => PLANS[key].name),
+);
+
+const FREE = `No, but ${TRIAL.name} starts with a ${TRIAL_DAYS}-day free trial. You add a card to start it, and your prompts are checked ${TRIAL_RATE} during the trial. Cancel before it ends and you pay nothing, or keep it for $${TRIAL.monthlyPriceUsd}/mo with ${TRIAL.standardRunsPerDay} checks a day.`;
 
 // Homepage FAQ. Rendered visibly on "/" and emitted as FAQPage JSON-LD from the
 // same route, so the structured data always matches what a reader (or an AI
@@ -82,8 +89,7 @@ export const PRICING_FAQS: FaqItem[] = [
 	},
 	{
 		question: "Do I need a credit card to get started?",
-		answer:
-			"Yes. Every CiteRank.com plan is paid, so you pay by card when you sign up. Then you add your website, choose your AI tools and start tracking. There is no free plan or free trial, and you can cancel any time.",
+		answer: `Yes. You add a card when you choose a plan. ${TRIAL.name} starts with a ${TRIAL_DAYS}-day free trial, so the card is charged on day ${TRIAL_DAYS + 1} unless you cancel first. ${OTHER_PLANS} are charged at once, and you can cancel any plan at any time.`,
 	},
 	{
 		question: "Do I need to talk to sales to sign up for the tracker?",
