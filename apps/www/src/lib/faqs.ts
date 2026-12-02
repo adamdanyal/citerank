@@ -1,5 +1,12 @@
-import { CLOUD_ENTRY_PRICE_USD, CLOUD_PLATFORMS, PLAN_KEYS, PLANS } from "@workspace/config/plans";
-import { TRIAL_DAYS, TRIAL_PLAN, TRIAL_RUNS_PER_DAY, timesADay } from "@workspace/config/trial";
+import { CLOUD_ENTRY_PRICE_USD, CLOUD_PLATFORMS, PLAN_KEYS, PLANS, type PlanKey } from "@workspace/config/plans";
+import {
+	hasTrial,
+	TRIAL_DAYS,
+	TRIAL_ENTRY_PRICE_USD,
+	TRIAL_PLAN_NAMES_TOGETHER,
+	TRIAL_RUNS_PER_DAY,
+	timesADay,
+} from "@workspace/config/trial";
 import { AGENCY_FROM_USD, formatUsd } from "@/lib/agency-plans";
 
 export interface FaqItem {
@@ -17,13 +24,16 @@ export interface FaqItem {
  */
 const ENGINE_COUNT = Object.keys(CLOUD_PLATFORMS).length;
 
-const TRIAL = PLANS[TRIAL_PLAN];
 const TRIAL_RATE = timesADay(TRIAL_RUNS_PER_DAY);
-const OTHER_PLANS = new Intl.ListFormat("en", { type: "conjunction" }).format(
-	PLAN_KEYS.filter((key) => key !== TRIAL_PLAN).map((key) => PLANS[key].name),
+const planNames = (keys: readonly PlanKey[]) =>
+	new Intl.ListFormat("en-GB", { type: "conjunction" }).format(keys.map((key) => PLANS[key].name));
+const OTHER_PLANS = planNames(PLAN_KEYS.filter((key) => !hasTrial(key)));
+const ONCE_A_DAY = PLANS.starter;
+const ASKED_MORE_OFTEN = planNames(
+	PLAN_KEYS.filter((key) => PLANS[key].standardRunsPerDay > ONCE_A_DAY.standardRunsPerDay),
 );
 
-const FREE = `No, but ${TRIAL.name} starts with a ${TRIAL_DAYS}-day free trial. You add a card to start it, and we ask the AI tools your questions ${TRIAL_RATE} during the trial. Cancel before it ends and you pay nothing, or keep it for $${TRIAL.monthlyPriceUsd}/mo with ${TRIAL.standardRunsPerDay} checks a day.`;
+const FREE = `No, but ${TRIAL_PLAN_NAMES_TOGETHER} start with a ${TRIAL_DAYS}-day free trial. You add a card to start it, and we ask the AI tools your questions ${TRIAL_RATE} during the trial. Cancel before it ends and you pay nothing, or keep your plan from $${TRIAL_ENTRY_PRICE_USD}/mo.`;
 
 // Homepage FAQ. Rendered visibly on "/" and emitted as FAQPage JSON-LD from the
 // same route, so the structured data always matches what a reader (or an AI
@@ -89,7 +99,7 @@ export const PRICING_FAQS: FaqItem[] = [
 	},
 	{
 		question: "Do I need a credit card to get started?",
-		answer: `Yes. You add a card when you choose a plan. ${TRIAL.name} starts with a ${TRIAL_DAYS}-day free trial, so the card is charged on day ${TRIAL_DAYS + 1} unless you cancel first. ${OTHER_PLANS} are charged at once, and you can cancel any plan at any time.`,
+		answer: `Yes. You add a card when you choose a plan. ${TRIAL_PLAN_NAMES_TOGETHER} start with a ${TRIAL_DAYS}-day free trial, so the card is charged on day ${TRIAL_DAYS + 1} unless you cancel first. ${OTHER_PLANS} are charged at once, and you can cancel any plan at any time.`,
 	},
 	{
 		question: "Do I need to talk to sales to sign up for the tracker?",
@@ -98,7 +108,7 @@ export const PRICING_FAQS: FaqItem[] = [
 	},
 	{
 		question: "How often does CiteRank.com run my prompts?",
-		answer: `Every plan asks each prompt up to ${PLANS.basic.standardRunsPerDay} times a day on every AI tool you choose. Premium models such as GPT Search, and Claude and Grok on the web, answer with web search on and are asked once a day. A custom plan can ask more often.`,
+		answer: `${ONCE_A_DAY.name} asks each prompt ${timesADay(ONCE_A_DAY.standardRunsPerDay)} in ChatGPT. ${ASKED_MORE_OFTEN} ask each prompt up to ${PLANS.basic.standardRunsPerDay} times a day on every AI tool you choose. Premium models such as GPT Search answer with web search on and are asked once a day.`,
 	},
 	{
 		question: "Does CiteRank.com have an API or MCP server?",

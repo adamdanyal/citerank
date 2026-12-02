@@ -13,7 +13,7 @@ import { IconCheck } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { isPlanKey, PLANS, type PlanKey } from "@workspace/config/plans";
-import { TRIAL_PLAN, TRIAL_RATE_NOTE } from "@workspace/config/trial";
+import { hasTrial, TRIAL_PLAN_NAMES, TRIAL_PLANS, TRIAL_RATE_NOTE } from "@workspace/config/trial";
 import { authClient } from "@workspace/lib/auth/client";
 import { Alert, AlertDescription } from "@workspace/ui/components/alert";
 import { Badge } from "@workspace/ui/components/badge";
@@ -124,17 +124,22 @@ function ActivatingOrganization({ organizationId }: { organizationId?: string })
 }
 
 /** What the trial costs, when the card is charged and what the free days get, each on its own line. */
-function TrialOffer({ planName, days, price }: { planName: string; days: number; price: string }) {
+function TrialOffer({ days, annual }: { days: number; annual: boolean }) {
+	const prices = TRIAL_PLANS.map((key) => {
+		const plan = PLANS[key];
+		const price = annual ? `$${plan.annualPriceUsd.toLocaleString()} a year` : `$${plan.monthlyPriceUsd} a month`;
+		return `${plan.name} ${price}`;
+	});
 	const points = [
 		// A no-break space, so the day number never drops onto a line of its own.
-		`You pay $0 today. Your card is charged ${price} from day\u00a0${days + 1}.`,
+		`You pay $0 today. On day\u00a0${days + 1} your card is charged for the plan you chose: ${prices.join(", ")}.`,
 		`Cancel in the first ${days} days and you pay nothing.`,
 		TRIAL_RATE_NOTE,
 	];
 	return (
 		<section className="mx-auto max-w-3xl rounded-lg border border-primary/40 bg-primary/5 px-5 py-4">
 			<h2 className="text-lg font-semibold">
-				Try {planName} free for {days} days
+				Try {TRIAL_PLAN_NAMES} free for {days} days
 			</h2>
 			<ul className="mt-3 space-y-2">
 				{points.map((point) => (
@@ -156,7 +161,6 @@ function PlanPicker({ paywall }: { paywall: PaywallRequired }) {
 	const [error, setError] = useState<string | null>(null);
 	const isAdmin = paywall.isOrgAdmin;
 	const { trialDays } = paywall;
-	const trialPlan = PLANS[TRIAL_PLAN];
 
 	// Every new cloud account lands here first, whether it signed up with a
 	// password or with Google, so this is where a signup is complete.
@@ -199,17 +203,7 @@ function PlanPicker({ paywall }: { paywall: PaywallRequired }) {
 				</div>
 			</div>
 
-			{trialDays !== null && (
-				<TrialOffer
-					planName={trialPlan.name}
-					days={trialDays}
-					price={
-						annual
-							? `$${trialPlan.annualPriceUsd.toLocaleString()} a year`
-							: `$${trialPlan.monthlyPriceUsd.toLocaleString()} a month`
-					}
-				/>
-			)}
+			{trialDays !== null && <TrialOffer days={trialDays} annual={annual} />}
 			{!isAdmin && (
 				<Alert>
 					<AlertDescription>
@@ -227,7 +221,7 @@ function PlanPicker({ paywall }: { paywall: PaywallRequired }) {
 				annual={annual}
 				highlightPlan="pro"
 				renderAction={(plan) => {
-					const action = trialDays !== null && plan.key === TRIAL_PLAN ? "Start Free Trial" : "Subscribe";
+					const action = trialDays !== null && hasTrial(plan.key) ? "Start Free Trial" : "Subscribe";
 					return (
 						<Button
 							className="w-full"

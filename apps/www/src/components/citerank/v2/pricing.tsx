@@ -41,7 +41,7 @@ const BILLING: { value: Billing; label: string }[] = [
 const count = (amount: number) => amount.toLocaleString("en-US");
 const usd = (amount: number) => `$${count(amount)}`;
 
-/* What differs between plans, one line each, then what every plan shares. A plan with none of something says so, and the three lists stay level. */
+/* What differs between plans, one line each, then what every plan shares. A plan with none of something says so, and the lists stay level. */
 const LINES: ((plan: PlanDefinition) => { lead?: string; figure?: string; text: string; shared?: boolean })[] = [
 	(plan) => ({ figure: String(plan.maxBrands), text: plan.maxBrands === 1 ? "brand" : "brands" }),
 	(plan) => ({ figure: count(plan.maxPrompts), text: "buyer questions tracked" }),
@@ -150,7 +150,7 @@ export function PlanLine({ children, none = false }: { children: ReactNode; none
 	);
 }
 
-export const PLAN_GRID = "grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-3 lg:gap-8";
+export const PLAN_GRID = "grid grid-cols-[minmax(0,1fr)] gap-5 sm:grid-cols-2 xl:grid-cols-4 xl:gap-6";
 
 /* The AI apps a plan covers, grouped by how each is read and how often: the picks first, then the premium ones that come on top. */
 function PlanApps({
@@ -166,7 +166,8 @@ function PlanApps({
 }) {
 	const breakdown = planPlatformBreakdown(plan);
 	const groups = breakdown.premium ? [...breakdown.pickGroups, breakdown.premium] : breakdown.pickGroups;
-	const title = `Choose any ${plan.platformPicks} AI tools`;
+	const pickable = breakdown.pickGroups.flatMap((group) => group.models);
+	const title = pickable.length === 1 ? `${pickable[0].label} only` : `Choose any ${plan.platformPicks} AI tools`;
 	const list = groups.map((group) => (
 		<div key={group.id} className={group.id === "premium" ? "mt-6 border-t border-zinc-200 pt-6" : "mt-4"}>
 			<p className={`${SMALL} flex items-baseline justify-between gap-4`}>
@@ -230,7 +231,7 @@ export function PlanTable({
 	/* Side by side, the cards open together, so no card stands tall beside two empty ones. Stacked, each opens alone. */
 	const toggleApps = (key: PlanKey, open: boolean) => {
 		if (open === appsOpen.includes(key)) return;
-		if (window.matchMedia("(min-width: 48rem)").matches) setAppsOpen(open ? [...PLAN_KEYS] : []);
+		if (window.matchMedia("(min-width: 40rem)").matches) setAppsOpen(open ? [...PLAN_KEYS] : []);
 		else setAppsOpen(open ? [...appsOpen, key] : appsOpen.filter((other) => other !== key));
 	};
 	const recommendedKey = recommended?.plan ?? DEFAULT_RECOMMENDED;

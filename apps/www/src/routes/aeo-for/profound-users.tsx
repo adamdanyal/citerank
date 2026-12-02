@@ -61,7 +61,7 @@ const REASONS = [
 const COMPARISON: { label: string; ours: string; profound: string; profoundHas?: boolean }[] = [
 	{
 		label: "Getting started",
-		ours: `${TRIAL_OFFER}, then $${CLOUD_ENTRY_PRICE_USD}/mo by card`,
+		ours: `${TRIAL_OFFER}, then from $${CLOUD_ENTRY_PRICE_USD}/mo by card`,
 		profound: "7-day trial, then a call with sales",
 	},
 	{ label: "Published pricing", ours: "Every plan, on the pricing page", profound: "Enterprise is custom-quoted" },

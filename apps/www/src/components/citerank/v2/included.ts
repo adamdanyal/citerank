@@ -18,8 +18,8 @@ export const INCLUDED = [
 		body: `When an AI tool answers a question your customers ask, we keep the full reply: which brands it recommended, and which websites it got that from.`,
 	},
 	{
-		title: "We ask again four times a day",
-		body: `Your customers' questions go to ${ENGINE_COUNT} AI tools, ${RUNS_PER_DAY} times a day, so you can tell whether you are being named more often or less.`,
+		title: "We ask again up to four times a day",
+		body: `Your customers' questions go to ${ENGINE_COUNT} AI tools, up to ${RUNS_PER_DAY} times a day, so you can tell whether you are being named more often or less.`,
 	},
 	{
 		title: "Get a to-do list, most important first",

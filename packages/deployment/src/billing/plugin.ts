@@ -9,7 +9,7 @@
 import { stripe } from "@better-auth/stripe";
 import { PLAN_KEYS, stripePlanLookupKey } from "@workspace/config/plans";
 import { isOrgAdminRole } from "@workspace/config/roles";
-import { TRIAL_DAYS, TRIAL_PLAN } from "@workspace/config/trial";
+import { hasTrial, TRIAL_DAYS } from "@workspace/config/trial";
 import { db } from "@workspace/lib/db/db";
 import { member } from "@workspace/lib/db/schema";
 import { and, eq } from "drizzle-orm";
@@ -24,7 +24,7 @@ export function buildStripePlans() {
 		name: key,
 		lookupKey: stripePlanLookupKey(key, "monthly"),
 		annualDiscountLookupKey: stripePlanLookupKey(key, "annual"),
-		...(key === TRIAL_PLAN && { freeTrial: { days: TRIAL_DAYS } }),
+		...(hasTrial(key) && { freeTrial: { days: TRIAL_DAYS } }),
 	}));
 }
 
@@ -70,6 +70,7 @@ export function createStripeBillingPlugin() {
 				params: {
 					...CHECKOUT_SESSION_PARAMS,
 					...trialCheckoutParams(
+						plan.name,
 						await trialDaysOffered({ plan: plan.name, userId: user.id, organizationId: subscription.referenceId }),
 					),
 				},

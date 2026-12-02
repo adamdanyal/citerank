@@ -9,9 +9,8 @@ import { createServerFn } from "@tanstack/react-start";
 import type { Entitlements } from "@workspace/config/entitlements";
 import { isPremiumAddonAvailable, premiumPlanNames } from "@workspace/config/plans";
 import { isOrgAdminRole } from "@workspace/config/roles";
-import { TRIAL_PLAN } from "@workspace/config/trial";
 import { getDeployment } from "@workspace/deployment";
-import { setPremiumAddonQuantity, trialDaysOffered } from "@workspace/deployment/billing";
+import { setPremiumAddonQuantity, trialDaysFor } from "@workspace/deployment/billing";
 import { db } from "@workspace/lib/db/db";
 import { organization } from "@workspace/lib/db/schema";
 import {
@@ -139,7 +138,7 @@ export const getPaywallStateFn = createServerFn({ method: "GET" })
 			organizationId: subject.id,
 			organizationName: subject.name,
 			isOrgAdmin: isOrgAdminRole(subject.role),
-			trialDays: await trialDaysOffered({ plan: TRIAL_PLAN, userId: session.user.id, organizationId: subject.id }),
+			trialDays: await trialDaysFor(session.user.id, subject.id),
 		};
 	});
 

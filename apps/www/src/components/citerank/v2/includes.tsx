@@ -36,7 +36,8 @@ export function Includes() {
 					<div className="min-w-0 rounded-card bg-white p-6 shadow-lift ring-1 ring-zinc-200 sm:p-8 lg:col-span-6">
 						<h3 className={`${SUBHEAD} text-ink`}>{MODELS.length} AI tools to choose from</h3>
 						<p className={`${BODY} mt-2 text-zinc-600`}>
-							Each brand tracks any {PICKS} of the {STANDARD.length} standard tools
+							Each brand tracks any {PICKS} of the {STANDARD.length} standard tools, or ChatGPT alone on{" "}
+							{PLANS.starter.name}
 						</p>
 						<ul className="mt-6 grid grid-cols-3 gap-x-2 gap-y-5 sm:grid-cols-5">
 							{BOARD.map((model) => (

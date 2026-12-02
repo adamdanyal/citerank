@@ -157,7 +157,7 @@ export const productFeatures: ProductFeature[] = [
 			},
 			{
 				question: "How often does CiteRank.com check my prompts?",
-				answer: `CiteRank.com checks your prompts up to ${PLANS.basic.standardRunsPerDay}× a day on every plan. Each prompt runs against every engine you track, on a schedule. GPT Search, Claude (web) and Grok (web) run once a day on the Pro and Business plans.`,
+				answer: `CiteRank.com checks your prompts once a day on ${PLANS.starter.name} and up to ${PLANS.basic.standardRunsPerDay}× a day on the other plans. Each prompt runs against every engine you track, on a schedule. GPT Search, Claude (web) and Grok (web) run once a day on the Pro and Business plans.`,
 			},
 		],
 	},

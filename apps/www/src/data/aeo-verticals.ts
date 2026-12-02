@@ -233,7 +233,7 @@ export const aeoVerticals: AeoVertical[] = [
 		slug: "startups",
 		audience: "startups",
 		industry: "Startups",
-		plan: "basic",
+		plan: "starter",
 		technical: true,
 		headline: "Startup SEO and AI search visibility",
 		metaTitle: "Startup SEO in the AI Search Era: A Practical Guide · CiteRank.com",
@@ -242,7 +242,7 @@ export const aeoVerticals: AeoVertical[] = [
 		short: `Build AI visibility from zero without enterprise pricing, on self-serve plans from $${CLOUD_ENTRY_PRICE_USD}/mo.`,
 		intro: [
 			"A new brand starts out invisible to AI engines, because there is little for the models to have learned. The job is to build a credible footprint quickly: clear content, early reviews, and mentions on sources the models trust.",
-			`Budgets are tight, and most tools in this space are priced for larger companies. CiteRank.com's ${PLANS.basic.name} plan tracks ${PLANS.basic.maxPrompts} prompts on ${PLANS.basic.platformPicks} AI apps for $${PLANS.basic.monthlyPriceUsd}/mo, so you can start measuring on day one and only pay more when you track more.`,
+			`Budgets are tight, and most tools in this space are priced for larger companies. CiteRank.com's ${PLANS.starter.name} plan tracks ${PLANS.starter.maxPrompts} prompts in ChatGPT for $${PLANS.starter.monthlyPriceUsd}/mo, so you can start measuring on day one and only pay more when you track more.`,
 		],
 		examplePrompts: [
 			"What are the best AI meeting note tools?",
@@ -271,7 +271,7 @@ export const aeoVerticals: AeoVertical[] = [
 		faqs: [
 			{
 				question: "What does AI visibility tracking cost a startup?",
-				answer: `AI visibility tracking costs a startup $${PLANS.basic.monthlyPriceUsd}/mo on CiteRank.com's ${PLANS.basic.name} plan. It checks ${PLANS.basic.maxPrompts} prompts ${PLANS.basic.standardRunsPerDay} times a day on any ${PLANS.basic.platformPicks} of ${PLANS.basic.platformMenu.length} AI apps, with unlimited seats. Move up a plan for more brands, more prompts or premium models.`,
+				answer: `AI visibility tracking costs a startup $${PLANS.starter.monthlyPriceUsd}/mo on CiteRank.com's ${PLANS.starter.name} plan. It checks ${PLANS.starter.maxPrompts} prompts once a day in ChatGPT, with unlimited seats. Move up a plan for more AI apps, more checks a day or more brands.`,
 			},
 			{
 				question: "When should a startup start doing AEO?",
@@ -485,7 +485,7 @@ export const aeoVerticals: AeoVertical[] = [
 		slug: "local-business",
 		audience: "local businesses",
 		industry: "Local businesses",
-		plan: "basic",
+		plan: "starter",
 		short:
 			"Show up when someone asks an AI assistant for the best option near them, across every location you operate.",
 		intro: [
@@ -826,7 +826,7 @@ export const aeoVerticals: AeoVertical[] = [
 		slug: "nonprofits",
 		audience: "nonprofits",
 		industry: "Nonprofits",
-		plan: "basic",
+		plan: "starter",
 		short:
 			"Be the organisation an AI assistant names when someone asks where to donate or who is doing the work in your cause area.",
 		intro: [

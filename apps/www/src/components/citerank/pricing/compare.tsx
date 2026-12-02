@@ -38,8 +38,8 @@ function Models({ group }: { group: PlanPlatformGroup }) {
 }
 
 /*
- * The menu of AI apps is the same on every plan, so it is shown once; only the
- * premium prompts differ by plan. The section's head is the rule itself, set
+ * The plans that let you choose share one menu of AI apps, so it is shown once;
+ * only the premium prompts differ by plan. The section's head is the rule itself, set
  * large, because the two cards under it are what the rule is about.
  */
 export function Compare() {
@@ -49,11 +49,17 @@ export function Compare() {
 		premium: planPlatformBreakdown(PLANS[key]).premium,
 	}));
 	const premiumModels = premiumByPlan.find((entry) => entry.premium)?.premium;
+	const plans = PLAN_KEYS.map((key) => PLANS[key]);
+	const choosing = plans.filter((plan) => plan.platformMenu.length > 1);
+	const fixed = plans.filter((plan) => plan.platformMenu.length === 1);
 
 	return (
 		<div>
 			<p className={`${HEADING} max-w-[22ch] text-ink`}>{shared.pickHeading} per brand</p>
-			<p className={`${LEAD} mt-5 text-zinc-600`}>Same menu on every plan.</p>
+			<p className={`${LEAD} mt-5 text-zinc-600`}>
+				Same menu on {new Intl.ListFormat("en-GB", { type: "conjunction" }).format(choosing.map((plan) => plan.name))}.
+				{fixed.map((plan) => ` ${plan.name} tracks ${planPlatformBreakdown(plan).pickHeading}.`)}
+			</p>
 			<div className="mt-10 grid gap-4 lg:mt-16 lg:grid-cols-12 lg:gap-8">
 				<div className={`${CARD_LIFT} grid gap-10 p-6 sm:grid-cols-2 sm:gap-8 sm:p-8 lg:col-span-6 lg:p-10`}>
 					{shared.pickGroups.map((group) => (

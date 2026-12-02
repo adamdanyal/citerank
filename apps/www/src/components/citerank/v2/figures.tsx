@@ -13,7 +13,7 @@ const FIGURES = [
 	{ value: `${RUNS_PER_DAY}×`, label: "a day, so you see the trend and not a snapshot" },
 	{
 		value: BASIC_ANSWERS_PER_DAY.toLocaleString("en-US"),
-		label: "answers a day, even on the entry plan",
+		label: `answers a day on the ${PLANS.basic.name} plan`,
 	},
 ];
 

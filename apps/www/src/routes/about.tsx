@@ -56,13 +56,13 @@ export const Route = createFileRoute("/about")({
 	component: AboutPage,
 });
 
-const { basic, pro, business } = PLANS;
+const { starter, basic, pro, business } = PLANS;
 const ENGINE_NAMES = Object.keys(CLOUD_PLATFORMS).map((model) => getModelMeta(model).label);
 const ENGINE_COUNT = ENGINE_NAMES.length;
 
 const NUMBERS = [
 	{ value: String(ENGINE_COUNT), label: "AI tools tracked" },
-	{ value: `${basic.standardRunsPerDay}×`, label: "checks a day, on every plan" },
+	{ value: `${basic.standardRunsPerDay}×`, label: "checks a day, from Basic up" },
 	{ value: "2.3M+", label: "LinkedIn followers between the founders" },
 	{ value: "London", label: "where the company is registered" },
 ];
@@ -71,7 +71,7 @@ const NUMBERS = [
 const STORY = [
 	"When a buyer asks ChatGPT, Gemini or Perplexity who to choose, the answer names a few brands and cites a few pages. If you cannot say whether yours is one of them, that is the gap we started CiteRank.com to close.",
 	"We are Adam and Julia Danyal. We have more than 2.3 million LinkedIn followers between us, run Chief AI Leader, an exam-based AI certification for leaders, and write AI For Leaders, a daily newsletter read by more than 50,000 leaders.",
-	`CiteRank.com asks your buyers’ questions across ${ENGINE_COUNT} AI tools, ${basic.standardRunsPerDay} times a day, and keeps every answer word for word. Tracking alone does not change an answer, so our agency does the work the tracker ranks, every month.`,
+	`CiteRank.com asks your buyers’ questions across ${ENGINE_COUNT} AI tools, up to ${basic.standardRunsPerDay} times a day, and keeps every answer word for word. Tracking alone does not change an answer, so our agency does the work the tracker ranks, every month.`,
 ];
 
 function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
@@ -164,7 +164,7 @@ function AboutPage() {
 		},
 		{
 			term: "Pricing",
-			detail: `AI Visibility Tracker: Basic $${basic.monthlyPriceUsd}/mo, Pro $${pro.monthlyPriceUsd}/mo, Business $${business.monthlyPriceUsd}/mo, with unlimited seats on every plan. AI search agency and custom plans on request.`,
+			detail: `AI Visibility Tracker: Starter $${starter.monthlyPriceUsd}/mo, Basic $${basic.monthlyPriceUsd}/mo, Pro $${pro.monthlyPriceUsd}/mo, Business $${business.monthlyPriceUsd}/mo, with unlimited seats on every plan. AI search agency and custom plans on request.`,
 		},
 		{
 			term: "Contract terms",

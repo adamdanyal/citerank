@@ -177,13 +177,8 @@ describe("defaultPlatformPicks", () => {
 		expect(defaultPlatformPicks(cloudEntitlements("pro"), partial)).toEqual(["gemini", "mistral"]);
 	});
 
-	it("gives a single-platform plan its one platform", () => {
-		expect(
-			defaultPlatformPicks(
-				{ ...cloudEntitlements("basic"), platformMenu: ["chatgpt"], platformPicks: 1 },
-				CLOUD_TARGETS,
-			),
-		).toEqual(["chatgpt"]);
+	it("gives starter its single platform", () => {
+		expect(defaultPlatformPicks(cloudEntitlements("starter"), CLOUD_TARGETS)).toEqual(["chatgpt"]);
 	});
 });
 
@@ -240,15 +235,10 @@ describe("resolvePromptRunPlan: cloud", () => {
 		expect(plan.targets.find((t) => t.config.model === "claude" && t.config.webSearch)?.intervalHours).toBe(24);
 	});
 
-	it("a once-daily plan runs its single pick once daily", () => {
+	it("starter runs its single pick once daily", () => {
 		const plan = resolvePromptRunPlan(
 			cloudInput({
-				entitlements: {
-					...cloudEntitlements("basic"),
-					platformMenu: ["chatgpt"],
-					platformPicks: 1,
-					standardRunsPerDay: 1,
-				},
+				entitlements: cloudEntitlements("starter"),
 				brand: { enabledModels: ["chatgpt"], delayOverrideHours: null },
 			}),
 		);
@@ -259,7 +249,7 @@ describe("resolvePromptRunPlan: cloud", () => {
 	it("clamps picks to the plan menu and pick count (downgrade behavior)", () => {
 		const plan = resolvePromptRunPlan(
 			cloudInput({
-				entitlements: { ...cloudEntitlements("basic"), platformMenu: ["chatgpt"], platformPicks: 1 }, // menu: chatgpt only, 1 pick
+				entitlements: cloudEntitlements("starter"), // menu: chatgpt only, 1 pick
 				brand: { enabledModels: ["deepseek", "chatgpt", "gemini"], delayOverrideHours: null },
 			}),
 		);

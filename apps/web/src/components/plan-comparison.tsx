@@ -49,7 +49,7 @@ export function PlanComparison({
 		<div className="space-y-8">
 			<div
 				className={cn(
-					"grid gap-3 sm:grid-cols-2 lg:grid-cols-3",
+					"grid gap-3 sm:grid-cols-2 lg:grid-cols-4",
 					align === "center" ? "mx-auto max-w-3xl" : "max-w-4xl",
 				)}
 			>

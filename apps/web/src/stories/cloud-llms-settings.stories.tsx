@@ -224,10 +224,10 @@ export const CloudSwappingAPlatform: Story = {
 };
 
 /**
- * A custom plan that tracks one platform has nothing to choose: the page says what
+ * Starter tracks one platform, so there is nothing to choose: the page says what
  * is tracked and what upgrading would add, rather than showing a lone checkbox.
  */
-export const CustomSinglePlatform: Story = {
+export const StarterSinglePlatform: Story = {
 	render: () => {
 		loader({
 			available: menuOptions(["chatgpt"]),

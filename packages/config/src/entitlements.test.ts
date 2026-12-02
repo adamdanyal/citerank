@@ -9,7 +9,7 @@ import {
 	UNLIMITED_ENTITLEMENTS,
 } from "./entitlements";
 import { MAX_STANDARD_RUNS_PER_DAY, PLANS, PREMIUM_RUNS_PER_DAY } from "./plans";
-import { TRIAL_PLAN, TRIAL_RUNS_PER_DAY } from "./trial";
+import { TRIAL_RUNS_PER_DAY } from "./trial";
 import type { DeploymentMode } from "./types";
 
 const NOW = new Date("2026-08-05T12:00:00Z");
@@ -83,6 +83,14 @@ describe("resolveEntitlements: cloud plans", () => {
 	it("an unknown plan name resolves to the paywall state", () => {
 		expect(resolve({ subscription: activeSubscription("enterprise-legacy") })).toEqual(NO_PLAN_ENTITLEMENTS);
 	});
+
+	it("starter is chatgpt-only with one pick at 1×/day", () => {
+		const result = resolve({ subscription: activeSubscription("starter") });
+		expect(result.platformMenu).toEqual(["chatgpt"]);
+		expect(result.platformPicks).toBe(1);
+		expect(result.standardRunsPerDay).toBe(1);
+		expect(result.premiumPool).toBe(0);
+	});
 });
 
 describe("resolveEntitlements: claude add-on", () => {
@@ -93,6 +101,7 @@ describe("resolveEntitlements: claude add-on", () => {
 
 	it("ignores add-on quantity on plans without the add-on", () => {
 		expect(resolve({ subscription: activeSubscription("basic"), premiumAddonQuantity: 5 }).premiumPool).toBe(0);
+		expect(resolve({ subscription: activeSubscription("starter"), premiumAddonQuantity: 5 }).premiumPool).toBe(0);
 	});
 
 	it("clamps negative or fractional quantities", () => {
@@ -228,30 +237,30 @@ describe("resolveEntitlements: free trial", () => {
 	const firstPaidPeriod = { periodStart: trialEnd, periodEnd: new Date("2026-09-08T00:00:00Z"), trialEnd };
 	const trialing: SubscriptionSnapshot = {
 		status: "trialing",
-		plan: TRIAL_PLAN,
+		plan: "basic",
 		periodStart: trialStart,
 		periodEnd: trialEnd,
 		trialEnd,
 	};
-	const planRate = PLANS[TRIAL_PLAN].standardRunsPerDay;
+	const planRate = PLANS.basic.standardRunsPerDay;
 
 	it("samples at the trial rate while the trial runs, with the plan's other limits intact", () => {
 		const result = resolve({ subscription: trialing });
 		expect(result.trackingActive).toBe(true);
 		expect(result.standardRunsPerDay).toBe(TRIAL_RUNS_PER_DAY);
 		expect(TRIAL_RUNS_PER_DAY).toBeLessThan(planRate);
-		expect(result.maxPrompts).toBe(PLANS[TRIAL_PLAN].maxPrompts);
-		expect(result.platformPicks).toBe(PLANS[TRIAL_PLAN].platformPicks);
+		expect(result.maxPrompts).toBe(PLANS.basic.maxPrompts);
+		expect(result.platformPicks).toBe(PLANS.basic.platformPicks);
 	});
 
 	it("returns to the plan's rate once the first payment lands", () => {
-		const result = resolve({ subscription: { status: "active", plan: TRIAL_PLAN, ...firstPaidPeriod } });
+		const result = resolve({ subscription: { status: "active", plan: "basic", ...firstPaidPeriod } });
 		expect(result.standardRunsPerDay).toBe(planRate);
 	});
 
 	it("keeps the trial rate when the first charge fails, so a declined card can't buy the full rate", () => {
 		const result = resolve({
-			subscription: { status: "past_due", plan: TRIAL_PLAN, ...firstPaidPeriod },
+			subscription: { status: "past_due", plan: "basic", ...firstPaidPeriod },
 			now: new Date("2026-08-09T00:00:00Z"),
 		});
 		expect(result.trackingActive).toBe(true);
@@ -262,7 +271,7 @@ describe("resolveEntitlements: free trial", () => {
 		const result = resolve({
 			subscription: {
 				status: "past_due",
-				plan: TRIAL_PLAN,
+				plan: "basic",
 				periodStart: new Date("2026-09-08T00:00:00Z"),
 				periodEnd: new Date("2026-10-08T00:00:00Z"),
 				trialEnd,
@@ -270,6 +279,12 @@ describe("resolveEntitlements: free trial", () => {
 			now: new Date("2026-09-09T00:00:00Z"),
 		});
 		expect(result.standardRunsPerDay).toBe(planRate);
+	});
+
+	it("never raises a plan that already asks no more often than a trial does", () => {
+		const result = resolve({ subscription: { ...trialing, plan: "starter" } });
+		expect(result.standardRunsPerDay).toBe(PLANS.starter.standardRunsPerDay);
+		expect(result.platformMenu).toEqual(PLANS.starter.platformMenu);
 	});
 
 	it("gives way to a rate set for the organization", () => {

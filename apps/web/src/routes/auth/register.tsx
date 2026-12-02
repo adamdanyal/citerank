@@ -8,8 +8,7 @@
 
 import { IconBrandGoogle } from "@tabler/icons-react";
 import { createFileRoute, Link, useNavigate, useRouteContext } from "@tanstack/react-router";
-import { PLANS } from "@workspace/config/plans";
-import { TRIAL_DAYS, TRIAL_PLAN } from "@workspace/config/trial";
+import { TRIAL_DAYS, TRIAL_ENTRY_PRICE_USD, TRIAL_PLAN_NAMES } from "@workspace/config/trial";
 import type { ClientConfig } from "@workspace/config/types";
 import { authClient } from "@workspace/lib/auth/client";
 import { Alert, AlertDescription } from "@workspace/ui/components/alert";
@@ -133,7 +132,7 @@ export function RegisterForm({
 			title={isCloud ? "Start tracking your AI visibility" : "Create your admin account"}
 			subtitle={
 				isCloud
-					? `Try ${PLANS[TRIAL_PLAN].name} free for ${TRIAL_DAYS} days, then $${PLANS[TRIAL_PLAN].monthlyPriceUsd}/mo. Cancel any time.`
+					? `Try ${TRIAL_PLAN_NAMES} free for ${TRIAL_DAYS} days, then from $${TRIAL_ENTRY_PRICE_USD}/mo. Cancel any time.`
 					: "This is the owner account for your self-hosted instance."
 			}
 			pitch={<SalesPanel variant={isCloud ? "cloud" : "self-hosted"} source={source} />}

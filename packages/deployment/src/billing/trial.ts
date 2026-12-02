@@ -4,8 +4,9 @@
  * here to once per person.
  */
 
+import { isPlanKey } from "@workspace/config/plans";
 import { ORG_ADMIN_ROLES } from "@workspace/config/roles";
-import { TRIAL_DAYS, TRIAL_PLAN, TRIAL_RATE_NOTE } from "@workspace/config/trial";
+import { hasTrial, TRIAL_DAYS, trialRateNote } from "@workspace/config/trial";
 import { db } from "@workspace/lib/db/db";
 import { member, subscription } from "@workspace/lib/db/schema";
 import { and, eq, inArray, isNotNull, or } from "drizzle-orm";
@@ -38,22 +39,31 @@ export async function hasBeenCustomer(userId: string, organizationId: string): P
 	return row !== undefined;
 }
 
+/** How many free days this buyer's first checkout of a trial plan starts with; null for a past customer. */
+export async function trialDaysFor(userId: string, organizationId: string): Promise<number | null> {
+	return (await hasBeenCustomer(userId, organizationId)) ? null : TRIAL_DAYS;
+}
+
 /** How many free days this buyer's checkout of `plan` starts with; null when it bills from day one. */
 export async function trialDaysOffered(input: {
 	plan: string;
 	userId: string;
 	organizationId: string;
 }): Promise<number | null> {
-	if (input.plan !== TRIAL_PLAN) return null;
-	return (await hasBeenCustomer(input.userId, input.organizationId)) ? null : TRIAL_DAYS;
+	return hasTrial(input.plan) ? trialDaysFor(input.userId, input.organizationId) : null;
+}
+
+interface TrialCheckoutParams {
+	subscription_data?: { trial_period_days: undefined };
+	custom_text?: { submit: { message: string } };
 }
 
 /**
  * Merged into the Checkout Session. The plugin spreads `subscription_data` over
  * its own, so an undefined `trial_period_days` is what withholds the plan's trial.
  */
-export function trialCheckoutParams(trialDays: number | null) {
-	return trialDays === null
-		? { subscription_data: { trial_period_days: undefined } }
-		: { custom_text: { submit: { message: TRIAL_RATE_NOTE } } };
+export function trialCheckoutParams(plan: string, trialDays: number | null): TrialCheckoutParams {
+	if (trialDays === null) return { subscription_data: { trial_period_days: undefined } };
+	const note = isPlanKey(plan) ? trialRateNote(plan) : null;
+	return note ? { custom_text: { submit: { message: note } } } : {};
 }

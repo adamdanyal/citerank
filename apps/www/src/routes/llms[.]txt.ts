@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CLOUD_ENTRY_PRICE_USD, PLANS } from "@workspace/config/plans";
-import { TRIAL_DAYS, TRIAL_PLAN } from "@workspace/config/trial";
+import { TRIAL_DAYS, TRIAL_PLAN_NAMES_TOGETHER } from "@workspace/config/trial";
 import { productFeatures } from "@/data/features";
 import { AGENCY_FROM_USD, formatUsd } from "@/lib/agency-plans";
 import { SITE_URL } from "@/lib/seo";
@@ -23,7 +23,7 @@ CiteRank.com is answer engine optimization (AEO), also called generative engine 
 - [CiteRank.com](${SITE_URL}/): Know how AI talks about your brand: track visibility across 13 AI tools, monitor mentions, analyze citations, and benchmark competitors.
 - [Features](${SITE_URL}/features): Visibility dashboard, per-prompt and per-model tracking, share of voice, sentiment analysis, query fan-out, citation analysis, ranked opportunities, prompt management, full responses, and long-term trends.
 ${featureLinks}
-- [Pricing](${SITE_URL}/pricing): Self-serve tracker plans from $${CLOUD_ENTRY_PRICE_USD}/month with a ${TRIAL_DAYS}-day free trial on ${PLANS[TRIAL_PLAN].name}, an AI search agency, and custom plans on request.
+- [Pricing](${SITE_URL}/pricing): Self-serve tracker plans from $${CLOUD_ENTRY_PRICE_USD}/month with a ${TRIAL_DAYS}-day free trial on ${TRIAL_PLAN_NAMES_TOGETHER}, an AI search agency, and custom plans on request.
 - [AI Search Agency](${SITE_URL}/agency): The team that does the work the tracker ranks, with a monthly before-and-after report.
 - [About](${SITE_URL}/about): Company facts, founders, pricing, contract terms, and how the team works.
 - [Support](${SITE_URL}/support): How to reach the team by email or a booked call, plus the LinkedIn community.

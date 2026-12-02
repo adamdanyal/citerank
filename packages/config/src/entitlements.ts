@@ -167,7 +167,8 @@ function planRunsPerDay(
 	subscription: SubscriptionSnapshot | null,
 	isCustom: boolean,
 ): number {
-	return !isCustom && isOnTrialTerms(subscription) ? TRIAL_RUNS_PER_DAY : basePlan.standardRunsPerDay;
+	if (isCustom || !isOnTrialTerms(subscription)) return basePlan.standardRunsPerDay;
+	return Math.min(TRIAL_RUNS_PER_DAY, basePlan.standardRunsPerDay);
 }
 
 export function resolveEntitlements(input: ResolveEntitlementsInput): Entitlements {

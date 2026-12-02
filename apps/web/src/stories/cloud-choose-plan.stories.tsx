@@ -5,7 +5,7 @@
  */
 import type { Meta, StoryObj } from "@storybook/react";
 import { PLAN_KEYS, PLANS, PLATFORM_TIER_LABELS, PREMIUM_RUNS_PER_DAY } from "@workspace/config/plans";
-import { TRIAL_DAYS, TRIAL_PLAN, TRIAL_RUNS_PER_DAY, timesADay } from "@workspace/config/trial";
+import { hasTrial, TRIAL_DAYS, TRIAL_PLAN_NAMES, TRIAL_RUNS_PER_DAY, timesADay } from "@workspace/config/trial";
 import type { ComponentType, ReactNode } from "react";
 import { expect, userEvent, within } from "storybook/test";
 import { Route } from "@/routes/_authed/choose-plan";
@@ -97,19 +97,21 @@ export const ComparesPlansAcrossSharedRows: Story = {
 export const ShowsWhatEachPlanOmits: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		// Premium is sold on two of the three plans, so its rows carry two ticks
-		// and one dash apiece.
+		// Premium is sold on two of the four plans, so its rows carry two ticks
+		// and two dashes apiece.
 		const included = await canvas.findAllByLabelText("Included");
 		const excluded = await canvas.findAllByLabelText("Not included");
 		await expect(included.length).toBeGreaterThan(0);
 		await expect(excluded.length).toBeGreaterThan(0);
+		// Starter sells one scraped platform, so the API and premium tiers are
+		// dashes down its whole column.
 		await expect(await canvas.findByText(`${PLANS.pro.premiumIncluded} prompt/model pairings`)).toBeVisible();
 	},
 };
 
 /**
- * A new customer is offered the trial on the one plan that carries it, and is
- * told before paying that a trial is checked less often than the plan it becomes.
+ * A new customer is offered the trial on the plans that carry it, and is told
+ * before paying that a trial can be checked less often than the plan it becomes.
  */
 export const OffersTheFreeTrial: Story = {
 	render: () => {
@@ -118,13 +120,12 @@ export const OffersTheFreeTrial: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const trialPlan = PLANS[TRIAL_PLAN];
-		await expect(await canvas.findByRole("button", { name: `Start Free Trial on ${trialPlan.name}` })).toBeEnabled();
-		for (const key of PLAN_KEYS.filter((plan) => plan !== TRIAL_PLAN)) {
-			await expect(await canvas.findByRole("button", { name: `Subscribe to ${PLANS[key].name}` })).toBeEnabled();
+		for (const key of PLAN_KEYS) {
+			const name = hasTrial(key) ? `Start Free Trial on ${PLANS[key].name}` : `Subscribe to ${PLANS[key].name}`;
+			await expect(await canvas.findByRole("button", { name })).toBeEnabled();
 		}
 		await expect(
-			await canvas.findByRole("heading", { name: `Try ${trialPlan.name} free for ${TRIAL_DAYS} days` }),
+			await canvas.findByRole("heading", { name: `Try ${TRIAL_PLAN_NAMES} free for ${TRIAL_DAYS} days` }),
 		).toBeVisible();
 		await expect(await canvas.findByText(new RegExp(timesADay(TRIAL_RUNS_PER_DAY)))).toBeVisible();
 	},
