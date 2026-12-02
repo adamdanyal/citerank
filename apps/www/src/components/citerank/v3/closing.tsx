@@ -86,7 +86,7 @@ export function Closing() {
 						See what AI says about your brand
 					</h2>
 					<p className={`${LEAD} mx-auto mt-4 max-w-[44ch] text-(--v3-on-ink-2)`}>
-						Try the live demo first. No slides, no sales call.
+						Start free and see your own brand's answers today. Or try the live demo first.
 					</p>
 					<div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
 						<a href={signupUrl} onClick={() => trackEvent("signup_click", { from })} className={ACTION}>
@@ -102,9 +102,8 @@ export function Closing() {
 							Try the live demo
 						</a>
 					</div>
-					<p className={`${SMALL} mt-4 text-(--v3-on-ink-3)`}>
-						<span className="inline-block">{TRIAL_OFFER_WITH_PRICE}</span>{" "}
-						<span className="inline-block">Cancel any time.</span>
+					<p className={`${SMALL} mt-4 text-balance text-(--v3-on-ink-3)`}>
+						{TRIAL_OFFER_WITH_PRICE} <span className="inline-block">Cancel any time.</span>
 					</p>
 				</div>
 			</Page>

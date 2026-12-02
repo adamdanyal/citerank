@@ -53,22 +53,28 @@ function NextSteps() {
 function Title({ text }: { text: string }) {
 	const match = /your brand(?![’'])/.exec(text);
 	if (!match) return text;
+	const rest = text.slice(match.index + match[0].length);
+	// The underlined words are a box of their own, so a closing mark after them would wrap to a line by itself.
+	const mark = /^[?!.]/.exec(rest)?.[0] ?? "";
 	return (
 		<>
 			{text.slice(0, match.index)}
-			<Pen display underline>
-				{match[0]}
-			</Pen>
-			{text.slice(match.index + match[0].length)}
+			<span className="whitespace-nowrap">
+				<Pen display underline>
+					{match[0]}
+				</Pen>
+				{mark}
+			</span>
+			{rest.slice(mark.length)}
 		</>
 	);
 }
 
-const DEFAULT_LEDE = `See who ChatGPT, Gemini and ${ENGINE_COUNT - 2} other AI tools recommend to your buyers, and what to fix.`;
+const DEFAULT_LEDE = "Your buyers ask AI who to choose. See who it names, and what to fix when it is not you.";
 
 /* Title, lede and source are overridden when a visitor arrives from an AI assistant, or on a tested variant. */
 export function Hero({
-	title = "Track your brand in AI search",
+	title = "Is AI recommending your brand?",
 	lede = DEFAULT_LEDE,
 	from = "marketing-hero",
 }: {
@@ -108,9 +114,8 @@ export function Hero({
 							Try the live demo
 						</a>
 					</div>
-					<p className={`${SMALL} mt-4 text-center text-(--v3-on-ink-3) sm:text-left`}>
-						<span className="inline-block">{TRIAL_OFFER_WITH_PRICE}</span>{" "}
-						<span className="inline-block">Cancel any time.</span>
+					<p className={`${SMALL} mt-4 text-balance text-center text-(--v3-on-ink-3) sm:text-left`}>
+						{TRIAL_OFFER_WITH_PRICE} <span className="inline-block">Cancel any time.</span>
 					</p>
 					<NextSteps />
 				</div>

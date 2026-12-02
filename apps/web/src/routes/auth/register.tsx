@@ -129,7 +129,7 @@ export function RegisterForm({
 
 	return (
 		<AuthSplitLayout
-			title={isCloud ? "Start tracking your AI visibility" : "Create your admin account"}
+			title={isCloud ? "See What AI Says About Your Brand" : "Create your admin account"}
 			subtitle={
 				isCloud
 					? `Try ${TRIAL_PLAN_NAMES} free for ${TRIAL_DAYS} days, then from $${TRIAL_ENTRY_PRICE_USD}/mo. Cancel any time.`

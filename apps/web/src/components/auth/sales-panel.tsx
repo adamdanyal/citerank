@@ -39,9 +39,9 @@ interface Pitch {
 const CLOUD_PITCH: Pitch = {
 	headline: "Be the brand AI recommends.",
 	bullets: [
-		{ text: "Track your AI visibility on any model" },
-		{ text: "Benchmark against your competitors" },
-		{ text: "Analyze citations to find opportunities" },
+		{ text: "See what ChatGPT and other AI tools say about you" },
+		{ text: "See which competitors they name instead" },
+		{ text: "Get a ranked list of what to fix" },
 		{ text: `${RUNS_PER_DAY}× Profound's daily runs, same price` },
 	],
 };

@@ -61,11 +61,11 @@ function NextSteps() {
 	);
 }
 
-const DEFAULT_LEDE = `See who ChatGPT, Gemini and ${ENGINE_COUNT - 2} other AI tools recommend to your buyers, and what to fix.`;
+const DEFAULT_LEDE = "Your buyers ask AI who to choose. See who it names, and what to fix when it is not you.";
 
 /* Title, lede and source are overridden when a visitor arrives from an AI assistant, or on a tested variant. */
 export function Hero({
-	title = "Track your brand in AI search",
+	title = "Is AI recommending your brand?",
 	lede = DEFAULT_LEDE,
 	from = "marketing-hero",
 }: {
@@ -99,9 +99,8 @@ export function Hero({
 							Try the live demo
 						</a>
 					</div>
-					<p className={`${SMALL} mt-4 text-center text-zinc-400 xl:text-left`}>
-						<span className="inline-block">{TRIAL_OFFER_WITH_PRICE}</span>{" "}
-						<span className="inline-block">Cancel any time.</span>
+					<p className={`${SMALL} mt-4 text-balance text-center text-zinc-400 xl:text-left`}>
+						{TRIAL_OFFER_WITH_PRICE} <span className="inline-block">Cancel any time.</span>
 					</p>
 					<NextSteps />
 				</div>
