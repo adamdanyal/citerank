@@ -93,7 +93,7 @@ export function Hero({
 			>
 				<div className="min-w-0">
 					<h1
-						className={`${HERO_TITLE} text-(--v3-on-ink) min-[1100px]:max-[1280px]:text-[2.625rem] xl:max-[1440px]:text-[3.75rem] min-[1440px]:text-[4.125rem]`}
+						className={`${HERO_TITLE} text-(--v3-on-ink) max-[359px]:text-[2.375rem] min-[1100px]:max-[1280px]:text-[2.625rem] xl:max-[1440px]:text-[3.75rem] min-[1440px]:text-[4.125rem]`}
 					>
 						<Title text={title} />
 					</h1>
