@@ -11,7 +11,7 @@ import { PRICING_FAQS } from "@/lib/faqs";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
 
 const title = "Pricing: AI Visibility Tracker Plans · CiteRank.com";
-const description = `CiteRank.com is a self-serve AI visibility tracker from $${CLOUD_ENTRY_PRICE_USD}/mo, with an AI search agency and custom plans on request.`;
+const description = `CiteRank.com is a self-serve AI visibility tracker from $${CLOUD_ENTRY_PRICE_USD}/mo, with off-site AEO and custom plans on request.`;
 
 export const Route = createFileRoute("/pricing")({
 	head: () => ({
@@ -46,12 +46,12 @@ function PricingPage() {
 						ticked={false}
 						items={[
 							{
-								title: "Our agency",
+								title: "Off-site AEO",
 								body: (
 									<>
-										We do the work the tracker ranks: new pages, page updates, review sites and forums.{" "}
-										<Link to="/agency" search={{ book: true }} className={`${LINK} whitespace-nowrap text-ink`}>
-											Book an agency call
+										We place guest articles every month on the sites AI already cites.{" "}
+										<Link to="/off-site-aeo" className={`${LINK} whitespace-nowrap text-ink`}>
+											See off-site AEO
 										</Link>
 									</>
 								),
@@ -81,11 +81,11 @@ function PricingPage() {
 					<LiftedRows items={INCLUDED} />
 				</div>
 				<p className={`${BODY} mt-10 text-zinc-600`}>
-					Not sure which plan?{" "}
-					<Link to="/agency" className={`${LINK} text-ink`}>
-						Our agency
+					Want it done for you?{" "}
+					<Link to="/off-site-aeo" className={`${LINK} text-ink`}>
+						Off-site AEO
 					</Link>{" "}
-					does the work the tracker ranks, on any plan.
+					places guest articles on the sites AI cites, alongside any plan.
 				</p>
 			</PanelSection>
 

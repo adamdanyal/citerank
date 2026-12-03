@@ -256,7 +256,7 @@ export const glossaryTerms: GlossaryTerm[] = [
 		],
 		related: ["knowledge-graph", "structured-data", "grounding"],
 		seeAlso: [
-			{ label: "AI search agency", href: "/agency" },
+			{ label: "Off-site AEO", href: "/off-site-aeo" },
 			{ label: "Where AI citations come from", href: "/blog/where-ai-citations-come-from" },
 		],
 	},

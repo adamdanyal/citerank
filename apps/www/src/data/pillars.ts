@@ -226,9 +226,9 @@ const AEO: Pillar = {
 			description: "Every AEO and AI visibility tracker on the market, compared feature by feature.",
 		},
 		{
-			label: "The AI search agency",
-			href: "/agency",
-			description: "CiteRank.com does this work every month and reports the AI answers before and after.",
+			label: "Off-site AEO",
+			href: "/off-site-aeo",
+			description: "CiteRank.com places guest articles every month on the sites AI already cites.",
 		},
 		{
 			label: "AEO glossary",

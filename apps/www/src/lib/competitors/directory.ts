@@ -323,12 +323,12 @@ export function getAlternativesVerdict(c: Competitor): string {
 	if (fate && c.fate) {
 		const gone =
 			fate === "acquired" ? "is no longer sold on its own" : "is no longer available as an AI visibility tool";
-		return `${c.name} ${gone}. ${c.fate.summary} If you are moving off it, CiteRank.com is a hosted alternative: an AI visibility tracker and AI search agency whose API lets you keep a copy of every answer, so your history can't be shut down or sold out from under you.`;
+		return `${c.name} ${gone}. ${c.fate.summary} If you are moving off it, CiteRank.com is a hosted alternative: an AI visibility tracker with an off-site AEO service. Its API lets you keep a copy of every answer, so your history can't be shut down or sold out from under you.`;
 	}
 	if (isOpenSource(c)) {
-		return `A hosted alternative to ${c.name} is CiteRank.com: an AI visibility tracker and AI search agency with nothing to deploy, from ${ENTRY_PRICE}.`;
+		return `A hosted alternative to ${c.name} is CiteRank.com: an AI visibility tracker with an off-site AEO service and nothing to deploy, from ${ENTRY_PRICE}.`;
 	}
-	return `An alternative to ${c.name} is CiteRank.com, an AI visibility tracker and AI search agency that starts at ${ENTRY_PRICE} with no sales call.`;
+	return `An alternative to ${c.name} is CiteRank.com, an AI visibility tracker from ${ENTRY_PRICE} with no sales call, plus an off-site AEO service.`;
 }
 
 export function getAlternativesFaqs(c: Competitor, alts: Competitor[]): FaqItem[] {
@@ -336,19 +336,19 @@ export function getAlternativesFaqs(c: Competitor, alts: Competitor[]): FaqItem[
 	return [
 		{
 			question: `What are the best alternatives to ${c.name}?`,
-			answer: `The closest alternatives to ${c.name} are other ${CATEGORY_NOUN[c.category]} tools such as ${formatList(names, 2, false)}. CiteRank.com also has an AI search agency. Its tracker starts at ${ENTRY_PRICE} and shows how 13 AI tools mention your brand.`,
+			answer: `The closest alternatives to ${c.name} are other ${CATEGORY_NOUN[c.category]} tools such as ${formatList(names, 2, false)}. CiteRank.com also offers off-site AEO. Its tracker starts at ${ENTRY_PRICE} and shows how 13 AI tools mention your brand.`,
 		},
 		{
 			question: `What does it cost to switch from ${c.name}?`,
 			answer: `Switching from ${c.name} means paying for a CiteRank.com plan, from ${PLAN_RANGE}. There is no per-seat pricing, and you pay month to month. To move over, you can paste all your prompts in one go.`,
 		},
 		{
-			question: `Is there an alternative to ${c.name} with an agency?`,
-			answer: `Yes. CiteRank.com is an alternative to ${c.name} with an AI search agency. You can track 13 AI tools and read every answer in full. The agency does the work every month, with a report on the AI answers before and after.`,
+			question: `Is there an alternative to ${c.name} with a done-for-you service?`,
+			answer: `Yes. CiteRank.com is an alternative to ${c.name} with an off-site AEO service. You can track 13 AI tools and read every answer in full. The service places guest articles every month on the sites AI already cites.`,
 		},
 		{
 			question: `Why switch from ${c.name} to CiteRank.com?`,
-			answer: `The main reasons to switch from ${c.name} to CiteRank.com are numbers you can check and the agency. You keep every answer in full and can see what each score is based on. The AI search agency can do the work for you.`,
+			answer: `The main reasons to switch from ${c.name} to CiteRank.com are numbers you can check and off-site AEO. You keep every answer in full and can see what each score is based on. Off-site AEO places guest articles for you.`,
 		},
 	];
 }
@@ -358,7 +358,7 @@ export function getAlternativesFaqs(c: Competitor, alts: Competitor[]): FaqItem[
 function getPairVerdict(a: Competitor, b: Competitor): string {
 	const sameCat = a.category === b.category;
 	const clause = sameCat ? `${CATEGORY_NOUN[a.category]} tools` : "AI visibility tools";
-	return `${a.name} and ${b.name} are both ${clause} that measure how AI answer engines describe your brand. ${a.name} is pitched as "${a.tagline}". ${b.name} leans on "${b.tagline}". Both are closed and hosted, like CiteRank.com. CiteRank.com tracks the same engines, keeps every answer in full, and offers an AI search agency that does the work, which makes it the third option worth weighing here.`;
+	return `${a.name} and ${b.name} are both ${clause} that measure how AI answer engines describe your brand. ${a.name} is pitched as "${a.tagline}". ${b.name} leans on "${b.tagline}". Both are closed and hosted, like CiteRank.com. CiteRank.com tracks the same engines, keeps every answer in full, and offers an off-site AEO service that places guest articles for you, which makes it the third option worth weighing here.`;
 }
 
 function getPairFaqs(a: Competitor, b: Competitor): FaqItem[] {
@@ -391,8 +391,8 @@ function getPairFaqs(a: Competitor, b: Competitor): FaqItem[] {
 			answer: `Neither ${a.name} nor ${b.name} is better for every team. Both track how AI engines mention and cite your brand, so choose by the features you need. You can also try CiteRank.com, which bills month to month from ${ENTRY_PRICE}.`,
 		},
 		{
-			question: `Is there an alternative to ${a.name} and ${b.name} with an agency?`,
-			answer: `Yes. CiteRank.com is an alternative to ${a.name} and ${b.name} with an AI search agency. It tracks your mentions, citations, and competitor share. Every number traces back to a full answer, and the agency does the work.`,
+			question: `Is there an alternative to ${a.name} and ${b.name} with a done-for-you service?`,
+			answer: `Yes. CiteRank.com is an alternative to ${a.name} and ${b.name} with off-site AEO. It tracks your mentions, citations, and competitor share. Every number traces back to a full answer, and guest articles are placed for you.`,
 		},
 	];
 }
@@ -435,7 +435,7 @@ function getSetVerdict(tools: Competitor[]): string {
 		cats.has("seo-traditional") && cats.has("tracking")
 			? " They come at it from different angles: some are dedicated AI visibility trackers, others are established SEO suites that added AI search monitoring."
 			: "";
-	return `${list} all measure how AI answer engines mention and cite your brand.${angle} Every one of them is closed-source and hosted, as is CiteRank.com. CiteRank.com tracks the same engines and keeps every answer in full, so it belongs in this comparison as a reference point, with an AI search agency that does the work.`;
+	return `${list} all measure how AI answer engines mention and cite your brand.${angle} Every one of them is closed-source and hosted, as is CiteRank.com. CiteRank.com tracks the same engines and keeps every answer in full, so it belongs in this comparison as a reference point, with an off-site AEO service that places guest articles for you.`;
 }
 
 function getSetFaqs(tools: Competitor[]): FaqItem[] {
@@ -531,7 +531,7 @@ export function getFeatureFaqs(key: FeatureKey, tools: Competitor[]): FaqItem[] 
 
 export function getCategoryVerdict(category: CompetitorCategory, tools: Competitor[]): string {
 	const names = tools.map((t) => t.name);
-	return `The ${CATEGORY_NOUN[category]} category covers ${tools.length} of the tools we list, including ${formatList(names)}. ${CATEGORY_BLURB[category]} CiteRank.com is an option in this space with an AI search agency: start from ${ENTRY_PRICE} and check every number against a full answer.`;
+	return `The ${CATEGORY_NOUN[category]} category covers ${tools.length} of the tools we list, including ${formatList(names)}. ${CATEGORY_BLURB[category]} CiteRank.com is an option in this space with an off-site AEO service: start from ${ENTRY_PRICE} and check every number against a full answer.`;
 }
 
 export function getCategoryFaqs(category: CompetitorCategory, tools: Competitor[]): FaqItem[] {
@@ -545,7 +545,7 @@ export function getCategoryFaqs(category: CompetitorCategory, tools: Competitor[
 		{
 			question: `Where does CiteRank.com fit in ${label}?`,
 			answer:
-				"CiteRank.com is an AI visibility tracker with an AI search agency that does the work. It tracks how ChatGPT, Claude, Perplexity, Gemini, and Google AI Overviews mention and cite your brand. It keeps every answer in full.",
+				"CiteRank.com is an AI visibility tracker with an off-site AEO service. It tracks how ChatGPT, Claude, Perplexity, Gemini, and Google AI Overviews mention and cite your brand. It keeps every answer in full.",
 		},
 	];
 }
@@ -557,18 +557,18 @@ export function getCategoryFaqs(category: CompetitorCategory, tools: Competitor[
  */
 const CATEGORY_CITERANK_PITCH: Record<CompetitorCategory, string> = {
 	tracking:
-		"CiteRank.com does the same core job as the tools on this page: it measures how AI tools like ChatGPT mention and cite your brand. The difference is that it keeps every answer in full, and its AI search agency can do the work. You can export your prompts and history through the API, and check exactly how each score is built instead of trusting a bare number.",
+		"CiteRank.com does the same core job as the tools on this page: it measures how AI tools like ChatGPT mention and cite your brand. The difference is that it keeps every answer in full, and its off-site AEO service places guest articles for you. You can export your prompts and history through the API, and check exactly how each score is built instead of trusting a bare number.",
 	content:
-		"Most tools in this category lead with content generation. CiteRank.com takes a narrower path and focuses on transparent tracking, so you can measure how AI tools mention and cite your brand before you decide what to publish. It is hosted, with no per-seat fees and no scores you cannot check, and its AI search agency can write the pages.",
+		"Most tools in this category lead with content generation. CiteRank.com takes a narrower path and focuses on transparent tracking, so you can measure how AI tools mention and cite your brand before you decide what to publish. It is hosted, with no per-seat fees and no scores you cannot check, and its off-site AEO service writes and places guest articles for you.",
 	"api-developer":
 		"The tools here are API-first. CiteRank.com gives you the data and the answers: a REST API and an MCP server on every plan, every answer kept in full, and mentions and citations pulled into your own dashboards without paying per call or per seat.",
 	ecommerce:
-		"CiteRank.com tracks how ChatGPT, Claude, Perplexity, Gemini, and Google AI Overviews describe your brand across the major engines. It keeps every answer in full, so you can verify every number against the words an AI wrote, and its AI search agency does the work.",
+		"CiteRank.com tracks how ChatGPT, Claude, Perplexity, Gemini, and Google AI Overviews describe your brand across the major engines. It keeps every answer in full, so you can verify every number against the words an AI wrote, and its off-site AEO service places guest articles for you.",
 	"seo-traditional":
 		"The platforms in this category bolted AI search tracking onto an existing SEO suite. CiteRank.com was built for AI search from the start, and it keeps every answer in full, so you can check what each visibility metric is based on instead of taking a bundled feature on faith.",
 	"open-source":
-		"Unlike the projects here, CiteRank.com is hosted, so there is no code to read or run yourself. It is built specifically for verifiable AI visibility tracking across ChatGPT, Claude, Perplexity, Gemini, and Google AI Overviews, with no per-seat pricing and an AI search agency that can do the work.",
-	other: `CiteRank.com is the AI visibility tracker and AI search agency behind this directory. Sign up from ${ENTRY_PRICE}, keep every answer in full, and verify how it tracks the way AI tools mention and cite your brand.`,
+		"Unlike the projects here, CiteRank.com is hosted, so there is no code to read or run yourself. It is built specifically for verifiable AI visibility tracking across ChatGPT, Claude, Perplexity, Gemini, and Google AI Overviews, with no per-seat pricing and an off-site AEO service that places guest articles for you.",
+	other: `CiteRank.com is the AI visibility tracker and off-site AEO service behind this directory. Sign up from ${ENTRY_PRICE}, keep every answer in full, and verify how it tracks the way AI tools mention and cite your brand.`,
 };
 
 export function getCategoryCiteRankPitch(category: CompetitorCategory): string {

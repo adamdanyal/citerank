@@ -147,7 +147,7 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 					</div>
 					<ul className={`${CARD_LIFT} px-6 sm:px-8 lg:col-span-6 lg:col-start-7 lg:self-start`}>
 						<ToolSummary name="CiteRank.com" facts={CITERANK_FACTS} className="py-6">
-							AI visibility tracker and AI search agency for AEO. Track AI visibility across ChatGPT, Claude, and Google
+							AI visibility tracker with an off-site AEO service. Track AI visibility across ChatGPT, Claude, and Google
 							AI Overviews, with every answer kept in full.
 						</ToolSummary>
 						<ToolSummary name={competitor.name} facts={toolFacts(competitor)} className="border-t border-zinc-200 py-6">
@@ -277,8 +277,8 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 									body: "Pull every metric, sentiment included, into your own code with the REST API, or ask Claude Code and Cursor about it over MCP. Both come with every plan, and you can export or migrate at any time.",
 								},
 								{
-									title: "We do the work",
-									body: "The tracker ranks what to do next. Our AI search agency does that work each month and reports the AI answers before and after.",
+									title: "Off-site AEO, done for you",
+									body: "The tracker shows the questions where a competitor is named instead of you. Our off-site AEO service places guest articles on the sites AI cites, each aimed at one of those questions.",
 								},
 							]}
 						/>

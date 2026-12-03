@@ -728,7 +728,7 @@ export const productFeatures: ProductFeature[] = [
 			"Turn a month of tracking data into a content and outreach plan for the next sprint.",
 			"Find the review sites and roundups to pitch, based on what AI cites for your prompts.",
 			"Hand an agent or a writer a specific brief with the prompts and competitor pages attached.",
-			"Have CiteRank.com's AI search agency do the work each month, with a report on the AI answers before and after.",
+			"Have CiteRank.com's off-site AEO service place guest articles each month on the sites AI already cites.",
 		],
 		why: [
 			{
@@ -746,7 +746,7 @@ export const productFeatures: ProductFeature[] = [
 		],
 		docs: { title: "Using citation data", href: "/docs/user-guide/citations" },
 		guides: [
-			{ kind: "Guide", title: "AI search agency", href: "/agency" },
+			{ kind: "Guide", title: "Off-site AEO", href: "/off-site-aeo" },
 			{ kind: "Blog", title: "How long does it take to get cited by AI?", href: "/blog/how-long-to-get-cited-by-ai" },
 			{
 				kind: "Blog",
@@ -780,7 +780,7 @@ export const productFeatures: ProductFeature[] = [
 			{
 				question: "Can CiteRank.com do the work for me?",
 				answer:
-					"Yes. CiteRank.com's AI search agency does the work for you every month. It writes the pages your site is missing and updates the pages AI has stopped citing. Each month's report lists the work and the AI answers before and after.",
+					"Yes, the off-site part. CiteRank.com's off-site AEO service writes guest articles and places them every month on sites AI already cites. Each one targets a question where you are missing, and a report lists every placement.",
 			},
 		],
 	},
@@ -837,8 +837,8 @@ export const productFeatures: ProductFeature[] = [
 				text: "Everything on the dashboard is available through the REST API and the MCP server, both included on every plan.",
 			},
 			{
-				name: "Reports from the agency",
-				text: "Businesses that hire CiteRank.com's AI search agency get a monthly report on the work and the AI answers before and after.",
+				name: "Reports on off-site AEO",
+				text: "Businesses on an off-site AEO plan get a monthly report that ties each placement to the question it targets.",
 			},
 		],
 		docs: { title: "Dashboard docs", href: "/docs/user-guide/dashboard" },
@@ -873,9 +873,9 @@ export const productFeatures: ProductFeature[] = [
 					"Yes. You can download any prompt's visibility chart as a PNG that includes CiteRank.com's branding. Each chart shows your brand and competitors over the time range you choose. The PNG is sized for slides and reports.",
 			},
 			{
-				question: "Does the AI search agency report on its work?",
+				question: "Does the off-site AEO service report on its work?",
 				answer:
-					"Yes. The AI search agency's monthly report lists every piece of work it did. The work runs from new pages and page updates to crawler fixes. The report gives the question each piece targets and the AI answers before and after.",
+					"Yes. The off-site AEO service sends a placement report every month. It lists each guest article, the site it was published on and its link. It also names the question each article targets, so you can follow it in the tracker.",
 			},
 		],
 	},

@@ -31,7 +31,7 @@ export const Route = createFileRoute("/ai-visibility-tools/alternatives/$slug")(
 		if (!loaderData) return {};
 		const { competitor: c, faqs } = loaderData;
 		const title = `${c.name} Alternatives | AI Visibility Tracking · CiteRank.com`;
-		const description = `The best ${c.name} alternatives for AI visibility tracking, compared feature by feature, including CiteRank.com, a tracker plus an AI search agency.`;
+		const description = `The best ${c.name} alternatives for AI visibility tracking, compared feature by feature, including CiteRank.com, a tracker plus an off-site AEO service.`;
 		const path = `/ai-visibility-tools/alternatives/${params.slug}`;
 		return {
 			meta: [{ title }, { name: "description", content: description }, ...ogMeta({ title, description, path })],

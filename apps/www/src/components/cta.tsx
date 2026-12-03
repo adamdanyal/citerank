@@ -26,7 +26,7 @@ export function CTA() {
 						<p className="mt-4 text-sm text-zinc-500">
 							Would you rather hand the work over?{" "}
 							<a href={DEMO_URL} className="font-medium text-zinc-700 underline underline-offset-2 hover:text-zinc-950">
-								Book an agency call
+								Book an off-site AEO call
 							</a>
 							.
 						</p>

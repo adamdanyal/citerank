@@ -127,12 +127,12 @@ function SupportPage() {
 						<ContactRow
 							title="Book a call"
 							action={
-								<Link to="/agency" search={{ book: true }} className={`${ACTION_QUIET} ${WAY_IN}`}>
+								<Link to="/off-site-aeo/book" className={`${ACTION_QUIET} ${WAY_IN}`}>
 									Book a time
 								</Link>
 							}
 						>
-							Walk through your results, or the work our AI search agency would do, with someone from the team.
+							Walk through your results, or what off-site AEO would do for you, with someone from the team.
 						</ContactRow>
 						<ContactRow
 							title="Community"

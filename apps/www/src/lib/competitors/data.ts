@@ -549,7 +549,7 @@ export const competitors: Competitor[] = [
 		ahrefsDR: 74,
 		ahrefsTraffic: 1055,
 		status: "active",
-		soundbite: `Peec AI is a capable hosted tracker. CiteRank.com keeps every answer in full, so each number traces back to the words an AI wrote, and pairs its tracker with an AI search agency that does the work, from ${ENTRY_PRICE}.`,
+		soundbite: `Peec AI is a capable hosted tracker. CiteRank.com keeps every answer in full, so each number traces back to the words an AI wrote, and pairs its tracker, from ${ENTRY_PRICE}, with an off-site AEO service.`,
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,
@@ -1852,7 +1852,7 @@ export const competitors: Competitor[] = [
 		ahrefsTraffic: 34,
 		status: "active",
 		license: "MIT",
-		soundbite: "GetCito is a fork of another open-source tracker. CiteRank.com adds an AI search agency.",
+		soundbite: "GetCito is a fork of another open-source tracker. CiteRank.com adds an off-site AEO service.",
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,

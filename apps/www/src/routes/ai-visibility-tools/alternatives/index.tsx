@@ -60,7 +60,7 @@ function AlternativesHub() {
 			<DirectoryHero
 				back
 				title="Alternatives to every AI visibility tool"
-				lead="Shopping for a replacement, or want to know your options? Pick a tool to see its closest alternatives, including CiteRank.com, a tracker plus an AI search agency."
+				lead="Shopping for a replacement, or want to know your options? Pick a tool to see its closest alternatives, including CiteRank.com, a tracker plus an off-site AEO service."
 			/>
 			<DirectorySection>
 				<div className="space-y-16 lg:space-y-24">
