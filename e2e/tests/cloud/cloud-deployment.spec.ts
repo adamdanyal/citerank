@@ -83,9 +83,7 @@ test.describe("Cloud self-serve signup", () => {
 
     await page.waitForURL(/\/choose-plan(?:\?.*)?$/, { timeout: 30_000 });
     await expect(page.getByRole("heading", { name: "Choose your plan" })).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByRole("button", { name: "Start Free Trial on Starter" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Start Free Trial on Basic" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Subscribe to Pro" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Subscribe to Starter" })).toBeVisible();
   });
 
   // A 400 rather than the allowlist's 403, so unlike the case below this

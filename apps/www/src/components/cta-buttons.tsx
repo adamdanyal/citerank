@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { cloudAppUrl, type ReferralSource } from "@workspace/config/referrals";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { externalRel } from "@/lib/external-link";
-import { TRIAL_BUTTON } from "@/lib/trial";
+import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 
 const PRIMARY_CLS =
 	"inline-flex h-8 items-center gap-1.5 rounded-md bg-blue-600 px-3 text-sm font-medium leading-none text-white ring-1 ring-blue-600 hover:bg-blue-700";
@@ -86,7 +86,7 @@ function GhostCTA({
  */
 /** `from` names the button in the cloud app's analytics, so each placement can be told apart. */
 export function CloudSignupCTA({
-	label = TRIAL_BUTTON,
+	label = SIGN_UP_BUTTON,
 	from = "marketing-page-cta",
 }: {
 	label?: string;

@@ -7,7 +7,7 @@ import { CiteRankCta, DOC, DOC_HEAD, DOC_TEXT, GuideHead, PROSE, RailNav, Steps 
 import { type AiSearchEngine, aiSearchEngines, getAiSearchEngine } from "@/data/ai-search-engines";
 import type { FaqItem } from "@/lib/faqs";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, howToJsonLd, ogMeta } from "@/lib/seo";
-import { TRIAL_BUTTON } from "@/lib/trial";
+import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 
 function engineFaqs(e: AiSearchEngine): FaqItem[] {
 	const [first, second, third] = e.steps.map((step) =>
@@ -79,7 +79,7 @@ function EnginePage() {
 					lede={engine.short}
 				>
 					<a href={signupUrl} className={ACTION}>
-						{TRIAL_BUTTON}
+						{SIGN_UP_BUTTON}
 					</a>
 				</GuideHead>
 
@@ -102,7 +102,7 @@ function EnginePage() {
 								<p className={`${PROSE} mt-3`}>{engine.tracking}</p>
 								<p className="mt-5">
 									<a href={signupUrl} className={`${LINK} font-medium text-ink`}>
-										{TRIAL_BUTTON}
+										{SIGN_UP_BUTTON}
 									</a>
 								</p>
 							</div>

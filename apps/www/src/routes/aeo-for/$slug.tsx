@@ -27,7 +27,7 @@ import { EngineIcon } from "@/components/home/engines";
 import { LABEL } from "@/components/pillar";
 import { type AeoVertical, aeoHeadline, aeoVerticals, getAeoVertical } from "@/data/aeo-verticals";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, howToJsonLd, itemListJsonLd, ogMeta } from "@/lib/seo";
-import { TRIAL_BUTTON } from "@/lib/trial";
+import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 
 export const Route = createFileRoute("/aeo-for/$slug")({
 	loader: ({ params }) => {
@@ -154,7 +154,7 @@ function Playbook({ vertical }: { vertical: AeoVertical }) {
 					</div>
 					<div className="flex shrink-0 flex-col gap-3 sm:flex-row md:flex-col lg:flex-row">
 						<a href={signupUrl} className={ACTION}>
-							{TRIAL_BUTTON}
+							{SIGN_UP_BUTTON}
 						</a>
 						<Link to="/agency" className={ACTION_QUIET_ON_INK}>
 							Have us do the work

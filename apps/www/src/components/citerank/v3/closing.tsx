@@ -2,7 +2,7 @@ import { cloudSignupUrl, demoSiteUrl } from "@workspace/config/referrals";
 import { externalRel } from "@/lib/external-link";
 import { FOUNDERS } from "@/lib/founders";
 import { trackEvent } from "@/lib/posthog";
-import { TRIAL_BUTTON, TRIAL_OFFER_WITH_PRICE } from "@/lib/trial";
+import { PRICE_LINE, SIGN_UP_BUTTON } from "@/lib/sign-up";
 import { DEMO_BRAND_PATH } from "../product/data";
 import { LinkedInMark } from "../socials";
 import {
@@ -86,11 +86,11 @@ export function Closing() {
 						See what AI says about your brand
 					</h2>
 					<p className={`${LEAD} mx-auto mt-4 max-w-[44ch] text-(--v3-on-ink-2)`}>
-						Start free and see your own brand's answers today. Or try the live demo first.
+						See your own brand's answers today. Or try the live demo first.
 					</p>
 					<div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
 						<a href={signupUrl} onClick={() => trackEvent("signup_click", { from })} className={ACTION}>
-							{TRIAL_BUTTON}
+							{SIGN_UP_BUTTON}
 						</a>
 						<a
 							href={demoUrl}
@@ -103,7 +103,7 @@ export function Closing() {
 						</a>
 					</div>
 					<p className={`${SMALL} mt-4 text-balance text-(--v3-on-ink-3)`}>
-						{TRIAL_OFFER_WITH_PRICE} <span className="inline-block">Cancel any time.</span>
+						{PRICE_LINE} <span className="inline-block">Cancel any time.</span>
 					</p>
 				</div>
 			</Page>

@@ -12,7 +12,6 @@ import {
 	type PlanKey,
 	PREMIUM_RUNS_PER_DAY,
 } from "./plans";
-import { isOnTrialTerms, TRIAL_RUNS_PER_DAY } from "./trial";
 import type { DeploymentMode } from "./types";
 
 /**
@@ -108,8 +107,6 @@ export interface SubscriptionSnapshot {
 	/** Lowercased by the plugin. */
 	plan: string;
 	periodEnd: Date | null;
-	periodStart?: Date | null;
-	trialEnd?: Date | null;
 }
 
 /**
@@ -161,16 +158,6 @@ function resolveBasePlan(
 	return standing === "none" ? null : { basePlan, standing };
 }
 
-/** A custom agreement is billed outside Stripe, so a trial's slower sampling never applies to it. */
-function planRunsPerDay(
-	basePlan: (typeof PLANS)[PlanKey],
-	subscription: SubscriptionSnapshot | null,
-	isCustom: boolean,
-): number {
-	if (isCustom || !isOnTrialTerms(subscription)) return basePlan.standardRunsPerDay;
-	return Math.min(TRIAL_RUNS_PER_DAY, basePlan.standardRunsPerDay);
-}
-
 export function resolveEntitlements(input: ResolveEntitlementsInput): Entitlements {
 	if (input.mode !== "cloud") return UNLIMITED_ENTITLEMENTS;
 
@@ -196,7 +183,7 @@ export function resolveEntitlements(input: ResolveEntitlementsInput): Entitlemen
 		platformMenu: [...new Set(menu)],
 		platformPicks: overrides.platformPicks ?? basePlan.platformPicks,
 		standardRunsPerDay: Math.min(
-			overrides.standardRunsPerDay ?? planRunsPerDay(basePlan, input.subscription, isCustom),
+			overrides.standardRunsPerDay ?? basePlan.standardRunsPerDay,
 			MAX_STANDARD_RUNS_PER_DAY,
 		),
 		replication: overrides.replication ?? 1,

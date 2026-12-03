@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { CLOUD_ENTRY_PRICE_USD } from "@workspace/config/plans";
 import { cloudSignupUrl } from "@workspace/config/referrals";
 import type { ReactNode } from "react";
-import { TRIAL_BUTTON } from "@/lib/trial";
+import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 import { ACTION, ACTION_QUIET, BODY, LINK, LIST_CARD, PANEL, PANEL_PAD_WIDE, Page, SUBHEAD } from "./citerank/v2/kit";
 
 const INLINE_LINK = `${LINK} text-ink`;
@@ -131,7 +131,7 @@ export function AiVisibilitySoftwareHub() {
 						</p>
 						<div className="flex flex-col gap-3 pt-3 sm:flex-row sm:flex-wrap">
 							<a href={cloudSignupUrl("marketing-page-cta")} className={ACTION}>
-								{TRIAL_BUTTON}
+								{SIGN_UP_BUTTON}
 							</a>
 							<Link to="/agency" className={ACTION_QUIET}>
 								Let us do the work

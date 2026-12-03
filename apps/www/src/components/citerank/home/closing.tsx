@@ -3,7 +3,7 @@ import { cloudSignupUrl, demoSiteUrl, type ReferralSource } from "@workspace/con
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { externalRel } from "@/lib/external-link";
 import { trackEvent } from "@/lib/posthog";
-import { TRIAL_BUTTON } from "@/lib/trial";
+import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 import { DEMO_BRAND_PATH } from "../product/data";
 import { Container, PRIMARY_BUTTON_LG, Reveal, SECONDARY_BUTTON_LG } from "../ui";
 
@@ -21,7 +21,7 @@ export function Closing({ from = "marketing-closing" }: { from?: ReferralSource 
 					</p>
 					<div className="mt-8 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center">
 						<a href={signupUrl} onClick={() => trackEvent("signup_click", { from })} className={PRIMARY_BUTTON_LG}>
-							{TRIAL_BUTTON}
+							{SIGN_UP_BUTTON}
 							<ArrowRight className="size-4" aria-hidden="true" />
 						</a>
 						<a

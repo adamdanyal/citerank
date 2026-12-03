@@ -4,7 +4,7 @@ import { Search, X } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { CATEGORY_LABELS, type CompetitorCategory, ENTRY_PRICE, isRetired, sortedCompetitors } from "@/lib/competitors";
 import { trackEvent } from "@/lib/posthog";
-import { TRIAL_BUTTON } from "@/lib/trial";
+import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 import { ACTION, ACTION_QUIET, BODY, CARD, CARD_LIFT, LINK, PANEL, Page, SMALL } from "./citerank/v2/kit";
 import { DirectoryHero, FOCUS } from "./directory-shell";
 import { ToolGrid } from "./tool-list";
@@ -59,7 +59,7 @@ export function CompetitorDirectory() {
 						</p>
 						<div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
 							<a href={SIGN_UP_URL} onClick={() => trackEvent("signup_click", { from: FROM })} className={ACTION}>
-								{TRIAL_BUTTON}
+								{SIGN_UP_BUTTON}
 							</a>
 							<Link to="/agency" className={ACTION_QUIET}>
 								Let us do the work

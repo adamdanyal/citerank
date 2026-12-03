@@ -9,14 +9,12 @@
 import { stripe } from "@better-auth/stripe";
 import { PLAN_KEYS, stripePlanLookupKey } from "@workspace/config/plans";
 import { isOrgAdminRole } from "@workspace/config/roles";
-import { hasTrial, TRIAL_DAYS } from "@workspace/config/trial";
 import { db } from "@workspace/lib/db/db";
 import { member } from "@workspace/lib/db/schema";
 import { and, eq } from "drizzle-orm";
 import { savePremiumAddonQuantity, syncPremiumAddonFromSubscription } from "./addon";
 import { dunningNoticeForStatusChange, sendDunningNotice } from "./dunning";
 import { getStripeClient } from "./stripe-client";
-import { trialCheckoutParams, trialDaysOffered } from "./trial";
 
 /** Priced by lookup key, so one build runs against any bootstrapped Stripe account. */
 export function buildStripePlans() {
@@ -24,7 +22,6 @@ export function buildStripePlans() {
 		name: key,
 		lookupKey: stripePlanLookupKey(key, "monthly"),
 		annualDiscountLookupKey: stripePlanLookupKey(key, "annual"),
-		...(hasTrial(key) && { freeTrial: { days: TRIAL_DAYS } }),
 	}));
 }
 
@@ -66,15 +63,7 @@ export function createStripeBillingPlugin() {
 			plans: buildStripePlans,
 			requireEmailVerification: true,
 			authorizeReference: async ({ user, referenceId }) => isOrgBillingAdmin(user.id, referenceId),
-			getCheckoutSessionParams: async ({ user, plan, subscription }) => ({
-				params: {
-					...CHECKOUT_SESSION_PARAMS,
-					...trialCheckoutParams(
-						plan.name,
-						await trialDaysOffered({ plan: plan.name, userId: user.id, organizationId: subscription.referenceId }),
-					),
-				},
-			}),
+			getCheckoutSessionParams: () => ({ params: CHECKOUT_SESSION_PARAMS }),
 			// Add-on changes from the app, the customer portal or the Stripe dashboard
 			// all arrive here, so this is where they reach organization_settings.
 			onSubscriptionUpdate: async ({ event, subscription, stripeSubscription }) => {

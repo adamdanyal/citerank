@@ -10,7 +10,7 @@ import type { Entitlements } from "@workspace/config/entitlements";
 import { isPremiumAddonAvailable, premiumPlanNames } from "@workspace/config/plans";
 import { isOrgAdminRole } from "@workspace/config/roles";
 import { getDeployment } from "@workspace/deployment";
-import { setPremiumAddonQuantity, trialDaysFor } from "@workspace/deployment/billing";
+import { setPremiumAddonQuantity } from "@workspace/deployment/billing";
 import { db } from "@workspace/lib/db/db";
 import { organization } from "@workspace/lib/db/schema";
 import {
@@ -50,8 +50,6 @@ export type PaywallRequired = {
 	organizationId: string;
 	organizationName: string;
 	isOrgAdmin: boolean;
-	/** Free days a first checkout of the trial plan starts with; null once the buyer has been a customer. */
-	trialDays: number | null;
 };
 
 export type PaywallState = { needsPlan: false } | PaywallRequired;
@@ -138,7 +136,6 @@ export const getPaywallStateFn = createServerFn({ method: "GET" })
 			organizationId: subject.id,
 			organizationName: subject.name,
 			isOrgAdmin: isOrgAdminRole(subject.role),
-			trialDays: await trialDaysFor(session.user.id, subject.id),
 		};
 	});
 

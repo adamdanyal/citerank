@@ -23,7 +23,7 @@ import { Pricing } from "@/components/citerank/v2/pricing";
 import { PageShell } from "@/components/citerank/v2/shell";
 import { Hero } from "@/components/citerank/v3/hero";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
-import { TRIAL_BUTTON, TRIAL_OFFER } from "@/lib/trial";
+import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 
 const PATH = "/aeo-for/profound-users";
 const TITLE = "The simpler Profound alternative";
@@ -61,7 +61,7 @@ const REASONS = [
 const COMPARISON: { label: string; ours: string; profound: string; profoundHas?: boolean }[] = [
 	{
 		label: "Getting started",
-		ours: `${TRIAL_OFFER}, then from $${CLOUD_ENTRY_PRICE_USD}/mo by card`,
+		ours: `Sign up and pay by card, from $${CLOUD_ENTRY_PRICE_USD}/mo`,
 		profound: "7-day trial, then a call with sales",
 	},
 	{ label: "Published pricing", ours: "Every plan, on the pricing page", profound: "Enterprise is custom-quoted" },
@@ -167,7 +167,7 @@ function Reasons() {
 						</p>
 					</div>
 					<a href={signupUrl} className={`${ACTION} shrink-0 self-start md:self-center`}>
-						{TRIAL_BUTTON}
+						{SIGN_UP_BUTTON}
 					</a>
 				</div>
 			</Page>
@@ -248,7 +248,7 @@ function Switching() {
 				<StepRows className="mt-12" steps={STEPS.map((step) => ({ title: step.name, body: step.text }))} />
 				<p className="mt-10">
 					<a href={signupUrl} className={ACTION}>
-						{TRIAL_BUTTON}
+						{SIGN_UP_BUTTON}
 					</a>
 				</p>
 			</Page>

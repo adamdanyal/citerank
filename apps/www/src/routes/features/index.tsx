@@ -9,7 +9,7 @@ import { productFeatures } from "@/data/features";
 import { externalRel } from "@/lib/external-link";
 import { trackEvent } from "@/lib/posthog";
 import { breadcrumbJsonLd, canonicalUrl, itemListJsonLd, ogMeta } from "@/lib/seo";
-import { TRIAL_BUTTON } from "@/lib/trial";
+import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 
 const FROM = "marketing-features-hero";
 const title = "Features: AI Visibility & Citation Tracking · CiteRank.com";
@@ -47,7 +47,7 @@ function FeaturesPage() {
 			<PageHead title="All you need to grow AI visibility" lede="See how AI tools mention you, and what to fix.">
 				<div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
 					<a href={signupUrl} onClick={() => trackEvent("signup_click", { from: FROM })} className={ACTION}>
-						{TRIAL_BUTTON}
+						{SIGN_UP_BUTTON}
 					</a>
 					<a
 						href={demoUrl}

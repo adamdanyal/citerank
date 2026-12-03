@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { TRIAL_OFFER } from "@/lib/trial";
 import { LINK } from "../v2/kit";
 import { PlanTable } from "../v2/pricing";
 import { HEAD_GAP, LEAD, Page, SECTION, SectionHead, TEXT_2 } from "./kit";
@@ -10,7 +9,7 @@ export function Pricing() {
 		<section id="pricing" className={SECTION}>
 			<Page>
 				<SectionHead title="Simple pricing">
-					<p className={`${LEAD} ${TEXT_2}`}>{TRIAL_OFFER}. Cancel any time.</p>
+					<p className={`${LEAD} ${TEXT_2}`}>Start in minutes. Cancel any time.</p>
 				</SectionHead>
 
 				<div className={HEAD_GAP}>

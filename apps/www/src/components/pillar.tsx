@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import type { Pillar } from "@/data/pillars";
 import { externalRel } from "@/lib/external-link";
 import { trackEvent } from "@/lib/posthog";
-import { TRIAL_BUTTON } from "@/lib/trial";
+import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 import { DEMO_BRAND_PATH } from "./citerank/product/data";
 import { Closing } from "./citerank/v2/closing";
 import {
@@ -132,7 +132,7 @@ export function TrackingActions({ from, event = from }: { from: ReferralSource; 
 	return (
 		<div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
 			<a href={signupUrl} onClick={() => trackEvent("signup_click", { from: event })} className={ACTION}>
-				{TRIAL_BUTTON}
+				{SIGN_UP_BUTTON}
 			</a>
 			<a
 				href={demoUrl}

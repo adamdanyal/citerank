@@ -188,7 +188,7 @@ export function Navbar() {
 							// Below 360px the words would squeeze the logo, so the button leaves the bar; the menu still carries it.
 							className={`${ACTION_SM} max-[479px]:px-3.5 max-[479px]:text-[0.875rem] max-[359px]:hidden`}
 						>
-							Start for free
+							Sign up
 						</a>
 						<button
 							type="button"
@@ -267,7 +267,7 @@ export function Navbar() {
 						onClick={() => trackEvent("signup_click", { from: "nav-menu" })}
 						className={`${ACTION} w-full`}
 					>
-						Start for free
+						Sign up
 					</a>
 				</div>
 			</div>

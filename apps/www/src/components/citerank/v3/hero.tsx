@@ -5,7 +5,7 @@ import { Check } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { externalRel } from "@/lib/external-link";
 import { trackEvent } from "@/lib/posthog";
-import { TRIAL_BUTTON, TRIAL_OFFER_WITH_PRICE } from "@/lib/trial";
+import { PRICE_LINE, SIGN_UP_BUTTON } from "@/lib/sign-up";
 import { DEMO_BRAND_PATH } from "../product/data";
 import { Product, type ScreenId } from "../product/product";
 import { ACTION, ACTION_QUIET_ON_INK, HERO_TITLE, LEAD, Pen, SMALL, WRAP } from "./kit";
@@ -102,7 +102,7 @@ export function Hero({
 					</p>
 					<div className="mt-8 flex flex-col gap-3 sm:flex-row">
 						<a href={signupUrl} onClick={() => trackEvent("signup_click", { from })} className={ACTION}>
-							{TRIAL_BUTTON}
+							{SIGN_UP_BUTTON}
 						</a>
 						<a
 							href={demoUrl}
@@ -115,7 +115,7 @@ export function Hero({
 						</a>
 					</div>
 					<p className={`${SMALL} mt-4 text-balance text-center text-(--v3-on-ink-3) sm:text-left`}>
-						{TRIAL_OFFER_WITH_PRICE} <span className="inline-block">Cancel any time.</span>
+						{PRICE_LINE} <span className="inline-block">Cancel any time.</span>
 					</p>
 					<NextSteps />
 				</div>

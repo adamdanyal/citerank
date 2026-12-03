@@ -9,7 +9,6 @@ import {
 	UNLIMITED_ENTITLEMENTS,
 } from "./entitlements";
 import { MAX_STANDARD_RUNS_PER_DAY, PLANS, PREMIUM_RUNS_PER_DAY } from "./plans";
-import { TRIAL_RUNS_PER_DAY } from "./trial";
 import type { DeploymentMode } from "./types";
 
 const NOW = new Date("2026-08-05T12:00:00Z");
@@ -228,72 +227,6 @@ describe("resolveEntitlements: custom plan overrides", () => {
 			overrides: { standardRunsPerDay: MAX_STANDARD_RUNS_PER_DAY },
 		});
 		expect(result.standardRunsPerDay).toBe(MAX_STANDARD_RUNS_PER_DAY);
-	});
-});
-
-describe("resolveEntitlements: free trial", () => {
-	const trialStart = new Date("2026-08-01T00:00:00Z");
-	const trialEnd = new Date("2026-08-08T00:00:00Z");
-	const firstPaidPeriod = { periodStart: trialEnd, periodEnd: new Date("2026-09-08T00:00:00Z"), trialEnd };
-	const trialing: SubscriptionSnapshot = {
-		status: "trialing",
-		plan: "basic",
-		periodStart: trialStart,
-		periodEnd: trialEnd,
-		trialEnd,
-	};
-	const planRate = PLANS.basic.standardRunsPerDay;
-
-	it("samples at the trial rate while the trial runs, with the plan's other limits intact", () => {
-		const result = resolve({ subscription: trialing });
-		expect(result.trackingActive).toBe(true);
-		expect(result.standardRunsPerDay).toBe(TRIAL_RUNS_PER_DAY);
-		expect(TRIAL_RUNS_PER_DAY).toBeLessThan(planRate);
-		expect(result.maxPrompts).toBe(PLANS.basic.maxPrompts);
-		expect(result.platformPicks).toBe(PLANS.basic.platformPicks);
-	});
-
-	it("returns to the plan's rate once the first payment lands", () => {
-		const result = resolve({ subscription: { status: "active", plan: "basic", ...firstPaidPeriod } });
-		expect(result.standardRunsPerDay).toBe(planRate);
-	});
-
-	it("keeps the trial rate when the first charge fails, so a declined card can't buy the full rate", () => {
-		const result = resolve({
-			subscription: { status: "past_due", plan: "basic", ...firstPaidPeriod },
-			now: new Date("2026-08-09T00:00:00Z"),
-		});
-		expect(result.trackingActive).toBe(true);
-		expect(result.standardRunsPerDay).toBe(TRIAL_RUNS_PER_DAY);
-	});
-
-	it("leaves a paying customer's failed renewal at the plan's rate", () => {
-		const result = resolve({
-			subscription: {
-				status: "past_due",
-				plan: "basic",
-				periodStart: new Date("2026-09-08T00:00:00Z"),
-				periodEnd: new Date("2026-10-08T00:00:00Z"),
-				trialEnd,
-			},
-			now: new Date("2026-09-09T00:00:00Z"),
-		});
-		expect(result.standardRunsPerDay).toBe(planRate);
-	});
-
-	it("never raises a plan that already asks no more often than a trial does", () => {
-		const result = resolve({ subscription: { ...trialing, plan: "starter" } });
-		expect(result.standardRunsPerDay).toBe(PLANS.starter.standardRunsPerDay);
-		expect(result.platformMenu).toEqual(PLANS.starter.platformMenu);
-	});
-
-	it("gives way to a rate set for the organization", () => {
-		expect(resolve({ subscription: trialing, overrides: { standardRunsPerDay: 3 } }).standardRunsPerDay).toBe(3);
-	});
-
-	it("never slows a custom plan", () => {
-		const result = resolve({ subscription: trialing, overrides: { planOverride: "custom" } });
-		expect(result.standardRunsPerDay).toBe(planRate);
 	});
 });
 

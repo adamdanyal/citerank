@@ -9,11 +9,9 @@
  * app.
  */
 
-import { IconCheck } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { isPlanKey, PLANS, type PlanKey } from "@workspace/config/plans";
-import { hasTrial, TRIAL_PLAN_NAMES, TRIAL_PLANS, TRIAL_RATE_NOTE } from "@workspace/config/trial";
 import { authClient } from "@workspace/lib/auth/client";
 import { Alert, AlertDescription } from "@workspace/ui/components/alert";
 import { Badge } from "@workspace/ui/components/badge";
@@ -75,8 +73,6 @@ function ChoosePlanPage() {
 async function reportPurchase(organizationId: string, email: string): Promise<void> {
 	const { subscription } = await getBillingStateFn({ data: { organizationId } });
 	if (!subscription?.stripeSubscriptionId || !isPlanKey(subscription.plan)) return;
-	// A trial has taken no money yet, so it isn't revenue to report.
-	if (subscription.status === "trialing") return;
 	const plan = PLANS[subscription.plan];
 	trackAdConversion("purchase", {
 		id: subscription.stripeSubscriptionId,
@@ -118,38 +114,8 @@ function ActivatingOrganization({ organizationId }: { organizationId?: string })
 		<div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 p-8 text-center">
 			<Spinner className="size-8 text-muted-foreground" />
 			<h1 className="text-2xl font-bold">Activating your organization…</h1>
-			<p className="text-muted-foreground">Checkout complete. Finishing setup, which takes a few seconds.</p>
+			<p className="text-muted-foreground">Payment received — finishing setup. This takes a few seconds.</p>
 		</div>
-	);
-}
-
-/** What the trial costs, when the card is charged and what the free days get, each on its own line. */
-function TrialOffer({ days, annual }: { days: number; annual: boolean }) {
-	const prices = TRIAL_PLANS.map((key) => {
-		const plan = PLANS[key];
-		const price = annual ? `$${plan.annualPriceUsd.toLocaleString()} a year` : `$${plan.monthlyPriceUsd} a month`;
-		return `${plan.name} ${price}`;
-	});
-	const points = [
-		// A no-break space, so the day number never drops onto a line of its own.
-		`You pay $0 today. On day\u00a0${days + 1} your card is charged for the plan you chose: ${prices.join(", ")}.`,
-		`Cancel in the first ${days} days and you pay nothing.`,
-		TRIAL_RATE_NOTE,
-	];
-	return (
-		<section className="mx-auto max-w-3xl rounded-lg border border-primary/40 bg-primary/5 px-5 py-4">
-			<h2 className="text-lg font-semibold">
-				Try {TRIAL_PLAN_NAMES} free for {days} days
-			</h2>
-			<ul className="mt-3 space-y-2">
-				{points.map((point) => (
-					<li key={point} className="flex items-start gap-2.5">
-						<IconCheck className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
-						<span>{point}</span>
-					</li>
-				))}
-			</ul>
-		</section>
 	);
 }
 
@@ -160,7 +126,6 @@ function PlanPicker({ paywall }: { paywall: PaywallRequired }) {
 	const [subscribing, setSubscribing] = useState<PlanKey | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const isAdmin = paywall.isOrgAdmin;
-	const { trialDays } = paywall;
 
 	// Every new cloud account lands here first, whether it signed up with a
 	// password or with Google, so this is where a signup is complete.
@@ -203,7 +168,6 @@ function PlanPicker({ paywall }: { paywall: PaywallRequired }) {
 				</div>
 			</div>
 
-			{trialDays !== null && <TrialOffer days={trialDays} annual={annual} />}
 			{!isAdmin && (
 				<Alert>
 					<AlertDescription>
@@ -220,22 +184,19 @@ function PlanPicker({ paywall }: { paywall: PaywallRequired }) {
 			<PlanComparison
 				annual={annual}
 				highlightPlan="pro"
-				renderAction={(plan) => {
-					const action = trialDays !== null && hasTrial(plan.key) ? "Start Free Trial" : "Subscribe";
-					return (
-						<Button
-							className="w-full"
-							size="sm"
-							// The column header carries the plan name; a screen reader
-							// reaching the button on its own would hear four of "Subscribe".
-							aria-label={action === "Subscribe" ? `Subscribe to ${plan.name}` : `${action} on ${plan.name}`}
-							disabled={!isAdmin || subscribing !== null}
-							onClick={() => subscribe(plan.key)}
-						>
-							{subscribing === plan.key ? <Spinner /> : action}
-						</Button>
-					);
-				}}
+				renderAction={(plan) => (
+					<Button
+						className="w-full"
+						size="sm"
+						// The column header carries the plan name; a screen reader
+						// reaching the button on its own would hear four of "Subscribe".
+						aria-label={`Subscribe to ${plan.name}`}
+						disabled={!isAdmin || subscribing !== null}
+						onClick={() => subscribe(plan.key)}
+					>
+						{subscribing === plan.key ? <Spinner /> : "Subscribe"}
+					</Button>
+				)}
 			/>
 
 			<LegalConsentNotice action="subscribing" />

@@ -1,12 +1,4 @@
 import { CLOUD_ENTRY_PRICE_USD, CLOUD_PLATFORMS, PLAN_KEYS, PLANS, type PlanKey } from "@workspace/config/plans";
-import {
-	hasTrial,
-	TRIAL_DAYS,
-	TRIAL_ENTRY_PRICE_USD,
-	TRIAL_PLAN_NAMES_TOGETHER,
-	TRIAL_RUNS_PER_DAY,
-	timesADay,
-} from "@workspace/config/trial";
 import { AGENCY_FROM_USD, formatUsd } from "@/lib/agency-plans";
 
 export interface FaqItem {
@@ -24,16 +16,15 @@ export interface FaqItem {
  */
 const ENGINE_COUNT = Object.keys(CLOUD_PLATFORMS).length;
 
-const TRIAL_RATE = timesADay(TRIAL_RUNS_PER_DAY);
+const timesADay = (runsPerDay: number) => (runsPerDay === 1 ? "once a day" : `${runsPerDay} times a day`);
 const planNames = (keys: readonly PlanKey[]) =>
 	new Intl.ListFormat("en-GB", { type: "conjunction" }).format(keys.map((key) => PLANS[key].name));
-const OTHER_PLANS = planNames(PLAN_KEYS.filter((key) => !hasTrial(key)));
 const ONCE_A_DAY = PLANS.starter;
 const ASKED_MORE_OFTEN = planNames(
 	PLAN_KEYS.filter((key) => PLANS[key].standardRunsPerDay > ONCE_A_DAY.standardRunsPerDay),
 );
 
-const FREE = `No, but ${TRIAL_PLAN_NAMES_TOGETHER} start with a ${TRIAL_DAYS}-day free trial. You add a card to start it, and we ask the AI tools your questions ${TRIAL_RATE} during the trial. Cancel before it ends and you pay nothing, or keep your plan from $${TRIAL_ENTRY_PRICE_USD}/mo.`;
+const FREE = `No. CiteRank.com has no free plan or free trial, and no per-seat pricing either. Plans start at $${CLOUD_ENTRY_PRICE_USD}/mo with no sales call, and you can cancel any time from your billing settings. The AI search agency can do the work for you.`;
 
 // Homepage FAQ. Rendered visibly on "/" and emitted as FAQPage JSON-LD from the
 // same route, so the structured data always matches what a reader (or an AI
@@ -99,7 +90,8 @@ export const PRICING_FAQS: FaqItem[] = [
 	},
 	{
 		question: "Do I need a credit card to get started?",
-		answer: `Yes. You add a card when you choose a plan. ${TRIAL_PLAN_NAMES_TOGETHER} start with a ${TRIAL_DAYS}-day free trial, so the card is charged on day ${TRIAL_DAYS + 1} unless you cancel first. ${OTHER_PLANS} are charged at once, and you can cancel any plan at any time.`,
+		answer:
+			"Yes. Every CiteRank.com plan is paid, so you pay by card when you sign up. Then you add your website, choose your AI tools and start tracking. There is no free plan or free trial, and you can cancel any time.",
 	},
 	{
 		question: "Do I need to talk to sales to sign up for the tracker?",

@@ -3,7 +3,7 @@ import { cloudAppUrl } from "@workspace/config/referrals";
 import { X } from "lucide-react";
 import { WRAP } from "@/components/citerank/v2/kit";
 import { useAiReferral } from "@/lib/ai-referral";
-import { TRIAL_BUTTON } from "@/lib/trial";
+import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 
 const CLOUD_URL = cloudAppUrl("marketing-ai-referral");
 
@@ -22,7 +22,7 @@ export function AiReferralBanner() {
 						href={CLOUD_URL}
 						className="rounded-sm font-medium whitespace-nowrap underline decoration-dotted underline-offset-4 transition-colors duration-200 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
 					>
-						{TRIAL_BUTTON}
+						{SIGN_UP_BUTTON}
 					</a>
 				</p>
 			</div>
