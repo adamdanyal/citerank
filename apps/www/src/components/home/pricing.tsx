@@ -70,16 +70,16 @@ function OtherOption({ name, body, action }: { name: string; body: string; actio
 	);
 }
 
-/** The two ways to buy beyond a self-serve tier: the agency, and a custom plan. */
+/** The two ways to buy beyond a self-serve tier: off-site AEO done for you, and a custom plan. */
 export function OtherPlans({ className = "" }: { className?: string }) {
 	return (
 		<div className={`grid gap-4 md:grid-cols-2 ${className}`}>
 			<OtherOption
-				name="Our agency"
-				body="We do the work the tracker ranks: new pages, page updates, review sites and forums."
+				name="Off-site AEO"
+				body="We place guest articles every month on the sites AI already cites."
 				action={
-					<Link to="/agency" className={LINK}>
-						Book an agency call
+					<Link to="/off-site-aeo" className={LINK}>
+						See off-site AEO
 						<ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
 					</Link>
 				}
@@ -100,7 +100,7 @@ export function OtherPlans({ className = "" }: { className?: string }) {
 
 /** `recommended` marks the tier that fits a landing page's audience, so the table doesn't leave them to guess. */
 export function Pricing({
-	lede = "Unlimited seats and API/MCP access on every plan.",
+	lede = "Unlimited seats and API access on every plan.",
 	recommended,
 }: {
 	lede?: string;
@@ -109,9 +109,9 @@ export function Pricing({
 	return (
 		<section id="pricing" className="border-t border-zinc-200/80 bg-white">
 			<div className="mx-auto max-w-6xl px-4 py-20 md:px-6 lg:py-28">
-				<SectionHeading align="center" title="Simple, self-serve pricing." lede={lede} />
+				<SectionHeading align="center" title="Simple pricing" lede={lede} />
 
-				<div className="mt-12 grid gap-4 md:grid-cols-3">
+				<div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 					{PLAN_KEYS.map((key) => (
 						<TierCard key={key} planKey={key} badge={recommended?.plan === key ? recommended.label : undefined} />
 					))}

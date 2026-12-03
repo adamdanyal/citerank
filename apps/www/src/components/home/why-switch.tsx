@@ -1,9 +1,9 @@
 const FACTS = [
-	{ lead: "More Data", rest: "We run each prompt against models up to 4× daily." },
-	{ lead: "No Bloat", rest: "We only do AEO / GEO, but we do it very well." },
-	{ lead: "Unlimited Seats", rest: "For your whole team on every plan." },
+	{ lead: "More data", rest: "We run each prompt against models up to 4× daily." },
+	{ lead: "No bloat", rest: "We only do AEO / GEO, but we do it very well." },
+	{ lead: "Unlimited seats", rest: "For your whole team on every plan." },
 	{ lead: "API + MCP", rest: "Fit CiteRank.com into your stack and agents." },
-	{ lead: "Pay Monthly", rest: "Cancel at any time, with no lock-in." },
+	{ lead: "Real answers", rest: "The popular AI tools are read in the real app, the way your customers see them." },
 ];
 
 export function WhySwitch() {
@@ -14,7 +14,7 @@ export function WhySwitch() {
 					id="why-switch"
 					className="text-center text-2xl font-semibold tracking-[-0.025em] text-zinc-950 md:text-3xl"
 				>
-					Why teams switch to CiteRank.com
+					What you get that others leave out
 				</h2>
 				<ul className="mt-10 grid gap-px overflow-hidden rounded-2xl bg-zinc-200/80 ring-1 ring-zinc-200/80 sm:grid-cols-2 lg:grid-cols-5">
 					{FACTS.map((f) => (

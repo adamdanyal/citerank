@@ -58,7 +58,7 @@ export const heroVariants: Record<string, HeroVariant> = {
 	},
 	agency: {
 		title: "Get your business named in ChatGPT",
-		lede: "CiteRank.com's AI search agency writes the pages, gets you onto the lists and publishes the guest articles AI reads when buyers ask it who to choose.",
+		lede: "CiteRank.com's off-site AEO service writes guest articles and places them on the sites AI reads when buyers ask it who to choose.",
 	},
 };
 

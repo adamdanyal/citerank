@@ -3,17 +3,19 @@ import { getModelMeta } from "@workspace/config/models";
 import { CLOUD_ENTRY_PRICE_USD, CLOUD_PLATFORMS } from "@workspace/config/plans";
 import type { ComponentProps } from "react";
 import { SKIP_LINK } from "@/components/citerank/v2/shell";
-import { STEP_SCHEMA } from "@/components/citerank/v2/steps";
-import { Agency } from "@/components/citerank/v3/agency";
-import { Closing } from "@/components/citerank/v3/closing";
-import { Faq } from "@/components/citerank/v3/faq";
-import { Hero } from "@/components/citerank/v3/hero";
-import { HowItWorks } from "@/components/citerank/v3/how-it-works";
-import { Includes } from "@/components/citerank/v3/includes";
-import { Logos } from "@/components/citerank/v3/logos";
-import { Pricing } from "@/components/citerank/v3/pricing";
-import { Reviews } from "@/components/citerank/v3/reviews";
+import { Community } from "@/components/community";
 import { Footer } from "@/components/footer";
+import { Closing } from "@/components/home/closing";
+import { Faq } from "@/components/home/faq";
+import { Founders } from "@/components/home/founders";
+import { Hero } from "@/components/home/hero";
+import { HOW_IT_WORKS_STEPS, HowItWorks } from "@/components/home/how-it-works";
+import { LogoStrip } from "@/components/home/logos";
+import { ModelCoverage } from "@/components/home/models";
+import { Pricing } from "@/components/home/pricing";
+import { Reviews } from "@/components/home/reviews";
+import { HOME_FONT_CLASS, HomeStyles } from "@/components/home/styles";
+import { WhySwitch } from "@/components/home/why-switch";
 import { Navbar } from "@/components/navbar";
 import { getHeroVariant } from "@/data/hero-variants";
 import { useAiReferral } from "@/lib/ai-referral";
@@ -29,11 +31,11 @@ import {
 	trackedEnginesJsonLd,
 } from "@/lib/seo";
 
-const title = `${SITE_NAME} · AI Visibility Tracker and AI Search Agency`;
+const title = `${SITE_NAME} · AI Visibility Tracker and Off-Site AEO`;
 // The shared SITE_DESCRIPTION is a terse fallback for pages without their own
 // copy. The homepage takes the largest share of search clicks and is the page
 // answer engines cite most, so it gets a full-width description of its own.
-const description = `CiteRank.com is an AEO platform: track your brand in ChatGPT, Perplexity and Gemini and see what to fix. Plans from $${CLOUD_ENTRY_PRICE_USD}/mo, or hire our AI search agency.`;
+const description = `CiteRank.com is an AEO platform: track your brand in ChatGPT, Perplexity and Gemini and see what to fix. Plans from $${CLOUD_ENTRY_PRICE_USD}/mo, plus off-site AEO done for you.`;
 
 const ENGINES = Object.keys(CLOUD_PLATFORMS).map((model) => ({ model, label: getModelMeta(model).label }));
 
@@ -64,7 +66,7 @@ export const Route = createFileRoute("/")({
 			howToJsonLd({
 				name: `How ${SITE_NAME} tracks a brand in AI search`,
 				description: `The three steps ${SITE_NAME} runs every day, from asking the engines to ranking what to fix.`,
-				steps: STEP_SCHEMA,
+				steps: HOW_IT_WORKS_STEPS.map((step) => ({ name: step.title, text: step.body })),
 			}),
 			faqJsonLd(HOME_FAQS),
 		],
@@ -81,29 +83,33 @@ function aiReferralHero(assistant: string): ComponentProps<typeof Hero> {
 }
 
 /*
- * In order: the offer and the product, who uses it, the product at work, what
- * the money buys, who vouches for it, the price, the done-for-you option, the
- * remaining objections, and the founder's case with the offer again.
+ * In order: the offer and the product, who uses it, the AI tools it covers,
+ * what those tools say about it, the three steps, why it over a rival, the
+ * price, the remaining objections, the founders' case, a way to ask, and the
+ * offer again.
  */
 function HomePage() {
 	const explicit = getHeroVariant(Route.useSearch().v);
 	const [referral] = useAiReferral();
 	const variant = explicit ?? (referral ? aiReferralHero(referral.assistant) : undefined);
 	return (
-		<div className="cr-v3 min-h-screen antialiased">
+		<div className={`${HOME_FONT_CLASS} min-h-screen bg-white antialiased`}>
+			<HomeStyles />
 			<a href="#content" className={SKIP_LINK}>
 				Skip to content
 			</a>
 			<Navbar />
 			<main id="content">
 				<Hero {...variant} />
-				<Logos />
-				<HowItWorks />
-				<Includes />
+				<LogoStrip />
+				<ModelCoverage />
 				<Reviews />
+				<HowItWorks />
+				<WhySwitch />
 				<Pricing />
-				<Agency />
 				<Faq items={HOME_FAQS} />
+				<Founders />
+				<Community />
 				<Closing />
 			</main>
 			<Footer />

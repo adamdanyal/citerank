@@ -1,3 +1,5 @@
+import { Link } from "@tanstack/react-router";
+import { DEFAULT_APP_NAME } from "@workspace/config/constants";
 import { openCookiePreferences } from "@workspace/ui/lib/cookie-consent";
 import { ArrowUpRight } from "lucide-react";
 import { SocialIcons } from "@/components/citerank/socials";
@@ -28,7 +30,7 @@ const cols: { heading: string; links: FooterLink[] }[] = [
 		links: [
 			{ label: "Features", href: "/features" },
 			{ label: "Pricing", href: "/pricing" },
-			{ label: "AI search agency", href: "/agency" },
+			{ label: "Off-site AEO", href: "/off-site-aeo" },
 		],
 	},
 	{
@@ -70,74 +72,78 @@ const cols: { heading: string; links: FooterLink[] }[] = [
 ];
 
 const FOCUS = "rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust";
+const NARROW = "mx-auto w-full max-w-6xl px-4 md:px-6";
 
-/* The whole site as an index, on ink: five lists a visitor or a crawler can read down, then the legal line. */
-export function Footer() {
+/* The whole site as an index: five lists a visitor or a crawler can read down, the legal line, then the name. */
+export function Footer({ wide = false }: { wide?: boolean } = {}) {
 	return (
-		<footer className="bg-ink text-paper">
-			<div className={WRAP}>
-				<div className="grid gap-x-8 gap-y-12 py-14 sm:py-20 xl:grid-cols-12">
-					<div className="xl:col-span-3">
-						<a href="/" aria-label="CiteRank.com home" className={`inline-flex ${FOCUS}`}>
-							<Logo className="text-[1.375rem] text-paper" />
-						</a>
-						<p className="mt-4 max-w-[34ch] text-[0.9375rem] leading-[1.5] text-pretty text-zinc-400">
-							AI visibility tracker and AI search agency. See what AI says about your brand, fix it yourself, or hire
-							us.
-						</p>
-					</div>
-					<div className="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-x-8 gap-y-10 lg:grid-cols-5 xl:col-span-9">
-						{cols.map((col) => (
-							<div key={col.heading}>
-								<h3 className="font-sans text-[0.875rem] font-normal tracking-normal text-zinc-400">{col.heading}</h3>
-								<ul className="mt-3 space-y-1">
-									{col.links.map((link) => (
-										<li key={link.href}>
-											<a
-												href={link.href}
-												target={link.external ? "_blank" : undefined}
-												rel={link.external ? externalRel(link.href) : undefined}
-												className={`inline-flex items-center gap-1 py-1 text-[0.9375rem] whitespace-nowrap text-zinc-200 transition-colors duration-200 hover:text-paper ${FOCUS}`}
-											>
-												{link.label}
-												{link.external ? <ArrowUpRight className="size-3.5" aria-hidden="true" /> : null}
-											</a>
-										</li>
-									))}
-								</ul>
-							</div>
-						))}
-					</div>
+		<footer className="relative overflow-hidden border-t border-zinc-200/80 bg-white">
+			<div className={wide ? WRAP : NARROW}>
+				<div className="grid grid-cols-2 gap-10 pt-16 pb-12 sm:grid-cols-3 lg:grid-cols-5">
+					{cols.map((col) => (
+						<div key={col.heading}>
+							<h3 className="font-sans text-[0.8125rem] font-medium tracking-normal text-zinc-500">{col.heading}</h3>
+							<ul className="mt-4 space-y-3 text-sm">
+								{col.links.map((link) => (
+									<li key={link.href}>
+										<a
+											href={link.href}
+											target={link.external ? "_blank" : undefined}
+											rel={link.external ? externalRel(link.href) : undefined}
+											className={`group inline-flex items-center gap-1 text-zinc-600 transition-colors hover:text-blue-700 ${FOCUS}`}
+										>
+											{link.label}
+											{link.external ? (
+												<ArrowUpRight
+													className="size-3 opacity-50 transition group-hover:-translate-y-px group-hover:translate-x-px group-hover:opacity-100"
+													aria-hidden="true"
+												/>
+											) : null}
+										</a>
+									</li>
+								))}
+							</ul>
+						</div>
+					))}
 				</div>
 
-				<div className="flex flex-col gap-5 border-t border-ink-rule py-8 pb-28 text-[0.875rem] text-zinc-400 md:flex-row md:items-start md:justify-between md:pb-8">
-					<div className="flex max-w-3xl flex-col gap-3">
-						<p>
-							&copy; {new Date().getFullYear()} {COMPANY}. <Trademark {...TRADEMARKS[0]} /> and{" "}
-							<Trademark {...TRADEMARKS[1]} /> are registered trade marks.
-						</p>
-						<nav aria-label="Legal" className="flex flex-wrap items-center gap-x-5 gap-y-1">
-							{legalLinks.map((link) => (
-								<a
-									key={link.href}
-									href={link.href}
-									className={`py-1 whitespace-nowrap transition-colors duration-200 hover:text-paper ${FOCUS}`}
-								>
-									{link.label}
-								</a>
-							))}
-							<button
-								type="button"
-								onClick={openCookiePreferences}
-								className={`py-1 whitespace-nowrap transition-colors duration-200 hover:text-paper ${FOCUS}`}
-							>
-								Cookie preferences
-							</button>
-						</nav>
-					</div>
-					<SocialIcons className="shrink-0" linkClassName="text-zinc-400 hover:text-paper" iconClassName="size-5" />
+				<div className="flex flex-col gap-4 pb-8 sm:flex-row sm:items-center sm:justify-between">
+					<a href="/" aria-label="CiteRank.com home" className={`inline-flex w-fit ${FOCUS}`}>
+						<Logo className="text-lg" />
+					</a>
+					<SocialIcons linkClassName="text-zinc-400 hover:text-zinc-950" />
+				</div>
+
+				<div className="flex flex-col gap-3 border-t border-zinc-200/80 py-6 text-xs text-zinc-500 md:flex-row md:items-start md:justify-between md:gap-6">
+					<p className="max-w-[60ch] text-pretty">
+						&copy; {new Date().getFullYear()} {COMPANY}. <Trademark {...TRADEMARKS[0]} /> and{" "}
+						<Trademark {...TRADEMARKS[1]} /> are registered trade marks.
+					</p>
+					<nav aria-label="Legal" className="flex flex-wrap items-center gap-x-4 gap-y-2">
+						{legalLinks.map((link) => (
+							<a key={link.href} href={link.href} className={`whitespace-nowrap hover:text-zinc-950 ${FOCUS}`}>
+								{link.label}
+							</a>
+						))}
+						<button
+							type="button"
+							onClick={openCookiePreferences}
+							className={`whitespace-nowrap hover:text-zinc-950 ${FOCUS}`}
+						>
+							Cookie preferences
+						</button>
+					</nav>
 				</div>
 			</div>
+			{/* Deliberately oversized and cropped by the page edge. */}
+			<Link
+				to="/"
+				tabIndex={-1}
+				aria-hidden="true"
+				className="-mb-[0.14em] block translate-y-[0.1em] select-none whitespace-nowrap text-center font-heading text-[clamp(2.5rem,12.5vw,11.5rem)] leading-[0.8] font-bold tracking-[-0.04em] text-blue-600"
+			>
+				{DEFAULT_APP_NAME}
+			</Link>
 		</footer>
 	);
 }
@@ -154,7 +160,7 @@ function Trademark({ name, number }: { name: string; number: string }) {
 				rel={externalRel(href)}
 				title={`UK trade mark ${number}`}
 				aria-label={`${name} trade mark record`}
-				className="ml-px inline-flex align-middle transition-colors duration-200 hover:text-paper"
+				className="ml-px inline-flex align-middle transition-colors duration-200 hover:text-zinc-950"
 			>
 				<ArrowUpRight className="size-3" aria-hidden="true" />
 			</a>

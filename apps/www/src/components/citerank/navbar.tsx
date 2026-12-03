@@ -1,10 +1,10 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { cloudAppUrl, cloudSignupUrl } from "@workspace/config/referrals";
-import { ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/logo";
 import { trackEvent } from "@/lib/posthog";
-import { ACTION, ACTION_SM, WRAP } from "./v2/kit";
+import { ACTION, WRAP } from "./v2/kit";
 
 const SIGN_IN_URL = cloudAppUrl("marketing-nav");
 const SIGN_UP_URL = cloudSignupUrl("marketing-nav");
@@ -12,7 +12,7 @@ const SIGN_UP_URL = cloudSignupUrl("marketing-nav");
 const LINKS = [
 	{ href: "/features", label: "Features" },
 	{ href: "/pricing", label: "Pricing" },
-	{ href: "/agency", label: "Agency" },
+	{ href: "/off-site-aeo", label: "Off-site AEO" },
 ];
 
 const RESOURCE_GROUPS = [
@@ -43,7 +43,10 @@ const RESOURCE_GROUPS = [
 const RESOURCE_PATHS = RESOURCE_GROUPS.flatMap((group) => group.links.map((link) => link.href));
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust";
-const NAV_ITEM = `inline-flex h-11 items-center gap-1 rounded-full px-3.5 text-[0.9375rem] font-medium whitespace-nowrap text-zinc-300 transition-colors duration-200 hover:text-paper aria-[current=page]:text-paper ${FOCUS}`;
+const NAV_ITEM = `inline-flex h-9 items-center gap-1 rounded-md px-3 text-sm font-medium whitespace-nowrap text-zinc-600 transition-colors duration-200 hover:text-zinc-950 aria-[current=page]:text-zinc-950 ${FOCUS}`;
+const BAR_BUTTON = `inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-sm font-medium leading-none whitespace-nowrap transition-colors duration-200 ${FOCUS}`;
+/* The home page's measure. An inner page asks for the wide one, so the bar lines up with its wider content. */
+const NARROW = "mx-auto w-full max-w-6xl px-4 md:px-6";
 const MENU_LINK = `block rounded-md px-2 py-2 text-[0.9375rem] font-medium whitespace-nowrap text-zinc-700 transition-colors duration-200 hover:bg-paper-2 hover:text-ink aria-[current=page]:text-blue-700 ${FOCUS}`;
 const ICON_BUTTON = `inline-flex size-11 items-center justify-center rounded-full transition-colors duration-200 ${FOCUS}`;
 
@@ -140,8 +143,9 @@ function ResourcesMenu({ pathname }: { pathname: string }) {
 	);
 }
 
-/* An ink bar on every page: the wordmark, the four places a visitor goes, and the one action. */
-export function Navbar() {
+/* A white bar on every page: the wordmark, the four places a visitor goes, and the one action. */
+export function Navbar({ wide = false }: { wide?: boolean } = {}) {
+	const wrap = wide ? WRAP : NARROW;
 	const [open, setOpen] = useState(false);
 	const pathname = useLocation({ select: (location) => location.pathname });
 
@@ -163,10 +167,10 @@ export function Navbar() {
 
 	return (
 		<>
-			<header className="sticky top-0 z-40 bg-ink text-paper">
-				<nav aria-label="Main" className={`${WRAP} flex h-18 items-center gap-2 min-[480px]:gap-6`}>
+			<header className="sticky top-0 z-40 border-b border-zinc-200 bg-white/90 backdrop-blur">
+				<nav aria-label="Main" className={`${wrap} flex h-14 items-center gap-2 min-[480px]:gap-6`}>
 					<Link to="/" aria-label="CiteRank.com home" className={`flex items-center rounded-md ${FOCUS}`}>
-						<Logo className="text-[clamp(1.0625rem,5.2vw,1.375rem)] text-paper" />
+						<Logo className="text-[clamp(1.0625rem,5.2vw,1.25rem)]" />
 					</Link>
 					<ul className="hidden items-center lg:flex lg:flex-1 lg:pl-4">
 						{LINKS.map((link) => (
@@ -178,17 +182,21 @@ export function Navbar() {
 						))}
 						<ResourcesMenu pathname={pathname} />
 					</ul>
-					<div className="ml-auto flex items-center gap-1 lg:ml-0">
-						<a href={SIGN_IN_URL} className={`${NAV_ITEM} max-sm:hidden`}>
+					<div className="ml-auto flex items-center gap-2 lg:ml-0">
+						<a
+							href={SIGN_IN_URL}
+							className={`${BAR_BUTTON} bg-white text-zinc-700 ring-1 ring-zinc-200 hover:bg-zinc-50 hover:ring-zinc-300 max-sm:hidden`}
+						>
 							Sign in
 						</a>
 						<a
 							href={SIGN_UP_URL}
 							onClick={() => trackEvent("signup_click", { from: "nav" })}
 							// Below 360px the words would squeeze the logo, so the button leaves the bar; the menu still carries it.
-							className={`${ACTION_SM} max-[479px]:px-3.5 max-[479px]:text-[0.875rem] max-[359px]:hidden`}
+							className={`${BAR_BUTTON} bg-blue-600 text-white ring-1 ring-blue-600 hover:bg-blue-700 max-[359px]:hidden`}
 						>
 							Sign up
+							<ArrowRight className="size-3.5" aria-hidden="true" />
 						</a>
 						<button
 							type="button"
@@ -196,7 +204,7 @@ export function Navbar() {
 							aria-expanded={open}
 							aria-controls="site-menu"
 							aria-label={open ? "Close menu" : "Open menu"}
-							className={`${ICON_BUTTON} text-paper hover:bg-ink-well lg:hidden`}
+							className={`${ICON_BUTTON} text-ink hover:bg-zinc-100 lg:hidden`}
 						>
 							<MenuIcon open={open} />
 						</button>
@@ -210,9 +218,9 @@ export function Navbar() {
 				inert={!open}
 				className={`fixed inset-0 z-50 flex flex-col overflow-y-auto bg-paper transition-opacity duration-200 ease-out lg:hidden ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
 			>
-				<div className={`${WRAP} flex h-18 shrink-0 items-center justify-between`}>
+				<div className={`${wrap} flex h-14 shrink-0 items-center justify-between`}>
 					<Link to="/" aria-label="CiteRank.com home" className={`flex items-center rounded-md ${FOCUS}`}>
-						<Logo className="text-[1.375rem]" />
+						<Logo className="text-[clamp(1.0625rem,5.2vw,1.25rem)]" />
 					</Link>
 					<button
 						type="button"
@@ -223,7 +231,7 @@ export function Navbar() {
 						<MenuIcon open />
 					</button>
 				</div>
-				<div className={`${WRAP} flex flex-1 flex-col gap-8 py-6`}>
+				<div className={`${wrap} flex flex-1 flex-col gap-8 py-6`}>
 					<ul className="flex flex-col border-b border-zinc-200">
 						{[...LINKS, { href: SIGN_IN_URL, label: "Sign in" }].map((link, index) => (
 							<li
@@ -261,7 +269,7 @@ export function Navbar() {
 						))}
 					</div>
 				</div>
-				<div className={`${WRAP} shrink-0 pb-8`}>
+				<div className={`${wrap} shrink-0 pb-8`}>
 					<a
 						href={SIGN_UP_URL}
 						onClick={() => trackEvent("signup_click", { from: "nav-menu" })}
