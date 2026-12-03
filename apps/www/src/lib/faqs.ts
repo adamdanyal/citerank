@@ -1,5 +1,5 @@
 import { CLOUD_ENTRY_PRICE_USD, CLOUD_PLATFORMS, PLAN_KEYS, PLANS, type PlanKey } from "@workspace/config/plans";
-import { AGENCY_FROM_USD, formatUsd } from "@/lib/agency-plans";
+import { formatUsd, OFFSITE_FROM_USD, OFFSITE_PLANS } from "@/lib/off-site-plans";
 
 export interface FaqItem {
 	question: string;
@@ -24,7 +24,7 @@ const ASKED_MORE_OFTEN = planNames(
 	PLAN_KEYS.filter((key) => PLANS[key].standardRunsPerDay > ONCE_A_DAY.standardRunsPerDay),
 );
 
-const FREE = `No. CiteRank.com has no free plan or free trial, and no per-seat pricing either. Plans start at $${CLOUD_ENTRY_PRICE_USD}/mo with no sales call, and you can cancel any time from your billing settings. The AI search agency can do the work for you.`;
+const FREE = `No. CiteRank.com has no free plan or free trial, and no per-seat pricing either. Plans start at $${CLOUD_ENTRY_PRICE_USD}/mo with no sales call, and you can cancel any time from your billing settings. Off-site AEO is a separate service.`;
 
 // Homepage FAQ. Rendered visibly on "/" and emitted as FAQPage JSON-LD from the
 // same route, so the structured data always matches what a reader (or an AI
@@ -32,7 +32,7 @@ const FREE = `No. CiteRank.com has no free plan or free trial, and no per-seat p
 export const HOME_FAQS: FaqItem[] = [
 	{
 		question: "What is CiteRank.com?",
-		answer: `CiteRank.com is an AI visibility tracker and AI search agency. It shows how ChatGPT, Gemini and ${ENGINE_COUNT - 2} other AI tools mention your brand, which competitors they name and which sources they cite. Plans start at $${CLOUD_ENTRY_PRICE_USD}/mo.`,
+		answer: `CiteRank.com is an AI visibility tracker with an off-site AEO service. It shows how ChatGPT, Gemini and ${ENGINE_COUNT - 2} other AI tools mention your brand, which competitors they name and which sources they cite. Plans start at $${CLOUD_ENTRY_PRICE_USD}/mo.`,
 	},
 	{
 		question: "What is answer engine optimization (AEO)?",
@@ -108,10 +108,9 @@ export const PRICING_FAQS: FaqItem[] = [
 			"Yes. Every plan includes a REST API and an MCP server. Tools like Claude Code, Codex and Cursor can read your visibility data and manage your prompts. API keys can be read-only or read-write, and limited to specific brands.",
 	},
 	{
-		question: "Is the AI search agency included in a plan?",
-		answer:
-			"No. The AI search agency is a separate service that does the work for you every month. It writes the pages your site is missing and reports the AI answers before and after. Book a call to talk it through with us.",
-		links: [{ text: "Book a call", href: "/agency?book=1" }],
+		question: "Is off-site AEO included in a plan?",
+		answer: `No. Off-site AEO is a separate service, from ${formatUsd(OFFSITE_FROM_USD)} a month. It writes and places guest articles every month on the sites AI already cites, and reports on each placement. Book a call to talk it through with us.`,
+		links: [{ text: "Book a call", href: "/off-site-aeo/book" }],
 	},
 ];
 
@@ -126,7 +125,7 @@ export const ABOUT_FAQS: FaqItem[] = [
 	{
 		question: "Who owns CiteRank.com?",
 		answer:
-			"CiteRank.com is a trading name of Danx Digital Limited. The company is registered in the United Kingdom under company number 13275434. It runs both the AI Visibility Tracker and the AI search agency from London.",
+			"CiteRank.com is a trading name of Danx Digital Limited. The company is registered in the United Kingdom under company number 13275434. It runs both the AI Visibility Tracker and the off-site AEO service from London.",
 	},
 	{
 		question: "Where is CiteRank.com based?",
@@ -156,35 +155,48 @@ export const ABOUT_FAQS: FaqItem[] = [
 	},
 ];
 
-// AI search agency FAQ. Rendered on "/agency" and emitted as FAQPage JSON-LD
+// Off-site AEO FAQ. Rendered on "/off-site-aeo" and emitted as FAQPage JSON-LD
 // from the same route.
+const OFFSITE_PRICES = new Intl.ListFormat("en-GB", { type: "conjunction" }).format(
+	OFFSITE_PLANS.map((plan, index) =>
+		index === 0
+			? `${formatUsd(plan.monthlyPriceUsd)} a month for ${plan.posts} placements`
+			: `${formatUsd(plan.monthlyPriceUsd)} for ${plan.posts}`,
+	),
+);
 
-export const AGENCY_FAQS: FaqItem[] = [
+export const OFFSITE_FAQS: FaqItem[] = [
 	{
-		question: "What does the AI search agency do?",
+		question: "How does the off-site AEO service work?",
 		answer:
-			"Every month the agency writes the pages your site is missing and updates those AI stopped citing. It pitches the review sites and lists AI cites, and answers buyers in forums. It also fixes what stops AI crawlers reading your site.",
+			"It starts with a call, where we look at what AI says about you and pick the questions to target. Within 30 days that month’s articles are written and live on high-authority sites. A report ties each one to its question.",
 	},
 	{
-		question: "How much does the AI search agency cost?",
-		answer: `The AI search agency starts from ${formatUsd(AGENCY_FROM_USD)} a month. The price depends on how much work you want each month and how many markets it covers for your brand. It includes a tracker plan and has a three-month minimum.`,
+		question: "How much does off-site AEO cost?",
+		answer: `Off-site AEO costs ${OFFSITE_PRICES}. Each plan is a managed monthly subscription. It covers the planning, the writing, the placements and a report every month.`,
 	},
 	{
-		question: "Why is there a three-month minimum?",
+		question: "Are the articles AI-generated?",
 		answer:
-			"AI answer engines take weeks to find new and updated pages and start citing them. A single month of work rarely shows a change in the answers. After the first three months, the agency work runs month to month.",
+			"Yes, and we are upfront about it. We draft each article with AI, then rework it until it reads like human writing. It is published on sites the AI tools already read and cite, so it does not get flagged or ignored.",
 	},
 	{
-		question: "How does the agency decide what to work on?",
+		question: "Do you offer refunds?",
 		answer:
-			"The agency works from what the tracker ranks each week. That list covers questions where a competitor is named instead of you, pages AI stopped citing and sites that leave you out. Each guest article targets one such question.",
+			"No. All plans are non-refundable, because we commission and pay for places on other sites as soon as your month begins. You can cancel future months at any time, as long as that month’s work has not started.",
 	},
 	{
-		question: "How do you report on the work?",
-		answer: `Each month a report lists every piece of work and the question it targets. It shows the AI answers before and after, so you can see what changed. A regular call to go through the report is part of the service.`,
+		question: "How is this different from buying backlinks?",
+		answer:
+			"The process is similar, but the aim is AI answers, not link counts. Many link sellers use low-quality sites and leave the writing to you. We write each article for a question you are missing, and use only high-quality sites.",
 	},
 	{
-		question: "Can I use the tracker without the agency?",
+		question: "Will this help my traditional SEO too?",
+		answer:
+			"Yes. Every article carries a dofollow link from a high-DR site with real traffic, so your search rankings should benefit as well. The main goal is still to give AI answer engines more reasons to mention you.",
+	},
+	{
+		question: "Can I use the tracker without off-site AEO?",
 		answer: `Yes. You can use the tracker on its own. It shows what AI says about you and ranks what to do next, and many teams do that work themselves. Tracker plans start at $${CLOUD_ENTRY_PRICE_USD}/mo and include your whole team and the API.`,
 		links: [{ text: "Tracker plans", href: "/pricing" }],
 	},
@@ -204,11 +216,11 @@ export const DIRECTORY_FAQS: FaqItem[] = [
 	},
 	{
 		question: "How do I choose the best AI visibility tool?",
-		answer: `The right tool depends on which AI tools you need to track, your budget, and whether you want an agency or a white-label option. This directory compares 100+ tools feature by feature. CiteRank.com starts at $${CLOUD_ENTRY_PRICE_USD}/mo.`,
+		answer: `The right tool depends on which AI tools you need to track, your budget, and whether you want the work done for you or a white-label option. This directory compares 100+ tools feature by feature. CiteRank.com starts at $${CLOUD_ENTRY_PRICE_USD}/mo.`,
 	},
 	{
-		question: "Is there an AI visibility tool with an agency?",
-		answer: `Yes. CiteRank.com is an AI visibility tracker with an AI search agency. You can track ${ENGINE_COUNT} AI tools yourself and read every answer in full. The agency can do the work every month, from new pages to review-site listings.`,
+		question: "Is there an AI visibility tool with a done-for-you service?",
+		answer: `Yes. CiteRank.com is an AI visibility tracker with an off-site AEO service. You can track ${ENGINE_COUNT} AI tools yourself and read every answer in full. The service places guest articles every month on the sites AI cites.`,
 	},
 	{
 		question: "How does AI visibility tracking work?",

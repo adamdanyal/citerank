@@ -1,5 +1,5 @@
 import { CLOUD_ENTRY_PRICE_USD, PLANS } from "@workspace/config/plans";
-import { AGENCY_FROM_USD } from "./agency-plans";
+import { OFFSITE_PLANS } from "./off-site-plans";
 import { getMarketingOgImage } from "./og";
 import { SOCIAL_URLS } from "./socials";
 
@@ -10,7 +10,7 @@ export const SITE_NAME = "CiteRank.com";
 // optimization" because answer engines expand the acronym when they search, and
 // carries no pricing so it stays true wherever it is reused.
 export const SITE_DESCRIPTION =
-	"Answer engine optimization (AEO) platform and AI search agency: track how AI answers mention and cite your brand.";
+	"Answer engine optimization (AEO) platform with an off-site AEO service: track how AI answers mention and cite your brand.";
 const SITE_LOGO_URL = `${SITE_URL}/brand/icons/citerank-icon-512.png`;
 
 export function canonicalUrl(path: string): string {
@@ -157,18 +157,24 @@ export function softwareApplicationJsonLd() {
 	});
 }
 
-/* The agency as a Service, with its three monthly plans as offers. */
-export function agencyServiceJsonLd() {
+/* Off-site AEO as a Service, with its monthly plans as offers. */
+export function offSiteServiceJsonLd() {
 	return jsonLd({
 		"@type": "Service",
-		name: `${SITE_NAME} AI Search Agency`,
-		serviceType: "Answer engine optimization agency",
+		name: `${SITE_NAME} Off-Site AEO`,
+		serviceType: "Off-site answer engine optimization",
 		description:
-			"A monthly service that does the work the CiteRank.com tracker ranks: new and updated pages, review site and best-of list pitches, forum answers, guest articles and crawler fixes, reported with the AI answers before and after.",
-		url: canonicalUrl("/agency"),
+			"A managed monthly service that writes guest articles and places them on high-authority sites AI answer engines already cite, each aimed at a question where the brand is not named, with a report on every placement.",
+		url: canonicalUrl("/off-site-aeo"),
 		provider: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
 		areaServed: "Worldwide",
-		offers: [monthlyOffer("AI search agency, starting price", AGENCY_FROM_USD, "/agency")],
+		offers: OFFSITE_PLANS.map((plan) =>
+			monthlyOffer(
+				`Off-site AEO ${plan.name}, ${plan.posts} placements a month`,
+				plan.monthlyPriceUsd,
+				"/off-site-aeo",
+			),
+		),
 	});
 }
 
@@ -443,7 +449,7 @@ export function homePageJsonLd(engines: { model: string; label: string }[]) {
 		"@type": "WebPage",
 		"@id": `${SITE_URL}/#webpage`,
 		url: SITE_URL,
-		name: `${SITE_NAME}: AI visibility tracker and AI search agency`,
+		name: `${SITE_NAME}: AI visibility tracker with an off-site AEO service`,
 		description: SITE_DESCRIPTION,
 		inLanguage: "en",
 		isPartOf: { "@id": `${SITE_URL}/#website` },
