@@ -139,20 +139,20 @@ export function VisibilityTrendGraphic() {
 // ---------------------------------------------------------------------------
 
 const COMMAND =
-	"mt-2 overflow-x-auto font-mono text-[0.75rem] leading-[1.8] text-paper @[30rem]:text-[0.8125rem] @[56rem]:text-[1.0625rem]";
-const COMMAND_LABEL = `${LABEL} text-zinc-400 @[56rem]:text-[0.9375rem]`;
+	"mt-2 overflow-x-auto font-mono text-[0.75rem] leading-[1.8] text-ink @[30rem]:text-[0.8125rem] @[56rem]:text-[1.0625rem]";
+const COMMAND_LABEL = `${LABEL} text-zinc-600 @[56rem]:text-[0.9375rem]`;
 
 export function ApiGraphic() {
 	return (
-		<dl className="grid h-full content-center gap-6 rounded-card bg-ink p-5 @[30rem]:p-8 @[56rem]:grid-cols-2 @[56rem]:gap-12 @[56rem]:px-12 @[56rem]:py-16">
+		<dl className="grid h-full content-center gap-6 rounded-card bg-paper-2 p-5 ring-1 ring-zinc-200 @[30rem]:p-8 @[56rem]:grid-cols-2 @[56rem]:gap-12 @[56rem]:px-12 @[56rem]:py-16">
 			<div className="min-w-0">
 				<dt className={COMMAND_LABEL}>Connect the MCP server</dt>
 				<dd>
 					<pre className={COMMAND}>
 						<code>
-							<span className="text-zinc-400 select-none">$ </span>claude mcp add --transport http citerank \{"\n"}
+							<span className="text-zinc-500 select-none">$ </span>claude mcp add --transport http citerank \{"\n"}
 							{"    "}
-							<span className="text-blue-300">https://app.citerank.com/api/mcp</span>
+							<span className="text-blue-700">https://app.citerank.com/api/mcp</span>
 						</code>
 					</pre>
 				</dd>
@@ -162,9 +162,9 @@ export function ApiGraphic() {
 				<dd>
 					<pre className={COMMAND}>
 						<code>
-							<span className="text-zinc-400 select-none">$ </span>curl{" "}
-							<span className="text-blue-300">https://app.citerank.com/api/v1/brands</span> \{"\n"}
-							{"    "}-H <span className="text-blue-200">&quot;Authorization: Bearer $CITERANK_API_KEY&quot;</span>
+							<span className="text-zinc-500 select-none">$ </span>curl{" "}
+							<span className="text-blue-700">https://app.citerank.com/api/v1/brands</span> \{"\n"}
+							{"    "}-H <span className="text-zinc-600">&quot;Authorization: Bearer $CITERANK_API_KEY&quot;</span>
 						</code>
 					</pre>
 				</dd>

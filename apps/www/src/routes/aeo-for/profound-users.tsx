@@ -21,7 +21,7 @@ import {
 } from "@/components/citerank/v2/kit";
 import { Pricing } from "@/components/citerank/v2/pricing";
 import { PageShell } from "@/components/citerank/v2/shell";
-import { Hero } from "@/components/citerank/v3/hero";
+import { Hero } from "@/components/home/hero";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
 import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 
@@ -52,8 +52,8 @@ const REASONS = [
 		text: "No credit packs to top up and no API held back for Enterprise. Each plan is a number of brands, prompts, and platforms, and the rest of the product comes with it.",
 	},
 	{
-		name: "An agency that does the work",
-		text: "When you want the work done for you, CiteRank.com’s AI search agency writes the missing comparison pages, gets you onto the review sites AI cites, and reports the AI answers before and after each month.",
+		name: "Off-site AEO, done for you",
+		text: "When you want the work done for you, CiteRank.com’s off-site AEO service places guest articles every month on the sites AI already cites, each aimed at a question where you are not named.",
 	},
 ];
 
@@ -98,7 +98,7 @@ const STEPS = [
 const FAQS = [
 	{
 		question: "Do I need to talk to sales to use CiteRank.com?",
-		answer: `No. Every CiteRank.com plan is self-serve: sign up, pay by card, and start tracking. Plans start at $${CLOUD_ENTRY_PRICE_USD}/mo, and you can change or cancel from the billing page. Calls are only for the AI search agency, which is a separate service.`,
+		answer: `No. Every CiteRank.com plan is self-serve: sign up, pay by card, and start tracking. Plans start at $${CLOUD_ENTRY_PRICE_USD}/mo, and you can change or cancel from the billing page. Calls are only for off-site AEO, which is a separate service.`,
 	},
 	{
 		question: "Can I bring my prompts over from Profound?",
@@ -116,8 +116,8 @@ const FAQS = [
 	{
 		question: "Can CiteRank.com do the work as well as track it?",
 		answer:
-			"Yes. CiteRank.com’s AI search agency does the work every month. It writes the pages your site is missing and updates pages AI has stopped citing. Each month’s report lists every piece of work and the AI answers before and after.",
-		links: [{ text: "AI search agency", href: "/agency" }],
+			"Yes, the off-site part. CiteRank.com’s off-site AEO service writes guest articles and places them every month on sites AI already cites. Each one targets a question where you are missing, and a report lists every placement.",
+		links: [{ text: "off-site AEO service", href: "/off-site-aeo" }],
 	},
 ];
 
@@ -159,10 +159,10 @@ function Reasons() {
 						</RuledRow>
 					))}
 				</ul>
-				<div className="mt-10 flex flex-col gap-6 rounded-card bg-ink p-6 sm:p-8 md:flex-row md:items-center md:justify-between">
+				<div className="mt-10 flex flex-col gap-6 rounded-card bg-paper-2 p-6 ring-1 ring-zinc-200 sm:p-8 md:flex-row md:items-center md:justify-between">
 					<div>
-						<h3 className={`${SUBHEAD} text-paper`}>Try it on your own brand</h3>
-						<p className={`${BODY} mt-2 text-zinc-300`}>
+						<h3 className={`${SUBHEAD} text-ink`}>Try it on your own brand</h3>
+						<p className={`${BODY} mt-2 text-zinc-600`}>
 							Plans start at ${CLOUD_ENTRY_PRICE_USD}/mo. You can be tracking your Profound prompt set in minutes.
 						</p>
 					</div>

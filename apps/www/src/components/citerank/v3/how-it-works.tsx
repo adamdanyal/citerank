@@ -40,7 +40,7 @@ function Asked() {
 	return (
 		<div className="mx-auto w-full max-w-[30rem] space-y-4">
 			<p
-				className={`${LINE} ml-auto w-fit max-w-[90%] rounded-[12px] rounded-br-[4px] bg-(--v3-ink) px-4 py-3 font-normal text-(--v3-on-ink)`}
+				className={`${LINE} ml-auto w-fit max-w-[90%] rounded-[12px] rounded-br-[4px] bg-(--v3-raised) px-4 py-3 font-normal text-(--v3-text) ring-1 ring-(--v3-line)`}
 			>
 				{ANSWER.prompt}
 			</p>

@@ -6,7 +6,7 @@ import { trackEvent } from "@/lib/posthog";
 import { PRICE_LINE, SIGN_UP_BUTTON } from "@/lib/sign-up";
 import { DEMO_BRAND_PATH } from "../product/data";
 import { LinkedInMark } from "../socials";
-import { ACTION, ACTION_QUIET_ON_INK, BAND_PAD, CARD_LIFT, DISPLAY_S, LEAD, LINK, Page, PanelHead, SMALL } from "./kit";
+import { ACTION, ACTION_QUIET, BAND_PAD, CARD_LIFT, DISPLAY_S, LEAD, LINK, Page, PanelHead, SMALL } from "./kit";
 
 /** The founders, a card each: what they say, signed with a picture, a name, their LinkedIn and a role. */
 export function FounderQuotes({ title }: { title: string }) {
@@ -80,17 +80,17 @@ export function Closing({
 			<Page>
 				{quotes ? <FounderQuotes title="Why we built CiteRank.com" /> : null}
 
-				{/* The last thing on the page: one head, one line and the two things a visitor can do, on ink like the hero. It stands as far under the quotes as the section's own padding stands over them. */}
+				{/* The last thing on the page: one head, one line and the two things a visitor can do, on a tinted panel. It stands as far under the quotes as the section's own padding stands over them. */}
 				<div
-					className={`rounded-[1.5rem] bg-ink px-6 py-12 text-center text-paper sm:px-10 sm:py-16 lg:py-20 ${quotes ? "mt-14 sm:mt-20 lg:mt-30" : ""}`}
+					className={`rounded-[1.5rem] bg-paper-2 px-6 py-12 text-center text-ink ring-1 ring-zinc-200 sm:px-10 sm:py-16 lg:py-20 ${quotes ? "mt-14 sm:mt-20 lg:mt-30" : ""}`}
 				>
 					{/* Two lines on any phone: the type gives way before a third. */}
 					<h2
-						className={`${DISPLAY_S} mx-auto max-w-[20ch] text-paper max-sm:text-[length:min(2.25rem,calc((100vw_-_5rem)_/_8.6))]`}
+						className={`${DISPLAY_S} mx-auto max-w-[20ch] text-ink max-sm:text-[length:min(2.25rem,calc((100vw_-_5rem)_/_8.6))]`}
 					>
 						See what AI says about your brand
 					</h2>
-					<p className={`${LEAD} mx-auto mt-5 max-w-[44ch] text-zinc-300`}>
+					<p className={`${LEAD} mx-auto mt-5 max-w-[44ch] text-zinc-600`}>
 						See your own brand's answers today. Or try the live demo first.
 					</p>
 					<div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
@@ -102,12 +102,12 @@ export function Closing({
 							target="_blank"
 							rel={externalRel(demoUrl)}
 							onClick={() => trackEvent("demo_open", { from })}
-							className={ACTION_QUIET_ON_INK}
+							className={ACTION_QUIET}
 						>
 							Try the live demo
 						</a>
 					</div>
-					<p className={`${SMALL} mt-4 text-balance text-zinc-400`}>
+					<p className={`${SMALL} mt-4 text-balance text-zinc-600`}>
 						{PRICE_LINE} <span className="inline-block">Cancel any time.</span>
 					</p>
 				</div>

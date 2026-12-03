@@ -5,7 +5,7 @@ import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 import { Closing } from "./citerank/v2/closing";
 import {
 	ACTION,
-	ACTION_QUIET_ON_INK,
+	ACTION_QUIET,
 	BAND_PAD,
 	BODY,
 	DISPLAY,
@@ -15,10 +15,10 @@ import {
 	LEAD,
 	LINK,
 	PANEL,
-	PANEL_INK,
 	PANEL_PAD,
 	PANEL_PAD_TIGHT,
 	PANEL_PAD_WIDE,
+	PANEL_TINT,
 	Page,
 	PanelHead,
 	SMALL,
@@ -152,11 +152,13 @@ export function DirectoryCiteRankBanner({
 	comparison: { slug: string; name: string };
 }) {
 	return (
-		<section className={`${PANEL_INK} ${BAND_PAD}`}>
+		<section className={`${PANEL_TINT} ${BAND_PAD}`}>
 			<Page className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-8">
 				<div className="lg:col-span-7">
-					<h2 className={`${HEADING} max-w-[22ch] text-paper`}>CiteRank.com: tracker and AI search agency</h2>
-					<p className={`${BODY} mt-5 max-w-[62ch] text-zinc-300`}>{pitch}</p>
+					<h2 className={`${HEADING} max-w-[22ch] text-ink`}>
+						CiteRank.com: tracker and <span className="whitespace-nowrap">off-site</span> AEO
+					</h2>
+					<p className={`${BODY} mt-5 max-w-[62ch] text-zinc-600`}>{pitch}</p>
 				</div>
 				<div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap lg:col-span-5 lg:justify-end">
 					<a href={SIGN_UP_URL} className={ACTION}>
@@ -165,7 +167,7 @@ export function DirectoryCiteRankBanner({
 					<Link
 						to="/ai-visibility-tools/$slug"
 						params={{ slug: comparison.slug }}
-						className={`${ACTION_QUIET_ON_INK} min-w-0`}
+						className={`${ACTION_QUIET} min-w-0`}
 					>
 						<span className="truncate">CiteRank.com vs {comparison.name}</span>
 					</Link>

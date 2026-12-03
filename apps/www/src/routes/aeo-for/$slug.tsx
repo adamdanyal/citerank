@@ -6,7 +6,7 @@ import { Closing } from "@/components/citerank/v2/closing";
 import { Faq } from "@/components/citerank/v2/faq";
 import {
 	ACTION,
-	ACTION_QUIET_ON_INK,
+	ACTION_QUIET,
 	BODY,
 	CARD,
 	LEAD,
@@ -21,9 +21,9 @@ import {
 } from "@/components/citerank/v2/kit";
 import { Pricing } from "@/components/citerank/v2/pricing";
 import { PageShell } from "@/components/citerank/v2/shell";
-import { Hero } from "@/components/citerank/v3/hero";
 import { HowItWorks } from "@/components/citerank/v3/how-it-works";
 import { EngineIcon } from "@/components/home/engines";
+import { Hero } from "@/components/home/hero";
 import { LABEL } from "@/components/pillar";
 import { type AeoVertical, aeoHeadline, aeoVerticals, getAeoVertical } from "@/data/aeo-verticals";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, howToJsonLd, itemListJsonLd, ogMeta } from "@/lib/seo";
@@ -147,17 +147,17 @@ function Playbook({ vertical }: { vertical: AeoVertical }) {
 				</PanelHead>
 				<StepRows className="mt-12" steps={vertical.plays.map((play) => ({ title: play.name, body: play.text }))} />
 
-				<div className="mt-10 flex flex-col gap-6 rounded-card bg-ink p-6 sm:p-8 md:flex-row md:items-center md:justify-between">
+				<div className="mt-10 flex flex-col gap-6 rounded-card bg-paper-2 p-6 ring-1 ring-zinc-200 sm:p-8 md:flex-row md:items-center md:justify-between">
 					<div className="max-w-[60ch]">
-						<h3 className={`${SUBHEAD} text-paper`}>Where CiteRank.com fits</h3>
-						<p className={`${BODY} mt-2 text-zinc-300`}>{vertical.fit}</p>
+						<h3 className={`${SUBHEAD} text-ink`}>Where CiteRank.com fits</h3>
+						<p className={`${BODY} mt-2 text-zinc-600`}>{vertical.fit}</p>
 					</div>
 					<div className="flex shrink-0 flex-col gap-3 sm:flex-row md:flex-col lg:flex-row">
 						<a href={signupUrl} className={ACTION}>
 							{SIGN_UP_BUTTON}
 						</a>
-						<Link to="/agency" className={ACTION_QUIET_ON_INK}>
-							Have us do the work
+						<Link to="/off-site-aeo" className={ACTION_QUIET}>
+							See off-site AEO
 						</Link>
 					</div>
 				</div>
