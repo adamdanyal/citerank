@@ -1,0 +1,16 @@
+{
+	"name": "CiteRank.com",
+	"shortName": "CiteRank",
+	"company": "Danx Digital Limited",
+	"bot": "CiteRankBot",
+	"site": "https://citerank.com",
+	"app": "https://app.citerank.com",
+	"api": "https://api.citerank.com",
+	"docs": "https://citerank.com/docs",
+	"email": "team@citerank.com",
+	"sitePaths": {
+		"/contact-us": "/support",
+		"/privacy-policy": "/legal/privacy",
+		"/terms-of-service": "/legal/terms"
+	}
+}
