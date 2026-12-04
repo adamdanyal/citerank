@@ -1,29 +1,55 @@
 #!/usr/bin/env node
-// Puts our name, addresses and company into a copy of the platform's source, at
-// build time, so platform/ itself stays identical to the release it came from
-// and the next release merges without conflicts.
+// Puts our name, addresses, logo and a few small changes onto a copy of the
+// platform's source, at build time, so platform/ itself stays identical to the
+// release it came from and the next release merges without conflicts.
 //
-//   node apply-brand.mjs <folder>...            rewrite the files in place
-//   node apply-brand.mjs --check <folder>...    change nothing, report what would change
+//   node apply-brand.mjs --target web <folder>...     rewrite the files in place
+//   node apply-brand.mjs --check <folder>...          change nothing, report what would change
 //
+// Run it from the folder the paths in patches.json and assets/ start at.
 // BRAND_APP_URL and BRAND_API_URL replace the addresses in brand.json, for a
 // server that runs on test names.
 
-import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const brand = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "brand.json"), "utf8"));
+const here = dirname(fileURLToPath(import.meta.url));
+const brand = JSON.parse(readFileSync(join(here, "brand.json"), "utf8"));
 const app = (process.env.BRAND_APP_URL || brand.app).replace(/\/$/, "");
 const api = (process.env.BRAND_API_URL || brand.api).replace(/\/$/, "");
 const host = (url) => url.replace(/^https?:\/\//, "");
 
 const args = process.argv.slice(2);
 const check = args.includes("--check");
-const roots = args.filter((arg) => !arg.startsWith("--"));
+const targetAt = args.indexOf("--target");
+const target = targetAt === -1 ? null : args[targetAt + 1];
+const roots = args.filter((arg, index) => !arg.startsWith("--") && index !== targetAt + 1);
 if (roots.length === 0) {
-	console.error("usage: apply-brand.mjs [--check] <folder>...");
+	console.error("usage: apply-brand.mjs [--check] [--target web|server] <folder>...");
 	process.exit(2);
+}
+
+// Changes that a name swap cannot make. Each must match its file exactly once,
+// so a release that moves the text stops the build instead of passing unnoticed.
+if (target && !check) {
+	const patches = JSON.parse(readFileSync(join(here, "patches.json"), "utf8"))[target] ?? [];
+	for (const patch of patches) {
+		const before = readFileSync(patch.file, "utf8");
+		const found = before.split(patch.find).length - 1;
+		if (found !== 1) {
+			console.error(`patch "${patch.why}" matched ${found} times in ${patch.file}; it must match once`);
+			process.exit(1);
+		}
+		writeFileSync(patch.file, before.replace(patch.find, () => patch.replace));
+	}
+	console.log(`applied ${patches.length} patches`);
+
+	const assets = join(here, "assets", target);
+	if (existsSync(assets)) {
+		cpSync(assets, ".", { recursive: true });
+		console.log("copied our logo files");
+	}
 }
 
 const TEXT_FILES = new Set([".ts", ".tsx", ".js", ".mjs", ".json", ".md", ".mdx", ".html", ".txt", ".svg", ".css"]);
@@ -35,6 +61,8 @@ const sitePaths = Object.entries(brand.sitePaths).map(([from, to]) => [
 	new RegExp(`https?://(?:www\\.)?ansvisor\\.com${from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/?(?![A-Za-z0-9_-])`, "g"),
 	`${brand.site}${to}`,
 ]);
+// "an Ansvisor account" would otherwise become "an CiteRank.com account".
+const article = /^[aeiou]/i.test(brand.name) ? "n" : "";
 
 // Order matters: the specific addresses first, the bare name last.
 const RULES = [
@@ -48,6 +76,7 @@ const RULES = [
 	["bare app host", /(?<![A-Za-z0-9.@/-])app\.ansvisor\.com/g, host(app)],
 	["bare site host", /(?<![A-Za-z0-9.@/-])(?:www\.)?ansvisor\.com/g, host(brand.site)],
 	["crawler name", /AnsvisorBot/g, brand.bot],
+	["article", new RegExp(`\\b([Aa])n (?=Ansvisor(?![${CODE_CHAR}]))`, "g"), (_match, a) => `${a}${article} `],
 	["hyphenated code name", new RegExp(`(?<![${CODE_CHAR}])Ansvisor(?=-[A-Za-z])`, "g"), brand.shortName],
 	["name", new RegExp(`(?<![${CODE_CHAR}@.])Ansvisor(?![${CODE_CHAR}])`, "g"), brand.name],
 	["company", /Empler AI,? Inc\.?|Empler AI(?! (?:offers|leads|is)\b)/g, brand.company],
@@ -78,9 +107,9 @@ for (const root of roots) {
 		const before = readFileSync(path, "utf8");
 		let after = before;
 		for (const [label, pattern, replacement] of RULES) {
-			after = after.replace(pattern, () => {
+			after = after.replace(pattern, (...match) => {
 				totals.set(label, (totals.get(label) ?? 0) + 1);
-				return replacement;
+				return typeof replacement === "function" ? replacement(...match) : replacement;
 			});
 		}
 		if (after !== before) {

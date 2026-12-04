@@ -20,7 +20,7 @@ COPY . .
 ARG BRAND_APP_URL
 ARG BRAND_API_URL
 COPY --from=brand . /brand
-RUN BRAND_APP_URL=$BRAND_APP_URL BRAND_API_URL=$BRAND_API_URL node /brand/apply-brand.mjs src messages public
+RUN BRAND_APP_URL=$BRAND_APP_URL BRAND_API_URL=$BRAND_API_URL node /brand/apply-brand.mjs --target web src messages public
 
 # The settings file is lent to this one step and kept in no layer. Next fixes the
 # public values into the browser code, and loads modules that refuse to start

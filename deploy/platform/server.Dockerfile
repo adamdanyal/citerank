@@ -13,7 +13,7 @@ COPY . .
 ARG BRAND_APP_URL
 ARG BRAND_API_URL
 COPY --from=brand . /brand
-RUN BRAND_APP_URL=$BRAND_APP_URL BRAND_API_URL=$BRAND_API_URL node /brand/apply-brand.mjs src messages
+RUN BRAND_APP_URL=$BRAND_APP_URL BRAND_API_URL=$BRAND_API_URL node /brand/apply-brand.mjs --target server src messages
 
 ENV NODE_ENV=production
 EXPOSE 80

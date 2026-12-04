@@ -1,0 +1,29 @@
+{
+	"web": [
+		{
+			"why": "a new account starts in the light look, as the rest of CiteRank.com is",
+			"file": "src/config/theme.ts",
+			"find": "export const NEW_USER_THEME: 'dark' | 'light' | null = 'dark';",
+			"replace": "export const NEW_USER_THEME: 'dark' | 'light' | null = 'light';"
+		},
+		{
+			"why": "no Google or GitHub button on log-in until our addresses are registered with them",
+			"file": "src/components/auth/sign-in-form.tsx",
+			"find": "      <OAuthButtons next={searchParams.get('next') ? nextPath : null} intent=\"logIn\" />\n      <OrDivider label={t('or')} />\n",
+			"replace": ""
+		},
+		{
+			"why": "no Google or GitHub button on sign-up until our addresses are registered with them",
+			"file": "src/components/auth/sign-up-form.tsx",
+			"find": "      <OAuthButtons next={nextPath} intent=\"signUp\" />\n      <OrDivider label={t('or')} />\n",
+			"replace": ""
+		},
+		{
+			"why": "the footer does not offer our product as open source",
+			"file": "src/components/auth/auth-shell.tsx",
+			"find": "{siteConfig.name}. {t('footer.openSource')}{' '}\n          <a\n            href=\"https://github.com/ansvisor/ansvisor/blob/main/LICENSE\"\n            target=\"_blank\"\n            rel=\"noopener noreferrer\"\n            className=\"transition-colors hover:text-foreground\"\n          >\n            {t('footer.mitLicense')}\n          </a>\n          <span aria-hidden> · </span>\n",
+			"replace": "{siteConfig.name}\n          <span aria-hidden> · </span>\n"
+		}
+	],
+	"server": []
+}
