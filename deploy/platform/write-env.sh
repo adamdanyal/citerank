@@ -33,11 +33,12 @@ SERVICE_ROLE_KEY=$(from_supabase SERVICE_ROLE_KEY)
 }
 
 MAIL_FROM="${MAIL_FROM_NAME:-CiteRank.com} <${MAIL_FROM_ADDRESS:-team@citerank.com}>"
-# The platform's suggestion and audit models are Google's. OpenRouter serves
-# them under the same names, which saves a separate Google key. It cannot
-# search the web for them, so the research before a suggestion goes through
-# Cloro's Google search (WEB_RESEARCH_PROVIDERS below).
-FAST_MODEL=openrouter/google/gemini-3-flash-preview
+# The platform's suggestion and audit models are Google's, and we hold no
+# Google key. Reached through OpenRouter, Google refuses the suggestion format
+# ("too many states"), and OpenAI refuses it too; Claude accepts it. The
+# research before a suggestion goes through Cloro's Google search
+# (WEB_RESEARCH_PROVIDERS below), whichever model writes the result.
+FAST_MODEL=anthropic/claude-haiku-5-5
 
 cat >.env.web <<EOF
 NEXT_PUBLIC_SUPABASE_URL=https://$DATA_HOST
@@ -76,7 +77,7 @@ DEFAULT_SUGGESTION_MODEL=$FAST_MODEL
 TOPIC_SUGGESTION_MODEL=$FAST_MODEL
 PROMPT_SUGGESTION_MODEL=$FAST_MODEL
 COMPETITOR_SUGGESTION_MODEL=$FAST_MODEL
-AUDIT_LLM_MODEL=openrouter/google/gemini-3.8-flash
+AUDIT_LLM_MODEL=$FAST_MODEL
 WEB_RESEARCH_PROVIDERS=cloro
 ALLOWED_ORIGINS=https://$APP_HOST
 IS_CLOUD=true
