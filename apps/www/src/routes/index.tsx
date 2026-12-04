@@ -31,11 +31,11 @@ import {
 	trackedEnginesJsonLd,
 } from "@/lib/seo";
 
-const title = `${SITE_NAME} · AI Visibility Tracker and Off-Site AEO`;
+const title = `${SITE_NAME} · AI Visibility Tracker`;
 // The shared SITE_DESCRIPTION is a terse fallback for pages without their own
 // copy. The homepage takes the largest share of search clicks and is the page
 // answer engines cite most, so it gets a full-width description of its own.
-const description = `CiteRank.com is an AEO platform: track your brand in ChatGPT, Perplexity and Gemini and see what to fix. Plans from $${CLOUD_ENTRY_PRICE_USD}/mo, plus off-site AEO done for you.`;
+const description = `CiteRank.com is an AEO platform: track your brand in ChatGPT, Perplexity and Gemini and see what to fix. Plans from $${CLOUD_ENTRY_PRICE_USD}/mo.`;
 
 const ENGINES = Object.keys(CLOUD_PLATFORMS).map((model) => ({ model, label: getModelMeta(model).label }));
 

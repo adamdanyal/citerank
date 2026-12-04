@@ -30,7 +30,6 @@ const cols: { heading: string; links: FooterLink[] }[] = [
 		links: [
 			{ label: "Features", href: "/features" },
 			{ label: "Pricing", href: "/pricing" },
-			{ label: "Off-site AEO", href: "/off-site-aeo" },
 		],
 	},
 	{

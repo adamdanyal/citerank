@@ -71,7 +71,7 @@ function FeatureHub() {
 			<DirectoryHero
 				back
 				title="Browse AI visibility tools by feature"
-				lead="Filter the field by capability. Pick a feature to see which AI visibility tools offer it and how they compare, including CiteRank.com, a tracker plus an off-site AEO service."
+				lead="Filter the field by capability. Pick a feature to see which AI visibility tools offer it and how they compare, including CiteRank.com."
 			/>
 			<DirectorySection>
 				<div className="space-y-16 lg:space-y-24">

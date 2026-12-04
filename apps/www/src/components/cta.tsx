@@ -1,8 +1,5 @@
 import { CLOUD_ENTRY_PRICE_USD } from "@workspace/config/plans";
-import { bookDemoUrl } from "@workspace/config/referrals";
 import { CloudSignupCTA } from "./cta-buttons";
-
-const DEMO_URL = bookDemoUrl("marketing-cta");
 
 export function CTA() {
 	return (
@@ -21,15 +18,6 @@ export function CTA() {
 						<div className="mt-7 flex flex-wrap items-center gap-2">
 							<CloudSignupCTA />
 						</div>
-						{/* A fourth button would flatten the three above it, so the call
-						    that suits someone still deciding is offered as a sentence. */}
-						<p className="mt-4 text-sm text-zinc-500">
-							Would you rather hand the work over?{" "}
-							<a href={DEMO_URL} className="font-medium text-zinc-700 underline underline-offset-2 hover:text-zinc-950">
-								Book an off-site AEO call
-							</a>
-							.
-						</p>
 					</div>
 				</div>
 			</div>

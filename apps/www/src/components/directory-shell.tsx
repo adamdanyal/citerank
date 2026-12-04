@@ -155,9 +155,7 @@ export function DirectoryCiteRankBanner({
 		<section className={`${PANEL_TINT} ${BAND_PAD}`}>
 			<Page className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-8">
 				<div className="lg:col-span-7">
-					<h2 className={`${HEADING} max-w-[22ch] text-ink`}>
-						CiteRank.com: tracker and <span className="whitespace-nowrap">off-site</span> AEO
-					</h2>
+					<h2 className={`${HEADING} max-w-[22ch] text-ink`}>CiteRank.com: AI visibility tracker</h2>
 					<p className={`${BODY} mt-5 max-w-[62ch] text-zinc-600`}>{pitch}</p>
 				</div>
 				<div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap lg:col-span-5 lg:justify-end">

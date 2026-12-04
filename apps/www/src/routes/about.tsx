@@ -24,14 +24,13 @@ import { PageHead, PageShell } from "@/components/citerank/v2/shell";
 import { externalRel } from "@/lib/external-link";
 import { ABOUT_FAQS } from "@/lib/faqs";
 import { FOUNDERS } from "@/lib/founders";
-import { formatUsd, OFFSITE_FROM_USD } from "@/lib/off-site-plans";
 import { aboutPageJsonLd, breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
 
 const CONTACT_EMAIL = "team@citerank.com";
 
-const title = "About CiteRank.com · AI Visibility Tracker and Off-Site AEO";
+const title = "About CiteRank.com · AI Visibility Tracker";
 const description =
-	"CiteRank.com tracks brand visibility in AI search and runs an off-site AEO service. Founded by Adam and Julia Danyal. Company facts, team, pricing and contact.";
+	"CiteRank.com tracks brand visibility in AI search. Founded by Adam and Julia Danyal. Company facts, team, pricing and contact.";
 
 export const Route = createFileRoute("/about")({
 	head: () => ({
@@ -72,7 +71,7 @@ const NUMBERS = [
 const STORY = [
 	"When a buyer asks ChatGPT, Gemini or Perplexity who to choose, the answer names a few brands and cites a few pages. If you cannot say whether yours is one of them, that is the gap we started CiteRank.com to close.",
 	"We are Adam and Julia Danyal. We have more than 2.3 million LinkedIn followers between us, run Chief AI Leader, an exam-based AI certification for leaders, and write AI For Leaders, a daily newsletter read by more than 50,000 leaders.",
-	`CiteRank.com asks your buyers’ questions across ${ENGINE_COUNT} AI tools, up to ${basic.standardRunsPerDay} times a day, and keeps every answer word for word. Tracking alone does not change an answer, so our off-site AEO service places guest articles on the sites AI already cites, every month.`,
+	`CiteRank.com asks your buyers’ questions across ${ENGINE_COUNT} AI tools, up to ${basic.standardRunsPerDay} times a day, and keeps every answer word for word. About once a week it ranks what to do next.`,
 ];
 
 function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
@@ -124,7 +123,7 @@ function AboutPage() {
 		{
 			term: "Type",
 			detail:
-				"AI visibility tracker with an off-site AEO service for answer engine optimization (AEO), generative engine optimization (GEO) and AI SEO",
+				"AI visibility tracker for answer engine optimization (AEO), generative engine optimization (GEO) and AI SEO",
 		},
 		{ term: "Founders", detail: "Adam Danyal and Julia Danyal" },
 		{
@@ -154,7 +153,7 @@ function AboutPage() {
 			detail: (
 				<>
 					<ExternalLink href="https://github.com/elmohq/elmo">Elmo</ExternalLink>, the open-source AI visibility
-					tracker, which CiteRank.com hosts and pairs with our off-site AEO service
+					tracker, which CiteRank.com hosts
 				</>
 			),
 		},
@@ -165,7 +164,7 @@ function AboutPage() {
 		},
 		{
 			term: "Pricing",
-			detail: `AI Visibility Tracker: Starter $${starter.monthlyPriceUsd}/mo, Basic $${basic.monthlyPriceUsd}/mo, Pro $${pro.monthlyPriceUsd}/mo, Business $${business.monthlyPriceUsd}/mo, with unlimited seats on every plan. Off-site AEO from ${formatUsd(OFFSITE_FROM_USD)}/mo, and custom plans on request.`,
+			detail: `AI Visibility Tracker: Starter $${starter.monthlyPriceUsd}/mo, Basic $${basic.monthlyPriceUsd}/mo, Pro $${pro.monthlyPriceUsd}/mo, Business $${business.monthlyPriceUsd}/mo, with unlimited seats on every plan. Custom plans on request.`,
 		},
 		{
 			term: "Contract terms",
@@ -174,7 +173,7 @@ function AboutPage() {
 		{
 			term: "Services",
 			detail:
-				"AI visibility tracking, citation analysis, competitor benchmarking, ranked next steps, off-site AEO placements with a monthly report, REST API and MCP server",
+				"AI visibility tracking, citation analysis, competitor benchmarking, ranked next steps, REST API and MCP server",
 		},
 		{ term: "Contact email", detail: <ExternalLink href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</ExternalLink> },
 		{
@@ -193,15 +192,12 @@ function AboutPage() {
 	return (
 		<PageShell>
 			<PageHead
-				title="We track what AI says about your brand, then do the work to change it"
-				lede="CiteRank.com is an AI visibility tracker with an off-site AEO service. We track how ChatGPT, Gemini, Perplexity and ten other AI tools describe brands, and place guest articles on the sites those tools cite."
+				title="We track what AI says about your brand"
+				lede="CiteRank.com is an AI visibility tracker. We track how ChatGPT, Gemini, Perplexity and ten other AI tools describe brands, which competitors they name and which sources they cite."
 			>
 				<div className="flex flex-col gap-3 sm:flex-row">
-					<Link to="/off-site-aeo/book" className={ACTION}>
-						Book an off-site AEO call
-					</Link>
-					<Link to="/pricing" className={ACTION_QUIET}>
-						See tracker plans
+					<Link to="/pricing" className={ACTION}>
+						See plans
 					</Link>
 				</div>
 				<p className={`${SMALL} mt-4 max-w-[64ch] text-zinc-600`}>

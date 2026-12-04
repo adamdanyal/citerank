@@ -51,10 +51,6 @@ const REASONS = [
 		name: "No paywall maze",
 		text: "No credit packs to top up and no API held back for Enterprise. Each plan is a number of brands, prompts, and platforms, and the rest of the product comes with it.",
 	},
-	{
-		name: "Off-site AEO, done for you",
-		text: "When you want the work done for you, CiteRank.com’s off-site AEO service places guest articles every month on the sites AI already cites, each aimed at a question where you are not named.",
-	},
 ];
 
 // What tryprofound.com/pricing listed as of October 2026: a 7-day trial, then Enterprise through sales.
@@ -98,7 +94,7 @@ const STEPS = [
 const FAQS = [
 	{
 		question: "Do I need to talk to sales to use CiteRank.com?",
-		answer: `No. Every CiteRank.com plan is self-serve: sign up, pay by card, and start tracking. Plans start at $${CLOUD_ENTRY_PRICE_USD}/mo, and you can change or cancel from the billing page. Calls are only for off-site AEO, which is a separate service.`,
+		answer: `No. Every CiteRank.com plan is self-serve: sign up, pay by card, and start tracking. Plans start at $${CLOUD_ENTRY_PRICE_USD}/mo, and you can change or cancel from the billing page. Only a custom plan needs a conversation with us.`,
 	},
 	{
 		question: "Can I bring my prompts over from Profound?",
@@ -112,12 +108,6 @@ const FAQS = [
 	{
 		question: "Which CiteRank.com plan matches a Profound setup?",
 		answer: `We recommend ${RECOMMENDED.name} for teams coming from Profound, at $${RECOMMENDED.monthlyPriceUsd}/mo. It covers ${RECOMMENDED.maxPrompts} prompts across ${RECOMMENDED.platformPicks} AI tools, checked ${RECOMMENDED.standardRunsPerDay}× daily, with premium models included. Larger programs can step up to ${PLANS.business.name}, which adds more prompts and brands.`,
-	},
-	{
-		question: "Can CiteRank.com do the work as well as track it?",
-		answer:
-			"Yes, the off-site part. CiteRank.com’s off-site AEO service writes guest articles and places them every month on sites AI already cites. Each one targets a question where you are missing, and a report lists every placement.",
-		links: [{ text: "off-site AEO service", href: "/off-site-aeo" }],
 	},
 ];
 

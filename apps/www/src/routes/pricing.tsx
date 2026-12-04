@@ -1,17 +1,17 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { CLOUD_ENTRY_PRICE_USD } from "@workspace/config/plans";
 import { Compare } from "@/components/citerank/pricing/compare";
 import { Closing } from "@/components/citerank/v2/closing";
 import { Faq } from "@/components/citerank/v2/faq";
 import { INCLUDED } from "@/components/citerank/v2/included";
-import { BODY, HEADING, LINK, LiftedRows, PanelHead } from "@/components/citerank/v2/kit";
+import { HEADING, LINK, LiftedRows, PanelHead } from "@/components/citerank/v2/kit";
 import { PlanTable } from "@/components/citerank/v2/pricing";
 import { PageHead, PageShell, PanelSection } from "@/components/citerank/v2/shell";
 import { PRICING_FAQS } from "@/lib/faqs";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
 
 const title = "Pricing: AI Visibility Tracker Plans · CiteRank.com";
-const description = `CiteRank.com is a self-serve AI visibility tracker from $${CLOUD_ENTRY_PRICE_USD}/mo, with off-site AEO and custom plans on request.`;
+const description = `CiteRank.com is a self-serve AI visibility tracker from $${CLOUD_ENTRY_PRICE_USD}/mo, with custom plans on request.`;
 
 export const Route = createFileRoute("/pricing")({
 	head: () => ({
@@ -46,17 +46,6 @@ function PricingPage() {
 						ticked={false}
 						items={[
 							{
-								title: "Off-site AEO",
-								body: (
-									<>
-										We place guest articles every month on the sites AI already cites.{" "}
-										<Link to="/off-site-aeo" className={`${LINK} whitespace-nowrap text-ink`}>
-											See off-site AEO
-										</Link>
-									</>
-								),
-							},
-							{
 								title: "Custom",
 								body: (
 									<>
@@ -80,13 +69,6 @@ function PricingPage() {
 				<div className="mt-12">
 					<LiftedRows items={INCLUDED} />
 				</div>
-				<p className={`${BODY} mt-10 text-zinc-600`}>
-					Want it done for you?{" "}
-					<Link to="/off-site-aeo" className={`${LINK} text-ink`}>
-						Off-site AEO
-					</Link>{" "}
-					places guest articles on the sites AI cites, alongside any plan.
-				</p>
 			</PanelSection>
 
 			<PanelSection>

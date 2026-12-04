@@ -37,7 +37,7 @@ function LegalIndex() {
 		<PageShell>
 			<PageHead
 				title="The fine print, in public"
-				lede="These policies cover the CiteRank.com tracker, the off-site AEO service, and our websites. CiteRank.com is a trading name of Danx Digital Limited."
+				lede="These policies cover the CiteRank.com tracker and our websites. CiteRank.com is a trading name of Danx Digital Limited."
 			/>
 
 			<section className={`${PANEL} ${PANEL_PAD}`}>

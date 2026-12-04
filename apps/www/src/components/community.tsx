@@ -4,7 +4,7 @@ import { ArrowRight, Mail, MessageCircle } from "lucide-react";
 const BUTTON =
 	"inline-flex h-8 items-center gap-2 rounded-md px-3 text-sm font-medium leading-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
 
-/* Where a visitor with a question goes: the people who run the product, by email, or a call about the done-for-you work. */
+/* Where a visitor with a question goes: the people who run the product, by email or on the support page. */
 export function Community() {
 	return (
 		<section id="talk-to-us" className="border-t border-zinc-200/80 bg-white">
@@ -41,7 +41,7 @@ export function Community() {
 							Talk to us
 						</h2>
 						<p className="mt-5 max-w-[58ch] text-pretty text-zinc-600 md:text-lg">
-							Questions, or want it done for you? The team that runs CiteRank.com answers by email or chat.
+							Questions? The team that runs CiteRank.com answers by email or chat.
 						</p>
 						<div className="mt-7 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
 							<a
@@ -52,10 +52,10 @@ export function Community() {
 								Email us
 							</a>
 							<Link
-								to="/off-site-aeo"
+								to="/support"
 								className={`${BUTTON} bg-white text-zinc-900 ring-1 ring-zinc-200 hover:bg-zinc-50 hover:ring-zinc-300`}
 							>
-								Have it done for you
+								Get support
 								<ArrowRight className="size-3.5" aria-hidden="true" />
 							</Link>
 						</div>

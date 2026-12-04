@@ -41,7 +41,6 @@ const staticPages: SitemapEntry[] = [
 	{ path: "/generative-engine-optimization", changefreq: "monthly", priority: 0.9 },
 	{ path: "/features", changefreq: "monthly", priority: 0.8 },
 	{ path: "/pricing", changefreq: "monthly", priority: 0.8 },
-	{ path: "/off-site-aeo", changefreq: "monthly", priority: 0.9 },
 	{ path: "/docs", changefreq: "weekly", priority: 0.9 },
 	{ path: "/blog", changefreq: "weekly", priority: 0.7 },
 	{ path: "/statistics", changefreq: "weekly", priority: 0.8 },

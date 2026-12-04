@@ -28,7 +28,7 @@ export const Route = createFileRoute("/ai-visibility-tools/category/$slug")({
 		if (!loaderData) return {};
 		const { heading, faqs } = loaderData;
 		const title = `${heading.charAt(0).toUpperCase()}${heading.slice(1)} · CiteRank.com`;
-		const description = `A comparison of ${heading} for tracking your brand in AI search, including CiteRank.com, a tracker plus an off-site AEO service.`;
+		const description = `A comparison of ${heading} for tracking your brand in AI search, including CiteRank.com.`;
 		const path = `/ai-visibility-tools/category/${params.slug}`;
 		return {
 			meta: [{ title }, { name: "description", content: description }, ...ogMeta({ title, description, path })],

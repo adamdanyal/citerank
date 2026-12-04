@@ -111,15 +111,14 @@ export function AiVisibilitySoftwareHub() {
 
 					<Topic title="CiteRank.com’s approach">
 						<p className={PROSE}>
-							CiteRank.com is an AI visibility tracker with an off-site AEO service. It tracks mentions, citations, and
-							competitor share across ChatGPT, Claude, Gemini, Grok, Perplexity, Bing AI Mode, and Google AI Mode and AI
-							Overviews, and because it keeps every answer in full, you can read exactly what every metric is based on.
+							CiteRank.com is an AI visibility tracker. It tracks mentions, citations, and competitor share across
+							ChatGPT, Claude, Gemini, Grok, Perplexity, Bing AI Mode, and Google AI Mode and AI Overviews, and because
+							it keeps every answer in full, you can read exactly what every metric is based on.
 						</p>
 						<p className={PROSE}>
 							The market is full of opaque scoring and inflated pricing. With CiteRank.com you keep every answer and can
-							export your data through the API: plans start at ${CLOUD_ENTRY_PRICE_USD}/mo, and off-site AEO is there if
-							you would rather have guest articles placed for you. To see how it compares with the rest of the field,
-							read the roundup of the{" "}
+							export your data through the API: plans start at ${CLOUD_ENTRY_PRICE_USD}/mo. To see how it compares with
+							the rest of the field, read the roundup of the{" "}
 							<a className={INLINE_LINK} href="/blog/best-ai-visibility-tools">
 								best AI visibility tools
 							</a>{" "}
@@ -133,8 +132,8 @@ export function AiVisibilitySoftwareHub() {
 							<a href={cloudSignupUrl("marketing-page-cta")} className={ACTION}>
 								{SIGN_UP_BUTTON}
 							</a>
-							<Link to="/off-site-aeo" className={ACTION_QUIET}>
-								See off-site AEO
+							<Link to="/pricing" className={ACTION_QUIET}>
+								See pricing
 							</Link>
 						</div>
 					</Topic>

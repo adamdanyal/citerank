@@ -62,28 +62,20 @@ const LINK = "group inline-flex items-center gap-1 text-sm font-medium text-blue
 
 function OtherOption({ name, body, action }: { name: string; body: string; action: React.ReactNode }) {
 	return (
-		<div className="flex flex-col rounded-2xl bg-zinc-50/80 p-6 ring-1 ring-zinc-200/80">
-			<h3 className="text-base font-semibold text-zinc-950">{name}</h3>
-			<p className="mt-2 flex-1 text-pretty text-sm/6 text-zinc-600">{body}</p>
-			<div className="mt-4">{action}</div>
+		<div className="flex flex-col gap-4 rounded-2xl bg-zinc-50/80 p-6 ring-1 ring-zinc-200/80 md:flex-row md:items-center md:justify-between md:gap-8">
+			<div>
+				<h3 className="text-base font-semibold text-zinc-950">{name}</h3>
+				<p className="mt-2 text-pretty text-sm/6 text-zinc-600">{body}</p>
+			</div>
+			<div className="shrink-0">{action}</div>
 		</div>
 	);
 }
 
-/** The two ways to buy beyond a self-serve tier: off-site AEO done for you, and a custom plan. */
+/** The way to buy beyond a self-serve tier: a custom plan. */
 export function OtherPlans({ className = "" }: { className?: string }) {
 	return (
-		<div className={`grid gap-4 md:grid-cols-2 ${className}`}>
-			<OtherOption
-				name="Off-site AEO"
-				body="We place guest articles every month on the sites AI already cites."
-				action={
-					<Link to="/off-site-aeo" className={LINK}>
-						See off-site AEO
-						<ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-					</Link>
-				}
-			/>
+		<div className={className}>
 			<OtherOption
 				name="Custom"
 				body="More brands, custom prompt limits, higher sampling rates, and more models."

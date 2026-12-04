@@ -7,7 +7,6 @@ const suggestedLinks = [
 	{ label: "Documentation", href: "/docs", description: "Get started and learn the API" },
 	{ label: "Features", href: "/features", description: "What CiteRank.com can do for your brand" },
 	{ label: "Pricing", href: "/pricing", description: `Four tracker plans, from $${CLOUD_ENTRY_PRICE_USD} a month` },
-	{ label: "Off-site AEO", href: "/off-site-aeo", description: "Have us place articles on the sites AI cites" },
 ];
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust";

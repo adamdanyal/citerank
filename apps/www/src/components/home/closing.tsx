@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import { cloudSignupUrl, demoSiteUrl, type ReferralSource } from "@workspace/config/referrals";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { DEMO_BRAND_PATH } from "@/components/citerank/product/data";
@@ -10,8 +9,6 @@ const INCLUDED = ["Self-serve", "Unlimited seats", "API and MCP access"];
 
 const BUTTON =
 	"inline-flex h-12 items-center justify-center gap-2 rounded-lg px-6 text-base font-medium leading-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
-const QUIET =
-	"rounded-sm font-medium text-zinc-800 underline decoration-zinc-300 underline-offset-4 hover:decoration-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
 
 /** `from` tags the sign-up and demo links so each page's closing band shows up separately in analytics. */
 export function Closing({ from = "marketing-closing" }: { from?: ReferralSource }) {
@@ -58,13 +55,6 @@ export function Closing({ from = "marketing-closing" }: { from?: ReferralSource 
 						</li>
 					))}
 				</ul>
-				<p className="mt-8 text-sm text-zinc-500">
-					Want it done for you?{" "}
-					<Link to="/off-site-aeo" className={QUIET}>
-						See off-site AEO
-					</Link>
-					.
-				</p>
 			</div>
 		</section>
 	);

@@ -61,8 +61,8 @@ export function CompetitorDirectory() {
 							<a href={SIGN_UP_URL} onClick={() => trackEvent("signup_click", { from: FROM })} className={ACTION}>
 								{SIGN_UP_BUTTON}
 							</a>
-							<Link to="/off-site-aeo" className={ACTION_QUIET}>
-								See off-site AEO
+							<Link to="/pricing" className={ACTION_QUIET}>
+								See pricing
 							</Link>
 						</div>
 					</div>

@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { CRISP_WEBSITE_ID } from "@workspace/config/constants";
 import { Spinner } from "@workspace/ui/components/spinner";
 import { type ReactNode, useState } from "react";
@@ -21,8 +21,7 @@ import { externalRel } from "@/lib/external-link";
 import { breadcrumbJsonLd, canonicalUrl, ogMeta } from "@/lib/seo";
 
 const title = "Support · CiteRank.com";
-const description =
-	"Get help with CiteRank.com: chat with the team, email support, book a call, or join the community.";
+const description = "Get help with CiteRank.com: chat with the team, email support, or join the community.";
 
 const SUPPORT_EMAIL = "team@citerank.com";
 const LINKEDIN_URL = "https://www.linkedin.com/company/citerank";
@@ -100,7 +99,7 @@ const RESOURCES = [
 	{ href: "/docs/api", label: "API reference", detail: "Every endpoint, with examples." },
 ];
 
-/* The four ways to reach the team, then where the answer may already be written down. */
+/* The three ways to reach the team, then where the answer may already be written down. */
 function SupportPage() {
 	return (
 		<PageShell>
@@ -123,16 +122,6 @@ function SupportPage() {
 						>
 							For account, billing, data, bugs and feature requests, or to report a security issue privately. Include
 							your organization name.
-						</ContactRow>
-						<ContactRow
-							title="Book a call"
-							action={
-								<Link to="/off-site-aeo/book" className={`${ACTION_QUIET} ${WAY_IN}`}>
-									Book a time
-								</Link>
-							}
-						>
-							Walk through your results, or what off-site AEO would do for you, with someone from the team.
 						</ContactRow>
 						<ContactRow
 							title="Community"

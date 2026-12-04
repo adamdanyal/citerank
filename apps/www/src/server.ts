@@ -192,7 +192,9 @@ const PERMANENT_REDIRECTS: Record<string, string> = {
 	"/blog/track-brand-ai-search": "/answer-engine-optimization",
 	"/blog/what-is-generative-seo": "/generative-engine-optimization",
 	"/docs/mcp": "/docs/api/mcp",
-	"/agency": "/off-site-aeo",
+	"/agency": "/",
+	"/off-site-aeo": "/",
+	"/off-site-aeo/book": "/",
 	// The URLs people (and ad platforms, and app stores) guess for these.
 	"/terms": "/legal/terms",
 	"/privacy": "/legal/privacy",

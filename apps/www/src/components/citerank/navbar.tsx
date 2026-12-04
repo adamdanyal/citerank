@@ -12,7 +12,6 @@ const SIGN_UP_URL = cloudSignupUrl("marketing-nav");
 const LINKS = [
 	{ href: "/features", label: "Features" },
 	{ href: "/pricing", label: "Pricing" },
-	{ href: "/off-site-aeo", label: "Off-site AEO" },
 ];
 
 const RESOURCE_GROUPS = [

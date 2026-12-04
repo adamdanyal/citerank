@@ -156,8 +156,8 @@ function Playbook({ vertical }: { vertical: AeoVertical }) {
 						<a href={signupUrl} className={ACTION}>
 							{SIGN_UP_BUTTON}
 						</a>
-						<Link to="/off-site-aeo" className={ACTION_QUIET}>
-							See off-site AEO
+						<Link to="/pricing" className={ACTION_QUIET}>
+							See pricing
 						</Link>
 					</div>
 				</div>

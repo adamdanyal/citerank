@@ -93,8 +93,8 @@ function FeatureHero({ feature }: { feature: ProductFeature }) {
 				<a href={signupUrl} onClick={() => trackEvent("signup_click", { from: FROM })} className={ACTION}>
 					{SIGN_UP_BUTTON}
 				</a>
-				<Link to="/off-site-aeo" className={ACTION_QUIET}>
-					See off-site AEO
+				<Link to="/pricing" className={ACTION_QUIET}>
+					See pricing
 				</Link>
 			</div>
 			<p className={`${SMALL} mt-5 flex flex-wrap gap-x-6 gap-y-2 text-zinc-700`}>

@@ -226,11 +226,6 @@ const AEO: Pillar = {
 			description: "Every AEO and AI visibility tracker on the market, compared feature by feature.",
 		},
 		{
-			label: "Off-site AEO",
-			href: "/off-site-aeo",
-			description: "CiteRank.com places guest articles every month on the sites AI already cites.",
-		},
-		{
 			label: "AEO glossary",
 			href: "/glossary",
 			description: "Short definitions for every term in this guide.",

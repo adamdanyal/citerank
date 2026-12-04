@@ -22,8 +22,7 @@ export function PairComparison({ a, b }: { a: Competitor; b: Competitor }) {
 							</ToolSummary>
 						))}
 						<ToolSummary name="CiteRank.com" facts={CITERANK_FACTS} className={CARD}>
-							AI visibility tracker with an off-site AEO service, covering 13 AI tools with every answer kept in full.
-							Plans run from {PLAN_RANGE}.
+							AI visibility tracker covering 13 AI tools, with every answer kept in full. Plans run from {PLAN_RANGE}.
 						</ToolSummary>
 					</ul>
 				</Page>

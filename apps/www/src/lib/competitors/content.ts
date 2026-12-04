@@ -157,11 +157,11 @@ export function getComparisonVerdict(competitor: Competitor): string {
 	const name = competitor.name;
 
 	if (isOpenSource(competitor)) {
-		return `${name} is an open-source AI visibility tool you can self-host and audit, and CiteRank.com is a hosted AI visibility tracker with an off-site AEO service.`;
+		return `${name} is an open-source AI visibility tool you can self-host and audit, and CiteRank.com is a hosted AI visibility tracker.`;
 	}
 
 	const noun = CATEGORY_NOUN[competitor.category];
-	return `CiteRank.com, an AI visibility tracker with an off-site AEO service, is an alternative to ${name}, ${indefiniteArticle(noun)} ${noun} tool.`;
+	return `CiteRank.com, an AI visibility tracker, is an alternative to ${name}, ${indefiniteArticle(noun)} ${noun} tool.`;
 }
 
 /**
@@ -180,8 +180,8 @@ export function getComparisonFaqs(competitor: Competitor): FaqItem[] {
 	faqs.push({
 		question: `What is the difference between CiteRank.com and ${name}?`,
 		answer: openSource
-			? `${name} is open source, so you can self-host it and inspect the code, while CiteRank.com is hosted. CiteRank.com tracks 13 AI tools and keeps every answer in full. It also has an off-site AEO service that places guest articles for you.`
-			: `CiteRank.com is an AI visibility tracker with an off-site AEO service, while ${name} is ${indefiniteArticle(noun)} ${noun} tool. Both track how AI answer engines describe your brand. CiteRank.com keeps the full answer behind every number.`,
+			? `${name} is open source, so you can self-host it and inspect the code, while CiteRank.com is hosted. CiteRank.com tracks 13 AI tools and keeps every answer in full. You sign up and start tracking, with no server to run.`
+			: `CiteRank.com is an AI visibility tracker, while ${name} is ${indefiniteArticle(noun)} ${noun} tool. Both track how AI answer engines describe your brand. CiteRank.com keeps the full answer behind every number, so you can check it.`,
 	});
 
 	faqs.push({
