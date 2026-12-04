@@ -9,10 +9,20 @@
 	}
 }
 
+# One line for each request, with its answer's status and time: the app shows a
+# person the same sentence for every failure, so this is where to tell them apart.
+(requests) {
+	log {
+		output stdout
+		format json
+	}
+}
+
 # The app people sign in to.
 {$APP_HOST} {
 	encode zstd gzip
 	reverse_proxy web:3000
+	import requests
 }
 
 # The platform's API server: answer callbacks, the tracking snippet, the free report form.
@@ -22,6 +32,7 @@
 	# zstd: every longer answer would reach the browser as unreadable bytes.
 	encode gzip
 	reverse_proxy server:80
+	import requests
 }
 
 # Sign-in, data and file storage, which the browser calls directly. The database's

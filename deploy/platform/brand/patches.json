@@ -37,5 +37,19 @@
 			"replace": "{siteConfig.name}\n          <span aria-hidden> · </span>\n"
 		}
 	],
-	"server": []
+	"server": [
+		{
+			"why": "Claude, used in place of Google's models, is held to no count by its provider and often returns a few more than 25 suggestions; the list is cut after it is read instead of the whole request failing",
+			"file": "src/lib/prompt-suggestion-refresh.js",
+			"find": "    .min(MIN_SUGGESTIONS)\n    .max(SUGGESTIONS_PER_CALL),\n",
+			"replace": "    .min(MIN_SUGGESTIONS),\n",
+			"count": 2
+		},
+		{
+			"why": "the cut that goes with the patch above",
+			"file": "src/lib/prompt-suggestion-refresh.js",
+			"find": "    return object.suggestions;\n",
+			"replace": "    return object.suggestions.slice(0, SUGGESTIONS_PER_CALL);\n"
+		}
+	]
 }

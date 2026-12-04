@@ -30,18 +30,20 @@ if (roots.length === 0) {
 	process.exit(2);
 }
 
-// Changes that a name swap cannot make. Each must match its file exactly once,
-// so a release that moves the text stops the build instead of passing unnoticed.
+// Changes that a name swap cannot make. Each must match its file exactly as
+// often as it says (once, unless it gives a count), so a release that moves
+// the text stops the build instead of passing unnoticed.
 if (target && !check) {
 	const patches = JSON.parse(readFileSync(join(here, "patches.json"), "utf8"))[target] ?? [];
 	for (const patch of patches) {
 		const before = readFileSync(patch.file, "utf8");
+		const expected = patch.count ?? 1;
 		const found = before.split(patch.find).length - 1;
-		if (found !== 1) {
-			console.error(`patch "${patch.why}" matched ${found} times in ${patch.file}; it must match once`);
+		if (found !== expected) {
+			console.error(`patch "${patch.why}" matched ${found} times in ${patch.file}; it must match ${expected}`);
 			process.exit(1);
 		}
-		writeFileSync(patch.file, before.replace(patch.find, () => patch.replace));
+		writeFileSync(patch.file, before.replaceAll(patch.find, () => patch.replace));
 	}
 	console.log(`applied ${patches.length} patches`);
 
