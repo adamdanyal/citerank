@@ -31,6 +31,18 @@
 			"replace": ""
 		},
 		{
+			"why": "the visitor counter of the platform owners' hosting company is not on our server, so every page asked for a script that is not there",
+			"file": "src/app/layout.tsx",
+			"find": "import { Analytics } from '@vercel/analytics/next';\n",
+			"replace": ""
+		},
+		{
+			"why": "the tag that goes with the import above",
+			"file": "src/app/layout.tsx",
+			"find": "        <Analytics />\n",
+			"replace": ""
+		},
+		{
 			"why": "the plan screen does not offer our product as open source",
 			"file": "messages/en.json",
 			"find": "See the AI answers behind each number, and how it's calculated. Open source.",

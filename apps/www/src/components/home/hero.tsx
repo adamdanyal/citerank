@@ -2,9 +2,9 @@ import { Link } from "@tanstack/react-router";
 import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals";
 import { ArrowRight } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
-import { ENTRY_PLAN, planTools, toolNames } from "@/data/product";
+import { ENTRY_PLAN, planTools, toolNames, usd } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
-import { SIGN_UP_BUTTON } from "@/lib/sign-up";
+import { TRIAL_BUTTON } from "@/lib/sign-up";
 import { Workspace } from "./workspace";
 
 // One size and box model for both buttons, so they sit on the same line.
@@ -66,7 +66,7 @@ export function Hero({
 							onClick={() => trackEvent("signup_click", { from })}
 							className={`${BUTTON} bg-blue-600 text-white hover:bg-blue-700`}
 						>
-							{SIGN_UP_BUTTON}
+							{TRIAL_BUTTON}
 							<ArrowRight className="size-4" aria-hidden="true" />
 						</a>
 						<Link
@@ -77,7 +77,8 @@ export function Hero({
 						</Link>
 					</div>
 					<p className="mt-5 text-balance text-sm text-zinc-500">
-						From ${ENTRY_PLAN.monthlyUsd} a month, with {toolNames(planTools(ENTRY_PLAN))} included.
+						Card required. Then from {usd(ENTRY_PLAN.monthlyUsd)} a month, with {toolNames(planTools(ENTRY_PLAN))}{" "}
+						included.
 					</p>
 				</div>
 

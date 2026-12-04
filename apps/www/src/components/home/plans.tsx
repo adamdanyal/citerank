@@ -1,7 +1,17 @@
 import { Link } from "@tanstack/react-router";
 import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals";
 import { ArrowRight, Check } from "lucide-react";
-import { PRODUCT_PLANS, type ProductPlan, planTools, toolNames } from "@/data/product";
+import {
+	CUSTOM_PLAN,
+	FIRST_MONTH_OFFER,
+	PRODUCT_PLANS,
+	type ProductPlan,
+	planTools,
+	TRIAL,
+	toolNames,
+	usd,
+	YEARLY_PERCENT_OFF,
+} from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
 import { CARD, SectionHeading } from "./ui";
 
@@ -39,11 +49,13 @@ function PlanCard({ plan }: { plan: ProductPlan }) {
 			</span>
 			<span className="mt-2 flex items-baseline gap-1">
 				<span className="text-4xl font-semibold tracking-[-0.035em] text-zinc-950 tabular-nums">
-					${plan.monthlyUsd}
+					{usd(plan.monthlyUsd)}
 				</span>
 				<span className="text-sm text-zinc-500">a month</span>
 			</span>
-			<span className="mt-1 text-[13px] text-zinc-500">or ${plan.yearlyUsd.toLocaleString("en-US")} for a year</span>
+			<span className="mt-1 text-[13px] text-zinc-500">
+				or {usd(plan.yearlyUsd)} for a year, {YEARLY_PERCENT_OFF}% off
+			</span>
 			<ul className="mt-5 space-y-2.5 text-sm">
 				{planLines(plan).map((line) => (
 					<li key={line} className="flex items-start gap-2 text-zinc-700">
@@ -62,7 +74,11 @@ export function Plans() {
 	return (
 		<section id="pricing" className="border-t border-zinc-200/80 bg-white">
 			<div className="mx-auto max-w-6xl px-4 py-20 md:px-6 lg:py-28">
-				<SectionHeading align="center" title="Two plans, and a custom one" lede="Unlimited users on every plan." />
+				<SectionHeading
+					align="center"
+					title="Two plans, and a custom one"
+					lede={`Start with a ${TRIAL.days}-day free trial, or buy now and take ${FIRST_MONTH_OFFER.percentOff}% off your first month.`}
+				/>
 
 				<div className="mx-auto mt-12 grid max-w-4xl gap-4 md:grid-cols-2">
 					{PRODUCT_PLANS.map((plan) => (
@@ -70,11 +86,19 @@ export function Plans() {
 					))}
 				</div>
 
+				<p className="mx-auto mt-4 max-w-4xl text-pretty text-center text-[13px]/5 text-zinc-500">
+					The trial needs a card, and your plan starts when the {TRIAL.days} days end. The{" "}
+					{FIRST_MONTH_OFFER.percentOff}% offer is for a monthly plan bought without the trial.
+				</p>
+
 				<div className="mx-auto mt-4 flex max-w-4xl flex-col gap-4 rounded-2xl bg-zinc-50/80 p-6 ring-1 ring-zinc-200/80 md:flex-row md:items-center md:justify-between md:gap-8">
 					<div>
-						<h3 className="text-base font-semibold text-zinc-950">Custom</h3>
+						<h3 className="text-base font-semibold text-zinc-950">
+							{CUSTOM_PLAN.name}, from {usd(CUSTOM_PLAN.fromMonthlyUsd)} a month
+						</h3>
 						<p className="mt-2 text-pretty text-sm/6 text-zinc-600">
-							More brands and questions, every AI tool, your own AI keys and single sign-on.
+							By contract, from {CUSTOM_PLAN.prompts.toLocaleString("en-US")} questions. Claude tracking and single
+							sign-on can be added.
 						</p>
 					</div>
 					<a href="mailto:team@citerank.com?subject=Custom%20plan" className={`shrink-0 ${LINK}`}>
@@ -85,7 +109,7 @@ export function Plans() {
 
 				<div className="mt-10 flex justify-center">
 					<Link to="/pricing" className={LINK}>
-						Compare the plans
+						Compare the plans and add-ons
 						<ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
 					</Link>
 				</div>

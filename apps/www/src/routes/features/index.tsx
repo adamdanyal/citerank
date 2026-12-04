@@ -6,6 +6,7 @@ import { ACTION, ACTION_QUIET, BODY, PanelHead } from "@/components/citerank/v2/
 import { PageHead, PageShell, PanelSection } from "@/components/citerank/v2/shell";
 import { FEATURE_GROUPS, FEATURE_TILE, FeatureCard, featurePath } from "@/components/features";
 import { productFeatures } from "@/data/features";
+import { TOOL_COUNT } from "@/data/product";
 import { externalRel } from "@/lib/external-link";
 import { trackEvent } from "@/lib/posthog";
 import { breadcrumbJsonLd, canonicalUrl, itemListJsonLd, ogMeta } from "@/lib/seo";
@@ -13,8 +14,7 @@ import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 
 const FROM = "marketing-features-hero";
 const title = "Features: AI Visibility & Citation Tracking · CiteRank.com";
-const description =
-	"What the CiteRank.com tracker does: AI visibility across 13 AI tools, share of voice, sentiment, citations, query fan-out, opportunities, API and MCP.";
+const description = `What the CiteRank.com tracker does: AI visibility across ${TOOL_COUNT} AI tools, share of voice, sentiment, citations, query fan-out, opportunities, API and MCP.`;
 
 export const Route = createFileRoute("/features/")({
 	/* The head reads loader data so the feature catalog stays out of the client entry bundle. */

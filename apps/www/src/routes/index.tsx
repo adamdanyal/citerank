@@ -17,7 +17,7 @@ import { WhyNow } from "@/components/home/why-now";
 import { Work } from "@/components/home/work";
 import { Navbar } from "@/components/navbar";
 import { getHeroVariant } from "@/data/hero-variants";
-import { AI_TOOLS, ENTRY_PLAN } from "@/data/product";
+import { ENTRY_PLAN, toolsOnSale } from "@/data/product";
 import { useAiReferral } from "@/lib/ai-referral";
 import { HOME_FAQS } from "@/lib/faqs";
 import {
@@ -37,7 +37,7 @@ const title = `${SITE_NAME} · AI Visibility Platform`;
 // answer engines cite most, so it gets a full-width description of its own.
 const description = `CiteRank.com is an AEO platform: track your brand in ChatGPT, Gemini and Google’s AI, see what to do next, and let AI agents draft the pages. Plans from $${ENTRY_PLAN.monthlyUsd}/mo.`;
 
-const ENGINES = AI_TOOLS.map((tool) => ({ model: tool.icon ?? tool.id, label: tool.label }));
+const ENGINES = toolsOnSale().map((tool) => ({ model: tool.icon ?? tool.id, label: tool.label }));
 
 export const Route = createFileRoute("/")({
 	// Passes every other param through untouched: ad clicks carry gclid and UTM

@@ -1,6 +1,5 @@
 import { appIconId } from "@/components/citerank/v2/app-logo";
 import {
-	AI_TOOLS,
 	type AiTool,
 	answersPerMonth,
 	ENTRY_PLAN,
@@ -8,6 +7,7 @@ import {
 	TOP_PLAN,
 	type ToolTier,
 	toolNames,
+	toolsOnSale,
 	usdPerThousandAnswers,
 } from "@/data/product";
 import { EngineIcon } from "./engines";
@@ -53,7 +53,7 @@ export function Tools() {
 				</div>
 				<div className="lg:col-span-7">
 					<ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3" aria-label="AI tools CiteRank.com tracks">
-						{AI_TOOLS.map((tool) => (
+						{toolsOnSale().map((tool) => (
 							<Tile key={tool.id} tool={tool} />
 						))}
 					</ul>

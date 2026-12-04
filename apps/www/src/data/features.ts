@@ -1,6 +1,11 @@
-import { PLANS } from "@workspace/config/plans";
+import { ENTRY_PLAN, planTools, TOOL_COUNT, TOP_PLAN, toolNames, toolsOnSale } from "@/data/product";
 import type { FeatureKey } from "@/lib/competitors";
 import type { FaqItem } from "@/lib/faqs";
+
+const PLAN_TOOLS = toolNames(planTools(TOP_PLAN));
+const EXTRA_TOOLS = toolsOnSale().filter((tool) => tool.tier === "extra");
+const EXTRA_TOOLS_NOTE =
+	EXTRA_TOOLS.length > 0 ? ` ${toolNames(EXTRA_TOOLS)} can be added on ${TOP_PLAN.name} as paid add-ons.` : "";
 
 /** Which product visual sits beside a feature; mapped to a component in components/features.tsx. */
 export type FeatureGraphicKey =
@@ -157,7 +162,7 @@ export const productFeatures: ProductFeature[] = [
 			},
 			{
 				question: "How often does CiteRank.com check my prompts?",
-				answer: `CiteRank.com checks your prompts once a day on ${PLANS.starter.name} and up to ${PLANS.basic.standardRunsPerDay}× a day on the other plans. Each prompt runs against every engine you track, on a schedule. GPT Search, Claude (web) and Grok (web) run once a day on the Pro and Business plans.`,
+				answer: `CiteRank.com checks every prompt once a day on each AI tool in your plan. You can also start a run yourself, up to ${ENTRY_PLAN.onDemandRunsPerDay} times a day on ${ENTRY_PLAN.name} and ${TOP_PLAN.onDemandRunsPerDay} on ${TOP_PLAN.name}. Each answer is kept in full, with the brands named and the pages cited.`,
 			},
 		],
 	},
@@ -257,7 +262,7 @@ export const productFeatures: ProductFeature[] = [
 			{
 				question: "How many competitors can I track?",
 				answer:
-					"You can track up to 500 competitors for each brand. CiteRank.com grades your share of voice by your rank among them, because a raw share depends on how many you track. You can add or edit competitors at any time.",
+					"You can track as many competitors as you like for each brand. CiteRank.com grades your share of voice by your rank among them, because a raw share depends on how many you track. You can add or edit competitors at any time.",
 			},
 		],
 	},
@@ -667,7 +672,7 @@ export const productFeatures: ProductFeature[] = [
 			},
 			{
 				question: "How many prompts can I track?",
-				answer: `You can track ${PLANS.basic.maxPrompts} to ${PLANS.business.maxPrompts} prompts with CiteRank.com, depending on the plan you choose. The limit covers every brand in your organization. Only enabled prompts count toward it, and you can pause or remove any of them.`,
+				answer: `You can track ${ENTRY_PLAN.prompts} prompts on ${ENTRY_PLAN.name} and ${TOP_PLAN.prompts} on ${TOP_PLAN.name}, and more on a custom plan. The limit covers every brand in your workspace. Only active prompts count toward it, and you can pause or remove any of them.`,
 			},
 			{
 				question: "What's the difference between branded and unbranded prompts?",
@@ -945,18 +950,16 @@ export const productFeatures: ProductFeature[] = [
 	{
 		slug: "multi-engine-tracking",
 		name: "AI tools",
-		title: "Track your brand across 13 AI tools",
+		title: `Track your brand across ${TOOL_COUNT} AI tools`,
 		metaTitle: "Multi-Engine AI Visibility Tracking: ChatGPT, AI Overviews, Gemini & More · CiteRank.com",
-		metaDescription:
-			"Track your brand in ChatGPT, Google AI Overviews, AI Mode, Bing AI Mode, and Gemini from the real apps, plus Claude, Grok, Perplexity, Meta, DeepSeek, Mistral, Qwen, and Kimi.",
+		metaDescription: `Track your brand in ${PLAN_TOOLS}, each asked in the tool itself once a day.${EXTRA_TOOLS_NOTE}`,
 		lede: "Most AI search happens in ChatGPT and Google, and neither offers a public API for its consumer answers, so CiteRank.com reads them from the interfaces your customers use.",
-		summary:
-			"ChatGPT, Google AI Overviews, AI Mode, Bing AI Mode, and Gemini from the real apps, plus eight more by API.",
+		summary: `${PLAN_TOOLS}, each asked in the tool itself.${EXTRA_TOOLS_NOTE}`,
 		graphic: "engines",
 		steps: [
 			{
-				name: "Pick your engines",
-				text: "Choose the engines that matter for your buyers. Your plan sets how many each brand can track at once, and changes apply from the next check.",
+				name: "Start with the tools in your plan",
+				text: `${ENTRY_PLAN.name} asks ${toolNames(planTools(ENTRY_PLAN))}. ${TOP_PLAN.name} asks ${planTools(TOP_PLAN).length} AI tools, and can buy more tracking as add-ons.`,
 			},
 			{
 				name: "Run the same prompts everywhere",
@@ -969,19 +972,18 @@ export const productFeatures: ProductFeature[] = [
 		],
 		metrics: [
 			{
-				term: "Scraped from the real interface",
-				definition: "ChatGPT, Google AI Overviews, Google AI Mode, Bing AI Mode, and Gemini.",
+				term: "Asked in the tool itself",
+				definition: `${PLAN_TOOLS}.`,
 			},
 			{
-				term: "Direct model APIs",
-				definition:
-					"Claude, DeepSeek, Mistral, Qwen, and Kimi without web search, and GPT Search, Claude (web), Grok (web), Meta (web), and Perplexity Sonar with web search on Pro and Business.",
+				term: `Add-ons on ${TOP_PLAN.name}`,
+				definition: `More tracking on any of them${EXTRA_TOOLS.length > 0 ? `, and on ${toolNames(EXTRA_TOOLS)}` : ""}.`,
 			},
 		],
 		useCases: [
 			"Compare how ChatGPT and Google AI Overviews treat your brand, since they often disagree.",
 			"Add an engine your audience uses, like Bing AI Mode for buyers who search in Microsoft's tools, without switching tools.",
-			"Track GPT Search alongside the ChatGPT consumer app to see how much they differ.",
+			"See which pages Google AI Mode quotes that ChatGPT does not, and the other way round.",
 		],
 		why: [
 			{
@@ -989,8 +991,8 @@ export const productFeatures: ProductFeature[] = [
 				text: "A model's API isn't the consumer product. Scraping the real ChatGPT and Google apps is closer to the answers your buyers get.",
 			},
 			{
-				name: "13 AI tools in one place",
-				text: "Five AI tools scraped from their real interfaces and eight more by API, from one account and one set of prompts.",
+				name: `${TOOL_COUNT} AI tools in one place`,
+				text: "Every AI tool is asked in the tool itself, from one account and one set of prompts.",
 			},
 			{
 				name: "Every answer kept",
@@ -1012,8 +1014,7 @@ export const productFeatures: ProductFeature[] = [
 		faqs: [
 			{
 				question: "Which AI tools does CiteRank.com track?",
-				answer:
-					"CiteRank.com tracks five AI tools from the real apps and eight by API. The five are ChatGPT, Google AI Overviews, AI Mode, Bing AI Mode and Gemini. The eight are Claude, Grok, Perplexity, Meta, DeepSeek, Mistral, Qwen and Kimi.",
+				answer: `CiteRank.com tracks ${PLAN_TOOLS} in its plans.${EXTRA_TOOLS_NOTE} Each is asked in the tool itself, as your buyers see it.`,
 			},
 			{
 				question: "Why scrape instead of using the API?",

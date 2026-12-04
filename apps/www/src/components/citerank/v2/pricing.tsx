@@ -1,17 +1,21 @@
 import { Link } from "@tanstack/react-router";
-import {
-	PLAN_KEYS,
-	PLANS,
-	type PlanDefinition,
-	type PlanKey,
-	PREMIUM_ADDON_MONTHLY_USD,
-	planPlatformBreakdown,
-} from "@workspace/config/plans";
-import { cloudAppUrl } from "@workspace/config/referrals";
-import { Plus } from "lucide-react";
+import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals";
 import { type ReactNode, useState } from "react";
+import {
+	CUSTOM_PLAN,
+	FIRST_MONTH_OFFER,
+	PRODUCT_PLANS,
+	type ProductPlan,
+	planTools,
+	TOP_PLAN,
+	TRIAL,
+	usd,
+	YEARLY_PERCENT_OFF,
+	yearlyPerMonthUsd,
+	yearlySavingUsd,
+} from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
-import { GROUP_NAMES } from "../pricing/compare";
+import { TRIAL_BUTTON } from "@/lib/sign-up";
 import { AppLogo, appIconId } from "./app-logo";
 import {
 	ACTION,
@@ -28,33 +32,31 @@ import {
 	Tick,
 } from "./kit";
 
-const DEFAULT_RECOMMENDED: PlanKey = "pro";
+export type PlanKey = ProductPlan["key"];
 
 type Billing = "monthly" | "annual";
 
 const BILLING: { value: Billing; label: string }[] = [
 	{ value: "monthly", label: "Monthly" },
-	{ value: "annual", label: "Yearly, two months free" },
+	{ value: "annual", label: `Yearly, ${YEARLY_PERCENT_OFF}% off` },
 ];
 
-const count = (amount: number) => amount.toLocaleString("en-US");
-const usd = (amount: number) => `$${count(amount)}`;
+const SIGN_UP_FROM: Record<PlanKey, ReferralSource> = {
+	starter: "marketing-plan-starter",
+	growth: "marketing-page-cta",
+};
 
-/* What differs between plans, one line each, then what every plan shares. A plan with none of something says so, and the lists stay level. */
-const LINES: ((plan: PlanDefinition) => { lead?: string; figure?: string; text: string; shared?: boolean })[] = [
-	(plan) => ({ figure: String(plan.maxBrands), text: plan.maxBrands === 1 ? "brand" : "brands" }),
-	(plan) => ({ figure: count(plan.maxPrompts), text: "buyer questions tracked" }),
-	(plan) => ({
-		lead: "Up to",
-		figure: count(plan.maxPrompts * plan.platformPicks * plan.standardRunsPerDay),
-		text: "answers a day",
-	}),
-	(plan) =>
-		plan.premiumIncluded > 0
-			? { figure: String(plan.premiumIncluded), text: "premium prompts, asked daily" }
-			: { text: "No premium prompts" },
+const count = (amount: number) => amount.toLocaleString("en-US");
+
+/* What differs between the plans, one line each, then what both share. A plan with none of something says so, and the lists stay level. */
+const LINES: ((plan: ProductPlan) => { figure?: string; text: string; shared?: boolean })[] = [
+	(plan) => ({ figure: String(plan.brands), text: plan.brands === 1 ? "brand" : "brands" }),
+	(plan) => ({ figure: count(plan.prompts), text: "questions tracked" }),
+	(plan) => ({ figure: count(plan.siteAuditsPerMonth), text: "site audits a month" }),
+	(plan) => ({ figure: count(plan.contentBriefsPerMonth), text: "content briefs a month" }),
 	() => ({ figure: "Unlimited", text: "team members" }),
 	() => ({ text: "API and MCP access", shared: true }),
+	(plan) => (plan.addOns ? { text: "Add-ons for more tracking and brands", shared: true } : { text: "No add-ons" }),
 ];
 
 function BillingSwitch({ billing, onChange }: { billing: Billing; onChange: (billing: Billing) => void }) {
@@ -88,27 +90,32 @@ function BillingSwitch({ billing, onChange }: { billing: Billing; onChange: (bil
 export function PlanCard({
 	name,
 	price,
+	from = false,
 	note,
 	band,
 	action,
 	apps,
+	className = "",
 	children,
 }: {
 	name: string;
 	price: string;
+	/** The price is where the plan starts, not what it costs. */
+	from?: boolean;
 	note: ReactNode;
 	/** Set on the plan to pick: the words on the band over it. */
 	band?: string;
 	action: ReactNode;
 	/** The AI apps the plan covers, under its lines. */
 	apps?: ReactNode;
+	className?: string;
 	children: ReactNode;
 }) {
 	return (
 		<article
 			className={`flex min-w-0 flex-col rounded-card bg-white shadow-lift ${
 				band ? "overflow-hidden ring-2 ring-rust" : "ring-1 ring-zinc-200 md:mt-10"
-			}`}
+			} ${className}`}
 		>
 			{band ? (
 				<p className="flex h-10 items-center justify-center bg-rust px-4 text-center text-[0.9375rem] leading-tight font-medium text-paper">
@@ -118,6 +125,7 @@ export function PlanCard({
 			<div className="flex flex-1 flex-col p-6 lg:p-8">
 				<h3 className={`${SUBHEAD} text-ink`}>{name}</h3>
 				<p className="mt-5 flex flex-wrap items-baseline gap-x-2">
+					{from ? <span className={`${BODY} text-zinc-600`}>From</span> : null}
 					<span className="font-mono text-[clamp(2.25rem,1.2vw+1.625rem,2.75rem)] leading-none font-bold tracking-[-0.025em] text-ink tabular-nums">
 						{price}
 					</span>
@@ -149,137 +157,77 @@ export function PlanLine({ children, none = false }: { children: ReactNode; none
 	);
 }
 
-export const PLAN_GRID = "grid grid-cols-[minmax(0,1fr)] gap-5 sm:grid-cols-2 xl:grid-cols-4 xl:gap-6";
+export const PLAN_GRID = "grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2 xl:grid-cols-3 xl:gap-6";
 
-/* The AI apps a plan covers, grouped by how each is read and how often: the picks first, then the premium ones that come on top. */
-function PlanApps({
-	plan,
-	folded,
-	open = false,
-	onOpenChange,
-}: {
-	plan: PlanDefinition;
-	folded: boolean;
-	open?: boolean;
-	onOpenChange?: (open: boolean) => void;
-}) {
-	const breakdown = planPlatformBreakdown(plan);
-	const groups = breakdown.premium ? [...breakdown.pickGroups, breakdown.premium] : breakdown.pickGroups;
-	const pickable = breakdown.pickGroups.flatMap((group) => group.models);
-	const title = pickable.length === 1 ? `${pickable[0].label} only` : `Choose any ${plan.platformPicks} AI tools`;
-	const list = groups.map((group) => (
-		<div key={group.id} className={group.id === "premium" ? "mt-6 border-t border-zinc-200 pt-6" : "mt-4"}>
-			<p className={`${SMALL} flex items-baseline justify-between gap-4`}>
-				<span className="font-medium text-ink">{GROUP_NAMES[group.id]}</span>
-				<span className="shrink-0 text-zinc-600">{group.runsPerDay}× a day</span>
-			</p>
-			<ul className="mt-2.5 space-y-2">
-				{group.models.map((member) => (
-					<li key={member.model} className={`${SMALL} flex items-center gap-2.5 text-zinc-700`}>
-						<AppLogo id={appIconId(member.model)} className="size-4" />
-						{member.label}
+/* The AI apps a plan asks, each once a day. */
+function PlanApps({ plan }: { plan: ProductPlan }) {
+	const tools = planTools(plan);
+	return (
+		<>
+			<p className="text-[1rem] leading-snug font-medium text-ink">{tools.length} AI tools, each asked once a day</p>
+			<ul className="mt-4 space-y-2">
+				{tools.map((tool) => (
+					<li key={tool.id} className={`${SMALL} flex items-center gap-2.5 text-zinc-700`}>
+						{tool.icon ? <AppLogo id={appIconId(tool.icon)} className="size-4" /> : null}
+						{tool.label}
 					</li>
 				))}
 			</ul>
-			{group.id === "premium" && plan.premiumAddonAvailable ? (
-				<p className={`${SMALL} mt-3 text-zinc-600`}>
-					${PREMIUM_ADDON_MONTHLY_USD} a month for each extra premium prompt
-				</p>
-			) : null}
-		</div>
-	));
-	if (!folded) {
-		return (
-			<>
-				<p className="text-[1rem] leading-snug font-medium text-ink">{title}</p>
-				{list}
-			</>
-		);
-	}
-	return (
-		<details className="group" open={open} onToggle={(event) => onOpenChange?.(event.currentTarget.open)}>
-			<summary
-				className={`flex cursor-pointer list-none select-none items-center justify-between gap-4 rounded-sm text-[1rem] leading-snug font-medium text-ink [&::-webkit-details-marker]:hidden ${FOCUS}`}
-			>
-				{title}
-				<Plus
-					aria-hidden="true"
-					className="size-5 shrink-0 text-zinc-500 transition-transform duration-200 ease-out group-open:rotate-45 motion-reduce:transition-none"
-				/>
-			</summary>
-			{list}
-		</details>
+		</>
 	);
 }
 
 export function PlanTable({
 	from = "home",
 	recommended,
-	foldApps = false,
 	children,
 }: {
 	from?: string;
-	/** Each card's AI apps start closed under their one line. */
-	foldApps?: boolean;
 	recommended?: { plan: PlanKey; label: string };
 	/** More to say in the note under the cards, after the currency. */
 	children?: ReactNode;
 }) {
 	const [billing, setBilling] = useState<Billing>("monthly");
-	const [appsOpen, setAppsOpen] = useState<PlanKey[]>([]);
-	/* Side by side, the cards open together, so no card stands tall beside two empty ones. Stacked, each opens alone. */
-	const toggleApps = (key: PlanKey, open: boolean) => {
-		if (open === appsOpen.includes(key)) return;
-		if (window.matchMedia("(min-width: 40rem)").matches) setAppsOpen(open ? [...PLAN_KEYS] : []);
-		else setAppsOpen(open ? [...appsOpen, key] : appsOpen.filter((other) => other !== key));
-	};
-	const recommendedKey = recommended?.plan ?? DEFAULT_RECOMMENDED;
-	const recommendedLabel = recommended?.label ?? "Most chosen";
+	const recommendedKey = recommended?.plan ?? TOP_PLAN.key;
+	const recommendedLabel = recommended?.label ?? "Recommended";
 
 	return (
 		<div>
 			<BillingSwitch billing={billing} onChange={setBilling} />
 
 			<div className={`mt-8 ${PLAN_GRID}`}>
-				{PLAN_KEYS.map((key) => {
-					const plan = PLANS[key];
-					const isRecommended = key === recommendedKey;
-					const yearlyPerMonth = Math.round(plan.annualPriceUsd / 12);
-					const perMonth = billing === "monthly" ? plan.monthlyPriceUsd : yearlyPerMonth;
+				{PRODUCT_PLANS.map((plan) => {
+					const isRecommended = plan.key === recommendedKey;
+					const signupUrl = cloudSignupUrl(SIGN_UP_FROM[plan.key]);
 					return (
 						<PlanCard
-							key={key}
+							key={plan.key}
 							name={plan.name}
-							price={usd(perMonth)}
-							apps={
-								<PlanApps
-									plan={plan}
-									folded={foldApps}
-									open={appsOpen.includes(key)}
-									onOpenChange={(open) => toggleApps(key, open)}
-								/>
-							}
+							price={usd(billing === "monthly" ? plan.monthlyUsd : yearlyPerMonthUsd(plan))}
+							apps={<PlanApps plan={plan} />}
 							note={
 								billing === "annual"
-									? `Billed ${usd(plan.annualPriceUsd)} a year, saves ${usd(plan.monthlyPriceUsd * 12 - plan.annualPriceUsd)}`
-									: `Or ${usd(yearlyPerMonth)} a month, billed yearly`
+									? `Billed ${usd(plan.yearlyUsd)} a year, saves ${usd(yearlySavingUsd(plan))}`
+									: `Or ${usd(yearlyPerMonthUsd(plan))} a month, billed yearly`
 							}
 							band={isRecommended ? recommendedLabel : undefined}
 							action={
-								<a
-									href={cloudAppUrl(`marketing-plan-${key}`)}
-									onClick={() => trackEvent("plan_click", { plan: key, from })}
-									className={`w-full ${isRecommended ? ACTION : ACTION_QUIET}`}
-								>
-									Get {plan.name}
-								</a>
+								<>
+									<a
+										href={signupUrl}
+										onClick={() => trackEvent("plan_click", { plan: plan.key, from })}
+										className={`w-full ${isRecommended ? ACTION : ACTION_QUIET}`}
+									>
+										{TRIAL_BUTTON}
+									</a>
+									<p className={`${SMALL} mt-3 text-center text-zinc-600`}>Card required</p>
+								</>
 							}
 						>
 							{LINES.map((line) => {
-								const { lead, figure, text, shared } = line(plan);
+								const { figure, text, shared } = line(plan);
 								return (
 									<PlanLine key={text} none={!figure && !shared}>
-										{lead ? `${lead} ` : null}
 										{figure ? <strong className="font-medium text-ink tabular-nums">{figure}</strong> : null}
 										{figure ? " " : null}
 										{text}
@@ -289,20 +237,43 @@ export function PlanTable({
 						</PlanCard>
 					);
 				})}
+				<PlanCard
+					name={CUSTOM_PLAN.name}
+					price={usd(CUSTOM_PLAN.fromMonthlyUsd)}
+					from
+					note="Sold by contract"
+					className="md:max-xl:col-span-2"
+					action={
+						<a href="mailto:team@citerank.com?subject=Custom%20plan" className={`w-full ${ACTION_QUIET}`}>
+							Email us
+						</a>
+					}
+				>
+					<PlanLine>
+						From <strong className="font-medium text-ink tabular-nums">{count(CUSTOM_PLAN.prompts)}</strong> questions
+						tracked
+					</PlanLine>
+					<PlanLine>More brands, by contract</PlanLine>
+					<PlanLine>Claude tracking can be added</PlanLine>
+					<PlanLine>Single sign-on</PlanLine>
+					<PlanLine>Every add-on</PlanLine>
+				</PlanCard>
 			</div>
-			<p className={`${SMALL} mt-8 text-zinc-600`}>Prices in US dollars{children ? <>. {children}</> : null}</p>
+			<p className={`${SMALL} mt-8 max-w-[80ch] text-zinc-600`}>
+				Prices in US dollars. The trial lasts {TRIAL.days} days, and your plan starts when it ends. Or buy now and take{" "}
+				{FIRST_MONTH_OFFER.percentOff}% off your first month on a monthly plan, with no trial.
+				{children ? <> {children}</> : null}
+			</p>
 		</div>
 	);
 }
 
 export function Pricing({
-	lede = "Start in minutes. Cancel any time.",
+	lede = `Start with a ${TRIAL.days}-day free trial. Cancel any time.`,
 	recommended,
-	foldApps = false,
 }: {
 	lede?: ReactNode;
 	recommended?: { plan: PlanKey; label: string };
-	foldApps?: boolean;
 } = {}) {
 	return (
 		<section id="pricing" className={`relative bg-white ${PANEL_PAD_WIDE}`}>
@@ -312,14 +283,9 @@ export function Pricing({
 				</PanelHead>
 
 				<div className="mt-8 lg:mt-10">
-					<PlanTable recommended={recommended} foldApps={foldApps}>
-						Need more?{" "}
-						<a href="mailto:team@citerank.com?subject=Custom%20plan" className={`${LINK} text-ink`}>
-							Email us
-						</a>
-						, or{" "}
+					<PlanTable recommended={recommended}>
 						<Link to="/pricing" className={`${LINK} text-ink`}>
-							compare every plan
+							Compare the plans and add-ons
 						</Link>
 						.
 					</PlanTable>

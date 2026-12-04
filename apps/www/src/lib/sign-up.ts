@@ -1,5 +1,12 @@
-import { CLOUD_ENTRY_PRICE_USD } from "@workspace/config/plans";
+import { ENTRY_PLAN, FIRST_MONTH_OFFER, TRIAL, usd } from "@/data/product";
 
 export const SIGN_UP_BUTTON = "Get started";
 
-export const PRICE_LINE = `Plans from $${CLOUD_ENTRY_PRICE_USD} a month.`;
+/** A button that names the trial stands beside TRIAL_NOTE, which says a card is needed. */
+export const TRIAL_BUTTON = `Start ${TRIAL.days}-day free trial`;
+
+export const TRIAL_NOTE = `Card required. Then from ${usd(ENTRY_PLAN.monthlyUsd)} a month.`;
+
+export const PRICE_LINE = `${TRIAL.days}-day free trial, card required. Then from ${usd(ENTRY_PLAN.monthlyUsd)} a month.`;
+
+export const BUY_NOW_LINE = `Or buy now and take ${FIRST_MONTH_OFFER.percentOff}% off your first month.`;

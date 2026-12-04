@@ -1,6 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { getModelMeta } from "@workspace/config/models";
-import { CLOUD_PLATFORMS, PLANS } from "@workspace/config/plans";
 import type { ReactNode } from "react";
 import { LinkedInMark, SocialIcons } from "@/components/citerank/socials";
 import { Closing } from "@/components/citerank/v2/closing";
@@ -21,6 +19,16 @@ import {
 	SUBHEAD,
 } from "@/components/citerank/v2/kit";
 import { PageHead, PageShell } from "@/components/citerank/v2/shell";
+import {
+	CUSTOM_PLAN,
+	ENTRY_PLAN,
+	TOOL_COUNT,
+	TOP_PLAN,
+	TRIAL,
+	toolsOnSale,
+	usd,
+	YEARLY_PERCENT_OFF,
+} from "@/data/product";
 import { externalRel } from "@/lib/external-link";
 import { ABOUT_FAQS } from "@/lib/faqs";
 import { FOUNDERS } from "@/lib/founders";
@@ -56,13 +64,11 @@ export const Route = createFileRoute("/about")({
 	component: AboutPage,
 });
 
-const { starter, basic, pro, business } = PLANS;
-const ENGINE_NAMES = Object.keys(CLOUD_PLATFORMS).map((model) => getModelMeta(model).label);
-const ENGINE_COUNT = ENGINE_NAMES.length;
+const ENGINE_NAMES = toolsOnSale().map((tool) => tool.label);
 
 const NUMBERS = [
-	{ value: String(ENGINE_COUNT), label: "AI tools tracked" },
-	{ value: `${basic.standardRunsPerDay}×`, label: "checks a day, from Basic up" },
+	{ value: String(TOOL_COUNT), label: "AI tools tracked" },
+	{ value: "Daily", label: "checks, on every AI tool in your plan" },
 	{ value: "2.3M+", label: "LinkedIn followers between the founders" },
 	{ value: "London", label: "where the company is registered" },
 ];
@@ -71,7 +77,7 @@ const NUMBERS = [
 const STORY = [
 	"When a buyer asks ChatGPT, Gemini or Perplexity who to choose, the answer names a few brands and cites a few pages. If you cannot say whether yours is one of them, that is the gap we started CiteRank.com to close.",
 	"We are Adam and Julia Danyal. We have more than 2.3 million LinkedIn followers between us, run Chief AI Leader, an exam-based AI certification for leaders, and write AI For Leaders, a daily newsletter read by more than 50,000 leaders.",
-	`CiteRank.com asks your buyers’ questions across ${ENGINE_COUNT} AI tools, up to ${basic.standardRunsPerDay} times a day, and keeps every answer word for word. About once a week it ranks what to do next.`,
+	`CiteRank.com asks your buyers’ questions on up to ${TOOL_COUNT} AI tools every day, and keeps every answer word for word. Then it lists what to do next.`,
 ];
 
 function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
@@ -164,11 +170,11 @@ function AboutPage() {
 		},
 		{
 			term: "Pricing",
-			detail: `AI Visibility Tracker: Starter $${starter.monthlyPriceUsd}/mo, Basic $${basic.monthlyPriceUsd}/mo, Pro $${pro.monthlyPriceUsd}/mo, Business $${business.monthlyPriceUsd}/mo, with unlimited seats on every plan. Custom plans on request.`,
+			detail: `${ENTRY_PLAN.name} ${usd(ENTRY_PLAN.monthlyUsd)}/mo and ${TOP_PLAN.name} ${usd(TOP_PLAN.monthlyUsd)}/mo, with unlimited seats and a ${TRIAL.days}-day free trial that needs a card. Custom plans from ${usd(CUSTOM_PLAN.fromMonthlyUsd)}/mo.`,
 		},
 		{
 			term: "Contract terms",
-			detail: "Month to month, cancel any time; optional annual billing that saves two months",
+			detail: `Month to month, cancel any time; optional yearly billing that costs ${YEARLY_PERCENT_OFF}% less`,
 		},
 		{
 			term: "Services",
@@ -193,7 +199,7 @@ function AboutPage() {
 		<PageShell>
 			<PageHead
 				title="We track what AI says about your brand"
-				lede="CiteRank.com is an AI visibility tracker. We track how ChatGPT, Gemini, Perplexity and ten other AI tools describe brands, which competitors they name and which sources they cite."
+				lede="CiteRank.com is an AI visibility tracker. We track how ChatGPT, Gemini and Google’s AI describe brands, which competitors they name and which sources they cite."
 			>
 				<div className="flex flex-col gap-3 sm:flex-row">
 					<Link to="/pricing" className={ACTION}>

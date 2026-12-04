@@ -1,3 +1,4 @@
+import { TOOL_COUNT } from "@/data/product";
 import { type Competitor, PLAN_RANGE } from "@/lib/competitors";
 import { CARD, PANEL, PANEL_PAD, PANEL_PAD_WIDE, Page, PanelHead } from "./citerank/v2/kit";
 import { SPLIT, SPLIT_BODY, SPLIT_HEAD } from "./directory-shell";
@@ -22,7 +23,8 @@ export function PairComparison({ a, b }: { a: Competitor; b: Competitor }) {
 							</ToolSummary>
 						))}
 						<ToolSummary name="CiteRank.com" facts={CITERANK_FACTS} className={CARD}>
-							AI visibility tracker covering 13 AI tools, with every answer kept in full. Plans run from {PLAN_RANGE}.
+							AI visibility tracker covering {TOOL_COUNT} AI tools, with every answer kept in full. Plans run from{" "}
+							{PLAN_RANGE}.
 						</ToolSummary>
 					</ul>
 				</Page>

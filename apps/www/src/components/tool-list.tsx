@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { TOOL_COUNT } from "@/data/product";
 import { CATEGORY_LABELS, type Competitor, ENTRY_PRICE, getComparisonSlug } from "@/lib/competitors";
 import { BODY, LINK, LIST_CARD, PILL_QUIET, SMALL, SUBHEAD } from "./citerank/v2/kit";
 
-export const CITERANK_FACTS = [CATEGORY_LABELS.tracking, "13 AI tools", `From ${ENTRY_PRICE}`];
+export const CITERANK_FACTS = [CATEGORY_LABELS.tracking, `${TOOL_COUNT} AI tools`, `From ${ENTRY_PRICE}`];
 
 export function toolFacts(competitor: Competitor, withCategory = true): string[] {
 	return [

@@ -1,9 +1,9 @@
-import { CLOUD_ENTRY_PRICE_USD, PLANS } from "@workspace/config/plans";
+import { ENTRY_PLAN, TOOL_COUNT, TOP_PLAN, usd, YEARLY_PERCENT_OFF } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
 import { type Competitor, type CompetitorCategory, ELMO_FEATURES, type FeatureKey, getFeatureLabel } from "./types";
 
-export const ENTRY_PRICE = `$${CLOUD_ENTRY_PRICE_USD}/mo`;
-export const PLAN_RANGE = `$${PLANS.starter.monthlyPriceUsd}/mo (Starter) to $${PLANS.business.monthlyPriceUsd}/mo (Business)`;
+export const ENTRY_PRICE = `${usd(ENTRY_PLAN.monthlyUsd)}/mo`;
+export const PLAN_RANGE = `${usd(ENTRY_PLAN.monthlyUsd)}/mo (${ENTRY_PLAN.name}) to ${usd(TOP_PLAN.monthlyUsd)}/mo (${TOP_PLAN.name})`;
 
 // Prose-friendly category nouns (acronyms kept uppercase, descriptive words
 // lowercased) so they read naturally mid-sentence — e.g. "an AI visibility
@@ -180,13 +180,13 @@ export function getComparisonFaqs(competitor: Competitor): FaqItem[] {
 	faqs.push({
 		question: `What is the difference between CiteRank.com and ${name}?`,
 		answer: openSource
-			? `${name} is open source, so you can self-host it and inspect the code, while CiteRank.com is hosted. CiteRank.com tracks 13 AI tools and keeps every answer in full. You sign up and start tracking, with no server to run.`
+			? `${name} is open source, so you can self-host it and inspect the code, while CiteRank.com is hosted. CiteRank.com tracks ${TOOL_COUNT} AI tools and keeps every answer in full. You sign up and start tracking, with no server to run.`
 			: `CiteRank.com is an AI visibility tracker, while ${name} is ${indefiniteArticle(noun)} ${noun} tool. Both track how AI answer engines describe your brand. CiteRank.com keeps the full answer behind every number, so you can check it.`,
 	});
 
 	faqs.push({
 		question: `How much does CiteRank.com cost compared with ${name}?`,
-		answer: `CiteRank.com plans run from ${PLAN_RANGE}, and annual billing saves two months. ${price ? `The starting price listed for ${name} is ${price}.` : `No public starting price is listed for ${name}.`} Every CiteRank.com plan has unlimited seats, with no sales call.`,
+		answer: `CiteRank.com plans run from ${PLAN_RANGE}, and yearly billing costs ${YEARLY_PERCENT_OFF}% less. ${price ? `The starting price listed for ${name} is ${price}.` : `No public starting price is listed for ${name}.`} Every CiteRank.com plan has unlimited seats, with no sales call.`,
 	});
 
 	faqs.push({

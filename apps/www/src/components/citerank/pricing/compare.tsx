@@ -1,103 +1,73 @@
-import {
-	PLAN_KEYS,
-	PLANS,
-	type PlanPlatformGroup,
-	type PlanPlatformGroupId,
-	PREMIUM_ADDON_MONTHLY_USD,
-	planPlatformBreakdown,
-} from "@workspace/config/plans";
-import { EngineIcon } from "@/components/home/engines";
-import { BODY, CARD_LIFT, HEADING, LEAD, SMALL, SUBHEAD } from "../v2/kit";
+import { PRODUCT_PLANS, type ProductPlan, planTools, toolNames, usd } from "@/data/product";
+import { BODY, LIST_CARD, SMALL } from "../v2/kit";
 
-export const GROUP_NAMES: Record<PlanPlatformGroupId, string> = {
-	scraped: "Checked as a user sees them",
-	api: "Checked through the API",
-	premium: "Premium: web search, with citations",
-};
+const NONE = "Not included";
+const count = (amount: number) => amount.toLocaleString("en-US");
 
-function GroupHead({ group, className = "" }: { group: PlanPlatformGroup; className?: string }) {
+/* One row for each thing a plan sets, in the order a buyer asks about them: the price, how much it tracks, the work it does, then what only the larger plan has. */
+const ROWS: { label: string; value: (plan: ProductPlan) => string }[] = [
+	{ label: "Price a month", value: (plan) => usd(plan.monthlyUsd) },
+	{ label: "A year paid at once", value: (plan) => usd(plan.yearlyUsd) },
+	{ label: "Brands", value: (plan) => String(plan.brands) },
+	{ label: "Questions tracked", value: (plan) => count(plan.prompts) },
+	{ label: "AI tools", value: (plan) => toolNames(planTools(plan)) },
+	{ label: "How often each question is asked", value: () => "Once a day" },
+	{ label: "Runs you start yourself", value: (plan) => `${plan.onDemandRunsPerDay} a day` },
+	{ label: "Domains per brand", value: (plan) => String(plan.domainsPerBrand) },
+	{ label: "Team members", value: () => "Unlimited" },
+	{ label: "Site audits", value: (plan) => `${count(plan.siteAuditsPerMonth)} a month` },
+	{ label: "Content briefs", value: (plan) => `${count(plan.contentBriefsPerMonth)} a month` },
+	{
+		label: "AI usage",
+		value: (plan) => (plan.aiUsageMultiple === 1 ? "Included" : `${plan.aiUsageMultiple} times Starter’s`),
+	},
+	{ label: "Files", value: (plan) => `${plan.storageGb} GB` },
+	{ label: "Chat, AI agents and the action list", value: () => "Included" },
+	{ label: "API and MCP access", value: () => "Included" },
+	{ label: "Slack alerts", value: () => "Included" },
+	{ label: "Slack approvals", value: (plan) => (plan.key === "growth" ? "Included" : NONE) },
+	{ label: "HubSpot", value: (plan) => (plan.key === "growth" ? "Included" : NONE) },
+	{ label: "Reports under your own name", value: (plan) => (plan.key === "growth" ? "Included" : NONE) },
+	{ label: "AI bot traffic report", value: (plan) => (plan.key === "growth" ? "Included" : NONE) },
+	{ label: "Shopping analytics", value: (plan) => (plan.key === "growth" ? "Included" : NONE) },
+	{ label: "Add-ons", value: (plan) => (plan.addOns ? "Available" : NONE) },
+];
+
+const COLUMNS = "sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]";
+
+/*
+ * The two plans, limit by limit. On a phone a row is its name with the two
+ * values under it, each under its plan's name; from a tablet up the plans'
+ * names stand once, over two columns. Nothing scrolls sideways at any width.
+ */
+export function Compare() {
 	return (
-		<>
-			<h3 className={`${SUBHEAD} text-ink ${className}`}>{GROUP_NAMES[group.id]}</h3>
-			<p className={`${SMALL} mt-2 text-zinc-600`}>{group.runsPerDay}× a day</p>
-		</>
-	);
-}
-
-function Models({ group }: { group: PlanPlatformGroup }) {
-	return (
-		<ul className="space-y-2.5">
-			{group.models.map((member) => (
-				<li key={member.model} className={`${BODY} flex items-center gap-2.5 font-medium text-ink`}>
-					<EngineIcon iconId={member.iconId} className="size-4 shrink-0" />
-					{member.label}
+		<ul className={`${LIST_CARD} max-sm:[&>li:nth-child(2)]:border-t-0`}>
+			<li aria-hidden="true" className={`hidden gap-x-6 py-4 sm:grid ${COLUMNS}`}>
+				<span />
+				{PRODUCT_PLANS.map((plan) => (
+					<span key={plan.key} className={`${BODY} font-medium text-ink`}>
+						{plan.name}
+					</span>
+				))}
+			</li>
+			{ROWS.map((row) => (
+				<li
+					key={row.label}
+					className={`grid grid-cols-2 gap-x-6 gap-y-2 border-t border-zinc-200 py-4 sm:items-baseline ${COLUMNS}`}
+				>
+					<p className={`${BODY} col-span-2 font-medium text-ink sm:col-span-1`}>{row.label}</p>
+					{PRODUCT_PLANS.map((plan) => {
+						const value = row.value(plan);
+						return (
+							<p key={plan.key} className={`${BODY} min-w-0 ${value === NONE ? "text-zinc-500" : "text-zinc-700"}`}>
+								<span className={`${SMALL} block text-zinc-500 sm:sr-only`}>{plan.name}</span>
+								{value}
+							</p>
+						);
+					})}
 				</li>
 			))}
 		</ul>
-	);
-}
-
-/*
- * The plans that let you choose share one menu of AI apps, so it is shown once;
- * only the premium prompts differ by plan. The section's head is the rule itself, set
- * large, because the two cards under it are what the rule is about.
- */
-export function Compare() {
-	const shared = planPlatformBreakdown(PLANS.business);
-	const premiumByPlan = PLAN_KEYS.map((key) => ({
-		plan: PLANS[key],
-		premium: planPlatformBreakdown(PLANS[key]).premium,
-	}));
-	const premiumModels = premiumByPlan.find((entry) => entry.premium)?.premium;
-	const plans = PLAN_KEYS.map((key) => PLANS[key]);
-	const choosing = plans.filter((plan) => plan.platformMenu.length > 1);
-	const fixed = plans.filter((plan) => plan.platformMenu.length === 1);
-
-	return (
-		<div>
-			<p className={`${HEADING} max-w-[22ch] text-ink`}>{shared.pickHeading} per brand</p>
-			<p className={`${LEAD} mt-5 text-zinc-600`}>
-				Same menu on {new Intl.ListFormat("en-GB", { type: "conjunction" }).format(choosing.map((plan) => plan.name))}.
-				{fixed.map((plan) => ` ${plan.name} tracks ${planPlatformBreakdown(plan).pickHeading}.`)}
-			</p>
-			<div className="mt-10 grid gap-4 lg:mt-16 lg:grid-cols-12 lg:gap-8">
-				<div className={`${CARD_LIFT} grid gap-10 p-6 sm:grid-cols-2 sm:gap-8 sm:p-8 lg:col-span-6 lg:p-10`}>
-					{shared.pickGroups.map((group) => (
-						<div key={group.id} className="min-w-0">
-							<GroupHead group={group} className="max-w-[16ch]" />
-							<div className="mt-5">
-								<Models group={group} />
-							</div>
-						</div>
-					))}
-				</div>
-				{premiumModels ? (
-					<div className={`${CARD_LIFT} p-6 sm:p-8 lg:col-span-6 lg:p-10`}>
-						<GroupHead group={premiumModels} />
-						<div className="mt-5 grid gap-8 sm:grid-cols-2">
-							<Models group={premiumModels} />
-							<div className="min-w-0">
-								<dl className="border-b border-zinc-200">
-									{premiumByPlan.map(({ plan, premium }) => (
-										<div
-											key={plan.key}
-											className="flex items-baseline justify-between gap-4 border-t border-zinc-200 py-3"
-										>
-											<dt className={`${BODY} font-medium text-ink`}>{plan.name}</dt>
-											<dd className={`${BODY} text-right text-zinc-600`}>
-												{premium ? `${premium.includedSlots} prompts included` : "Not included"}
-											</dd>
-										</div>
-									))}
-								</dl>
-								<p className={`${SMALL} mt-4 text-zinc-600`}>
-									${PREMIUM_ADDON_MONTHLY_USD} a month for each extra premium prompt
-								</p>
-							</div>
-						</div>
-					</div>
-				) : null}
-			</div>
-		</div>
 	);
 }

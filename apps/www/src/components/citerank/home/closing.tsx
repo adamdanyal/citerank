@@ -1,6 +1,6 @@
-import { CLOUD_ENTRY_PRICE_USD } from "@workspace/config/plans";
 import { cloudSignupUrl, demoSiteUrl, type ReferralSource } from "@workspace/config/referrals";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ENTRY_PLAN } from "@/data/product";
 import { externalRel } from "@/lib/external-link";
 import { trackEvent } from "@/lib/posthog";
 import { SIGN_UP_BUTTON } from "@/lib/sign-up";
@@ -17,7 +17,7 @@ export function Closing({ from = "marketing-closing" }: { from?: ReferralSource 
 				<Reveal className="mx-auto flex max-w-3xl flex-col items-center text-center">
 					<h2 className="heading-2 text-zinc-950">Know where you stand in AI search</h2>
 					<p className="body-8 mt-6 max-w-[60ch] text-zinc-600">
-						Set up takes minutes. Plans from ${CLOUD_ENTRY_PRICE_USD} a month, cancel any time.
+						Set up takes minutes. Plans from ${ENTRY_PLAN.monthlyUsd} a month, cancel any time.
 					</p>
 					<div className="mt-8 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center">
 						<a href={signupUrl} onClick={() => trackEvent("signup_click", { from })} className={PRIMARY_BUTTON_LG}>

@@ -1,12 +1,16 @@
 import { Link } from "@tanstack/react-router";
-import { CLOUD_ENTRY_PRICE_USD } from "@workspace/config/plans";
+import { ENTRY_PLAN, usd } from "@/data/product";
 import { ACTION, ACTION_QUIET, BODY, LIST_CARD, PanelHead, SUBHEAD } from "./citerank/v2/kit";
 import { PageHead, PageShell, PanelSection } from "./citerank/v2/shell";
 
 const suggestedLinks = [
 	{ label: "Documentation", href: "/docs", description: "Get started and learn the API" },
 	{ label: "Features", href: "/features", description: "What CiteRank.com can do for your brand" },
-	{ label: "Pricing", href: "/pricing", description: `Four tracker plans, from $${CLOUD_ENTRY_PRICE_USD} a month` },
+	{
+		label: "Pricing",
+		href: "/pricing",
+		description: `Two plans and a custom one, from ${usd(ENTRY_PLAN.monthlyUsd)} a month`,
+	},
 ];
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust";

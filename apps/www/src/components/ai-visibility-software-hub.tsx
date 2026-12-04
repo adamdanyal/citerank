@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { CLOUD_ENTRY_PRICE_USD } from "@workspace/config/plans";
 import { cloudSignupUrl } from "@workspace/config/referrals";
 import type { ReactNode } from "react";
+import { ENTRY_PLAN } from "@/data/product";
 import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 import { ACTION, ACTION_QUIET, BODY, LINK, LIST_CARD, PANEL, PANEL_PAD_WIDE, Page, SUBHEAD } from "./citerank/v2/kit";
 
@@ -117,7 +117,7 @@ export function AiVisibilitySoftwareHub() {
 						</p>
 						<p className={PROSE}>
 							The market is full of opaque scoring and inflated pricing. With CiteRank.com you keep every answer and can
-							export your data through the API: plans start at ${CLOUD_ENTRY_PRICE_USD}/mo. To see how it compares with
+							export your data through the API: plans start at ${ENTRY_PLAN.monthlyUsd}/mo. To see how it compares with
 							the rest of the field, read the roundup of the{" "}
 							<a className={INLINE_LINK} href="/blog/best-ai-visibility-tools">
 								best AI visibility tools

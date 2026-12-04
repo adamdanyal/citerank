@@ -1,3 +1,4 @@
+import { TOOL_COUNT } from "@/data/product";
 import { type Competitor, PLAN_RANGE } from "@/lib/competitors";
 import { CARD, HEADING, PANEL, PANEL_PAD, PANEL_PAD_WIDE, Page } from "./citerank/v2/kit";
 import { CITERANK_COLUMN, FeatureTable, toolColumn } from "./feature-mark";
@@ -23,7 +24,8 @@ export function MultiComparison({ tools }: { tools: Competitor[] }) {
 							</ToolSummary>
 						))}
 						<ToolSummary name="CiteRank.com" facts={CITERANK_FACTS} className={CARD}>
-							AI visibility tracker covering 13 AI tools, with every answer kept in full. Plans run from {PLAN_RANGE}.
+							AI visibility tracker covering {TOOL_COUNT} AI tools, with every answer kept in full. Plans run from{" "}
+							{PLAN_RANGE}.
 						</ToolSummary>
 					</ul>
 				</Page>

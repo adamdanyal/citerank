@@ -1,4 +1,4 @@
-import { CLOUD_ENTRY_PRICE_USD, PLANS, type PlanKey } from "@workspace/config/plans";
+import { ENTRY_PLAN, type ProductPlan, planTools, TOOL_COUNT, toolNames, usd } from "@/data/product";
 
 export interface AeoVertical {
 	slug: string;
@@ -7,7 +7,7 @@ export interface AeoVertical {
 	/** The industry's name alone, as the hub's cards show it. */
 	industry: string;
 	/** The cloud tier the pricing table points this audience at. */
-	plan: PlanKey;
+	plan: ProductPlan["key"];
 	/** Audiences likely to run Docker themselves get self-hosting pitched alongside the cloud. */
 	technical?: boolean;
 	/** Page <h1>, in title case, when "AEO for {Audience}" is not what buyers search. */
@@ -28,7 +28,7 @@ export const aeoVerticals: AeoVertical[] = [
 		slug: "agencies",
 		audience: "agencies",
 		industry: "Agencies",
-		plan: "business",
+		plan: "growth",
 		technical: true,
 		headline: "AI visibility software for agencies",
 		metaTitle: "AI Visibility & SEO Software for Agencies (Multi-Client) · CiteRank.com",
@@ -81,7 +81,7 @@ export const aeoVerticals: AeoVertical[] = [
 		slug: "saas",
 		audience: "SaaS companies",
 		industry: "B2B SaaS",
-		plan: "pro",
+		plan: "growth",
 		technical: true,
 		headline: "AEO for B2B SaaS",
 		metaTitle: "AEO for B2B SaaS: Tools and Tactics for Software Buyers · CiteRank.com",
@@ -116,11 +116,11 @@ export const aeoVerticals: AeoVertical[] = [
 				text: "Models go stale. Monitor for outdated descriptions of your features or pricing and correct the underlying sources.",
 			},
 		],
-		fit: "CiteRank.com tracks exactly these prompts across 13 AI apps, shows which competitors get named with or instead of you, and keeps every answer, so you see when a model gets your features or pricing wrong.",
+		fit: `CiteRank.com tracks exactly these prompts across ${TOOL_COUNT} AI apps, shows which competitors get named with or instead of you, and keeps every answer, so you see when a model gets your features or pricing wrong.`,
 		faqs: [
 			{
 				question: "What is the best AEO tool for B2B SaaS?",
-				answer: `No single AEO tool is best for every B2B SaaS team. Whichever you pick, it must track competitors on comparison and alternatives prompts, where buyers build shortlists. CiteRank.com does it on self-serve plans from $${CLOUD_ENTRY_PRICE_USD}/mo.`,
+				answer: `No single AEO tool is best for every B2B SaaS team. Whichever you pick, it must track competitors on comparison and alternatives prompts, where buyers build shortlists. CiteRank.com does it on self-serve plans from ${usd(ENTRY_PLAN.monthlyUsd)}/mo.`,
 			},
 			{
 				question: "How do I show up when buyers ask AI for software recommendations?",
@@ -138,7 +138,7 @@ export const aeoVerticals: AeoVertical[] = [
 		slug: "ecommerce",
 		audience: "e-commerce brands",
 		industry: "E-commerce",
-		plan: "basic",
+		plan: "growth",
 		headline: "AEO for e-commerce",
 		short: "Make sure AI shopping answers and buying-guide queries name your products as well as your competitors'.",
 		intro: [
@@ -186,7 +186,7 @@ export const aeoVerticals: AeoVertical[] = [
 		slug: "b2b",
 		audience: "B2B companies",
 		industry: "B2B",
-		plan: "pro",
+		plan: "growth",
 		short: "Show up when buyers research categories, vendors, and you, across long and considered purchases.",
 		intro: [
 			"B2B purchases involve a lot of research, and much of it now starts with an AI engine. Buyers ask what a category is, who the serious vendors are, and whether you are credible, long before they fill out a form.",
@@ -239,10 +239,10 @@ export const aeoVerticals: AeoVertical[] = [
 		metaTitle: "Startup SEO in the AI Search Era: A Practical Guide · CiteRank.com",
 		metaDescription:
 			"Startup SEO when a growing share of searches end in an AI answer: which prompts to track first, what to publish, and how to measure visibility on a small budget.",
-		short: `Build AI visibility from zero without enterprise pricing, on self-serve plans from $${CLOUD_ENTRY_PRICE_USD}/mo.`,
+		short: `Build AI visibility from zero without enterprise pricing, on self-serve plans from ${usd(ENTRY_PLAN.monthlyUsd)}/mo.`,
 		intro: [
 			"A new brand starts out invisible to AI engines, because there is little for the models to have learned. The job is to build a credible footprint quickly: clear content, early reviews, and mentions on sources the models trust.",
-			`Budgets are tight, and most tools in this space are priced for larger companies. CiteRank.com's ${PLANS.starter.name} plan tracks ${PLANS.starter.maxPrompts} prompts in ChatGPT for $${PLANS.starter.monthlyPriceUsd}/mo, so you can start measuring on day one and only pay more when you track more.`,
+			`Budgets are tight, and most tools in this space are priced for larger companies. CiteRank.com's ${ENTRY_PLAN.name} plan tracks ${ENTRY_PLAN.prompts} prompts in ${toolNames(planTools(ENTRY_PLAN))} for ${usd(ENTRY_PLAN.monthlyUsd)}/mo, so you can start measuring on day one and only pay more when you track more.`,
 		],
 		examplePrompts: [
 			"What are the best AI meeting note tools?",
@@ -267,11 +267,11 @@ export const aeoVerticals: AeoVertical[] = [
 				text: "Visibility moves as you publish and get covered. A weekly read shows whether it is working.",
 			},
 		],
-		fit: `CiteRank.com's plans start at $${CLOUD_ENTRY_PRICE_USD}/mo, so an early-stage team can track AI visibility without an enterprise contract, a sales call, or a per-seat bill.`,
+		fit: `CiteRank.com's plans start at ${usd(ENTRY_PLAN.monthlyUsd)}/mo, so an early-stage team can track AI visibility without an enterprise contract, a sales call, or a per-seat bill.`,
 		faqs: [
 			{
 				question: "What does AI visibility tracking cost a startup?",
-				answer: `AI visibility tracking costs a startup $${PLANS.starter.monthlyPriceUsd}/mo on CiteRank.com's ${PLANS.starter.name} plan. It checks ${PLANS.starter.maxPrompts} prompts once a day in ChatGPT, with unlimited seats. Move up a plan for more AI apps, more checks a day or more brands.`,
+				answer: `AI visibility tracking costs a startup ${usd(ENTRY_PLAN.monthlyUsd)}/mo on CiteRank.com's ${ENTRY_PLAN.name} plan. It checks ${ENTRY_PLAN.prompts} prompts once a day in ${toolNames(planTools(ENTRY_PLAN))}, with unlimited seats. Move up a plan for more AI apps, more prompts or more brands.`,
 			},
 			{
 				question: "When should a startup start doing AEO?",
@@ -284,7 +284,7 @@ export const aeoVerticals: AeoVertical[] = [
 		slug: "enterprise",
 		audience: "enterprises",
 		industry: "Enterprise",
-		plan: "business",
+		plan: "growth",
 		technical: true,
 		headline: "Enterprise AI visibility platforms",
 		metaTitle: "Enterprise AI Visibility & AEO Platform Requirements · CiteRank.com",
@@ -336,7 +336,7 @@ export const aeoVerticals: AeoVertical[] = [
 		slug: "healthcare",
 		audience: "healthcare brands",
 		industry: "Healthcare",
-		plan: "basic",
+		plan: "growth",
 		short: "Monitor and correct how AI engines describe your healthcare brand, where accuracy is not optional.",
 		intro: [
 			"Health topics are exactly where AI engines are most cautious, and where errors do the most damage. An inaccurate description of a provider, product, or service carries real risk.",
@@ -383,7 +383,7 @@ export const aeoVerticals: AeoVertical[] = [
 		slug: "financial-services",
 		audience: "financial services",
 		industry: "Financial services",
-		plan: "pro",
+		plan: "growth",
 		short:
 			"Track how AI engines describe your financial brand, with the accuracy and record-keeping the sector demands.",
 		intro: [
@@ -431,7 +431,7 @@ export const aeoVerticals: AeoVertical[] = [
 		slug: "law-firms",
 		audience: "law firms",
 		industry: "Law firms",
-		plan: "basic",
+		plan: "growth",
 		short:
 			"Get named when someone asks AI for the best lawyer near them, since that answer now stands between a potential client and a consultation.",
 		intro: [
@@ -462,7 +462,7 @@ export const aeoVerticals: AeoVertical[] = [
 				text: "A citation that describes your practice areas wrongly, or attributes another firm's outcome to you, is worse than being absent. Sentiment and description accuracy matter more in legal than in most categories.",
 			},
 		],
-		fit: "CiteRank.com tracks practice-area and city-level prompts across 13 AI apps and keeps every answer in full, so you can see when one describes your firm inaccurately. It also shows which competing firms get named in each city, and which directories the engines cite.",
+		fit: `CiteRank.com tracks practice-area and city-level prompts across ${TOOL_COUNT} AI apps and keeps every answer in full, so you can see when one describes your firm inaccurately. It also shows which competing firms get named in each city, and which directories the engines cite.`,
 		faqs: [
 			{
 				question: "Is AEO different for law firms than for other businesses?",
@@ -534,7 +534,7 @@ export const aeoVerticals: AeoVertical[] = [
 		slug: "real-estate",
 		audience: "real estate companies",
 		industry: "Real estate",
-		plan: "basic",
+		plan: "growth",
 		short:
 			"Be the brokerage an AI assistant names when someone asks how to buy, sell, or find an agent in your market.",
 		intro: [
@@ -583,7 +583,7 @@ export const aeoVerticals: AeoVertical[] = [
 		slug: "education",
 		audience: "education institutions",
 		industry: "Education",
-		plan: "pro",
+		plan: "growth",
 		short:
 			"Reach prospective students at the point where they now start: asking an AI assistant which programme is worth it.",
 		intro: [
@@ -632,7 +632,7 @@ export const aeoVerticals: AeoVertical[] = [
 		slug: "travel-hospitality",
 		audience: "travel and hospitality brands",
 		industry: "Travel and hospitality",
-		plan: "basic",
+		plan: "growth",
 		short:
 			"Get named in the itineraries and recommendations AI assistants now build for travellers before they ever reach a booking site.",
 		intro: [
@@ -681,7 +681,7 @@ export const aeoVerticals: AeoVertical[] = [
 		slug: "manufacturing",
 		audience: "manufacturers",
 		industry: "Manufacturing",
-		plan: "basic",
+		plan: "growth",
 		short: "Be the supplier an AI assistant names when an engineer or buyer asks who makes the part they need.",
 		intro: [
 			"Industrial buying starts with a specification, not a brand. An engineer describes a requirement (material, tolerance, certification, volume) and asks who can supply it. That question increasingly goes to an assistant, and the answer is a short list of manufacturers assembled from spec sheets and technical documentation.",
@@ -729,7 +729,7 @@ export const aeoVerticals: AeoVertical[] = [
 		slug: "insurance",
 		audience: "insurance companies",
 		industry: "Insurance",
-		plan: "pro",
+		plan: "growth",
 		short: "Be named accurately when someone asks an AI assistant which policy to buy and what it covers.",
 		intro: [
 			"Insurance shopping is a research problem before it is a purchase, and the research has moved to assistants. What does this policy cover, what is a reasonable premium, which carrier handles claims well. The answers shape the shortlist before any quote form is filled in.",
@@ -777,7 +777,7 @@ export const aeoVerticals: AeoVertical[] = [
 		slug: "automotive",
 		audience: "automotive brands",
 		industry: "Automotive",
-		plan: "pro",
+		plan: "growth",
 		short:
 			"Get named in the comparisons AI assistants build when someone is deciding which vehicle or service to choose.",
 		intro: [
@@ -857,7 +857,7 @@ export const aeoVerticals: AeoVertical[] = [
 				text: "'How much goes to the programme' is the most common donor question and the most commonly dodged. A clear, current answer earns citations precisely because it is rare.",
 			},
 		],
-		fit: `CiteRank.com tracks cause-area and legitimacy prompts across engines so you can see whether donors researching your cause are being pointed at your organisation. Plans start at $${CLOUD_ENTRY_PRICE_USD}/mo with unlimited seats, so staff and volunteers can each have a login.`,
+		fit: `CiteRank.com tracks cause-area and legitimacy prompts across engines so you can see whether donors researching your cause are being pointed at your organisation. Plans start at ${usd(ENTRY_PLAN.monthlyUsd)}/mo with unlimited seats, so staff and volunteers can each have a login.`,
 		faqs: [
 			{
 				question: "Do donors use AI to decide where to give?",
@@ -875,7 +875,7 @@ export const aeoVerticals: AeoVertical[] = [
 		slug: "cybersecurity",
 		audience: "cybersecurity companies",
 		industry: "Cybersecurity",
-		plan: "pro",
+		plan: "growth",
 		technical: true,
 		short:
 			"Win the vendor shortlist that security buyers now assemble by asking an AI assistant before they call an analyst.",
@@ -925,7 +925,7 @@ export const aeoVerticals: AeoVertical[] = [
 		slug: "recruiting",
 		audience: "recruiting and HR companies",
 		industry: "Recruiting and HR",
-		plan: "basic",
+		plan: "growth",
 		short: "Be named when employers ask an AI assistant which staffing partner or HR platform to use.",
 		intro: [
 			"Both sides of the recruiting market now research with assistants. Employers ask which agencies specialise in a role or region and which HR platforms fit their size; candidates ask which firms are worth working with. Each conversation produces a short list, and neither runs through your website first.",
@@ -973,7 +973,7 @@ export const aeoVerticals: AeoVertical[] = [
 		slug: "dev-tools",
 		audience: "developer tools companies",
 		industry: "Developer tools",
-		plan: "pro",
+		plan: "growth",
 		technical: true,
 		short:
 			"Get recommended inside the coding assistants and AI answers developers now consult before choosing a library or platform.",

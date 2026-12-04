@@ -1,4 +1,4 @@
-import { PRODUCT_PLANS } from "@/data/product";
+import { PRODUCT_PLANS, TRIAL, usd } from "@/data/product";
 import { getMarketingOgImage } from "./og";
 import { SOCIAL_URLS } from "./socials";
 
@@ -106,10 +106,11 @@ export function organizationJsonLd() {
 	});
 }
 
-function monthlyOffer(name: string, priceUsd: number, path: string) {
+function monthlyOffer(name: string, priceUsd: number, path: string, description: string) {
 	return {
 		"@type": "Offer",
 		name,
+		description,
 		price: String(priceUsd),
 		priceCurrency: "USD",
 		priceSpecification: {
@@ -150,7 +151,14 @@ export function softwareApplicationJsonLd() {
 			highPrice: String(Math.max(...prices)),
 			priceCurrency: "USD",
 			offerCount: PRODUCT_PLANS.length,
-			offers: PRODUCT_PLANS.map((plan) => monthlyOffer(`${plan.name} plan`, plan.monthlyUsd, "/pricing")),
+			offers: PRODUCT_PLANS.map((plan) =>
+				monthlyOffer(
+					`${plan.name} plan`,
+					plan.monthlyUsd,
+					"/pricing",
+					`${TRIAL.days}-day free trial with a card, or ${usd(plan.yearlyUsd)} for a year paid at once.`,
+				),
+			),
 		},
 		publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
 	});

@@ -1,5 +1,17 @@
-import { CLOUD_ENTRY_PRICE_USD, PLAN_KEYS, PLANS, type PlanKey } from "@workspace/config/plans";
-import { AI_TOOLS, ENTRY_PLAN, planTools, TOP_PLAN, toolNames } from "@/data/product";
+import {
+	addOnsOnSale,
+	CUSTOM_PLAN,
+	ENTRY_PLAN,
+	FIRST_MONTH_OFFER,
+	planTools,
+	SLOTS_PER_PACK,
+	TOP_PLAN,
+	TRIAL,
+	toolNames,
+	toolsOnSale,
+	usd,
+	YEARLY_PERCENT_OFF,
+} from "@/data/product";
 
 export interface FaqItem {
 	question: string;
@@ -14,18 +26,12 @@ export interface FaqItem {
  * engine lifts a passage of about forty words, and a visitor reads a list
  * whose answers are all one size. The detail lives on the page each answer is about.
  */
-/* The add-on AI tools a visitor is likeliest to know. */
-const EXTRA_TOOLS = AI_TOOLS.filter((tool) => tool.tier === "extra").slice(0, 5);
-
-const timesADay = (runsPerDay: number) => (runsPerDay === 1 ? "once a day" : `${runsPerDay} times a day`);
-const planNames = (keys: readonly PlanKey[]) =>
-	new Intl.ListFormat("en-GB", { type: "conjunction" }).format(keys.map((key) => PLANS[key].name));
-const ONCE_A_DAY = PLANS.starter;
-const ASKED_MORE_OFTEN = planNames(
-	PLAN_KEYS.filter((key) => PLANS[key].standardRunsPerDay > ONCE_A_DAY.standardRunsPerDay),
+const EXTRA_TOOLS = toolsOnSale().filter((tool) => tool.tier === "extra");
+const CHEAPEST_PACK_USD = Math.min(
+	...addOnsOnSale("slots").map((addOn) => addOn.monthlyUsd ?? Number.POSITIVE_INFINITY),
 );
-
-const FREE = `No. CiteRank.com has no free plan or free trial, and no per-seat pricing either. Plans start at $${CLOUD_ENTRY_PRICE_USD}/mo with no sales call, and you can cancel any time from your billing settings. Every plan includes unlimited seats and the API.`;
+const EXTRA_BRAND = addOnsOnSale("brand")[0];
+const halfPrice = (monthlyUsd: number) => `$${((monthlyUsd * (100 - FIRST_MONTH_OFFER.percentOff)) / 100).toFixed(2)}`;
 
 // Homepage FAQ. Rendered visibly on "/" and emitted as FAQPage JSON-LD from the
 // same route, so the structured data always matches what a reader (or an AI
@@ -47,7 +53,7 @@ export const HOME_FAQS: FaqItem[] = [
 	},
 	{
 		question: "Which AI tools does CiteRank.com track?",
-		answer: `CiteRank.com tracks ${toolNames(planTools(TOP_PLAN))} in its plans. ${toolNames(EXTRA_TOOLS)} can be added. Each is asked in the tool itself, as your buyers see it.`,
+		answer: `CiteRank.com tracks ${toolNames(planTools(TOP_PLAN))} in its plans. ${toolNames(EXTRA_TOOLS)} can be added on ${TOP_PLAN.name} as paid add-ons. Each is asked in the tool itself, as your buyers see it.`,
 	},
 	{
 		question: "How is AI visibility measured?",
@@ -66,7 +72,11 @@ export const HOME_FAQS: FaqItem[] = [
 	},
 	{
 		question: "How much does CiteRank.com cost?",
-		answer: `${ENTRY_PLAN.name} is $${ENTRY_PLAN.monthlyUsd} a month for ${ENTRY_PLAN.brands} brand and ${ENTRY_PLAN.prompts} questions on ${toolNames(planTools(ENTRY_PLAN))}. ${TOP_PLAN.name} is $${TOP_PLAN.monthlyUsd} a month for ${TOP_PLAN.brands} brands and ${TOP_PLAN.prompts} questions on ${planTools(TOP_PLAN).length} AI tools. A year paid at once costs $${ENTRY_PLAN.yearlyUsd.toLocaleString("en-US")} or $${TOP_PLAN.yearlyUsd.toLocaleString("en-US")}, and larger plans are quoted on request.`,
+		answer: `${ENTRY_PLAN.name} is $${ENTRY_PLAN.monthlyUsd} a month for ${ENTRY_PLAN.brands} brand and ${ENTRY_PLAN.prompts} questions on ${toolNames(planTools(ENTRY_PLAN))}. ${TOP_PLAN.name} is $${TOP_PLAN.monthlyUsd} a month for ${TOP_PLAN.brands} brands and ${TOP_PLAN.prompts} questions on ${planTools(TOP_PLAN).length} AI tools. A year paid at once costs ${usd(ENTRY_PLAN.yearlyUsd)} or ${usd(TOP_PLAN.yearlyUsd)}, and custom plans start at ${usd(CUSTOM_PLAN.fromMonthlyUsd)} a month.`,
+	},
+	{
+		question: "Is there a free trial?",
+		answer: `Yes. Every plan starts with a ${TRIAL.days}-day free trial, and you need a card to start it. Your plan begins when the trial ends, unless you cancel first. Or choose Buy now, skip the trial and take ${FIRST_MONTH_OFFER.percentOff}% off your first month.`,
 	},
 ];
 
@@ -74,40 +84,45 @@ export const HOME_FAQS: FaqItem[] = [
 export const PRICING_FAQS: FaqItem[] = [
 	{
 		question: "Is CiteRank.com free?",
-		answer: FREE,
+		answer: `No, but every plan starts with a ${TRIAL.days}-day free trial. You need a card to start it, and your plan begins when the trial ends. Plans start at ${usd(ENTRY_PLAN.monthlyUsd)} a month, or ${usd(ENTRY_PLAN.yearlyUsd)} a year, with unlimited team members and no sales call.`,
 	},
 	{
-		question: "Do you offer custom plans beyond the Business plan?",
-		answer: `Yes. If you need more than the ${PLANS.business.maxBrands} brands and ${PLANS.business.maxPrompts} prompts on Business, or more frequent checks, we can price a custom plan. Business checks each prompt up to ${PLANS.business.standardRunsPerDay} times a day. Email team@citerank.com to talk it through.`,
+		question: "Do I need a credit card to start the free trial?",
+		answer: `Yes. The ${TRIAL.days}-day free trial needs a card, and your plan starts by itself when the trial ends. You can cancel at any time before then from your billing settings. There is no free plan and no trial without a card.`,
+	},
+	{
+		question: `How does the ${FIRST_MONTH_OFFER.percentOff}% off offer work?`,
+		answer: `Choose Buy now instead of the free trial and your first month costs ${FIRST_MONTH_OFFER.percentOff}% less. It is for monthly plans, so ${ENTRY_PLAN.name} starts at ${halfPrice(ENTRY_PLAN.monthlyUsd)} and ${TOP_PLAN.name} at ${halfPrice(TOP_PLAN.monthlyUsd)}. It cannot be combined with the trial or with yearly billing.`,
+	},
+	{
+		question: "Can I cancel my CiteRank.com plan any time?",
+		answer: `Yes. Monthly plans have no minimum term, and you cancel from your billing settings. A yearly plan is one payment for twelve months, at ${YEARLY_PERCENT_OFF}% less than paying monthly. You never need a sales call to start or to stop.`,
+	},
+	{
+		question: `Do you offer custom plans beyond ${TOP_PLAN.name}?`,
+		answer: `Yes. Custom plans start at ${usd(CUSTOM_PLAN.fromMonthlyUsd)} a month and are sold by contract. They begin at ${CUSTOM_PLAN.brands} brand and ${CUSTOM_PLAN.prompts.toLocaleString("en-US")} tracked questions, and Claude tracking and single sign-on can be added. Email team@citerank.com to talk it through.`,
 		links: [{ text: "team@citerank.com", href: "mailto:team@citerank.com" }],
 	},
 	{
 		question: "Can agencies white-label CiteRank.com?",
-		answer: `No. CiteRank.com has no white-label option. Agencies track client brands on one account with unlimited seats: ${PLANS.pro.maxBrands} brands on Pro and ${PLANS.business.maxBrands} on Business. If you manage more brands than that, get in touch about a custom plan.`,
+		answer: `Yes, on ${TOP_PLAN.name}: reports can go out under your own name. The plan covers ${TOP_PLAN.brands} brands with unlimited team members, and each extra brand is ${usd(EXTRA_BRAND?.monthlyUsd ?? 0)} a month. If you manage more brands than that, ask us about a custom plan.`,
 	},
 	{
-		question: "Can I cancel my CiteRank.com plan any time?",
-		answer:
-			"Yes. Plans are billed month to month, or yearly to save two months. You can cancel any time from your billing settings, and there is no minimum term. You never need a sales call, whether to start or to stop a plan.",
+		question: "What add-ons can I buy?",
+		answer: `${TOP_PLAN.name} and custom plans can add extra tracking, brands, AI usage and storage. A pack of ${SLOTS_PER_PACK} more tracked questions on one AI tool starts at ${usd(CHEAPEST_PACK_USD)} a month. Each extra brand costs ${usd(EXTRA_BRAND?.monthlyUsd ?? 0)} a month, or ${usd(EXTRA_BRAND?.yearlyUsd ?? 0)} for a year.`,
 	},
 	{
-		question: "Do I need a credit card to get started?",
-		answer:
-			"Yes. Every CiteRank.com plan is paid, so you pay by card when you sign up. Then you add your website, choose your AI tools and start tracking. There is no free plan or free trial, and you can cancel any time.",
-	},
-	{
-		question: "Do I need to talk to sales to sign up for the tracker?",
-		answer:
-			"No. The tracker is self-serve: you sign up, pick a plan and start tracking without a demo or a sales call. Every plan includes unlimited seats, the API and the MCP server. Only a custom plan needs a conversation.",
+		question: "Do I need to talk to sales to sign up?",
+		answer: `No. ${ENTRY_PLAN.name} and ${TOP_PLAN.name} are self-serve: you sign up, start the trial and begin tracking without a demo or a sales call. Both include unlimited team members, the API and the MCP server. Only a custom plan needs a conversation.`,
 	},
 	{
 		question: "How often does CiteRank.com run my prompts?",
-		answer: `${ONCE_A_DAY.name} asks each prompt ${timesADay(ONCE_A_DAY.standardRunsPerDay)} in ChatGPT. ${ASKED_MORE_OFTEN} ask each prompt up to ${PLANS.basic.standardRunsPerDay} times a day on every AI tool you choose. Premium models such as GPT Search answer with web search on and are asked once a day.`,
+		answer: `Every question is asked once a day on each AI tool in your plan. You can also start a run yourself, up to ${ENTRY_PLAN.onDemandRunsPerDay} times a day on ${ENTRY_PLAN.name} and ${TOP_PLAN.onDemandRunsPerDay} on ${TOP_PLAN.name}. Each answer is kept in full, so you can read what the AI said.`,
 	},
 	{
 		question: "Does CiteRank.com have an API or MCP server?",
 		answer:
-			"Yes. Every plan includes a REST API and an MCP server. Tools like Claude Code, Codex and Cursor can read your visibility data and manage your prompts. API keys can be read-only or read-write, and limited to specific brands.",
+			"Yes. Every plan includes an API and an MCP server. Claude, ChatGPT and other AI apps connect by signing in, then read your brands, questions and site audits. You can also connect with an API key from your settings.",
 	},
 ];
 
@@ -137,8 +152,7 @@ export const ABOUT_FAQS: FaqItem[] = [
 	},
 	{
 		question: "Does CiteRank.com require an annual contract?",
-		answer:
-			"No. CiteRank.com is billed month to month, and you can cancel any time. Yearly billing is optional and saves two months. Only a custom plan, for more brands or checks than the listed plans, goes through a conversation.",
+		answer: `No. CiteRank.com is billed month to month, and you can cancel any time. Yearly billing is optional and costs ${YEARLY_PERCENT_OFF}% less. Only a custom plan, for more brands or questions than the listed plans, goes through a conversation.`,
 	},
 	{
 		question: "Is CiteRank.com an AEO, GEO, or AI SEO tool?",
@@ -166,7 +180,7 @@ export const DIRECTORY_FAQS: FaqItem[] = [
 	},
 	{
 		question: "How do I choose the best AI visibility tool?",
-		answer: `The right tool depends on which AI tools you need to track, your budget, and whether you need extras such as an API or white-label reports. This directory compares 100+ tools feature by feature. CiteRank.com starts at $${CLOUD_ENTRY_PRICE_USD}/mo.`,
+		answer: `The right tool depends on which AI tools you need to track, your budget, and whether you need extras such as an API or white-label reports. This directory compares 100+ tools feature by feature. CiteRank.com starts at ${usd(ENTRY_PLAN.monthlyUsd)}/mo.`,
 	},
 	{
 		question: "How does AI visibility tracking work?",

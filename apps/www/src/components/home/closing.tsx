@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals";
 import { ArrowRight, Check } from "lucide-react";
 import { trackEvent } from "@/lib/posthog";
-import { SIGN_UP_BUTTON } from "@/lib/sign-up";
+import { BUY_NOW_LINE, TRIAL_BUTTON, TRIAL_NOTE } from "@/lib/sign-up";
 
 const INCLUDED = ["No sales call", "Unlimited users", "Works with Claude and ChatGPT"];
 
@@ -31,7 +31,7 @@ export function Closing({ from = "marketing-closing" }: { from?: ReferralSource 
 						onClick={() => trackEvent("signup_click", { from })}
 						className={`${BUTTON} bg-blue-600 text-white hover:bg-blue-700`}
 					>
-						{SIGN_UP_BUTTON}
+						{TRIAL_BUTTON}
 						<ArrowRight className="size-4" aria-hidden="true" />
 					</a>
 					<Link
@@ -41,7 +41,10 @@ export function Closing({ from = "marketing-closing" }: { from?: ReferralSource 
 						See pricing
 					</Link>
 				</div>
-				<ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-zinc-600">
+				<p className="mt-5 text-balance text-sm text-zinc-500">
+					{TRIAL_NOTE} {BUY_NOW_LINE}
+				</p>
+				<ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-zinc-600">
 					{INCLUDED.map((item) => (
 						<li key={item} className="inline-flex items-center gap-1.5">
 							<Check className="size-4 text-blue-600" strokeWidth={2.5} aria-hidden="true" />

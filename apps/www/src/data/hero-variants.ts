@@ -1,4 +1,4 @@
-import { CLOUD_ENTRY_PRICE_USD } from "@workspace/config/plans";
+import { ENTRY_PLAN } from "@/data/product";
 
 export interface HeroVariant {
 	title: string;
@@ -23,7 +23,7 @@ export const heroVariants: Record<string, HeroVariant> = {
 	},
 	"see-what-ai-says": {
 		title: "See what AI says about your brand",
-		lede: "Track every answer ChatGPT, Claude, Gemini, and Perplexity give about your brand: whether you're mentioned, how you're described, and which sources they cite.",
+		lede: "Track every answer ChatGPT, Gemini and Google’s AI give about your brand: whether you're mentioned, how you're described, and which sources they cite.",
 	},
 	"stop-checking": {
 		title: "Stop checking ChatGPT by hand",
@@ -43,14 +43,14 @@ export const heroVariants: Record<string, HeroVariant> = {
 	},
 	citations: {
 		title: "Know which sources AI cites",
-		lede: "CiteRank.com shows which pages and domains ChatGPT, Perplexity, and Google AI Overviews cite when they answer your buyers, so you know where to show up.",
+		lede: "CiteRank.com shows which pages and domains ChatGPT, Gemini and Google AI Overviews cite when they answer your buyers, so you know where to show up.",
 	},
 	"ai-overviews": {
 		title: "Track your brand in AI Overviews",
-		lede: "See when Google AI Overviews, AI Mode, ChatGPT, and Perplexity mention your brand, and which sources they pull from when they don't.",
+		lede: "See when Google AI Overviews, AI Mode, ChatGPT and Gemini mention your brand, and which sources they pull from when they don't.",
 	},
 	price: {
-		title: `AI visibility tracking from $${CLOUD_ENTRY_PRICE_USD}/mo`,
+		title: `AI visibility tracking from $${ENTRY_PLAN.monthlyUsd}/mo`,
 		lede: "Track how AI tools talk about your brand without an enterprise contract. Unlimited seats on every plan, no sales call, and you can start in minutes.",
 	},
 	"win-ai-search": {

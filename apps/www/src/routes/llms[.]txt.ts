@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CLOUD_ENTRY_PRICE_USD, PLANS } from "@workspace/config/plans";
 import { productFeatures } from "@/data/features";
+import { CUSTOM_PLAN, ENTRY_PLAN, planTools, TOOL_COUNT, TOP_PLAN, TRIAL, toolNames, usd } from "@/data/product";
 import { SITE_URL } from "@/lib/seo";
 
 const featureLinks = productFeatures
@@ -12,16 +12,16 @@ const featureLinks = productFeatures
 // annotated links. The full text of the documentation lives at /llms-full.txt.
 const llmsTxt = `# CiteRank.com
 
-> CiteRank.com is an AI visibility tracker. Track how AI answer engines like ChatGPT, Google AI Overviews, Perplexity, Gemini, Bing AI Mode, and Grok talk about your brand: monitor mentions and sentiment, analyze citations, and benchmark competitors. Because CiteRank.com keeps every answer in full and bills month to month, you can check every number and you're never locked in.
+> CiteRank.com is an AI visibility tracker. Track how AI answer engines like ${toolNames(planTools(TOP_PLAN))} talk about your brand: monitor mentions and sentiment, analyze citations, and benchmark competitors. Because CiteRank.com keeps every answer in full and bills month to month, you can check every number and you're never locked in.
 
-CiteRank.com is answer engine optimization (AEO), also called generative engine optimization (GEO), without the black box. On a schedule, it runs your prompts across the AI tools you choose, then measures how often your brand appears, how the answers describe it, which competitors show up alongside it, and which sources the models cite. The methodology is documented and every answer is kept in full, so each number is something you can independently verify. About once a week it ranks what to do next. CiteRank.com is a trading name of Danx Digital Limited, registered in the United Kingdom, and was founded by Adam Danyal and Julia Danyal. Sign up for tracker plans from $${CLOUD_ENTRY_PRICE_USD}/month (Basic $${PLANS.basic.monthlyPriceUsd}, Pro $${PLANS.pro.monthlyPriceUsd}, Business $${PLANS.business.monthlyPriceUsd}, billed monthly, cancel any time).
+CiteRank.com is answer engine optimization (AEO), also called generative engine optimization (GEO), without the black box. On a schedule, it runs your prompts across the AI tools you choose, then measures how often your brand appears, how the answers describe it, which competitors show up alongside it, and which sources the models cite. The methodology is documented and every answer is kept in full, so each number is something you can independently verify. It then lists what to do next. CiteRank.com is a trading name of Danx Digital Limited, registered in the United Kingdom, and was founded by Adam Danyal and Julia Danyal. Plans: ${ENTRY_PLAN.name} ${usd(ENTRY_PLAN.monthlyUsd)}/month and ${TOP_PLAN.name} ${usd(TOP_PLAN.monthlyUsd)}/month, each with a ${TRIAL.days}-day free trial that needs a card, and custom plans from ${usd(CUSTOM_PLAN.fromMonthlyUsd)}/month. Billed monthly or yearly, cancel any time.
 
 ## Product
 
-- [CiteRank.com](${SITE_URL}/): Know how AI talks about your brand: track visibility across 13 AI tools, monitor mentions, analyze citations, and benchmark competitors.
+- [CiteRank.com](${SITE_URL}/): Know how AI talks about your brand: track visibility across ${TOOL_COUNT} AI tools, monitor mentions, analyze citations, and benchmark competitors.
 - [Features](${SITE_URL}/features): Visibility dashboard, per-prompt and per-model tracking, share of voice, sentiment analysis, query fan-out, citation analysis, ranked opportunities, prompt management, full responses, and long-term trends.
 ${featureLinks}
-- [Pricing](${SITE_URL}/pricing): Self-serve tracker plans from $${CLOUD_ENTRY_PRICE_USD}/month, and custom plans on request.
+- [Pricing](${SITE_URL}/pricing): Two self-serve plans from ${usd(ENTRY_PLAN.monthlyUsd)}/month with a ${TRIAL.days}-day free trial, add-ons, and custom plans from ${usd(CUSTOM_PLAN.fromMonthlyUsd)}/month.
 - [About](${SITE_URL}/about): Company facts, founders, pricing, contract terms, and how the team works.
 - [Support](${SITE_URL}/support): How to reach the team by chat or email, plus the LinkedIn community.
 - [Provider status](${SITE_URL}/status): Whether each AI provider CiteRank.com tracks through is working, tested once a day.

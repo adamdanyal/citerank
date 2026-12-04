@@ -1,9 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CLOUD_ENTRY_PRICE_USD, PLANS } from "@workspace/config/plans";
 import { cloudSignupUrl } from "@workspace/config/referrals";
 import { Check, Minus } from "lucide-react";
 import { Closing } from "@/components/citerank/v2/closing";
-import { Engines } from "@/components/citerank/v2/engines";
 import { Faq } from "@/components/citerank/v2/faq";
 import {
 	ACTION,
@@ -22,17 +20,19 @@ import {
 import { Pricing } from "@/components/citerank/v2/pricing";
 import { PageShell } from "@/components/citerank/v2/shell";
 import { Hero } from "@/components/home/hero";
+import { Tools } from "@/components/home/tools";
+import { ENTRY_PLAN, planTools, TOP_PLAN, TRIAL, usd } from "@/data/product";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
 import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 
 const PATH = "/aeo-for/profound-users";
 const TITLE = "The simpler Profound alternative";
 const META_TITLE = "Profound Alternative: Simpler, Self-Serve AI Visibility · CiteRank.com";
-const META_DESCRIPTION = `Switching from Profound? CiteRank.com tracks your brand in ChatGPT, Perplexity, Gemini and AI Overviews up to 4× daily, with no sales call, no credit packs, and API access on every plan. From $${CLOUD_ENTRY_PRICE_USD}/mo.`;
+const META_DESCRIPTION = `Switching from Profound? CiteRank.com tracks your brand in ChatGPT, Gemini and Google’s AI every day, with no sales call and API access on every plan. From ${usd(ENTRY_PLAN.monthlyUsd)}/mo, with a ${TRIAL.days}-day free trial.`;
 const FROM = "marketing-profound-users-hero";
 
-const RECOMMENDED = PLANS.pro;
-const FOUR_TIMES_DAILY_FROM = PLANS.basic;
+const RECOMMENDED = TOP_PLAN;
+const RECOMMENDED_TOOLS = planTools(RECOMMENDED).length;
 
 const REASONS = [
 	{
@@ -40,16 +40,16 @@ const REASONS = [
 		text: "Profound grew into a suite: content generation, shopping tracking, crawler analytics. CiteRank.com’s tracker does one job, AI visibility, and every view answers one question in seconds: are we showing up, who is beating us, what changed, or what to fix.",
 	},
 	{
-		name: "More data for the price",
-		text: `From the $${FOUR_TIMES_DAILY_FROM.monthlyPriceUsd}/mo ${FOUR_TIMES_DAILY_FROM.name} plan, CiteRank.com asks every prompt ${FOUR_TIMES_DAILY_FROM.standardRunsPerDay}× a day. AI answers vary run to run, so more samples means numbers you can trust.`,
+		name: "Prices you can see",
+		text: `${ENTRY_PLAN.name} is ${usd(ENTRY_PLAN.monthlyUsd)}/mo and ${TOP_PLAN.name} is ${usd(TOP_PLAN.monthlyUsd)}/mo, both on the pricing page. Every prompt is asked once a day on each AI tool in the plan, and every answer is kept in full.`,
 	},
 	{
 		name: "Fully self-serve",
-		text: "Pick a plan, pay by card, and start tracking. There is no demo to book, no procurement cycle, and no sales rep between you and your data.",
+		text: `Pick a plan, start the ${TRIAL.days}-day free trial with a card, and start tracking. There is no demo to book, no procurement cycle, and no sales rep between you and your data.`,
 	},
 	{
 		name: "No paywall maze",
-		text: "No credit packs to top up and no API held back for Enterprise. Each plan is a number of brands, prompts, and platforms, and the rest of the product comes with it.",
+		text: "The API and the MCP server are on every plan, not held back for Enterprise. Each plan is a number of brands, prompts and AI tools, and add-ons are optional.",
 	},
 ];
 
@@ -57,20 +57,20 @@ const REASONS = [
 const COMPARISON: { label: string; ours: string; profound: string; profoundHas?: boolean }[] = [
 	{
 		label: "Getting started",
-		ours: `Sign up and pay by card, from $${CLOUD_ENTRY_PRICE_USD}/mo`,
+		ours: `${TRIAL.days}-day free trial with a card, then from ${usd(ENTRY_PLAN.monthlyUsd)}/mo`,
 		profound: "7-day trial, then a call with sales",
 	},
 	{ label: "Published pricing", ours: "Every plan, on the pricing page", profound: "Enterprise is custom-quoted" },
 	{
 		label: "How often answers are checked",
-		ours: `Up to ${FOUR_TIMES_DAILY_FROM.standardRunsPerDay}× daily`,
+		ours: "Daily, plus runs you start yourself",
 		profound: "Daily",
 		profoundHas: true,
 	},
 	{ label: "API and MCP access", ours: "Every plan", profound: "API on Enterprise only" },
 	{
 		label: "Usage credits",
-		ours: "None. Plans are priced by prompts and platforms",
+		ours: "An AI usage allowance in every plan, with optional top-ups",
 		profound: "Credit allotments, more via sales",
 	},
 	{ label: "Unlimited seats", ours: "Every plan", profound: "Yes", profoundHas: true },
@@ -94,7 +94,7 @@ const STEPS = [
 const FAQS = [
 	{
 		question: "Do I need to talk to sales to use CiteRank.com?",
-		answer: `No. Every CiteRank.com plan is self-serve: sign up, pay by card, and start tracking. Plans start at $${CLOUD_ENTRY_PRICE_USD}/mo, and you can change or cancel from the billing page. Only a custom plan needs a conversation with us.`,
+		answer: `No. ${ENTRY_PLAN.name} and ${TOP_PLAN.name} are self-serve: sign up, start the trial with a card, and start tracking. Plans start at ${usd(ENTRY_PLAN.monthlyUsd)}/mo, and you can change or cancel from the billing page. Only a custom plan needs a conversation with us.`,
 	},
 	{
 		question: "Can I bring my prompts over from Profound?",
@@ -103,11 +103,12 @@ const FAQS = [
 	},
 	{
 		question: "Is CiteRank.com’s data comparable to Profound’s?",
-		answer: `CiteRank.com and Profound both track how AI tools answer your buyers’ prompts. CiteRank.com checks each prompt up to ${FOUR_TIMES_DAILY_FROM.standardRunsPerDay}× a day, which smooths out run-to-run variation. It keeps every answer in full, so you can check each number.`,
+		answer:
+			"CiteRank.com and Profound both track how AI tools answer your buyers’ prompts. CiteRank.com checks each prompt once a day on every AI tool in your plan. It keeps every answer in full, so you can check each number.",
 	},
 	{
 		question: "Which CiteRank.com plan matches a Profound setup?",
-		answer: `We recommend ${RECOMMENDED.name} for teams coming from Profound, at $${RECOMMENDED.monthlyPriceUsd}/mo. It covers ${RECOMMENDED.maxPrompts} prompts across ${RECOMMENDED.platformPicks} AI tools, checked ${RECOMMENDED.standardRunsPerDay}× daily, with premium models included. Larger programs can step up to ${PLANS.business.name}, which adds more prompts and brands.`,
+		answer: `We recommend ${RECOMMENDED.name} for teams coming from Profound, at ${usd(RECOMMENDED.monthlyUsd)}/mo. It covers ${RECOMMENDED.prompts} prompts on ${RECOMMENDED_TOOLS} AI tools, checked once a day, for ${RECOMMENDED.brands} brands. Larger programs can move to a custom plan, which adds more prompts and brands.`,
 	},
 ];
 
@@ -153,7 +154,7 @@ function Reasons() {
 					<div>
 						<h3 className={`${SUBHEAD} text-ink`}>Try it on your own brand</h3>
 						<p className={`${BODY} mt-2 text-zinc-600`}>
-							Plans start at ${CLOUD_ENTRY_PRICE_USD}/mo. You can be tracking your Profound prompt set in minutes.
+							Plans start at {usd(ENTRY_PLAN.monthlyUsd)}/mo. You can be tracking your Profound prompt set in minutes.
 						</p>
 					</div>
 					<a href={signupUrl} className={`${ACTION} shrink-0 self-start md:self-center`}>
@@ -231,8 +232,8 @@ function Switching() {
 			<Page>
 				<PanelHead title="Switch in an afternoon" className="max-w-[46rem]">
 					<p className={`${LEAD} text-zinc-600`}>
-						Bring the prompts you already track, and CiteRank.com starts checking them up to{" "}
-						{FOUR_TIMES_DAILY_FROM.standardRunsPerDay}× a day across the engines you pick.
+						Bring the prompts you already track, and CiteRank.com starts checking them every day on the AI tools in your
+						plan.
 					</p>
 				</PanelHead>
 				<StepRows className="mt-12" steps={STEPS.map((step) => ({ title: step.name, body: step.text }))} />
@@ -251,15 +252,15 @@ function ProfoundUsersPage() {
 		<PageShell>
 			<Hero
 				title={TITLE}
-				lede={`Everything you check in Profound, sampled up to ${FOUR_TIMES_DAILY_FROM.standardRunsPerDay}× as often, at a price you can see and pay by card today.`}
+				lede="Everything you check in Profound, at a price you can see and start by card today."
 				from={FROM}
 			/>
 			<Reasons />
 			<Comparison />
 			<Switching />
-			<Engines />
+			<Tools />
 			<Pricing
-				lede={`We recommend ${RECOMMENDED.name} for teams coming from Profound: ${RECOMMENDED.maxPrompts} prompts across ${RECOMMENDED.platformPicks} AI tools, checked ${RECOMMENDED.standardRunsPerDay}× daily, for $${RECOMMENDED.monthlyPriceUsd}/mo.`}
+				lede={`We recommend ${RECOMMENDED.name} for teams coming from Profound: ${RECOMMENDED.prompts} prompts on ${RECOMMENDED_TOOLS} AI tools, checked once a day, for ${usd(RECOMMENDED.monthlyUsd)}/mo.`}
 				recommended={{ plan: RECOMMENDED.key, label: "Best for Profound users" }}
 			/>
 			<Faq items={FAQS} />

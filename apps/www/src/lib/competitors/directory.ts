@@ -1,3 +1,4 @@
+import { TOOL_COUNT } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
 import { CATEGORY_NOUN, ENTRY_PRICE, indefiniteArticle, isOpenSource, PLAN_RANGE } from "./content";
 import { competitors, getComparisonSlug, getPopularityRank, graveyardRanking } from "./data";
@@ -336,7 +337,7 @@ export function getAlternativesFaqs(c: Competitor, alts: Competitor[]): FaqItem[
 	return [
 		{
 			question: `What are the best alternatives to ${c.name}?`,
-			answer: `The closest alternatives to ${c.name} are other ${CATEGORY_NOUN[c.category]} tools such as ${formatList(names, 2, false)}. CiteRank.com is another one to consider. Its tracker starts at ${ENTRY_PRICE} and shows how 13 AI tools mention your brand.`,
+			answer: `The closest alternatives to ${c.name} are other ${CATEGORY_NOUN[c.category]} tools such as ${formatList(names, 2, false)}. CiteRank.com is another one to consider. Its tracker starts at ${ENTRY_PRICE} and shows how ${TOOL_COUNT} AI tools mention your brand.`,
 		},
 		{
 			question: `What does it cost to switch from ${c.name}?`,

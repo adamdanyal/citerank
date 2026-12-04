@@ -1,4 +1,4 @@
-import { PLANS } from "@workspace/config/plans";
+import { ENTRY_PLAN, TOOL_COUNT, TOP_PLAN, usd, YEARLY_PERCENT_OFF } from "@/data/product";
 import { ENTRY_PRICE } from "./content";
 import type { Competitor } from "./types";
 
@@ -399,7 +399,7 @@ export const competitors: Competitor[] = [
 					headline: "Enterprise pricing for a weekly number",
 					detail:
 						"Profound sells to enterprises and prices accordingly, with no public entry tier. That is a real mismatch for teams who want to watch a few dozen prompts and are not running a procurement cycle to do it.",
-					citeRank: `CiteRank.com's Starter plan tracks ${PLANS.starter.maxPrompts} prompts for $${PLANS.starter.monthlyPriceUsd}/mo, and you sign up yourself, with no sales call or procurement cycle. Plans run up to $${PLANS.business.monthlyPriceUsd}/mo, and yearly billing saves two months.`,
+					citeRank: `CiteRank.com's ${ENTRY_PLAN.name} plan tracks ${ENTRY_PLAN.prompts} prompts for ${usd(ENTRY_PLAN.monthlyUsd)}/mo, and you sign up yourself, with no sales call or procurement cycle. ${TOP_PLAN.name} is ${usd(TOP_PLAN.monthlyUsd)}/mo, and yearly billing costs ${YEARLY_PERCENT_OFF}% less.`,
 				},
 				{
 					headline: "You cannot check the numbers",
@@ -7112,7 +7112,7 @@ export const competitors: Competitor[] = [
 		category: "tracking",
 		ahrefsDR: 25,
 		status: "active",
-		soundbite: `Palmata reports on ChatGPT and Gemini when you run a report, and its paid plan is priced by quote. CiteRank.com tracks 13 AI tools 4 times a day and publishes its prices, from ${ENTRY_PRICE}.`,
+		soundbite: `Palmata reports on ChatGPT and Gemini when you run a report, and its paid plan is priced by quote. CiteRank.com tracks ${TOOL_COUNT} AI tools every day and publishes its prices, from ${ENTRY_PRICE}.`,
 		features: {
 			multiLlmTracking: true,
 			chatgpt: true,

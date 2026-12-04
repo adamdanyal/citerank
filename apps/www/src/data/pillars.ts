@@ -1,4 +1,4 @@
-import { CLOUD_ENTRY_PRICE_USD } from "@workspace/config/plans";
+import { ENTRY_PLAN, usd } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
 
 export interface PillarStep {
@@ -206,7 +206,7 @@ const AEO: Pillar = {
 		},
 		{
 			question: "Can you do AEO for free?",
-			answer: `Yes. You can do AEO for free at small scale if you run prompts by hand and record the answers in a spreadsheet. It stops working once you need repeated runs across several engines. Beyond that, CiteRank.com plans start at $${CLOUD_ENTRY_PRICE_USD}/mo.`,
+			answer: `Yes. You can do AEO for free at small scale if you run prompts by hand and record the answers in a spreadsheet. It stops working once you need repeated runs across several engines. Beyond that, CiteRank.com plans start at ${usd(ENTRY_PLAN.monthlyUsd)}/mo.`,
 		},
 		{
 			question: "How long does AEO take to work?",
@@ -356,7 +356,7 @@ const GEO: Pillar = {
 			body: [
 				"The category is crowded and young. Most tools do the same core job (schedule prompts, run them across engines, log what came back) and differ in engine coverage, sampling depth, and how much of the raw data they let you see.",
 				"Two questions cut through the marketing. How many times is each prompt run, and can you read the answer behind the score? A tool that samples thinly will report movement that is not there, and a tool that hides the raw output cannot be checked when it does.",
-				"CiteRank.com runs each prompt up to four times a day for exactly this reason. Read the answer behind any score, and verify the methodology rather than trusting it.",
+				"CiteRank.com runs each prompt every day and keeps every answer in full for exactly this reason. Read the answer behind any score, and verify the methodology rather than trusting it.",
 			],
 			callout: {
 				heading: "Compare the options",
