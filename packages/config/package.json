@@ -22,7 +22,6 @@
 		"./referrals": "./src/referrals.ts",
 		"./roles": "./src/roles.ts",
 		"./scrape-targets": "./src/scrape-targets.ts",
-		"./trial": "./src/trial.ts",
 		"./types": "./src/types.ts"
 	},
 	"dependencies": {
