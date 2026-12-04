@@ -34,7 +34,9 @@ SERVICE_ROLE_KEY=$(from_supabase SERVICE_ROLE_KEY)
 
 MAIL_FROM="${MAIL_FROM_NAME:-CiteRank.com} <${MAIL_FROM_ADDRESS:-team@citerank.com}>"
 # The platform's suggestion and audit models are Google's. OpenRouter serves
-# them under the same names, which saves a separate Google key.
+# them under the same names, which saves a separate Google key. It cannot
+# search the web for them, so the research before a suggestion goes through
+# Cloro's Google search (WEB_RESEARCH_PROVIDERS below).
 FAST_MODEL=openrouter/google/gemini-3-flash-preview
 
 cat >.env.web <<EOF
@@ -49,6 +51,7 @@ ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY
 OPENROUTER_API_KEY=$OPENROUTER_API_KEY
 ANSVISOR_ENCRYPTION_KEY=$ANSVISOR_ENCRYPTION_KEY
 CRON_SECRET=$CRON_SECRET
+CHAT_AGENTIC=true
 CHAT_INTERNAL_SECRET=$CHAT_INTERNAL_SECRET
 CHAT_ACTING_SECRET=$CHAT_ACTING_SECRET
 RESEND_API_KEY=$RESEND_API_KEY
@@ -74,6 +77,7 @@ TOPIC_SUGGESTION_MODEL=$FAST_MODEL
 PROMPT_SUGGESTION_MODEL=$FAST_MODEL
 COMPETITOR_SUGGESTION_MODEL=$FAST_MODEL
 AUDIT_LLM_MODEL=openrouter/google/gemini-3.8-flash
+WEB_RESEARCH_PROVIDERS=cloro
 ALLOWED_ORIGINS=https://$APP_HOST
 IS_CLOUD=true
 PLATFORM_PROVIDER=cloro
@@ -81,6 +85,7 @@ CLORO_API_KEY=$CLORO_API_KEY
 CLORO_WEBHOOK_URL=https://$API_HOST/cloro/callback
 AI_VOLUME_MULTIPLIER=0.45
 CRON_SECRET=$CRON_SECRET
+CHAT_AGENTIC=true
 CHAT_INTERNAL_SECRET=$CHAT_INTERNAL_SECRET
 CHAT_ACTING_SECRET=$CHAT_ACTING_SECRET
 STRIPE_SECRET_KEY=$STRIPE_SECRET_KEY
