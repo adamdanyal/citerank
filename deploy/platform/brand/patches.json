@@ -31,6 +31,12 @@
 			"replace": ""
 		},
 		{
+			"why": "the plan screen does not offer our product as open source",
+			"file": "messages/en.json",
+			"find": "See the AI answers behind each number, and how it's calculated. Open source.",
+			"replace": "See the AI answers behind each number, and how it's calculated."
+		},
+		{
 			"why": "the footer does not offer our product as open source",
 			"file": "src/components/auth/auth-shell.tsx",
 			"find": "{siteConfig.name}. {t('footer.openSource')}{' '}\n          <a\n            href=\"https://github.com/ansvisor/ansvisor/blob/main/LICENSE\"\n            target=\"_blank\"\n            rel=\"noopener noreferrer\"\n            className=\"transition-colors hover:text-foreground\"\n          >\n            {t('footer.mitLicense')}\n          </a>\n          <span aria-hidden> · </span>\n",

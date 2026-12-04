@@ -10,6 +10,7 @@ x-brand-build: &brand-build
   args:
     BRAND_APP_URL: https://${APP_HOST:?Set APP_HOST in deploy/platform/.env}
     BRAND_API_URL: https://${API_HOST:?Set API_HOST in deploy/platform/.env}
+    PUBLIC_SETTINGS_STAMP: ${PUBLIC_SETTINGS_STAMP:-}
 
 services:
   web:

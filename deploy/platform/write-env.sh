@@ -97,6 +97,13 @@ STRIPE_GROWTH_ANNUAL_PRICE_ID=${STRIPE_GROWTH_ANNUAL_PRICE_ID:-}
 EOF
 optional GOOGLE_GENERATIVE_AI_API_KEY >>.env.web
 
+# The app's build fixes the public values into the browser code. Their stamp
+# goes to .env, where the build reads it, so a changed one rebuilds the app.
+STAMP=$(grep '^NEXT_PUBLIC_' .env.web | cksum | cut -d' ' -f1)
+grep -v '^PUBLIC_SETTINGS_STAMP=' .env >.env.next || true
+printf 'PUBLIC_SETTINGS_STAMP=%s\n' "$STAMP" >>.env.next
+mv .env.next .env
+
 cat >.env.server <<EOF
 NODE_ENV=production
 PORT=80

@@ -24,8 +24,11 @@ RUN BRAND_APP_URL=$BRAND_APP_URL BRAND_API_URL=$BRAND_API_URL node /brand/apply-
 
 # The settings file is lent to this one step and kept in no layer. Next fixes the
 # public values into the browser code, and loads modules that refuse to start
-# without the secret ones.
-RUN --mount=type=secret,id=web_env,target=/app/.env yarn build
+# without the secret ones. Docker leaves a secret out of its cache key, so the
+# stamp of the public values (made by write-env.sh) is named here: without it a
+# changed public setting would silently reuse the previous build.
+ARG PUBLIC_SETTINGS_STAMP
+RUN --mount=type=secret,id=web_env,target=/app/.env PUBLIC_SETTINGS_STAMP=$PUBLIC_SETTINGS_STAMP yarn build
 
 FROM node:20-alpine
 WORKDIR /app
