@@ -17,12 +17,17 @@ umask 077
 . ./.env.keys
 : "${STRIPE_SECRET_KEY:?Set STRIPE_SECRET_KEY in deploy/platform/.env.keys}"
 
-# Cloro runs the first seven. Perplexity, Claude, the Copilot app, Naver and
-# Wenxin need the platform's other answer supplier, so they join only once its
-# key is in .env.keys.
-SLOT_PLATFORMS="chatgpt-web gemini-web google-aio google-aimode copilot-web meta-ai-web grok-web"
+# Cloro runs the first six (it has stopped offering Grok). Naver and Wenxin run
+# on the platform's other answer supplier, Anakin, so they join once its key is
+# in .env.keys. Perplexity, Claude, the Copilot app and Grok run on Anakin's
+# pool of signed-in accounts, which Anakin opens per account: a new account is
+# refused ("action not found"), so they join only with ANAKIN_ACCOUNT_POOL=on.
+SLOT_PLATFORMS="chatgpt-web gemini-web google-aio google-aimode copilot-web meta-ai-web"
 if [ -n "${ANAKIN_API_KEY:-}" ]; then
-	SLOT_PLATFORMS="$SLOT_PLATFORMS perplexity-web claude-web copilot-app naver-web wenxin-web"
+	SLOT_PLATFORMS="$SLOT_PLATFORMS naver-web wenxin-web"
+	if [ "${ANAKIN_ACCOUNT_POOL:-off}" = on ]; then
+		SLOT_PLATFORMS="$SLOT_PLATFORMS perplexity-web claude-web copilot-app grok-web"
+	fi
 fi
 SLOT_PLATFORMS=${ADDON_SLOT_PLATFORMS:-$SLOT_PLATFORMS}
 

@@ -144,13 +144,14 @@ optional GOOGLE_GENERATIVE_AI_API_KEY \
 	SLACK_SIGNING_SECRET >>.env.server
 
 # The platform's second answer supplier runs the AI tools Cloro does not. With
-# its key in .env.keys those five go to it and the rest stay on Cloro. Its
-# answers come back by callback once its signing secret is there too; without
-# the secret a run that uses it asks for every answer instead, which is slower.
+# its key in .env.keys those go to it and the rest stay on Cloro. Its answers
+# come back by callback once its signing secret is there too; without the
+# secret a run that uses it asks for every answer instead, which is slower.
+# Which of these tools are sold is decided in stripe-addons.sh.
 if [ -n "${ANAKIN_API_KEY:-}" ]; then
 	{
 		printf 'ANAKIN_API_KEY=%s\n' "$ANAKIN_API_KEY"
-		printf 'PLATFORM_PROVIDER_OVERRIDES=%s\n' "perplexity-web=anakin,claude-web=anakin,copilot-app=anakin,naver-web=anakin,wenxin-web=anakin"
+		printf 'PLATFORM_PROVIDER_OVERRIDES=%s\n' "perplexity-web=anakin,claude-web=anakin,copilot-app=anakin,grok-web=anakin,naver-web=anakin,wenxin-web=anakin"
 		if [ -n "${ANAKIN_WEBHOOK_SECRET:-}" ]; then
 			printf 'ANAKIN_WEBHOOK_URL=https://%s/anakin/callback\n' "$API_HOST"
 			printf 'ANAKIN_WEBHOOK_SECRET=%s\n' "$ANAKIN_WEBHOOK_SECRET"
