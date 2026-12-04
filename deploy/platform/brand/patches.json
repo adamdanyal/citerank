@@ -53,6 +53,24 @@
 			"file": "src/components/auth/auth-shell.tsx",
 			"find": "{siteConfig.name}. {t('footer.openSource')}{' '}\n          <a\n            href=\"https://github.com/ansvisor/ansvisor/blob/main/LICENSE\"\n            target=\"_blank\"\n            rel=\"noopener noreferrer\"\n            className=\"transition-colors hover:text-foreground\"\n          >\n            {t('footer.mitLicense')}\n          </a>\n          <span aria-hidden> · </span>\n",
 			"replace": "{siteConfig.name}\n          <span aria-hidden> · </span>\n"
+		},
+		{
+			"why": "Claude refuses a step that sends back earlier thinking after the tools on offer changed, and on our Anthropic account it does so for every Claude model, not only the one the platform guards; without this a question such as why visibility changed stops Chat (Haiku 5.5)",
+			"file": "src/lib/chat/models.ts",
+			"find": "    label: 'Haiku 5.5',\n    tested: true,\n  },",
+			"replace": "    label: 'Haiku 5.5',\n    tested: true,\n    boundThinking: true,\n  },"
+		},
+		{
+			"why": "Claude refuses a step that sends back earlier thinking after the tools on offer changed, and on our Anthropic account it does so for every Claude model, not only the one the platform guards; without this a question such as why visibility changed stops Chat (Sonnet 5.5)",
+			"file": "src/lib/chat/models.ts",
+			"find": "    label: 'Sonnet 5.5',\n    tested: true,\n  },",
+			"replace": "    label: 'Sonnet 5.5',\n    tested: true,\n    boundThinking: true,\n  },"
+		},
+		{
+			"why": "Claude refuses a step that sends back earlier thinking after the tools on offer changed, and on our Anthropic account it does so for every Claude model, not only the one the platform guards; without this a question such as why visibility changed stops Chat (Opus 5.5)",
+			"file": "src/lib/chat/models.ts",
+			"find": "    label: 'Opus 5.5',\n    tested: true,\n  },",
+			"replace": "    label: 'Opus 5.5',\n    tested: true,\n    boundThinking: true,\n  },"
 		}
 	],
 	"server": [
