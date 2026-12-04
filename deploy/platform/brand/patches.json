@@ -71,6 +71,12 @@
 			"file": "src/lib/chat/models.ts",
 			"find": "    label: 'Opus 5.5',\n    tested: true,\n  },",
 			"replace": "    label: 'Opus 5.5',\n    tested: true,\n    boundThinking: true,\n  },"
+		},
+		{
+			"why": "the same guard for Chat's automatic mode, which reads with one Claude model and writes with another: thinking made in the reading steps must not go back to the writing step, whose tools differ",
+			"file": "src/lib/chat/engine-model.ts",
+			"find": "    ...(model.boundThinking ? { boundThinking: true as const } : {}),\n",
+			"replace": "    boundThinking: true as const,\n"
 		}
 	],
 	"server": [
