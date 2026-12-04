@@ -17,7 +17,10 @@
 
 # The platform's API server: answer callbacks, the tracking snippet, the free report form.
 {$API_HOST} {
-	encode zstd gzip
+	# gzip only. The app passes the browser's request on to this address with the
+	# browser's own headers, which ask for zstd, and the app's Node cannot unpack
+	# zstd: every longer answer would reach the browser as unreadable bytes.
+	encode gzip
 	reverse_proxy server:80
 }
 
