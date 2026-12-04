@@ -1,0 +1,66 @@
+# The product from platform/: its app, its API server and the web server in front.
+# The database, sign-in and file storage are Supabase's own self-hosted stack,
+# run beside this one from its release files and reached over its network.
+
+name: citerank-platform
+
+services:
+  web:
+    build:
+      context: ../../platform/web
+      dockerfile: ../../deploy/platform/web.Dockerfile
+      secrets:
+        - web_env
+    restart: unless-stopped
+    env_file:
+      - ./web.env
+    depends_on:
+      - server
+
+  server:
+    build:
+      context: ../../platform/server
+    restart: unless-stopped
+    env_file:
+      - ./server.env
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      APP_HOST: ${APP_HOST:?Set APP_HOST in deploy/platform/.env}
+      API_HOST: ${API_HOST:?Set API_HOST in deploy/platform/.env}
+      DATA_HOST: ${DATA_HOST:?Set DATA_HOST in deploy/platform/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      default:
+        # The app and the API server call the public addresses too. Inside Docker
+        # those names lead straight here instead of out to the internet and back.
+        aliases:
+          - ${APP_HOST}
+          - ${API_HOST}
+          - ${DATA_HOST}
+      supabase: {}
+    depends_on:
+      - web
+      - server
+
+secrets:
+  web_env:
+    file: ./web.env
+
+networks:
+  supabase:
+    external: true
+    name: ${SUPABASE_NETWORK:-supabase_default}
+
+volumes:
+  caddy_data:
+  caddy_config:

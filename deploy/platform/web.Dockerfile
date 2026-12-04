@@ -1,0 +1,28 @@
+# syntax=docker/dockerfile:1
+
+# The platform's own web/Dockerfile copies a standalone build that its Next
+# config never produces, so the app is built and started here with next start.
+
+FROM node:20-alpine AS deps
+WORKDIR /app
+COPY package.json yarn.lock ./
+RUN yarn install --frozen-lockfile
+
+FROM node:20-alpine AS build
+WORKDIR /app
+# The platform's own CI gives the build this much memory.
+ENV NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--max-old-space-size=6144
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+# The settings file is lent to this one step and kept in no layer. Next fixes the
+# public values into the browser code, and loads modules that refuse to start
+# without the secret ones.
+RUN --mount=type=secret,id=web_env,target=/app/.env yarn build
+
+FROM node:20-alpine
+WORKDIR /app
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000
+COPY --from=build --chown=node:node /app ./
+USER node
+EXPOSE 3000
+CMD ["yarn", "start"]
