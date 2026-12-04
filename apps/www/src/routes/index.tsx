@@ -1,23 +1,23 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getModelMeta } from "@workspace/config/models";
-import { CLOUD_ENTRY_PRICE_USD, CLOUD_PLATFORMS } from "@workspace/config/plans";
 import type { ComponentProps } from "react";
 import { SKIP_LINK } from "@/components/citerank/v2/shell";
 import { Community } from "@/components/community";
 import { Footer } from "@/components/footer";
 import { Closing } from "@/components/home/closing";
 import { Faq } from "@/components/home/faq";
-import { Founders } from "@/components/home/founders";
 import { Hero } from "@/components/home/hero";
-import { HOW_IT_WORKS_STEPS, HowItWorks } from "@/components/home/how-it-works";
-import { LogoStrip } from "@/components/home/logos";
-import { ModelCoverage } from "@/components/home/models";
-import { Pricing } from "@/components/home/pricing";
+import { Modules } from "@/components/home/modules";
+import { Plans } from "@/components/home/plans";
 import { Reviews } from "@/components/home/reviews";
+import { Roles } from "@/components/home/roles";
+import { SOLUTION_STEPS, Solution } from "@/components/home/solution";
 import { HOME_FONT_CLASS, HomeStyles } from "@/components/home/styles";
-import { WhySwitch } from "@/components/home/why-switch";
+import { Tools } from "@/components/home/tools";
+import { WhyNow } from "@/components/home/why-now";
+import { Work } from "@/components/home/work";
 import { Navbar } from "@/components/navbar";
 import { getHeroVariant } from "@/data/hero-variants";
+import { AI_TOOLS, ENTRY_PLAN } from "@/data/product";
 import { useAiReferral } from "@/lib/ai-referral";
 import { HOME_FAQS } from "@/lib/faqs";
 import {
@@ -31,13 +31,13 @@ import {
 	trackedEnginesJsonLd,
 } from "@/lib/seo";
 
-const title = `${SITE_NAME} · AI Visibility Tracker`;
+const title = `${SITE_NAME} · AI Visibility Platform`;
 // The shared SITE_DESCRIPTION is a terse fallback for pages without their own
 // copy. The homepage takes the largest share of search clicks and is the page
 // answer engines cite most, so it gets a full-width description of its own.
-const description = `CiteRank.com is an AEO platform: track your brand in ChatGPT, Perplexity and Gemini and see what to fix. Plans from $${CLOUD_ENTRY_PRICE_USD}/mo.`;
+const description = `CiteRank.com is an AEO platform: track your brand in ChatGPT, Gemini and Google’s AI, see what to do next, and let AI agents draft the pages. Plans from $${ENTRY_PLAN.monthlyUsd}/mo.`;
 
-const ENGINES = Object.keys(CLOUD_PLATFORMS).map((model) => ({ model, label: getModelMeta(model).label }));
+const ENGINES = AI_TOOLS.map((tool) => ({ model: tool.icon ?? tool.id, label: tool.label }));
 
 export const Route = createFileRoute("/")({
 	// Passes every other param through untouched: ad clicks carry gclid and UTM
@@ -64,9 +64,9 @@ export const Route = createFileRoute("/")({
 			softwareApplicationJsonLd(),
 			trackedEnginesJsonLd(ENGINES),
 			howToJsonLd({
-				name: `How ${SITE_NAME} tracks a brand in AI search`,
-				description: `The three steps ${SITE_NAME} runs every day, from asking the engines to ranking what to fix.`,
-				steps: HOW_IT_WORKS_STEPS.map((step) => ({ name: step.title, text: step.body })),
+				name: `How ${SITE_NAME} works`,
+				description: `The three steps ${SITE_NAME} repeats every day, from finding the questions to drafting the fix.`,
+				steps: SOLUTION_STEPS.map((step) => ({ name: step.title, text: step.body })),
 			}),
 			faqJsonLd(HOME_FAQS),
 		],
@@ -83,10 +83,10 @@ function aiReferralHero(assistant: string): ComponentProps<typeof Hero> {
 }
 
 /*
- * In order: the offer and the product, who uses it, the AI tools it covers,
- * what those tools say about it, the three steps, why it over a rival, the
- * price, the remaining objections, the founders' case, a way to ask, and the
- * offer again.
+ * In order: the offer and the product, what AI tools say about it, why it
+ * matters now, the three steps, the AI tools it covers, the screens, the ways
+ * to get the work done, who uses it, the price, the remaining objections, a
+ * way to ask, and the offer again.
  */
 function HomePage() {
 	const explicit = getHeroVariant(Route.useSearch().v);
@@ -101,14 +101,15 @@ function HomePage() {
 			<Navbar />
 			<main id="content">
 				<Hero {...variant} />
-				<LogoStrip />
-				<ModelCoverage />
 				<Reviews />
-				<HowItWorks />
-				<WhySwitch />
-				<Pricing />
+				<WhyNow />
+				<Solution />
+				<Tools />
+				<Modules />
+				<Work />
+				<Roles />
+				<Plans />
 				<Faq items={HOME_FAQS} />
-				<Founders />
 				<Community />
 				<Closing />
 			</main>

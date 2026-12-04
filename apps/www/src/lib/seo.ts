@@ -1,4 +1,4 @@
-import { CLOUD_ENTRY_PRICE_USD, PLANS } from "@workspace/config/plans";
+import { PRODUCT_PLANS } from "@/data/product";
 import { getMarketingOgImage } from "./og";
 import { SOCIAL_URLS } from "./socials";
 
@@ -125,32 +125,32 @@ function monthlyOffer(name: string, priceUsd: number, path: string) {
 }
 
 export function softwareApplicationJsonLd() {
-	const plans = Object.values(PLANS);
+	const prices = PRODUCT_PLANS.map((plan) => plan.monthlyUsd);
 	return jsonLd({
 		"@type": "SoftwareApplication",
 		name: SITE_NAME,
 		alternateName: "CiteRank",
 		description: SITE_DESCRIPTION,
 		applicationCategory: "BusinessApplication",
-		applicationSubCategory: "AI visibility tracker",
+		applicationSubCategory: "AI visibility platform",
 		operatingSystem: "Web",
 		url: SITE_URL,
 		image: SITE_LOGO_URL,
 		featureList: [
-			"Tracks brand mentions in ChatGPT, Claude, Gemini, Perplexity, Google AI Overviews, AI Mode, Bing AI Mode, Grok, Meta, DeepSeek, Mistral, Qwen and Kimi",
-			"Checks every prompt up to 4 times a day and keeps every answer in full",
-			"Share of voice, sentiment and position against competitors",
-			"Citation analysis: which domains and pages each AI tool cites",
-			"Ranked opportunities: which pages to write, update or get listed on",
-			"Unlimited seats, REST API and MCP server on every plan",
+			"Tracks brand mentions in ChatGPT, Gemini, Google AI Overviews, Google AI Mode and Bing AI Mode, with more AI tools as add-ons",
+			"Asks every question once a day and keeps every answer in full",
+			"Visibility score, share of voice, tone and position against competitors",
+			"Citation analysis: which sites and pages each AI tool quotes",
+			"A daily list of ranked actions, and AI agents that draft pages for approval",
+			"Unlimited users, an API and an MCP server on every plan",
 		],
 		offers: {
 			"@type": "AggregateOffer",
-			lowPrice: String(CLOUD_ENTRY_PRICE_USD),
-			highPrice: String(Math.max(...plans.map((plan) => plan.monthlyPriceUsd))),
+			lowPrice: String(Math.min(...prices)),
+			highPrice: String(Math.max(...prices)),
 			priceCurrency: "USD",
-			offerCount: plans.length,
-			offers: plans.map((plan) => monthlyOffer(`${plan.name} plan`, plan.monthlyPriceUsd, "/pricing")),
+			offerCount: PRODUCT_PLANS.length,
+			offers: PRODUCT_PLANS.map((plan) => monthlyOffer(`${plan.name} plan`, plan.monthlyUsd, "/pricing")),
 		},
 		publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
 	});

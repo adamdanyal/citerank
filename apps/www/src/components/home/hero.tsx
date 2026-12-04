@@ -1,27 +1,15 @@
-import { CLOUD_ENTRY_PRICE_USD } from "@workspace/config/plans";
-import { cloudSignupUrl, demoSiteUrl, type ReferralSource } from "@workspace/config/referrals";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals";
+import { ArrowRight } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
-import { DEMO_BRAND_PATH } from "@/components/citerank/product/data";
-import { Product, type ScreenId } from "@/components/citerank/product/product";
-import { externalRel } from "@/lib/external-link";
+import { ENTRY_PLAN, planTools, toolNames } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
 import { SIGN_UP_BUTTON } from "@/lib/sign-up";
+import { Workspace } from "./workspace";
 
 // One size and box model for both buttons, so they sit on the same line.
 const BUTTON =
 	"inline-flex h-12 items-center justify-center gap-2 rounded-lg px-6 text-base font-medium leading-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
-
-const SCREENS: ScreenId[] = [
-	"overview",
-	"visibility",
-	"share-of-voice",
-	"sentiment",
-	"responses",
-	"query-fan-out",
-	"citations",
-	"opportunities",
-];
 
 function titleWords(title: string) {
 	let at = 0;
@@ -32,7 +20,8 @@ function titleWords(title: string) {
 	});
 }
 
-const DEFAULT_LEDE = "Your buyers ask AI who to choose. See who it names, and what to fix when it is not you.";
+const DEFAULT_LEDE =
+	"See what ChatGPT, Gemini and Google’s AI say about you, get a short list of what to do next, and let AI agents draft the pages. You approve every change.";
 
 /* Title, lede and source are overridden when a visitor arrives from an AI assistant, or on a tested variant. */
 export function Hero({
@@ -45,7 +34,6 @@ export function Hero({
 	from?: ReferralSource;
 } = {}) {
 	const signupUrl = cloudSignupUrl(from);
-	const demoUrl = demoSiteUrl(from, DEMO_BRAND_PATH);
 	// The display size suits a short slogan; a longer headline steps down so it holds to two lines.
 	const short = title.length <= 16;
 
@@ -81,28 +69,19 @@ export function Hero({
 							{SIGN_UP_BUTTON}
 							<ArrowRight className="size-4" aria-hidden="true" />
 						</a>
-						<a
-							href={demoUrl}
-							target="_blank"
-							rel={externalRel(demoUrl)}
-							onClick={() => trackEvent("demo_open", { from })}
+						<Link
+							to="/pricing"
 							className={`${BUTTON} bg-white text-zinc-950 ring-1 ring-inset ring-zinc-200 hover:bg-zinc-50 hover:ring-zinc-300`}
 						>
-							Try the live demo
-							<ArrowUpRight className="size-4" aria-hidden="true" />
-						</a>
+							See pricing
+						</Link>
 					</div>
 					<p className="mt-5 text-balance text-sm text-zinc-500">
-						From ${CLOUD_ENTRY_PRICE_USD} a month. Try the live demo first, no sign-up needed.
+						From ${ENTRY_PLAN.monthlyUsd} a month, with {toolNames(planTools(ENTRY_PLAN))} included.
 					</p>
 				</div>
 
-				<Product
-					screen="overview"
-					tabs={SCREENS}
-					from={from}
-					className="mx-auto mt-16 max-w-5xl shadow-[0_32px_64px_-32px_rgb(26_25_23/0.28)] md:mt-20"
-				/>
+				<Workspace className="home-rise mx-auto mt-16 max-w-5xl md:mt-20 [&>div:first-child]:shadow-[0_32px_64px_-32px_rgb(26_25_23/0.28)]" />
 			</div>
 		</section>
 	);

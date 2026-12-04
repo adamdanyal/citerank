@@ -1,19 +1,17 @@
-import { cloudSignupUrl, demoSiteUrl, type ReferralSource } from "@workspace/config/referrals";
-import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
-import { DEMO_BRAND_PATH } from "@/components/citerank/product/data";
-import { externalRel } from "@/lib/external-link";
+import { Link } from "@tanstack/react-router";
+import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals";
+import { ArrowRight, Check } from "lucide-react";
 import { trackEvent } from "@/lib/posthog";
 import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 
-const INCLUDED = ["Self-serve", "Unlimited seats", "API and MCP access"];
+const INCLUDED = ["No sales call", "Unlimited users", "Works with Claude and ChatGPT"];
 
 const BUTTON =
 	"inline-flex h-12 items-center justify-center gap-2 rounded-lg px-6 text-base font-medium leading-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
 
-/** `from` tags the sign-up and demo links so each page's closing band shows up separately in analytics. */
+/** `from` tags the sign-up link so each page's closing band shows up separately in analytics. */
 export function Closing({ from = "marketing-closing" }: { from?: ReferralSource }) {
 	const signupUrl = cloudSignupUrl(from);
-	const demoUrl = demoSiteUrl(from, DEMO_BRAND_PATH);
 	return (
 		<section className="relative overflow-hidden border-t border-zinc-200/80 bg-white">
 			<div
@@ -25,7 +23,7 @@ export function Closing({ from = "marketing-closing" }: { from?: ReferralSource 
 					Start tracking your brand in AI today
 				</h2>
 				<p className="mt-5 max-w-[52ch] text-pretty text-base/7 text-zinc-600 md:text-lg/8">
-					See your own brand’s answers today. Or try the live demo first.
+					Add your website and see what AI says about you.
 				</p>
 				<div className="mt-9 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center">
 					<a
@@ -36,16 +34,12 @@ export function Closing({ from = "marketing-closing" }: { from?: ReferralSource 
 						{SIGN_UP_BUTTON}
 						<ArrowRight className="size-4" aria-hidden="true" />
 					</a>
-					<a
-						href={demoUrl}
-						target="_blank"
-						rel={externalRel(demoUrl)}
-						onClick={() => trackEvent("demo_open", { from })}
+					<Link
+						to="/pricing"
 						className={`${BUTTON} bg-white text-zinc-950 ring-1 ring-inset ring-zinc-200 hover:bg-zinc-50 hover:ring-zinc-300`}
 					>
-						Try the live demo
-						<ArrowUpRight className="size-4" aria-hidden="true" />
-					</a>
+						See pricing
+					</Link>
 				</div>
 				<ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-zinc-600">
 					{INCLUDED.map((item) => (

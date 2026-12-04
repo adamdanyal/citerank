@@ -1,4 +1,5 @@
-import { CLOUD_ENTRY_PRICE_USD, CLOUD_PLATFORMS, PLAN_KEYS, PLANS, type PlanKey } from "@workspace/config/plans";
+import { CLOUD_ENTRY_PRICE_USD, PLAN_KEYS, PLANS, type PlanKey } from "@workspace/config/plans";
+import { AI_TOOLS, ENTRY_PLAN, planTools, TOP_PLAN, toolNames } from "@/data/product";
 
 export interface FaqItem {
 	question: string;
@@ -13,7 +14,8 @@ export interface FaqItem {
  * engine lifts a passage of about forty words, and a visitor reads a list
  * whose answers are all one size. The detail lives on the page each answer is about.
  */
-const ENGINE_COUNT = Object.keys(CLOUD_PLATFORMS).length;
+/* The add-on AI tools a visitor is likeliest to know. */
+const EXTRA_TOOLS = AI_TOOLS.filter((tool) => tool.tier === "extra").slice(0, 5);
 
 const timesADay = (runsPerDay: number) => (runsPerDay === 1 ? "once a day" : `${runsPerDay} times a day`);
 const planNames = (keys: readonly PlanKey[]) =>
@@ -31,7 +33,7 @@ const FREE = `No. CiteRank.com has no free plan or free trial, and no per-seat p
 export const HOME_FAQS: FaqItem[] = [
 	{
 		question: "What is CiteRank.com?",
-		answer: `CiteRank.com is an AI visibility tracker. It shows how ChatGPT, Gemini and ${ENGINE_COUNT - 2} other AI tools mention your brand, which competitors they name and which sources they cite. Plans start at $${CLOUD_ENTRY_PRICE_USD}/mo, with no sales call.`,
+		answer: `CiteRank.com is an AI visibility platform. It shows how ChatGPT, Gemini and Google’s AI mention your brand, then turns what it finds into a short list of actions and drafts the pages. Plans start at $${ENTRY_PLAN.monthlyUsd} a month, with no sales call.`,
 	},
 	{
 		question: "What is answer engine optimization (AEO)?",
@@ -41,29 +43,30 @@ export const HOME_FAQS: FaqItem[] = [
 	{
 		question: "What is the difference between AEO, GEO, and SEO?",
 		answer:
-			"SEO ranks your pages in search results. AEO and GEO are two names for one newer job: getting your brand named and cited inside AI answers like ChatGPT’s. They overlap, because many AI tools search the web and cite the pages they find.",
+			"SEO ranks your pages in search results. AEO and GEO are two names for one newer job: getting your brand named and cited inside AI answers. They overlap, because many AI tools search the web and cite the pages they find.",
 	},
 	{
 		question: "Which AI tools does CiteRank.com track?",
-		answer: `CiteRank.com tracks ${ENGINE_COUNT} AI tools. They are ChatGPT, Google AI Mode, AI Overviews, Bing AI Mode, Gemini, Claude, Perplexity, Grok, Meta, Mistral, DeepSeek, Qwen and Kimi. ChatGPT is read from the real app, as your customers see it.`,
+		answer: `CiteRank.com tracks ${toolNames(planTools(TOP_PLAN))} in its plans. ${toolNames(EXTRA_TOOLS)} can be added. Each is asked in the tool itself, as your buyers see it.`,
 	},
 	{
 		question: "How is AI visibility measured?",
 		answer:
-			"CiteRank.com asks AI your buyers’ questions on a schedule and counts how often the answers name your brand. That share, from 0 to 100%, is your visibility. It also reports share of voice, sentiment and position.",
+			"CiteRank.com asks AI your buyers’ questions once a day and scores the answers from 0 to 100. The score blends how many answers name you, how many quote a page of yours and how early you appear. Share of voice and tone sit beside it.",
 	},
 	{
 		question: "How do I track my brand in ChatGPT?",
 		answer:
-			"Add your website to CiteRank.com and it suggests the questions your buyers ask. It then asks ChatGPT on a schedule and records every answer. You see whether you were named, which competitors were, and which sources were cited.",
+			"Add your website to CiteRank.com and it suggests the questions your buyers ask. It then asks ChatGPT every day and keeps each answer in full. You see whether you were named, which competitors were, and which pages were quoted.",
 	},
 	{
-		question: "How much does CiteRank.com cost compared to Profound?",
-		answer: `CiteRank.com starts at $${CLOUD_ENTRY_PRICE_USD}/mo with public prices and no sales call. Profound’s pricing page lists a free trial and an Enterprise plan quoted by sales. Pro costs $${PLANS.pro.monthlyPriceUsd}/mo and Business $${PLANS.business.monthlyPriceUsd}/mo, each with more brands and prompts.`,
+		question: "Does CiteRank.com write content for me?",
+		answer:
+			"Yes, as drafts you approve. An AI agent writes or fixes a page from your questions and the pages AI already quotes, and checks it against the brand facts you approved. Nothing is published until you accept it.",
 	},
 	{
-		question: "Is CiteRank.com free?",
-		answer: FREE,
+		question: "How much does CiteRank.com cost?",
+		answer: `${ENTRY_PLAN.name} is $${ENTRY_PLAN.monthlyUsd} a month for ${ENTRY_PLAN.brands} brand and ${ENTRY_PLAN.prompts} questions on ${toolNames(planTools(ENTRY_PLAN))}. ${TOP_PLAN.name} is $${TOP_PLAN.monthlyUsd} a month for ${TOP_PLAN.brands} brands and ${TOP_PLAN.prompts} questions on ${planTools(TOP_PLAN).length} AI tools. A year paid at once costs $${ENTRY_PLAN.yearlyUsd.toLocaleString("en-US")} or $${TOP_PLAN.yearlyUsd.toLocaleString("en-US")}, and larger plans are quoted on request.`,
 	},
 ];
 
