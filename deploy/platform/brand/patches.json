@@ -1,6 +1,18 @@
 {
 	"web": [
 		{
+			"why": "the main colour is our rust, in the light look",
+			"file": "src/app/globals.css",
+			"find": "  --primary: oklch(0.205 0 0);",
+			"replace": "  --primary: #b84d25;"
+		},
+		{
+			"why": "the main colour is our rust, in the dark look, with light text on it",
+			"file": "src/app/globals.css",
+			"find": "  --primary: oklch(0.87 0 0);\n  --primary-foreground: oklch(0.205 0 0);",
+			"replace": "  --primary: #b84d25;\n  --primary-foreground: oklch(0.985 0 0);"
+		},
+		{
 			"why": "a new account starts in the light look, as the rest of CiteRank.com is",
 			"file": "src/config/theme.ts",
 			"find": "export const NEW_USER_THEME: 'dark' | 'light' | null = 'dark';",
