@@ -3,6 +3,8 @@ import { aeoVerticals } from "@/data/aeo-verticals";
 import { aiSearchEngines } from "@/data/ai-search-engines";
 import { productFeatures } from "@/data/features";
 import { glossaryTerms } from "@/data/glossary";
+import { industries } from "@/data/industries";
+import { solutions } from "@/data/solutions";
 import { blogSource } from "@/lib/blog";
 import {
 	CATEGORY_SLUGS,
@@ -19,6 +21,7 @@ import {
 	indexableFeatureKeys,
 } from "@/lib/competitors";
 import { listLegalPages } from "@/lib/legal";
+import { MOVED_PAGES } from "@/lib/moved-pages";
 import { source } from "@/lib/source";
 
 const SITE_URL = "https://citerank.com";
@@ -39,7 +42,10 @@ const staticPages: SitemapEntry[] = [
 	{ path: "/", changefreq: "weekly", priority: 1.0 },
 	{ path: "/answer-engine-optimization", changefreq: "monthly", priority: 0.9 },
 	{ path: "/generative-engine-optimization", changefreq: "monthly", priority: 0.9 },
+	{ path: "/platform", changefreq: "monthly", priority: 0.9 },
 	{ path: "/features", changefreq: "monthly", priority: 0.8 },
+	{ path: "/solutions", changefreq: "monthly", priority: 0.8 },
+	{ path: "/industries", changefreq: "monthly", priority: 0.8 },
 	{ path: "/pricing", changefreq: "monthly", priority: 0.8 },
 	{ path: "/docs", changefreq: "weekly", priority: 0.9 },
 	{ path: "/blog", changefreq: "weekly", priority: 0.7 },
@@ -142,13 +148,16 @@ export const Route = createFileRoute("/sitemap.xml")({
 				];
 
 				const aeoForPages: SitemapEntry[] = [
-					{ path: "/aeo-for", changefreq: "monthly", priority: 0.7 },
 					{ path: "/aeo-for/profound-users", changefreq: "monthly", priority: 0.6 },
-					...aeoVerticals.map((v) => ({
-						path: `/aeo-for/${v.slug}`,
-						changefreq: "monthly",
-						priority: 0.6,
-					})),
+					...aeoVerticals
+						.map((v) => `/aeo-for/${v.slug}`)
+						.filter((path) => !(path in MOVED_PAGES))
+						.map((path) => ({ path, changefreq: "monthly", priority: 0.6 })),
+				];
+
+				const audiencePages: SitemapEntry[] = [
+					...solutions.map((s) => ({ path: `/solutions/${s.slug}`, changefreq: "monthly", priority: 0.7 })),
+					...industries.map((i) => ({ path: `/industries/${i.slug}`, changefreq: "monthly", priority: 0.7 })),
 				];
 
 				const allPages: SitemapEntry[] = [
@@ -162,6 +171,7 @@ export const Route = createFileRoute("/sitemap.xml")({
 					...glossaryPages,
 					...aiSearchPages,
 					...aeoForPages,
+					...audiencePages,
 				];
 
 				const sitemap = `<?xml version="1.0" encoding="UTF-8"?>

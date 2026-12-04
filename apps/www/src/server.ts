@@ -2,6 +2,7 @@ import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
 import { AD_TAG_CSP } from "@workspace/ui/lib/ad-tags";
 import { isMarkdownPreferred, rewritePath } from "fumadocs-core/negotiation";
 import { CAL_EMBED_CSP } from "@/lib/cal-embed";
+import { MOVED_PAGES } from "@/lib/moved-pages";
 
 const SECURITY_HEADERS: Record<string, string> = {
 	"Content-Security-Policy": [
@@ -195,6 +196,7 @@ const PERMANENT_REDIRECTS: Record<string, string> = {
 	"/agency": "/",
 	"/off-site-aeo": "/",
 	"/off-site-aeo/book": "/",
+	...MOVED_PAGES,
 	// The URLs people (and ad platforms, and app stores) guess for these.
 	"/terms": "/legal/terms",
 	"/privacy": "/legal/privacy",

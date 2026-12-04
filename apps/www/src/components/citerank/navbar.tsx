@@ -10,7 +10,10 @@ const SIGN_IN_URL = cloudAppUrl("marketing-nav");
 const SIGN_UP_URL = cloudSignupUrl("marketing-nav");
 
 const LINKS = [
+	{ href: "/platform", label: "Platform" },
 	{ href: "/features", label: "Features" },
+	{ href: "/solutions", label: "Solutions" },
+	{ href: "/industries", label: "Industries" },
 	{ href: "/pricing", label: "Pricing" },
 ];
 
@@ -21,7 +24,6 @@ const RESOURCE_GROUPS = [
 			{ href: "/answer-engine-optimization", label: "What is AEO?" },
 			{ href: "/generative-engine-optimization", label: "What is GEO?" },
 			{ href: "/ai-search", label: "AI search guides" },
-			{ href: "/aeo-for", label: "AEO by industry" },
 			{ href: "/glossary", label: "Glossary" },
 			{ href: "/statistics", label: "AI search statistics" },
 		],

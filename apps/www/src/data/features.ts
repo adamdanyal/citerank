@@ -1,1030 +1,2371 @@
-import { ENTRY_PLAN, planTools, TOOL_COUNT, TOP_PLAN, toolNames, toolsOnSale } from "@/data/product";
-import type { FeatureKey } from "@/lib/competitors";
+import {
+	type AiTool,
+	addOnsOnSale,
+	CUSTOM_PLAN,
+	ENTRY_PLAN,
+	planTools,
+	SLOTS_PER_PACK,
+	TOP_PLAN,
+	TRIAL,
+	toolNames,
+	toolsOnSale,
+	usd,
+	YEARLY_PERCENT_OFF,
+} from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
 
-const PLAN_TOOLS = toolNames(planTools(TOP_PLAN));
-const EXTRA_TOOLS = toolsOnSale().filter((tool) => tool.tier === "extra");
-const EXTRA_TOOLS_NOTE =
-	EXTRA_TOOLS.length > 0 ? ` ${toolNames(EXTRA_TOOLS)} can be added on ${TOP_PLAN.name} as paid add-ons.` : "";
-
-/** Which product visual sits beside a feature; mapped to a component in components/features.tsx. */
+/** Which product screen is drawn for a feature; each is built in components/feature-graphics.tsx. */
 export type FeatureGraphicKey =
-	| "overview"
-	| "visibility"
-	| "share-of-voice"
-	| "sentiment"
-	| "citations"
-	| "query-fan-out"
+	| "workspace"
+	| "platforms"
 	| "prompts"
-	| "responses"
+	| "suggestions"
+	| "volumes"
+	| "fan-out"
+	| "mentions"
+	| "citations"
+	| "traffic"
+	| "shopping"
+	| "actions"
+	| "audit"
+	| "competitors"
 	| "opportunities"
-	| "trend"
-	| "api"
-	| "engines";
+	| "editor"
+	| "plan"
+	| "chat"
+	| "agents"
+	| "skills"
+	| "tracker";
+
+export type FeatureGroup = "analytics" | "action" | "agents" | "trackers";
+
+export interface FeatureItem {
+	name: string;
+	text: string;
+}
 
 export interface FeatureLink {
 	title: string;
 	href: string;
-	/** Shown above the title, e.g. "Docs" or "Blog". */
-	kind: "Docs" | "Blog" | "Glossary" | "Guide" | "Tool directory";
+	kind: "Glossary" | "Guide";
 }
+
+/** A page is a list of sections in the order a reader meets them. */
+export type FeatureSection =
+	| { kind: "summary"; text: string }
+	| { kind: "metrics"; title: string; intro?: string; items: FeatureItem[] }
+	| { kind: "cards"; title: string; intro?: string; items: FeatureItem[]; columns?: 2 | 3 | 4; tint?: boolean }
+	| { kind: "steps"; title: string; intro?: string; items: FeatureItem[] }
+	| { kind: "table"; title: string; intro?: string; columns: string[]; rows: string[][]; note?: string }
+	| { kind: "split"; title: string; text: string; points?: string[]; graphic: FeatureGraphicKey }
+	| { kind: "code"; title: string; text: string; code: string; note?: string }
+	| { kind: "links"; title: string; intro?: string; slugs: string[] }
+	/** What the page's AI tool costs: the plans that include it, or its add-on. */
+	| { kind: "plans"; title: string; intro?: string }
+	/** Every AI tool on sale, each linked to its tracker page. */
+	| { kind: "tools"; title: string; intro?: string }
+	| { kind: "reading"; title: string; links: FeatureLink[] }
+	| { kind: "cta"; title: string; text: string };
 
 export interface ProductFeature {
 	slug: string;
-	/** Short name for cards, breadcrumbs, and related-feature links. */
+	group: FeatureGroup;
+	/** Short name for cards, breadcrumbs and links. */
 	name: string;
-	/** H1. Written in the phrasing people search with. */
+	/** H1. */
 	title: string;
 	metaTitle: string;
 	metaDescription: string;
 	/** Hero sentence: a self-contained answer to "what does this do". */
 	lede: string;
-	/** One or two sentences for the index card. */
+	/** One sentence for the index card. */
 	summary: string;
 	graphic: FeatureGraphicKey;
-	/** A second visual shown beside "What you can do". */
-	secondaryGraphic?: FeatureGraphicKey;
-	/** "What you can do": three numbered steps. */
-	steps: { name: string; text: string }[];
-	/** "Data you can act on": the measures the feature reports. */
-	metrics: { term: string; definition: string }[];
-	useCases: string[];
-	why: { name: string; text: string }[];
-	/** The docs page that documents the feature in the product. */
-	docs: { title: string; href: string };
-	guides: FeatureLink[];
-	/** Matching tool-directory slices; only the ones with an indexed page are linked. */
-	directoryFeatures?: FeatureKey[];
-	related: string[];
+	/** The AI tool a tracker page is about. */
+	tool?: { id: string; label: string };
+	sections: FeatureSection[];
 	faqs: FaqItem[];
 }
 
-export const productFeatures: ProductFeature[] = [
+const STARTER = ENTRY_PLAN.name;
+const GROWTH = TOP_PLAN.name;
+const STARTER_PRICE = usd(ENTRY_PLAN.monthlyUsd);
+const GROWTH_PRICE = usd(TOP_PLAN.monthlyUsd);
+const STARTER_TOOLS = toolNames(planTools(ENTRY_PLAN));
+const GROWTH_TOOL_COUNT = planTools(TOP_PLAN).length;
+const GROWTH_ONLY_TOOLS = toolNames(planTools(TOP_PLAN).filter((tool) => tool.tier === "growth"));
+const RUNS = `${ENTRY_PLAN.onDemandRunsPerDay} times a day on ${STARTER} and ${TOP_PLAN.onDemandRunsPerDay} on ${GROWTH}`;
+
+const term = (slug: string, title: string): FeatureLink => ({ kind: "Glossary", title, href: `/glossary/${slug}` });
+
+const WHO_WRITES: FeatureItem[] = [
+	{ name: "You", text: "Write in the editor yourself, with the brief and the sources beside the page." },
+	{ name: "The content agent", text: "It drafts the page from your data, and its changes wait for you." },
+	{ name: "A colleague", text: "A teammate takes the page, and everyone sees who is on it." },
+];
+
+const FEATURES: ProductFeature[] = [
 	{
-		slug: "ai-visibility-tracking",
-		name: "AI visibility tracking",
-		title: "AI visibility tracking",
-		metaTitle: "AI Visibility Tracking: Monitor Your Brand in ChatGPT & AI Search · CiteRank.com",
+		slug: "answer-engine-insights",
+		group: "analytics",
+		name: "Answer engine insights",
+		title: "See where AI names your brand, and why",
+		metaTitle: "Answer Engine Insights: AI Visibility Analytics · CiteRank.com",
 		metaDescription:
-			"Track how often ChatGPT, Google AI Overviews, Perplexity, Gemini, and other AI tools mention your brand, per prompt and per model, and how that changes over time.",
-		lede: "CiteRank.com runs the questions your buyers ask through every AI tool you track, on a schedule, and measures how often the answers mention your brand.",
-		summary:
-			"How often AI answers mention your brand, per prompt and per model, with trends over time against every competitor.",
-		graphic: "visibility",
-		steps: [
+			"One overview of how AI answers treat your brand: a visibility score, mentions, citations, tone and share of voice, with the reasons each one moved.",
+		lede: "The Visibility overview reads every answer your tracked questions got. It shows your score, who is named beside you, which AI tool is weakest and what moved since the last period.",
+		summary: "Your daily view of how AI answers treat your brand, with the reasons behind every change.",
+		graphic: "workspace",
+		sections: [
+			{ kind: "summary", text: "Every figure is counted from real answers, and you can open the answers behind it." },
 			{
-				name: "Track the prompts that matter",
-				text: "Add the questions your buyers ask AI, or let CiteRank.com suggest them from your website. Each prompt runs against every engine you track, on a schedule.",
+				kind: "metrics",
+				title: "Nine figures on one page",
+				items: [
+					{
+						name: "Visibility score",
+						text: "A score from 0 to 100. It blends how many answers name you, how many cite your pages and how early you are named.",
+					},
+					{
+						name: "Mentions",
+						text: "Each time an answer names your brand or your domain. One answer can add several.",
+					},
+					{ name: "Citations", text: "How often answers showed one of your pages as a source." },
+					{
+						name: "Net sentiment",
+						text: "How much of what AI says about you is positive, less how much is negative.",
+					},
+					{
+						name: "Tracked prompts",
+						text: "The questions answered in the period, with a bar for how much of your plan they use.",
+					},
+					{ name: "Coverage", text: "The share of answered questions where you appear at least once." },
+					{ name: "Share of voice", text: "Your mentions out of all mentions of the brands you track." },
+					{
+						name: "Average position",
+						text: "Where you are named in the answers that name you. Lower is better.",
+					},
+					{ name: "Citation rate", text: "How often an answer links to your site." },
+				],
 			},
 			{
-				name: "See where you show up",
-				text: "Filter by AI model, tags, and time range to see your visibility score for every prompt, with trend lines comparing your brand against competitors.",
+				kind: "split",
+				title: "Know who is named ahead of you",
+				text: "The leaderboard ranks you against the competitors you track, by score and by share of voice. Open a head-to-head view from any name on it.",
+				points: [
+					"Your place on the list of tracked brands",
+					"A next goal, such as passing the brand above you",
+					"Competitors suggested for you when you start",
+				],
+				graphic: "competitors",
 			},
 			{
-				name: "Watch the trend",
-				text: "Look back a week, a month, a year, or over all time to spot the impact of content changes and market shifts.",
+				kind: "split",
+				title: "Compare the AI tools side by side",
+				text: "One table gives each AI tool its own visibility, change, coverage, share of voice and average position. The row with the biggest drop is marked, so you know where to work first.",
+				points: ["A tool with too few answers says so instead of showing a number"],
+				graphic: "platforms",
+			},
+			{
+				kind: "cards",
+				title: "See why the score moved",
+				items: [
+					{
+						name: "Gains and drops",
+						text: "The AI tools, topics and questions that moved your score most, each with its score before and after.",
+					},
+					{
+						name: "The full breakdown",
+						text: "A panel that splits the change by tool, topic and question, with the answers themselves on its last tab.",
+					},
+					{
+						name: "Like for like",
+						text: "The period you pick is compared with the one of the same length just before it. Questions added in between are counted apart.",
+					},
+				],
+			},
+			{
+				kind: "cards",
+				title: "Topics and what to follow next",
+				columns: 2,
+				items: [
+					{
+						name: "One row per topic",
+						text: "Your score beside each competitor's, shaded from low to high, with the gap to the topic's leader.",
+					},
+					{
+						name: "A topic's own page",
+						text: "Open a topic to see its questions and which of them hold the score down.",
+					},
+					{
+						name: "Topics you are missing",
+						text: "Suggested topics with their questions and estimated volumes. Tick the ones you want and track them in one step.",
+					},
+					{
+						name: "Questions worth a page",
+						text: "Any suggested question can become a content suggestion, or an action in the Action Center.",
+					},
+				],
+			},
+			{
+				kind: "steps",
+				title: "How the score is built",
+				items: [
+					{
+						name: "Your questions are asked",
+						text: "Every tracked question is asked once a day on each AI tool in your plan.",
+					},
+					{
+						name: "Each answer is read",
+						text: "The answer is checked for your brand, your competitors and the pages it cites.",
+					},
+					{ name: "Mention rate, 60%", text: "The share of answers that name your brand carries most of the score." },
+					{ name: "Citation rate, 25%", text: "Next comes how often an answer links to one of your pages." },
+					{
+						name: "Position, 15%",
+						text: "Being named first counts 1, second a half, third a third, averaged over the answers that name you.",
+					},
+					{
+						name: "Periods are compared",
+						text: "The score is shown with its change against the period before, never as a number alone.",
+					},
+				],
+			},
+			{
+				kind: "cards",
+				title: "Who uses it",
+				columns: 4,
+				tint: true,
+				items: [
+					{ name: "SEO leads", text: "Check the score each morning and see which tool or topic needs work." },
+					{ name: "Writers and editors", text: "Find the topics where a competitor leads and plan pages for them." },
+					{ name: "Brand and press teams", text: "Watch tone and the words AI uses beside your name." },
+					{ name: "Owners", text: "One number for a weekly review, with the reasons under it." },
+				],
+			},
+			{
+				kind: "reading",
+				title: "Read more",
+				links: [
+					term("visibility-score", "What a visibility score is"),
+					term("share-of-voice", "What share of voice means in AI search"),
+					term("ai-visibility", "What AI visibility is"),
+				],
 			},
 		],
-		metrics: [
-			{
-				term: "AI visibility",
-				definition: "The share of AI answers to your prompts that mention your brand.",
-			},
-			{
-				term: "Share of voice",
-				definition: "Your brand's share of every mention of you and your tracked competitors.",
-			},
-			{
-				term: "Sentiment",
-				definition: "How favorably AI talks about your brand when it mentions you, from 0 to 100. 50 is neutral.",
-			},
-			{
-				term: "Position",
-				definition:
-					"Where your brand comes among the tracked companies an answer names, on average. 1 means named first.",
-			},
-			{
-				term: "Per-prompt visibility",
-				definition: "Each prompt's score and trend, so you can see which questions you win and which you lose.",
-			},
-			{
-				term: "Visibility by model",
-				definition: "You and every tracked competitor, side by side for each AI tool.",
-			},
-		],
-		useCases: [
-			"Get a baseline of how visible your brand is in AI answers before you change anything.",
-			"Find the prompts and engines where competitors appear and you don't, then focus content work there.",
-			"Show whether visibility is improving month over month, on numbers you can trace back to individual answers.",
-		],
-		why: [
-			{
-				name: "The real apps, plus APIs",
-				text: "ChatGPT, Google AI Overviews, AI Mode, Bing AI Mode, and Gemini are scraped from the interfaces your customers use, with direct APIs for everything else.",
-			},
-			{
-				name: "Open methodology",
-				text: "How a mention is counted is documented for anyone to read, so every number can be checked rather than taken on trust.",
-			},
-			{
-				name: "Every answer behind the number",
-				text: "Click through from any score to the exact responses it was built from.",
-			},
-		],
-		docs: { title: "Visibility tracking docs", href: "/docs/user-guide/visibility" },
-		guides: [
-			{ kind: "Blog", title: "What metrics matter for AI search visibility?", href: "/blog/iab-ai-visibility-metrics" },
-			{
-				kind: "Blog",
-				title: "Why do two AI visibility tools give your brand different scores?",
-				href: "/blog/why-ai-visibility-scores-differ",
-			},
-			{ kind: "Blog", title: "How often should you run AEO prompt tracking?", href: "/blog/ai-prompt-tracking" },
-			{ kind: "Glossary", title: "Visibility score", href: "/glossary/visibility-score" },
-		],
-		directoryFeatures: ["visibilityScore", "multiLlmTracking"],
-		related: ["share-of-voice", "multi-engine-tracking", "prompt-tracking"],
 		faqs: [
 			{
-				question: "How does CiteRank.com measure AI visibility?",
+				question: "What does answer engine insights show?",
 				answer:
-					"CiteRank.com measures AI visibility as the share of AI answers that mention your brand. It runs each of your prompts on the AI tools you track and records every answer. The score counts each prompt's latest answers.",
+					"It is the overview of how AI answers treat your brand. It shows a visibility score, mentions, citations, tone and share of voice for the period you pick. Each figure opens the real answers it was counted from.",
 			},
 			{
-				question: "How does CiteRank.com decide whether an answer mentions my brand?",
+				question: "How is the visibility score calculated?",
 				answer:
-					"CiteRank.com counts a mention when an answer uses your brand's name, alias or domain and is really about your brand. A language model built for judging text confirms each one. A name that means something else isn't counted.",
+					"The score runs from 0 to 100. Sixty percent comes from how many answers name you, a quarter from how many cite your pages, and the rest from how early you are named. A score of 0 means no answer named or cited you.",
 			},
 			{
-				question: "Why does my visibility change from day to day?",
-				answer:
-					"Your visibility changes from day to day because AI answers vary from run to run, even for the same prompt. Running the same prompts repeatedly turns noisy one-off answers into a trend. That is why CiteRank.com tracks on a schedule.",
+				question: "Which AI tools does the overview cover?",
+				answer: `On ${STARTER} you track ${STARTER_TOOLS}. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}, which makes ${GROWTH_TOOL_COUNT} tools in all. Each tool has its own row in the table, so you can see where you are weakest.`,
 			},
 			{
-				question: "How often does CiteRank.com check my prompts?",
-				answer: `CiteRank.com checks every prompt once a day on each AI tool in your plan. You can also start a run yourself, up to ${ENTRY_PLAN.onDemandRunsPerDay} times a day on ${ENTRY_PLAN.name} and ${TOP_PLAN.onDemandRunsPerDay} on ${TOP_PLAN.name}. Each answer is kept in full, with the brands named and the pages cited.`,
+				question: "When do the figures refresh?",
+				answer: `Every tracked question is asked once a day, and the figures follow that run. You can also start a run yourself, ${RUNS}. A rate built on fewer than 20 answers is marked as a low sample.`,
 			},
 		],
 	},
 	{
-		slug: "share-of-voice",
-		name: "Share of voice",
-		title: "AI share of voice and competitor tracking",
-		metaTitle: "AI Share of Voice & Competitor Analysis for AI Search · CiteRank.com",
+		slug: "prompt-generator",
+		group: "analytics",
+		name: "Prompt generator",
+		title: "Find the questions worth tracking next",
+		metaTitle: "Prompt Generator: Find AI Search Questions to Track · CiteRank.com",
 		metaDescription:
-			"See how often AI tools mention you versus your competitors. CiteRank.com ranks every tracked company by share of voice, per model and over time.",
-		lede: "Share of voice is your brand's share of every mention of you and your tracked competitors in AI answers.",
-		summary: "Your share of AI mentions against every tracked competitor, on a leaderboard, per model, and over time.",
-		graphic: "share-of-voice",
-		steps: [
+			"Suggested questions to track in AI search, from your Search Console and Analytics data, your product catalog and AI research on your brand.",
+		lede: "The prompt generator suggests new questions to follow, from your own search data, your product catalog and AI research on your brand. Each one says why it is worth a place on your list.",
+		summary: "Suggested questions to track, each with a topic, a reason and the evidence behind it.",
+		graphic: "suggestions",
+		sections: [
 			{
-				name: "Add your competitors",
-				text: "CiteRank.com suggests competitors from your website when you set up a brand. Add or edit them, with their own domains and aliases, any time.",
+				kind: "split",
+				title: "A list of ideas, each with a reason",
+				text: "Suggestions wait on their own tab of the Prompts page. A refresh writes up to 100 ideas, or 50 on a plan that tracks 50 questions.",
+				points: [
+					"A topic label on every suggestion",
+					"One line on why it matters for your brand",
+					"An estimated AI search volume, or the real impressions behind it",
+					"Add one, edit it first, or add them all at once",
+				],
+				graphic: "prompts",
 			},
 			{
-				name: "See who AI names most",
-				text: "The leaderboard ranks your brand against every competitor by mentions, prompts, and share, for any model, tag, or time range.",
+				kind: "cards",
+				title: "Four places the ideas come from",
+				columns: 2,
+				items: [
+					{
+						name: "AI research on your brand",
+						text: "Written from your brand, your topics and the answers already tracked. Each shows an estimated monthly AI volume as a range.",
+					},
+					{
+						name: "Google Search Console",
+						text: "Queries people already search, with their impressions over the last 28 days.",
+					},
+					{
+						name: "Google Analytics",
+						text: "Pages that earn revenue or conversions, or already get AI visits, with that evidence on the row.",
+					},
+					{
+						name: "Your product catalog",
+						text: "For an online shop, shopping questions built from the categories and products you sell.",
+					},
+				],
 			},
 			{
-				name: "Track the race over time",
-				text: "Share of voice trends chart you against your top competitors, so you can see who is gaining ground and when it started.",
+				kind: "steps",
+				title: "After a question joins your list",
+				items: [
+					{
+						name: "Choose",
+						text: "Add a suggestion as it is, edit its wording first, or write your own question from scratch.",
+					},
+					{
+						name: "Track",
+						text: "The question is asked on each AI tool in your plan, and its first answers arrive the same day.",
+					},
+					{
+						name: "Put it to work",
+						text: "A question you lose can become a content suggestion or an action, without leaving the page.",
+					},
+				],
+			},
+			{
+				kind: "links",
+				title: "Two features it works with",
+				slugs: ["prompt-monitoring-volumes", "query-fan-out"],
+			},
+			{
+				kind: "cta",
+				title: "Start with your own questions",
+				text: "Set up a brand and the first suggestions are written from your website during set-up.",
 			},
 		],
-		metrics: [
-			{
-				term: "Share of voice",
-				definition: "Your brand's share of every mention of you and your tracked competitors.",
-			},
-			{
-				term: "Mentions",
-				definition: "How many AI answers named each company in the selected period.",
-			},
-			{
-				term: "Prompts",
-				definition: "How many distinct prompts each company appeared in.",
-			},
-			{
-				term: "Share of voice trends",
-				definition: "You and your top competitors over time, ending on today's figure.",
-			},
-			{
-				term: "Competitors by model",
-				definition: "Visibility, share of voice, sentiment, and position for every tracked company on each AI tool.",
-			},
-		],
-		useCases: [
-			"Find out which competitor AI recommends most in your category, and on which engines.",
-			"Spot a competitor gaining share early, before it shows up in pipeline.",
-			"Benchmark against the brands you lose deals to, not a generic industry average.",
-		],
-		why: [
-			{
-				name: "Competitors judged like you",
-				text: "Competitor mentions go through the same name, alias, and domain matching and the same judging as yours, so the comparison is fair.",
-			},
-			{
-				name: "Edits apply to the past",
-				text: "Add a competitor or change its aliases and CiteRank.com re-judges recent responses for that company in the background, so history stays comparable.",
-			},
-			{
-				name: "Every engine separately",
-				text: "Share of voice in ChatGPT and in Google AI Overviews can tell very different stories. CiteRank.com shows both.",
-			},
-		],
-		docs: { title: "Competitor settings docs", href: "/docs/user-guide/settings" },
-		guides: [
-			{
-				kind: "Blog",
-				title: "AI share of voice: measuring brand presence in AI search",
-				href: "/blog/ai-share-of-voice",
-			},
-			{ kind: "Blog", title: "Competitor analysis for AI search", href: "/blog/ai-competitor-analysis" },
-			{
-				kind: "Blog",
-				title: "Do AI engines favor big brands over smaller ones?",
-				href: "/blog/do-ai-engines-favor-big-brands",
-			},
-			{ kind: "Glossary", title: "Share of voice", href: "/glossary/share-of-voice" },
-		],
-		directoryFeatures: ["competitorBenchmarking"],
-		related: ["ai-visibility-tracking", "citation-tracking", "sentiment-analysis"],
 		faqs: [
 			{
-				question: "What is AI share of voice?",
+				question: "What does the prompt generator do?",
 				answer:
-					"AI share of voice is your brand's share of every mention of you and your tracked competitors in AI answers. If AI names you 30 times and them 70, your share is 30%. CiteRank.com ranks every company on a live leaderboard.",
+					"A prompt is a question your buyers ask an AI tool. The generator suggests new questions for you to track, each with a topic label and a short reason. You choose which of them join your list and which you dismiss.",
 			},
 			{
-				question: "How is share of voice different from visibility?",
+				question: "Which sources feed the suggestions?",
 				answer:
-					"Share of voice compares you with your competitors, and visibility is the share of answers that mention you at all. Share of voice can fall while your visibility holds steady. That happens when competitors are mentioned more often.",
+					"They come from four places: AI research on your brand, your Search Console queries, your Google Analytics pages and, for a shop, your product catalog. Each row shows its evidence. A filter shows one source at a time.",
 			},
 			{
-				question: "How many competitors can I track?",
+				question: "How many suggestions do I get?",
 				answer:
-					"You can track as many competitors as you like for each brand. CiteRank.com grades your share of voice by your rank among them, because a raw share depends on how many you track. You can add or edit competitors at any time.",
+					"Each refresh writes up to 100 ideas, or 50 on a plan that tracks 50 questions. The list is kept until you add or dismiss its entries. Questions you already track are left out, so nothing appears on the list twice.",
+			},
+			{
+				question: "Do suggestions count toward my plan?",
+				answer: `Only the questions you add to your list are counted, never the suggestions themselves. ${STARTER} tracks ${ENTRY_PLAN.prompts} questions and ${GROWTH} tracks ${TOP_PLAN.prompts}. When your plan is full, the page tells you so before anything is added.`,
 			},
 		],
 	},
 	{
-		slug: "sentiment-analysis",
-		name: "Sentiment analysis",
-		title: "AI sentiment analysis and brand mention tracking",
-		metaTitle: "AI Sentiment Analysis & Brand Mention Tracking · CiteRank.com",
+		slug: "prompt-monitoring-volumes",
+		group: "analytics",
+		name: "Prompt tracking and volumes",
+		title: "Track every question, and how many people ask it",
+		metaTitle: "Prompt Tracking and AI Search Volumes · CiteRank.com",
 		metaDescription:
-			"See how ChatGPT and other AI tools describe your brand. CiteRank.com scores the sentiment of every answer that mentions you, beside each competitor, with the passages behind the score.",
-		lede: "Being mentioned is half the story, so CiteRank.com also scores how AI describes you, from 0 to 100, in every answer that names your brand.",
-		summary:
-			"Every answer that names you, read for praise or criticism and scored 0 to 100, with the passages behind it.",
-		graphic: "sentiment",
-		secondaryGraphic: "responses",
-		steps: [
+			"Track the questions buyers ask AI tools: visibility, mentions, citations and position for each one, with an estimated monthly AI search volume.",
+		lede: "Tracked prompts lists each question you follow with its visibility, mentions, citations and position on every AI tool, beside an estimate of how many people ask it each month.",
+		summary: "Every tracked question with its results, its answers and an estimated monthly volume.",
+		graphic: "prompts",
+		sections: [
 			{
-				name: "Catch every real mention",
-				text: "CiteRank.com matches your brand's name, aliases, and domains, then confirms each answer is really about your brand, not a word that means something else.",
+				kind: "split",
+				title: "Results for every question",
+				text: "Each row is one question with its results over the range you pick: 24 hours, 7, 30 or 90 days, or your own dates. Open a question to read the answer each AI tool gave.",
+				points: [
+					"How often each question names and cites you, and how early",
+					"The answers themselves, run by run",
+					"A filter for the questions where you are missing or named late",
+					"The same question tracked in several countries, US states or cities",
+				],
+				graphic: "mentions",
 			},
 			{
-				name: "See how AI describes you",
-				text: "Each answer that names you is classed as positive, neutral, mixed, or negative, and scored beside your competitors and per AI tool.",
+				kind: "split",
+				title: "An estimate of demand",
+				text: "No AI tool publishes how often a question is asked, so every volume here is an estimate, shown as a range and marked as one. It starts from the monthly Google searches for the question's keywords and the share of searches that now get an AI answer.",
+				points: [
+					"A range such as 540–2k, never a single number",
+					"A confidence level beside each estimate",
+					"One tab that ranks your questions by demand",
+				],
+				graphic: "volumes",
 			},
 			{
-				name: "Read the passages",
-				text: "Open the clearest praise and criticism, linked to the prompt they came from, or filter every response down to the negative ones.",
-			},
-		],
-		metrics: [
-			{
-				term: "Sentiment score",
-				definition:
-					"0 to 100. Positive answers count 100, neutral and mixed 50, negative 0. Above 50, praise outweighs criticism.",
-			},
-			{
-				term: "Sentiment split",
-				definition: "How the answers that mention you divide into positive, neutral, mixed, and negative.",
-			},
-			{
-				term: "Sentiment trends",
-				definition: "Your score over time beside your top competitors'.",
+				kind: "cards",
+				title: "Results by topic",
+				items: [
+					{
+						name: "Questions grouped by topic",
+						text: "Topics gather related questions, so you can read your results one level up.",
+					},
+					{
+						name: "Topics against competitors",
+						text: "Your score in each topic beside the competitors you track.",
+					},
+					{ name: "Room to grow", text: "Topic suggestions name the themes you do not cover yet." },
+				],
 			},
 			{
-				term: "Sentiment by model",
-				definition: "The score for you and each tracked competitor, per AI tool.",
+				kind: "links",
+				title: "The two features beside it",
+				slugs: ["prompt-generator", "query-fan-out"],
 			},
 			{
-				term: "What AI says about you",
-				definition: "The passages behind the clearest praise and criticism, one per prompt.",
-			},
-			{
-				term: "Sentiment by prompt",
-				definition: "Each prompt's score over the period, with links to its positive and negative answers.",
-			},
-		],
-		useCases: [
-			"Find the prompts where AI repeats an outdated complaint or a wrong fact about your product.",
-			"Compare how AI describes you with how it describes competitors on the same questions.",
-			"Check whether a launch, a fix, or a PR push changed how AI talks about you.",
-		],
-		why: [
-			{
-				name: "Neutral isn't negative",
-				text: "Most answers state facts rather than opinions. A factual mention scores 50, so it never counts against you.",
-			},
-			{
-				name: "Evidence behind the number",
-				text: "Click a company's badge on any response to highlight the passage its sentiment was read from.",
-			},
-			{
-				name: "Mentions judged, not keyword-matched",
-				text: "A language model built for judging text confirms each mention, so 'an apple a day' doesn't count for a brand called Apple.",
+				kind: "cta",
+				title: "Track the questions your buyers ask",
+				text: "Pick your questions from the suggestions and read the first answers the same day.",
 			},
 		],
-		docs: { title: "Sentiment docs", href: "/docs/user-guide/sentiment" },
-		guides: [
-			{ kind: "Blog", title: "AI sentiment analysis for brands", href: "/blog/ai-brand-sentiment" },
-			{
-				kind: "Blog",
-				title: "Do AI search engines fact-check what they read about your brand?",
-				href: "/blog/ai-search-fact-checking",
-			},
-			{ kind: "Blog", title: "Ghost citations: when AI cites you without naming you", href: "/blog/ghost-citations" },
-			{ kind: "Glossary", title: "AI brand sentiment", href: "/glossary/ai-brand-sentiment" },
-		],
-		directoryFeatures: ["sentimentAnalysis", "brandMentionTracking"],
-		related: ["ai-visibility-tracking", "prompt-tracking", "share-of-voice"],
 		faqs: [
 			{
-				question: "How does CiteRank.com score AI sentiment?",
+				question: "What does prompt tracking record?",
 				answer:
-					"CiteRank.com scores AI sentiment by reading each answer that names your brand as positive, neutral, mixed or negative. Positive answers count 100, neutral and mixed 50, and negative 0. The score is the average of those answers.",
+					"Prompt tracking asks the AI tools the same questions every day and records each answer. You see whether your brand was named, what was said about it and which pages were cited. The history shows how that changes over time.",
 			},
 			{
-				question: "What does a sentiment score of 50 mean?",
+				question: "Which figures do I get for each question?",
 				answer:
-					"A sentiment score of 50 means AI is neutral about your brand on balance. Above 50, praise outweighs criticism, and below 50, criticism outweighs praise. A factual mention scores 50, so it never counts against you.",
+					"Each question shows its visibility, mentions, citations and average position. Open it to read the answer from every AI tool, run by run. When it has a volume, a card shows the estimated AI searches a month.",
 			},
 			{
-				question: "Does CiteRank.com track sentiment for competitors too?",
+				question: "How is AI search volume estimated?",
 				answer:
-					"Yes. CiteRank.com gives every tracked competitor the same sentiment reading as your brand. You can compare scores side by side, overall and per AI tool. Sentiment trends show your score over time beside your top competitors.",
+					"It starts from the monthly Google searches for five keywords related to the question. Their median is multiplied by the share of searches that now get an AI answer, 45% by default. The result is shown as a range.",
 			},
 			{
-				question: "What counts as a brand mention?",
-				answer:
-					"A brand mention is an answer that talks about your brand or cites a link with your brand's name or domain. A name that means something else isn't counted. A different company with the same name isn't counted either.",
-			},
-		],
-	},
-	{
-		slug: "citation-tracking",
-		name: "Citation tracking",
-		title: "AI citation tracking",
-		metaTitle: "AI Citation Tracking: See Which Sources AI Engines Cite · CiteRank.com",
-		metaDescription:
-			"See which domains and URLs ChatGPT, Perplexity, and Google AI cite for your prompts, which of your own pages get cited, and how sources shift over time.",
-		lede: "AI answers are built from sources, and CiteRank.com records every URL the engines cite for your prompts.",
-		summary:
-			"Which domains and pages AI cites for your prompts, including your own, broken down by category and tracked over time.",
-		graphic: "citations",
-		steps: [
-			{
-				name: "See what AI trusts",
-				text: "Rank the domains and URLs AI tools cite most for your prompts, filtered by model, tags, and time range.",
-			},
-			{
-				name: "Find your own pages",
-				text: "See your brand's share of all citations and exactly which of your pages are cited, and for which prompts.",
-			},
-			{
-				name: "Catch the shifts",
-				text: "Track new and dropped pages and domains, and the prompts where competitors are cited but your brand isn't.",
-			},
-		],
-		metrics: [
-			{
-				term: "Brand citation share",
-				definition: "The percentage of all citations that link to your brand's domains.",
-			},
-			{
-				term: "Top domains and URLs",
-				definition: "The sources AI tools cite most for your prompts, with each page's title and type.",
-			},
-			{
-				term: "Source categories",
-				definition:
-					"Citations grouped as brand, competitor, editorial, reviews, e-commerce, social, developer, PR, reference, and institutional.",
-			},
-			{
-				term: "Page types",
-				definition:
-					"Whether cited pages are articles, listicles, comparisons, reviews, how-tos, docs, forums, videos, and more.",
-			},
-			{
-				term: "Recent changes",
-				definition: "New and dropped pages, and new and dropped domains.",
-			},
-			{
-				term: "Content gaps",
-				definition: "Prompts where competitors are cited but your brand isn't.",
-			},
-			{
-				term: "Reddit and Google Shopping",
-				definition: "Which subreddits get cited, and the products Google AI Mode shows from Shopping.",
-			},
-		],
-		useCases: [
-			"Build an outreach list from the third-party pages AI cites in your category.",
-			"See which of your own pages earn citations, and which never do.",
-			"Find the prompts where a competitor's page is the source and yours isn't, then write the page that should be.",
-		],
-		why: [
-			{
-				name: "Categorized for you",
-				text: "Every cited domain is sorted into a category from a maintained list, so you see the shape of your sources without tagging them by hand.",
-			},
-			{
-				name: "Counted once per answer",
-				text: "A page an answer cites twice counts once, and each prompt citing a page counts once, so popular pages don't inflate the totals.",
-			},
-			{
-				name: "From the real interfaces",
-				text: "Citations come from the scraped consumer apps where possible, which can cite differently from the same model's API.",
-			},
-		],
-		docs: { title: "Citation analysis docs", href: "/docs/user-guide/citations" },
-		guides: [
-			{ kind: "Blog", title: "AI citations: what they are and how to earn them", href: "/blog/ai-citations" },
-			{ kind: "Blog", title: "Where AI citations come from", href: "/blog/where-ai-citations-come-from" },
-			{
-				kind: "Blog",
-				title: "Citation volatility: how much do the sources AI cites change?",
-				href: "/blog/citation-volatility",
-			},
-			{
-				kind: "Blog",
-				title: "Do AI engines cite the same sources?",
-				href: "/blog/do-ai-engines-cite-the-same-sources",
-			},
-		],
-		directoryFeatures: ["citationAnalytics", "contentGapAnalysis"],
-		related: ["query-fan-out", "aeo-recommendations", "share-of-voice"],
-		faqs: [
-			{
-				question: "What is AI citation tracking?",
-				answer:
-					"AI citation tracking records the sources AI tools link to when they answer a question. It shows which websites shape the answers in your category. It also shows whether your own pages are among the sources they cite.",
-			},
-			{
-				question: "Can I see which of my own pages AI tools cite?",
-				answer:
-					"Yes. CiteRank.com tracks which of your own pages AI tools cite. The top URLs list shows each of your cited pages and the prompts that cited them. You can add extra domains, like a blog subdomain, in your brand settings.",
-			},
-			{
-				question: "Which engines return citations?",
-				answer:
-					"Engines that search the web return citations, like ChatGPT with search, Perplexity, Google AI Overviews and AI Mode. A model called by API without web search has none. A consumer app can cite differently from the same model's API.",
+				question: "How many tracked questions does a plan include?",
+				answer: `${STARTER} tracks ${ENTRY_PLAN.prompts} questions once a day on ${STARTER_TOOLS}. ${GROWTH} tracks ${TOP_PLAN.prompts} questions on ${GROWTH_TOOL_COUNT} AI tools and can buy more tracking in packs of ${SLOTS_PER_PACK}. A question tracked in two countries counts as two toward your plan.`,
 			},
 		],
 	},
 	{
 		slug: "query-fan-out",
+		group: "analytics",
 		name: "Query fan-out",
-		title: "Query fan-out tracking",
-		metaTitle: "Query Fan-Out Tracking: See the Searches Behind AI Answers · CiteRank.com",
+		title: "The web searches behind an AI answer",
+		metaTitle: "Query Fan-Out: The Searches Behind AI Answers · CiteRank.com",
 		metaDescription:
-			"Many AI tools turn one prompt into several web searches. CiteRank.com tracks the exact fan-out queries ChatGPT and other engines run for your prompts, and how they rewrite your wording.",
-		lede: "When an AI tool with web search answers a prompt, it often runs several web searches first, and CiteRank.com records them for every prompt.",
-		summary: "The web searches behind AI answers, and the words they add to or drop from your prompts.",
-		graphic: "query-fan-out",
-		steps: [
+			"See the web searches ChatGPT ran behind your tracked questions, how often each ran and which questions it came from, and turn them into pages.",
+		lede: "Behind one answer, an AI tool can run several web searches of its own. The Fan-outs tab lists the searches ChatGPT ran behind your tracked questions, so you can see what it went looking for.",
+		summary: "The web searches ChatGPT ran behind your tracked questions, by frequency and by question.",
+		graphic: "fan-out",
+		sections: [
 			{
-				name: "See every search",
-				text: "Open any prompt to see the web searches each engine ran while answering it, and how often each one recurred.",
+				kind: "summary",
+				text: "New searches come from ChatGPT, which shares a sample of them. The other AI tools do not share theirs.",
 			},
 			{
-				name: "Find the recurring queries",
-				text: "Top queries show the searches that come up again and again across all your prompts.",
+				kind: "steps",
+				title: "What happens between a question and its answer",
+				items: [
+					{ name: "A buyer asks", text: "Someone types a question into an AI tool." },
+					{ name: "The tool searches", text: "It breaks the question into narrower web searches of its own." },
+					{ name: "It reads the results", text: "It opens the pages those searches return." },
+					{ name: "It writes one answer", text: "The answer is put together from what it read." },
+					{ name: "It cites its sources", text: "Some of those pages are shown as citations." },
+				],
 			},
 			{
-				name: "Learn how engines rewrite you",
-				text: "Query words show which words from your prompt engines keep, which they drop, and which they add, like 'best', a year, or 'vs'.",
+				kind: "cards",
+				title: "Two ways to read them",
+				columns: 2,
+				items: [
+					{
+						name: "High frequency",
+						text: "Every search behind your questions, the most common first, with how often it ran, the questions it came from and its intent, such as how-to, comparison or best-of.",
+					},
+					{
+						name: "By prompt",
+						text: "One tracked question at a time, with the searches behind each of its answers.",
+					},
+				],
+			},
+			{
+				kind: "cards",
+				title: "What to do with them",
+				items: [
+					{ name: "Find missing pages", text: "A search with no page of yours behind it is a page to write." },
+					{
+						name: "Improve the pages you have",
+						text: "Add the exact sub-question to a page that already covers the topic.",
+					},
+					{ name: "Spot new demand", text: "Searches that start to repeat show where interest is moving." },
+					{ name: "Track a search", text: "Any search can be added to your list as a question of its own." },
+					{ name: "Brief a writer", text: "Hand over the real searches instead of a guess at keywords." },
+					{
+						name: "Hand it to an agent",
+						text: "The Fan-out gaps skill drafts a section for each search where no answer named you.",
+					},
+				],
+			},
+			{
+				kind: "steps",
+				title: "Five steps from a search to a page",
+				items: [
+					{ name: "Read", text: "Read the searches behind your questions for the dates you pick." },
+					{ name: "Rank", text: "Start with the searches that repeat and that no page of yours covers." },
+					{ name: "Add", text: "Add the best ones as tracked questions." },
+					{ name: "Write", text: "Create or improve the page that answers them." },
+					{ name: "Check", text: "Watch the question's visibility in the days after." },
+				],
+			},
+			{
+				kind: "cta",
+				title: "See the searches behind your answers",
+				text: "The list fills in as your tracked questions are answered on ChatGPT.",
 			},
 		],
-		metrics: [
-			{ term: "Queries", definition: "The distinct web searches engines ran for your prompts." },
-			{
-				term: "Average fan-out",
-				definition: "Average searches per run, counting runs that issued at least one web search.",
-			},
-			{
-				term: "Search prompt runs",
-				definition: "How many times your prompts ran on engines configured with web search.",
-			},
-			{
-				term: "Runs with known and unknown queries",
-				definition:
-					"Search runs that exposed their queries, and those where the engine didn't search or didn't reveal what it searched.",
-			},
-			{
-				term: "Added, preserved, and dropped words",
-				definition: "How engines rewrite your prompt wording on the way to a search.",
-			},
-		],
-		useCases: [
-			"Find the search phrasing to target, based on what the engines search for rather than what you guess.",
-			"See the qualifiers engines add, like the current year or 'vs', and cover them in your content.",
-			"Check whether your pages rank for the searches behind the prompts you're losing.",
-		],
-		why: [
-			{
-				name: "Straight from the runs",
-				text: "Every figure comes from the searches recorded on real prompt runs, the same way for every provider.",
-			},
-			{
-				name: "Honest about unknowns",
-				text: "Some engines don't reveal their searches. CiteRank.com counts those runs separately instead of guessing what they searched for.",
-			},
-			{
-				name: "Only real rewrites",
-				text: "A search that repeats your prompt says nothing about how it was rewritten, so the page leaves those out.",
-			},
-		],
-		docs: { title: "Provider docs", href: "/docs/user-guide/providers" },
-		guides: [
-			{
-				kind: "Blog",
-				title: "ChatGPT UI now cites Reddit the same amount as the OpenAI API",
-				href: "/blog/chatgpt-ui-reddit-citations-api",
-			},
-			{
-				kind: "Blog",
-				title: "Does ranking in Google's top 10 get you cited by AI?",
-				href: "/blog/rankings-and-ai-citations",
-			},
-			{ kind: "Blog", title: "Multi-turn AI search: what prompt tracking misses", href: "/blog/multi-turn-ai-search" },
-		],
-		directoryFeatures: ["queryFanOut"],
-		related: ["citation-tracking", "prompt-tracking", "aeo-recommendations"],
 		faqs: [
 			{
-				question: "What is query fan-out?",
+				question: "What does query fan-out mean?",
 				answer:
-					"Query fan-out is an AI tool breaking one question into several web searches. It gets results for each search and writes a single answer from what it found. The searches it runs decide which pages it can cite.",
+					"Query fan-out is what an AI tool does before it answers. It turns one question into several narrower web searches and reads the pages they return. The answer and its citations are then built from those pages.",
 			},
 			{
-				question: "Which AI tools show their fan-out queries?",
+				question: "Which AI tools share their searches?",
 				answer:
-					"Whether an AI tool shows its fan-out queries depends on the engine and the provider used to reach it. CiteRank.com shows them wherever they're exposed. Runs where an engine didn't reveal its searches are counted separately.",
+					"New searches come from ChatGPT, which shares them on a sample of days. Gemini, Google AI Overviews, Google AI Mode, Bing AI Mode and Meta AI do not share theirs. Their chips on the tab say so, with the reason.",
 			},
 			{
-				question: "How do I use fan-out queries?",
+				question: "What does the high frequency view show?",
 				answer:
-					"Treat fan-out queries as the searches your content has to rank for. The pages that rank for a search an engine runs are the ones it can cite. Check whether your pages rank for the searches behind the prompts you're losing.",
+					"It lists every search behind your tracked questions, the most common first. Each row shows how often it ran, which questions it came from and its intent. A search box and a date range help you narrow the list.",
+			},
+			{
+				question: "Can I track a search as a question?",
+				answer:
+					"Any search on the list can be added to your tracked questions in one step. It then gets its own answers, figures and history on every AI tool in your plan. It counts toward your plan like any other question.",
 			},
 		],
 	},
 	{
-		slug: "prompt-tracking",
-		name: "Prompt tracking",
-		title: "AI prompt tracking",
-		metaTitle: "AI Prompt Tracking: Monitor the Questions Buyers Ask AI · CiteRank.com",
+		slug: "ai-brand-mentions-sentiment",
+		group: "analytics",
+		name: "Brand mentions and sentiment",
+		title: "Read what AI says about you, word for word",
+		metaTitle: "AI Brand Mentions and Sentiment Tracking · CiteRank.com",
 		metaDescription:
-			"Track the prompts your buyers ask ChatGPT and other AI tools. CiteRank.com suggests prompts from your website, tags them, and keeps every answer for you to search and inspect.",
-		lede: "Prompts are the questions CiteRank.com asks AI tools on your behalf.",
-		summary:
-			"Suggested from your website, tagged and organized, with every AI answer kept for you to search and inspect.",
-		graphic: "prompts",
-		secondaryGraphic: "responses",
-		steps: [
+			"Every AI answer that names your brand: the exact sentence, its tone, your position among competitors and the words AI uses beside your name.",
+		lede: "The Mentions tab shows every answer that names your brand, the sentence that does it, its tone, and the competitors named beside you.",
+		summary: "Every mention of your brand in AI answers, its tone and the words used beside your name.",
+		graphic: "mentions",
+		sections: [
 			{
-				name: "Start from your website",
-				text: "Paste your site and CiteRank.com suggests domains, competitors, aliases, and tagged starter prompts. Ask for more suggestions any time; it skips what you already track.",
+				kind: "metrics",
+				title: "The figures for mentions",
+				items: [
+					{ name: "Total mentions", text: "Each time an answer names your brand or your domain." },
+					{ name: "Mention rate", text: "The share of answers that name you." },
+					{
+						name: "Net sentiment",
+						text: "How much of what AI says about you is positive, less how much is negative.",
+					},
+					{
+						name: "Average position",
+						text: "How early your name comes when an answer lists brands. Lower is better.",
+					},
+				],
 			},
 			{
-				name: "Organize with tags",
-				text: "Tag prompts by topic, product, or persona, then filter every page in CiteRank.com by tag. Prompts that name your brand are marked branded automatically.",
+				kind: "cards",
+				title: "The sentence, not a summary",
+				items: [
+					{
+						name: "The sentence itself",
+						text: "The Answers view lists each answer with the sentence that names you, its tone and the AI tool it came from.",
+					},
+					{
+						name: "A tone you can correct",
+						text: "If an answer was tagged wrongly, change it in the side panel and every figure counts the new tone.",
+					},
+					{ name: "Take it with you", text: "Copy a summary of the tab, or export the answers as a CSV." },
+				],
 			},
 			{
-				name: "Inspect every answer",
-				text: "Open any prompt to see each engine's response, the brands it named and where, the searches it ran, and the sources it cited.",
+				kind: "table",
+				title: "A mention is not a citation",
+				columns: ["Question", "Mention", "Citation"],
+				rows: [
+					[
+						"What is it?",
+						"An answer names your brand or your domain.",
+						"An answer shows one of your pages as a source.",
+					],
+					["What does it tell you?", "Whether AI recommends or describes you.", "Whether AI relies on your pages."],
+					["Where do you see it?", "On the Mentions tab.", "On the Citations tab."],
+				],
+			},
+			{
+				kind: "cards",
+				title: "How tone is scored",
+				columns: 2,
+				items: [
+					{
+						name: "One answer at a time",
+						text: "Each answer that names you is tagged positive, neutral or negative toward your brand. An answer that does not name you has no tone.",
+					},
+					{
+						name: "Net sentiment",
+						text: "Positive answers less negative ones, as shares of the answers that name you. A figure built on fewer than 20 answers is marked as a low sample.",
+					},
+				],
+			},
+			{
+				kind: "cards",
+				title: "The words AI puts beside your name",
+				items: [
+					{
+						name: "The words used about you",
+						text: "The terms used in the sentences that name your brand, counted by fixed rules and not by a model.",
+					},
+					{
+						name: "You against competitors",
+						text: "The same terms for each competitor, so you see which qualities AI gives to whom.",
+					},
+					{
+						name: "The biggest gap",
+						text: "The quality a competitor is credited with most, and you are not.",
+					},
+				],
+			},
+			{
+				kind: "cards",
+				title: "The company you keep in answers",
+				columns: 2,
+				items: [
+					{
+						name: "Named in the same answers",
+						text: "The brands that most often appear in the answers that also name you.",
+					},
+					{
+						name: "Changes since last period",
+						text: "What moved since the period before, so a new rival in your answers is noticed early.",
+					},
+				],
+			},
+			{
+				kind: "cards",
+				title: "Who uses it",
+				columns: 4,
+				tint: true,
+				items: [
+					{ name: "Brand and press", text: "Catch a wrong or negative description before buyers read it." },
+					{ name: "SEO", text: "See which questions name you and which leave you out." },
+					{ name: "Writers", text: "Write to the qualities AI does not yet credit you with." },
+					{ name: "Marketing leads", text: "Follow share of voice against the brands you compete with." },
+				],
+			},
+			{
+				kind: "steps",
+				title: "Six steps, every day",
+				items: [
+					{ name: "Add questions", text: "Start with what your buyers type into AI." },
+					{ name: "Ask", text: "Each one is asked once a day on every AI tool in your plan." },
+					{ name: "Find", text: "Each answer is checked for your brand name and your domain." },
+					{ name: "Tag", text: "An answer that names you gets a tone." },
+					{ name: "Look back", text: "Figures are set against the period before." },
+					{ name: "Pass it on", text: "Turn a group of answers into an action, or have a page idea drawn up." },
+				],
+			},
+			{
+				kind: "cta",
+				title: "Read today's answers about your brand",
+				text: "Add your brand and read the sentences that name it the same day.",
 			},
 		],
-		metrics: [
-			{
-				term: "Per-prompt visibility",
-				definition: "How often answers to each prompt mention your brand, and the trend.",
-			},
-			{
-				term: "Branded and unbranded",
-				definition: "Whether a prompt names your brand, set automatically and overridable with a tag.",
-			},
-			{
-				term: "Brands mentioned",
-				definition: "Each company an answer names, with its position and the answer's sentiment toward it.",
-			},
-			{
-				term: "Responses",
-				definition:
-					"Every AI answer to your prompts, searchable by its text and filterable by prompt, model, and sentiment.",
-			},
-			{
-				term: "Prompt history",
-				definition: "Each prompt's mentions, web queries, citations, and responses over time, and when it runs next.",
-			},
-		],
-		useCases: [
-			"Separate branded prompts (people already asking about you) from unbranded category prompts where you have to earn the mention.",
-			"Group prompts by product line or audience and compare visibility between them.",
-			"Read exactly what ChatGPT said about you last Tuesday, and how that compares with today.",
-		],
-		why: [
-			{
-				name: "Prompts you can see and edit",
-				text: "Every prompt is plain text you control: add them one at a time or paste several at once, and pause or remove any of them.",
-			},
-			{
-				name: "Nothing summarized away",
-				text: "Every response is stored and shown in full, so any score can be traced back to the answers behind it.",
-			},
-			{
-				name: "Same data over API and MCP",
-				text: "Create and update prompts, and read runs, from the API or an AI assistant connected over MCP.",
-			},
-		],
-		docs: { title: "Prompt docs", href: "/docs/user-guide/prompt-wizard" },
-		guides: [
-			{ kind: "Blog", title: "How often should you run AEO prompt tracking?", href: "/blog/ai-prompt-tracking" },
-			{ kind: "Blog", title: "Multi-turn AI search: what prompt tracking misses", href: "/blog/multi-turn-ai-search" },
-			{ kind: "Glossary", title: "Prompt tracking", href: "/glossary/prompt-tracking" },
-			{ kind: "Glossary", title: "Prompt volume", href: "/glossary/prompt-volume" },
-		],
-		directoryFeatures: ["multiLlmTracking"],
-		related: ["ai-visibility-tracking", "query-fan-out", "sentiment-analysis"],
 		faqs: [
 			{
-				question: "What is AI prompt tracking?",
+				question: "How do I find out whether ChatGPT names my brand?",
 				answer:
-					"AI prompt tracking means asking AI tools the same set of questions on a schedule and recording how they answer. You see whether they mention your brand and how they describe it. You also see which sources they cite.",
+					"Add the questions your buyers ask and CiteRank.com asks ChatGPT each of them once a day. Every answer is checked for your brand name and your domain. The Mentions tab then lists each answer that names you.",
 			},
 			{
-				question: "Where do the prompts come from?",
+				question: "Is a mention the same as a citation?",
 				answer:
-					"CiteRank.com analyzes your website when you add a brand and suggests starter prompts with tags. You can edit them, write your own or paste several at once. You can also ask CiteRank.com for fresh suggestions later.",
+					"A mention is an answer that names your brand in its text. A citation is an answer that shows one of your pages as a source. You can have either one without the other, so each has its own tab and its own figures.",
 			},
 			{
-				question: "How many prompts can I track?",
-				answer: `You can track ${ENTRY_PLAN.prompts} prompts on ${ENTRY_PLAN.name} and ${TOP_PLAN.prompts} on ${TOP_PLAN.name}, and more on a custom plan. The limit covers every brand in your workspace. Only active prompts count toward it, and you can pause or remove any of them.`,
+				question: "How is sentiment worked out?",
+				answer:
+					"Each answer that names you is tagged positive, neutral or negative toward your brand. Net sentiment takes the positive share and subtracts the negative one. You can correct a tag, and every figure then counts the new one.",
 			},
 			{
-				question: "What's the difference between branded and unbranded prompts?",
+				question: "Can I see what AI says about competitors?",
 				answer:
-					"A branded prompt names your brand, and an unbranded prompt is a category question where AI chooses which brands to mention. CiteRank.com tags each prompt automatically. You can override it with a tag of your own.",
+					"You see which competitors are named in the same answers as you, and the words AI uses beside each brand. Tone is scored for your own brand only. Their own visibility and citations are on the Competitors page.",
 			},
 		],
 	},
 	{
-		slug: "aeo-recommendations",
-		name: "Opportunities",
-		title: "AEO recommendations",
-		metaTitle: "AEO Recommendations: What to Do Next to Get Cited by AI · CiteRank.com",
+		slug: "citations-monitoring",
+		group: "analytics",
+		name: "Citation monitoring",
+		title: "Know which pages AI quotes, and whose",
+		metaTitle: "AI Citation Monitoring and Competitor Gaps · CiteRank.com",
 		metaDescription:
-			"CiteRank.com turns your tracked AI visibility and citation data into concrete opportunities: content to create, pages to refresh, sites to pitch, and communities to join.",
-		lede: "CiteRank.com's Opportunities page turns your tracked answers and citations into a short list of things to do: content to create, existing pages to refresh, third-party sites to pitch, and community conversations to join.",
+			"The sites and pages AI tools cite for your tracked questions, how often, by which tool, and the sources that cite a competitor and not you.",
+		lede: "The Citations tab lists the sites and pages AI tools cited in their answers to your tracked questions, how often, and whether those sources name you or a competitor.",
+		summary: "The domains and pages behind AI answers, with the gaps where a competitor is cited and you are not.",
+		graphic: "citations",
+		sections: [
+			{
+				kind: "metrics",
+				title: "Three ways to read the sources",
+				items: [
+					{ name: "By domain", text: "Every site AI cited for your questions, with how often." },
+					{ name: "By page", text: "The exact addresses, each with a page of its own figures." },
+					{
+						name: "By source type",
+						text: "How much of what AI cites is your site, a competitor, a review site, news or a community.",
+					},
+				],
+			},
+			{
+				kind: "cards",
+				title: "Four uses for the list",
+				columns: 2,
+				items: [
+					{ name: "You against competitors", text: "How often your pages are cited beside each competitor's." },
+					{
+						name: "Question by question",
+						text: "The sources behind one tracked question, and which of them name you.",
+					},
+					{
+						name: "The most cited pages",
+						text: "Open a page to see which questions and AI tools cite it.",
+					},
+					{
+						name: "Competitor gaps",
+						text: "Third-party sites that AI cites when it names a competitor and not you. These are your outreach list.",
+					},
+				],
+			},
+			{
+				kind: "steps",
+				title: "A routine for citations",
+				items: [
+					{ name: "Follow", text: "Follow the questions your buyers ask on every AI tool in your plan." },
+					{ name: "Open", text: "Open the pages AI cites most and read why they are used." },
+					{ name: "List", text: "List the sites that cite a competitor and not you." },
+					{ name: "Act", text: "Write the page that earns the citation, or ask to be included." },
+				],
+			},
+			{
+				kind: "cta",
+				title: "Start with your first cited page",
+				text: "Citations fill in from the first day your questions are tracked.",
+			},
+			{
+				kind: "cards",
+				title: "Citations, tool by tool",
+				items: [
+					{ name: "By AI tool", text: "Filter the tab to one tool to see only what it cites." },
+					{ name: "The exact pages", text: "Every cited address, not only the domain." },
+					{
+						name: "Tied to questions",
+						text: "Each citation is linked to the question whose answer showed it.",
+					},
+					{
+						name: "Your own pages",
+						text: "Extra figures for the pages on your site, such as how often each one is cited.",
+					},
+					{ name: "Filters and export", text: "Narrow by topic, question, region or date, and export a CSV." },
+					{
+						name: "Lost citations",
+						text: "A page that stops being cited becomes a signal in the Action Center.",
+					},
+				],
+			},
+		],
+		faqs: [
+			{
+				question: "What does citation monitoring record?",
+				answer:
+					"It records the web pages AI tools show as sources in their answers to your questions. You see which domains and pages are cited, how often and by which tool. It also shows whether those pages name your brand.",
+			},
+			{
+				question: "Where do I see which of my pages AI cites?",
+				answer:
+					"Track the questions your buyers ask, then open the Citations tab. It lists the pages of yours that were cited, for each AI tool in your plan. Filter by tool, topic or question to see exactly where each citation came from.",
+			},
+			{
+				question: "Can I see competitors' citations?",
+				answer:
+					"The tab shows which sources are cited when a competitor is named. Competitor gaps lists the third-party sites that cite them and not you, strongest first. You can add a frequently cited brand as a competitor from there.",
+			},
+			{
+				question: "What can I do with a citation gap?",
+				answer:
+					"A gap is a site AI already uses for your questions, where you are missing. You can ask that site to include you, or write the page that deserves the citation. The gap closes when a later answer cites your page.",
+			},
+		],
+	},
+	{
+		slug: "ai-traffic-analytics",
+		group: "analytics",
+		name: "AI traffic analytics",
+		title: "Count the visits AI answers send you",
+		metaTitle: "AI Traffic Analytics: Visits From AI Assistants · CiteRank.com",
+		metaDescription:
+			"Count the visits your site gets from AI assistants, the pages they land on, what they convert to, and which AI bots read your pages.",
+		lede: "AI traffic analytics counts the visits that reach your site from AI assistants, the pages they land on and what those visitors do next.",
 		summary:
-			"Content to create, pages to refresh, and sources to pitch, generated from your own visibility and citation data.",
+			"Visits from AI assistants, the pages they land on, what they convert to, and which AI bots read your site.",
+		graphic: "traffic",
+		sections: [
+			{
+				kind: "cards",
+				title: "Four sources, one page",
+				columns: 2,
+				items: [
+					{
+						name: "Tracking snippet",
+						text: "One line in your site's head counts AI visits page by page, as they happen.",
+					},
+					{
+						name: "Google Analytics",
+						text: "Adds engaged visits, key events, revenue and the AI share of all your traffic.",
+					},
+					{
+						name: "Google Search Console",
+						text: "Adds your Google clicks, so you can see where AI may be taking them.",
+					},
+					{
+						name: "AI bot logs",
+						text: `From Cloudflare, Vercel, Fastly, Netlify or any server's logs, on ${GROWTH}.`,
+					},
+				],
+			},
+			{
+				kind: "cards",
+				title: "Visits by AI assistant",
+				items: [
+					{
+						name: "By assistant",
+						text: "A visit counts when it comes from an AI assistant's site, or from a link tagged with its name.",
+					},
+					{ name: "Engaged visits", text: "How many AI visitors stayed and did something, beside all visits." },
+					{ name: "As they happen", text: "A list of recent AI visits, with the page each one landed on." },
+				],
+			},
+			{
+				kind: "cards",
+				title: "From a visit to a sale",
+				items: [
+					{
+						name: "Conversions",
+						text: "Turn conversions on and the snippet follows an AI visitor for 30 days, then credits the sign-up or order to the pages they read.",
+					},
+					{
+						name: "Revenue",
+						text: "Purchase revenue from Google Analytics is shown beside the AI visits that earned it.",
+					},
+					{
+						name: "Pipeline",
+						text: `With HubSpot connected, the contacts, deals and revenue that came from AI answers, on ${GROWTH}.`,
+					},
+				],
+			},
+			{
+				kind: "cards",
+				title: "Cited pages that get no visits",
+				columns: 2,
+				items: [
+					{
+						name: "Pages by status",
+						text: "Which pages get AI visits, which are cited without visits, and which get neither.",
+					},
+					{
+						name: "A next step on each",
+						text: "Add questions for a page, or fix a broken link that AI sends people to.",
+					},
+				],
+			},
+			{
+				kind: "cards",
+				title: "What AI is doing to your Google traffic",
+				columns: 2,
+				items: [
+					{
+						name: "Page by page",
+						text: "Search Console clicks beside AI visits for the same page, over the same dates.",
+					},
+					{
+						name: "Queries you do not track",
+						text: "Google queries that bring visits and are not on your tracked list yet.",
+					},
+				],
+			},
+			{
+				kind: "cards",
+				title: "The AI bots that fetch your pages",
+				columns: 2,
+				items: [
+					{
+						name: "Verified bots only",
+						text: "A bot counts when its name and its operator's published addresses both match.",
+					},
+					{
+						name: "From your own logs",
+						text: `Connect a log source, send logs from any server or upload a file. On ${GROWTH}.`,
+					},
+				],
+			},
+			{
+				kind: "table",
+				title: "Questions your analytics tool cannot answer",
+				columns: ["Question", "Analytics alone", "With CiteRank.com"],
+				rows: [
+					[
+						"Which assistant sent the visit?",
+						"Often filed under direct or referral traffic.",
+						"Named, assistant by assistant.",
+					],
+					["Which answer led to it?", "Not known.", "The tracked questions that cite the landing page."],
+					["Is a page cited but not visited?", "Not known.", "Yes: each one is listed with what to do."],
+					["Do AI bots read the page?", "Not shown.", `Shown from your logs, on ${GROWTH}.`],
+				],
+			},
+			{
+				kind: "cta",
+				title: "Count your AI visits from today",
+				text: "Paste one line into your site and AI visits are counted from then on.",
+			},
+		],
+		faqs: [
+			{
+				question: "What does AI traffic analytics measure?",
+				answer:
+					"It measures the real visits your site gets from AI assistants such as ChatGPT and Gemini. You see how many came, which pages they landed on and what they did next. Most analytics tools file these visits under direct traffic.",
+			},
+			{
+				question: "How do I start tracking AI traffic?",
+				answer:
+					"Paste one line of code into your site's head, or connect Google Analytics. The snippet then records each AI visit live, page by page. Search Console and your server logs can be added later for more detail on each page.",
+			},
+			{
+				question: "Which AI assistants are counted?",
+				answer:
+					"Visits from ChatGPT, Perplexity, Claude, Gemini, Copilot, Grok, Meta AI and several smaller assistants are counted. Links from Bing's Copilot answers are shown as Bing. A visit with no referrer is counted as direct.",
+			},
+			{
+				question: "Can I see revenue from AI visits?",
+				answer: `When Google Analytics sends purchase revenue, it is shown beside the AI visits that earned it. Conversions can also be credited to the pages an AI visitor read. Pipeline from a connected HubSpot account is part of ${GROWTH}.`,
+			},
+		],
+	},
+	{
+		slug: "ai-shopping-analytics",
+		group: "analytics",
+		name: "AI shopping analytics",
+		title: "Which of your products make AI's shortlist",
+		metaTitle: "AI Shopping Analytics: Product Visibility in AI Answers · CiteRank.com",
+		metaDescription:
+			"For online shops: see which of your products turn up when buyers ask AI what to buy, how much of the shelf you hold, and why the rest are missing.",
+		lede: `For brands that sell online, the Products tab shows which of your products AI shopping answers put on their shelf, why some do not make it, and what AI visits sell. It is part of ${GROWTH}.`,
+		summary:
+			"See which of your products turn up when buyers ask AI what to buy, how much of the shelf is yours and why the rest are missing.",
+		graphic: "shopping",
+		sections: [
+			{
+				kind: "cards",
+				title: "What the Products tab gives you",
+				columns: 2,
+				items: [
+					{
+						name: "Shopping questions",
+						text: "The questions whose answers show product cards, each with its latest shelf.",
+					},
+					{
+						name: "Your share of the shelf",
+						text: "How many of the product slots are yours, and which rival holds the rest.",
+					},
+					{
+						name: "Your products",
+						text: "Each product in your catalog with the shelves it appears on and how ready it is.",
+					},
+					{
+						name: "A readiness checklist",
+						text: "What AI shopping needs from your catalog and feed, tool by tool.",
+					},
+				],
+			},
+			{
+				kind: "split",
+				title: "From the shelf to a sale",
+				text: "The Shelf view puts your share of the product slots beside AI revenue and your strongest AI channel. It also shows where AI sends shoppers, and resellers that list your product for less.",
+				points: [
+					"A “Why not you?” link on every shelf where you are missing",
+					"Each category with its shelf share and its rival",
+					"Competitors' products on the same shelves",
+				],
+				graphic: "traffic",
+			},
+			{
+				kind: "cards",
+				title: "Start from your catalog",
+				items: [
+					{
+						name: "Add a feed",
+						text: "Give your feed's address and it is read daily, or upload the catalog as a file.",
+					},
+					{ name: "Or connect your store", text: "A store connection reads your products for you." },
+					{
+						name: "Before a catalog",
+						text: "Until then, the tab lists the products AI already showed for your questions.",
+					},
+				],
+			},
+			{
+				kind: "cta",
+				title: "See which products AI puts forward",
+				text: `The Products tab is part of ${GROWTH}.`,
+			},
+		],
+		faqs: [
+			{
+				question: "What does AI shopping analytics show?",
+				answer:
+					"It tracks the product cards AI assistants show when a buyer asks what to buy. You see which of your products appear, how much of the shelf you hold and who has the rest. It is made for brands that sell online.",
+			},
+			{
+				question: "Which plan includes it?",
+				answer: `The Products tab is part of ${GROWTH}, at ${GROWTH_PRICE} a month. ${STARTER} tracks mentions and citations for the same questions, without the product shelf. You can change plan from your billing settings whenever you need to.`,
+			},
+			{
+				question: "Do I need a product feed?",
+				answer:
+					"You can start without one and see the products AI already showed for your questions. A feed or a store connection adds your full catalog and a readiness check. The feed is read again every day, so changes show up.",
+			},
+			{
+				question: "Why is my product missing from an answer?",
+				answer:
+					"Every shelf where you are missing has a “Why not you?” link that opens the reasons. The readiness checklist lists what AI shopping needs from your catalog and feed. Fix those first, then watch the next shelves.",
+			},
+		],
+	},
+	{
+		slug: "ai-search-actions-kpis-action-center",
+		group: "action",
+		name: "Action Center and KPIs",
+		title: "Turn what changed into a short list of work",
+		metaTitle: "Action Center: AI Search Actions and KPIs · CiteRank.com",
+		metaDescription:
+			"A ranked daily list of AI search work, the signals behind each action, tasks written for your brand, and KPIs that show whether it paid off.",
+		lede: "The Action Center reads each day's answers, groups what changed into actions, ranks them and tracks whether they worked.",
+		summary: "A ranked daily list of work, the signals behind it, and KPIs that show whether it paid off.",
+		graphic: "actions",
+		sections: [
+			{
+				kind: "table",
+				title: "Five kinds of action",
+				intro: "New actions are added after each day's tracking run, highest priority first.",
+				columns: ["Kind", "What it means"],
+				rows: [
+					["Growth", "Ground you could win: demand, topics, AI tools or pages where you could appear more."],
+					["Protect", "Ground you hold that is starting to slip."],
+					["Recover", "Ground you held and lost, in visibility, citations, mentions or traffic."],
+					["Fix", "Issues on your own site, such as low audit scores, blocked crawlers or broken links."],
+					["Compete", "Places where a competitor leads you."],
+				],
+			},
+			{
+				kind: "cards",
+				title: "What you see inside an action",
+				columns: 2,
+				items: [
+					{ name: "A priority score", text: "From 0 to 100, with a plain reason for its place on the list." },
+					{
+						name: "Why this action?",
+						text: "Six pages with no AI traffic become one action with six signals, not six rows.",
+					},
+					{
+						name: "The tasks to do",
+						text: "Steps written for your brand and your kind of site, which you can ask to be written again.",
+					},
+					{
+						name: "An agent to run",
+						text: "Hand the action to an agent, which drafts the work and waits for your approval.",
+					},
+				],
+			},
+			{
+				kind: "table",
+				title: "KPIs you can set",
+				intro: "Each KPI shows its value, its goal and whether it is on track, over 7, 30 or 90 days.",
+				columns: ["KPI", "What it counts"],
+				rows: [
+					["AI visibility", "Your visibility score over the period, out of 100."],
+					["Citations", "How often answers cited your pages."],
+					["Mentions", "How often answers named your brand."],
+					["Share of voice", "Your mentions out of all mentions of the brands you track."],
+					["AI referral traffic", "Visits from AI assistants, once analytics is connected."],
+					["AI conversions", "Conversions credited to AI visits."],
+					["AI revenue", "Revenue from AI visits."],
+					["Positive sentiment", "The share of answers that name you in a positive tone."],
+				],
+			},
+			{
+				kind: "cards",
+				title: "Six things that raise a signal",
+				items: [
+					{ name: "Visibility", text: "Your score dropped or rose on a tool, a topic or a question." },
+					{ name: "Citation", text: "A page gained or lost citations." },
+					{ name: "Mention", text: "How often, or in what tone, answers name you has changed." },
+					{ name: "Traffic", text: "A page AI cites gets no AI visits, or AI visits moved." },
+					{ name: "Technical", text: "A site audit found something that keeps AI from reading a page." },
+					{ name: "Competitor", text: "A competitor gained ground on your questions." },
+				],
+			},
+			{
+				kind: "steps",
+				title: "The daily loop",
+				items: [
+					{ name: "Find", text: "Signals are found after each day's tracking run." },
+					{ name: "Rank", text: "Signals are grouped into actions, ranked and given tasks." },
+					{ name: "Look back", text: "The History tab shows what was measured after each action." },
+				],
+			},
+			{
+				kind: "links",
+				title: "Where the work goes next",
+				slugs: ["site-audit", "content-intelligence-optimization", "agent-center", "answer-engine-insights"],
+			},
+			{
+				kind: "reading",
+				title: "Read more",
+				links: [
+					term("answer-engine-optimization", "What answer engine optimization is"),
+					term("ai-citation", "What an AI citation is"),
+					term("brand-mention", "What a brand mention is"),
+				],
+			},
+		],
+		faqs: [
+			{
+				question: "What is the Action Center?",
+				answer:
+					"It is where daily changes in AI answers become work. Signals such as a lost citation or a visibility drop are grouped into actions and ranked by priority. Each action lists its evidence and the tasks to do.",
+			},
+			{
+				question: "How is priority decided?",
+				answer:
+					"Every action has a score from 0 to 100. It weighs how much the action could matter against the evidence behind it. The score sets the order of the list, and a link explains why each action sits where it does.",
+			},
+			{
+				question: "Which KPIs can I track?",
+				answer:
+					"There are eight: AI visibility, share of voice, mentions, citations, positive sentiment, and the visits, conversions and revenue AI brings. Each shows its value, goal and status. A new brand starts with a suggested set.",
+			},
+			{
+				question: "Can I see what an action changed?",
+				answer:
+					"The History tab lists actions once they start, with what was measured afterwards. A result is measured after the action, not proven to be caused by it. If the problem comes back later, a new signal is raised for it.",
+			},
+		],
+	},
+	{
+		slug: "site-audit",
+		group: "action",
+		name: "Site audit",
+		title: "Check how ready a page is to be cited",
+		metaTitle: "Site Audit for AI Search: 49 Checks, One Score · CiteRank.com",
+		metaDescription:
+			"Audit any page for AI search: 49 checks in five categories, a score out of 100 and written fixes for everything that failed.",
+		lede: "Site audit fetches a page, runs 49 checks in five categories, scores it out of 100 and writes the fixes for what failed.",
+		summary: "A score out of 100 for any page, from 49 checks, with written fixes for what failed.",
+		graphic: "audit",
+		sections: [
+			{
+				kind: "steps",
+				title: "Four steps, one report",
+				items: [
+					{ name: "Fetch the page", text: "Enter an address and the page is fetched and read." },
+					{
+						name: "Run 49 checks",
+						text: "Each check looks at one thing an AI tool needs from a page, in five categories.",
+					},
+					{
+						name: "Score it out of 100",
+						text: "Every category gets its own score and its own weight in the total.",
+					},
+					{
+						name: "Write the fixes",
+						text: "Failed checks come with recommendations, drafts and code you can copy.",
+					},
+				],
+			},
+			{
+				kind: "cards",
+				title: "Five categories",
+				items: [
+					{
+						name: "Structure, 25%",
+						text: "Whether an AI tool can parse the page: headings, FAQ markup, lists, tables and text that is there without JavaScript.",
+					},
+					{ name: "Content, 25%", text: "Whether the page answers its question directly and completely." },
+					{
+						name: "Authority, 20%",
+						text: "Whether it reads as expert and sourced: an author, citations, statistics and freshness.",
+					},
+					{
+						name: "E-E-A-T, 20%",
+						text: "Experience, expertise and trust, such as case studies and author credentials.",
+					},
+					{
+						name: "Trust, 10%",
+						text: "Crawl basics: AI bot access, HTTPS, a canonical address and a meta description.",
+					},
+				],
+			},
+			{
+				kind: "cards",
+				title: "Fixes written for you",
+				items: [
+					{
+						name: "In plain words",
+						text: "Each recommendation says what to change and why, in your brand's language.",
+					},
+					{ name: "Ready to paste", text: "Drafted sentences and code blocks can be copied as they are." },
+					{
+						name: "Your part marked",
+						text: "Details only you know, such as a customer's name, stay in square brackets for you to fill.",
+					},
+				],
+			},
+			{
+				kind: "cards",
+				title: "Four ways to run it",
+				columns: 4,
+				items: [
+					{ name: "One page", text: "Paste an address and open the report when it is done." },
+					{ name: "Many pages", text: "Run a bulk audit over a list of pages." },
+					{ name: "On its own", text: "Auto-audit works through your site's pages by itself." },
+					{ name: "Again after a fix", text: "Audit the same page again to see the new score." },
+				],
+			},
+			{
+				kind: "steps",
+				title: "From a list of pages to a better score",
+				items: [
+					{ name: "Pick", text: "The Issues tab lists the pages most worth auditing or fixing." },
+					{ name: "Audit", text: "Run the audit and open the report." },
+					{ name: "Read", text: "Start with the AI recommendations, then the failing checks." },
+					{ name: "Fix", text: "Change the page, or send it to the Action Center as work." },
+					{ name: "Check", text: "Mark a check as fixed, or audit the page again." },
+					{ name: "Follow", text: "Watch the score over time on the Overview tab." },
+				],
+			},
+			{
+				kind: "cards",
+				title: "Keep track of your audits",
+				columns: 2,
+				items: [
+					{
+						name: "An overview of every audit",
+						text: "A status line, four cards, the score over time and a breakdown by category.",
+					},
+					{
+						name: "A monthly allowance",
+						text: `${STARTER} includes ${ENTRY_PLAN.siteAuditsPerMonth} audits a month and ${GROWTH} includes ${TOP_PLAN.siteAuditsPerMonth}.`,
+					},
+				],
+			},
+			{
+				kind: "cta",
+				title: "Audit your first page",
+				text: "Paste a page's address and read its score and fixes.",
+			},
+			{
+				kind: "reading",
+				title: "Read more",
+				links: [
+					term("llms-txt", "What llms.txt is"),
+					term("structured-data", "What structured data is"),
+					term("ai-crawler", "What an AI crawler is"),
+				],
+			},
+		],
+		faqs: [
+			{
+				question: "What does a site audit check?",
+				answer:
+					"It runs 49 checks in five categories: structure, content, authority, E-E-A-T and trust. Together they show whether an AI tool can read, understand and rely on the page. The page then gets one score out of 100.",
+			},
+			{
+				question: "How many audits are included?",
+				answer: `${STARTER} includes ${ENTRY_PLAN.siteAuditsPerMonth} site audits a month and ${GROWTH} includes ${TOP_PLAN.siteAuditsPerMonth}. One audit is one page checked once. The count starts again at the start of each month, and the Overview tab shows how many audits you have left.`,
+			},
+			{
+				question: "Does it tell me how to fix a page?",
+				answer:
+					"Every failed check comes with a written recommendation in plain words. Many include a drafted sentence or a code block you can copy as it is. Details only you know are left in square brackets for you to complete.",
+			},
+			{
+				question: "Can the audit check my whole site?",
+				answer:
+					"You can audit pages one at a time, in bulk, or let auto-audit work through them by itself. The Issues tab lists the pages most worth checking next. Each audited page keeps its history, so you see its score change.",
+			},
+		],
+	},
+	{
+		slug: "competitor-tracking-benchmarking",
+		group: "action",
+		name: "Competitor tracking",
+		title: "Measure yourself against the brands AI names instead",
+		metaTitle: "AI Competitor Tracking and Benchmarking · CiteRank.com",
+		metaDescription:
+			"Compare your AI visibility with each competitor across your tracked questions and AI tools, down to the single question and the answer itself.",
+		lede: "The Competitors page compares your AI visibility with each competitor you track, across your questions and AI tools, and shows where each of you leads.",
+		summary: "Your AI visibility beside each competitor's, down to the single question and answer.",
+		graphic: "competitors",
+		sections: [
+			{
+				kind: "cards",
+				title: "Start with the right competitors",
+				columns: 2,
+				items: [
+					{
+						name: "Build your list",
+						text: "Add a competitor by name and website, accept a suggestion, or add one straight from a cited source. Duplicates can be merged.",
+					},
+					{
+						name: "Where each of you leads",
+						text: "Up to ten questions where a competitor beats you, widest gap first, and up to ten where you lead.",
+					},
+				],
+			},
+			{
+				kind: "split",
+				title: "Compare question by question",
+				text: "A head-to-head view puts your score beside one competitor's for every tracked question and AI tool. Search it to find a single question.",
+				points: [
+					"Scores for each AI tool",
+					"A next goal, such as passing the brand above you",
+					"An action or a content suggestion from any gap",
+				],
+				graphic: "platforms",
+			},
+			{
+				kind: "cards",
+				title: "Three levels of detail",
+				items: [
+					{
+						name: "At a glance",
+						text: "A leaderboard of the brands you track, by score and by share of voice.",
+					},
+					{
+						name: "Question by question",
+						text: "Who is named, and how early, for each question you follow.",
+					},
+					{ name: "Inside the answer", text: "Open the answer to read how each brand was described." },
+				],
+			},
+			{
+				kind: "links",
+				title: "The analytics it draws on",
+				slugs: ["answer-engine-insights", "ai-brand-mentions-sentiment", "citations-monitoring"],
+			},
+			{
+				kind: "cards",
+				title: "What you can benchmark",
+				items: [
+					{ name: "Visibility", text: "Each brand's score across your tracked questions." },
+					{ name: "Mentions", text: "How often each brand is named." },
+					{
+						name: "Citations",
+						text: "Whose pages AI cites, and the sources that cite a competitor and not you.",
+					},
+					{ name: "Topics", text: "Your score against each competitor, topic by topic." },
+					{ name: "AI tools", text: "Where a competitor is strong on one tool and weak on another." },
+					{ name: "Pages", text: "How a competitor's cited pages change over time." },
+				],
+			},
+			{
+				kind: "cta",
+				title: "See who AI names instead of you",
+				text: "Competitors are suggested for you during set-up, and you choose which to keep.",
+			},
+		],
+		faqs: [
+			{
+				question: "How do I compare my AI visibility with a competitor's?",
+				answer:
+					"Add the competitor's name and website on the Competitors page. Each tracked answer is then checked for that brand as well as yours. A head-to-head view shows both scores for every question and every AI tool in your plan.",
+			},
+			{
+				question: "Is there a limit on competitors?",
+				answer:
+					"The plans set no limit on the number of competitors. A competitor is counted from the day you add it, across the questions you already track. A short list of real rivals gives a clearer leaderboard than a long one.",
+			},
+			{
+				question: "Can it suggest competitors for me?",
+				answer:
+					"Set-up proposes competitors from research on your market, and you choose which to keep. More can be suggested later from the Competitors page. A brand cited often for your questions can be added from the Citations tab.",
+			},
+			{
+				question: "What do I do with a gap?",
+				answer:
+					"Each gap names a question and an AI tool where a competitor scores higher than you. You can turn it into an action or a content suggestion from the same row. Later answers then show whether the gap is closing.",
+			},
+		],
+	},
+	{
+		slug: "content-intelligence-optimization",
+		group: "action",
+		name: "Content opportunities",
+		title: "Know what to write so AI names you",
+		metaTitle: "Content Opportunities for AI Search · CiteRank.com",
+		metaDescription:
+			"A list of pages to write or improve so AI answers name you, each built from related questions, with the demand behind it and a brief on request.",
+		lede: "Content opportunities lists what to write or change so AI answers name you where they do not yet. Each one is built from a group of related questions that one page can answer.",
+		summary: "A list of pages to write or improve, built from the questions where AI does not name you yet.",
 		graphic: "opportunities",
-		steps: [
+		sections: [
 			{
-				name: "Read the summary",
-				text: "A few plain bullets on where you stand: what's working, what's slipping, and where competitors lead.",
+				kind: "steps",
+				title: "Three steps",
+				items: [
+					{ name: "Spot", text: "Opportunities appear on their own as tracking data comes in." },
+					{
+						name: "Weigh",
+						text: "Each one shows the demand behind its questions and who leads them today.",
+					},
+					{ name: "Decide", text: "Write it, send it on, or dismiss it." },
+				],
 			},
 			{
-				name: "Pick an opportunity",
-				text: "Recommendations are grouped into creation, existing content, outreach, and social, each with a plain-language reason.",
+				kind: "cards",
+				title: "Inside an opportunity",
+				items: [
+					{
+						name: "What it rests on",
+						text: "The questions it would answer, their estimated volume and the brand that leads them now.",
+					},
+					{ name: "The sources AI uses", text: "The pages AI already cites for those questions." },
+					{
+						name: "Your next step",
+						text: "Write this, ask for a brief, try another angle or dismiss it.",
+					},
+				],
 			},
 			{
-				name: "Check the evidence",
-				text: "Every opportunity links to the prompts it's about, your pages cited for them, and the competitor pages cited instead.",
+				kind: "cards",
+				title: "One page for several questions",
+				columns: 2,
+				items: [
+					{
+						name: "One page, several questions",
+						text: "Related questions are answered by one page, so you plan pages, not keywords.",
+					},
+					{
+						name: "No repeats",
+						text: "A new suggestion that overlaps an open one is skipped, and all of them stay within what you track.",
+					},
+				],
+			},
+			{
+				kind: "steps",
+				title: "From an opportunity to a page",
+				items: [
+					{
+						name: "Get a brief",
+						text: `AI writes a title, a content type, an outline and keywords from the opportunity's data. ${STARTER} includes ${ENTRY_PLAN.contentBriefsPerMonth} briefs a month and ${GROWTH} includes ${TOP_PLAN.contentBriefsPerMonth}.`,
+					},
+					{
+						name: "Write the page",
+						text: "Open it in the content editor, where an agent can draft it for you.",
+					},
+					{
+						name: "Follow it",
+						text: "The page moves through the content plan until it is published.",
+					},
+				],
+			},
+			{
+				kind: "cards",
+				title: "An agent can draft it",
+				items: [
+					{
+						name: "Written from your own data",
+						text: "The agent writes from your brand facts, your tracked answers and the sources AI cites.",
+					},
+					{
+						name: "Nothing changes without you",
+						text: "Its suggestions wait for your click, and nothing is published for you.",
+					},
+					{ name: "You see what it did", text: "A published page is watched for citations and AI visits." },
+				],
+			},
+			{
+				kind: "cards",
+				title: "Other places to send it",
+				items: [
+					{ name: "The Action Center", text: "Send it as an action with tasks." },
+					{ name: "Your workflow tool", text: "Send the brief to a webhook, for a tool such as n8n." },
+					{ name: "Your CMS", text: "Send the finished page there as a draft." },
+				],
+			},
+			{
+				kind: "cards",
+				title: "Kinds of page it plans",
+				items: [
+					{ name: "Step-by-step guides", text: "For questions that ask how something is done." },
+					{ name: "Side-by-side comparisons", text: "For questions that weigh you against an alternative." },
+					{ name: "Plain definitions", text: "For questions that ask what something is." },
+				],
+			},
+			{
+				kind: "cta",
+				title: "Find the pages AI is waiting for",
+				text: "Opportunities start to appear once your tracked questions have answers.",
 			},
 		],
-		metrics: [
-			{
-				term: "Creation",
-				definition:
-					"Net-new content to publish or earn, like comparisons, guides, and 'best of' angles for topics you're absent on.",
-			},
-			{
-				term: "Existing content",
-				definition: "Pages already getting cited that are slipping, or could win the mention with a refresh.",
-			},
-			{
-				term: "Outreach",
-				definition: "Placements on the third-party review sites and editorial roundups AI tools cite.",
-			},
-			{
-				term: "Social",
-				definition: "The Reddit, YouTube, and forum conversations AI tools pull from.",
-			},
-			{
-				term: "Reality check",
-				definition: "The risks and limits to keep in mind before acting.",
-			},
-		],
-		useCases: [
-			"Turn a month of tracking data into a content and outreach plan for the next sprint.",
-			"Find the review sites and roundups to pitch, based on what AI cites for your prompts.",
-			"Hand an agent or a writer a specific brief with the prompts and competitor pages attached.",
-		],
-		why: [
-			{
-				name: "Built on your data",
-				text: "Opportunities come from your own per-prompt visibility, competitor standings, and citations over the last 30 days, not generic best practices.",
-			},
-			{
-				name: "Evidence attached",
-				text: "Each recommendation shows the prompts and cited pages behind it, so you can judge it before acting.",
-			},
-			{
-				name: "Refreshed weekly",
-				text: "The list is regenerated about once a week as new data comes in, and shows when it was last evaluated.",
-			},
-		],
-		docs: { title: "Using citation data", href: "/docs/user-guide/citations" },
-		guides: [
-			{ kind: "Blog", title: "How long does it take to get cited by AI?", href: "/blog/how-long-to-get-cited-by-ai" },
-			{
-				kind: "Blog",
-				title: "Do self-promotional 'best of' listicles help AI visibility?",
-				href: "/blog/self-promotional-listicles-ai-visibility",
-			},
-			{
-				kind: "Blog",
-				title: "Do press releases get your brand into AI answers?",
-				href: "/blog/press-releases-ai-visibility",
-			},
-		],
-		directoryFeatures: ["actionRecommendations", "contentGapAnalysis"],
-		related: ["citation-tracking", "query-fan-out", "ai-visibility-reporting"],
 		faqs: [
 			{
-				question: "How does CiteRank.com generate AEO recommendations?",
+				question: "What is a content opportunity?",
 				answer:
-					"CiteRank.com asks a language model to turn a summary of your tracked data into AEO recommendations. The summary covers your visibility, competitor standings and citations. The prompts and cited pages behind each one are attached.",
+					"It is a page worth writing or improving, found from your tracking data. Each one groups related questions where AI does not name you yet. It shows the demand behind those questions and who leads them today.",
 			},
 			{
-				question: "How often are opportunities updated?",
+				question: "Where do opportunities come from?",
 				answer:
-					"CiteRank.com updates your opportunities about once a week, as new data comes in. The Opportunities page shows when the current list was generated. Each list uses your visibility and citations from the last 30 days.",
+					"They are suggested on their own as answers come in. You can also ask for new ones with a focus of your choice. Suggestions stay within the questions you track, and one that overlaps an open opportunity is skipped.",
 			},
 			{
-				question: "Should I act on every recommendation?",
+				question: "What does a content brief contain?",
 				answer:
-					"No. The recommendations are generated by AI from your citation data and are a starting point. Each one shows its evidence so you can apply your own judgment first. A reality check lists the risks and limits to keep in mind.",
+					"A brief gives a writer the title, the type of content, the outline and the keywords. AI writes it from the opportunity's data, in your brand's language. You can write the page in the editor or send the brief on.",
+			},
+			{
+				question: "How many briefs can I generate?",
+				answer: `${STARTER} includes ${ENTRY_PLAN.contentBriefsPerMonth} content briefs a month and ${GROWTH} includes ${TOP_PLAN.contentBriefsPerMonth}. A brief is counted at the moment it is generated, not when you open it. Opening an opportunity, reading it or dismissing it does not use one of them.`,
 			},
 		],
 	},
 	{
-		slug: "ai-visibility-reporting",
-		name: "Reporting",
-		title: "AI visibility reporting and dashboards",
-		metaTitle: "AI Visibility Reporting & Dashboards for AI Search · CiteRank.com",
+		slug: "agentic-content-editor",
+		group: "action",
+		name: "Content editor",
+		title: "Write the page with an agent, and stay in charge",
+		metaTitle: "Agentic Content Editor for AI Search · CiteRank.com",
 		metaDescription:
-			"Report AI search performance with CiteRank.com's overview dashboard, PNG chart exports, an MCP server for AI assistants, and an API for your own BI tools.",
-		lede: "CiteRank.com's overview puts visibility, share of voice, sentiment, and position on one screen, with every competitor ranked beside you.",
-		summary:
-			"An overview dashboard, PNG chart exports, an API for your own BI tools, and an MCP server for AI assistants.",
-		graphic: "overview",
-		steps: [
+			"An editor where an AI agent drafts the page from your brand facts and the sources AI cites, you accept each change, and a quality score says when it is ready.",
+		lede: "The content editor is where pages are written. An AI agent drafts from your brand facts and the sources AI already cites, you accept each change, and a quality score tells you when the page is ready.",
+		summary: "An editor where an AI agent drafts the page, you accept each change, and a score says when it is ready.",
+		graphic: "editor",
+		sections: [
 			{
-				name: "Start from the overview",
-				text: "Four headline cards, how they changed, and a comparison of you and your competitors on every AI tool.",
+				kind: "steps",
+				title: "Brief, draft, check",
+				items: [
+					{ name: "Brief", text: "A brief sets the outline and the questions the page must answer." },
+					{ name: "Draft", text: "The agent drafts, or you write with its help beside the page." },
+					{ name: "Check", text: "A quality score and a readiness estimate say what is still missing." },
+				],
 			},
 			{
-				name: "Export for your deck",
-				text: "Download prompt charts as PNGs, with CiteRank.com's branding, sized for slides and reports.",
+				kind: "cards",
+				title: "What the editor puts beside the page",
+				items: [
+					{
+						name: "A brief",
+						text: "The outline, the questions the page answers and the keywords, which you can rebuild at any time.",
+					},
+					{ name: "The sources", text: "The pages AI cites for those questions, beside the draft." },
+					{
+						name: "A readiness estimate",
+						text: "A site audit estimate of how ready the draft is for AI search.",
+					},
+				],
 			},
 			{
-				name: "Send it where you report",
-				text: "Ask an AI assistant for the numbers over MCP, or pull analytics into a spreadsheet or BI tool through the REST API.",
+				kind: "cards",
+				title: "Where the agent gets its facts",
+				items: [
+					{ name: "Your brand facts", text: "Facts you keep about your brand are used as you wrote them." },
+					{
+						name: "Looked-up facts",
+						text: "A price, a limit or a statistic is looked up and linked to the page it came from.",
+					},
+					{ name: "Your input", text: "A fact it cannot find stays in square brackets for you." },
+				],
+			},
+			{
+				kind: "cards",
+				title: "Nothing changes without your say",
+				items: [
+					{
+						name: "Suggestions, not edits",
+						text: "The agent's changes wait in the page until you accept or reject them.",
+					},
+					{
+						name: "A status on every page",
+						text: "Working, needs you, ready or done, so nobody has to guess.",
+					},
+					{ name: "A history", text: "Earlier versions of the page are kept." },
+				],
+			},
+			{
+				kind: "cards",
+				title: "Rules the agent must keep to",
+				columns: 2,
+				items: [
+					{ name: "Rules for this page", text: "The Rules tab holds what the agent must follow for the page." },
+					{ name: "Your own standards", text: "Brand standards you set once are applied to every draft." },
+				],
+			},
+			{
+				kind: "cards",
+				title: "A quality check for every draft",
+				items: [
+					{
+						name: "A quality score",
+						text: "Scores for readability, E-E-A-T and trust, each with what would raise it.",
+					},
+					{ name: "To-dos before you publish", text: "A short list of what is still open on the page." },
+					{
+						name: "An author and markup",
+						text: "A named author, a reviewer where needed, and article markup for search engines.",
+					},
+				],
+			},
+			{
+				kind: "cards",
+				title: "Once the page is out",
+				items: [
+					{
+						name: "Send it to your CMS",
+						text: "Webflow, Framer, WordPress, Wix or your HubSpot blog receive the page as a draft, and the publish button stays with you.",
+					},
+					{
+						name: "See when AI reads it",
+						text: "The library shows when AI bots first visit a published page.",
+					},
+					{
+						name: "See what it did",
+						text: "A monthly page lists what you shipped and what each change did in AI answers.",
+					},
+				],
+			},
+			{ kind: "cards", title: "Three ways to get a page written", items: WHO_WRITES },
+			{
+				kind: "cta",
+				title: "Draft your next page with an agent",
+				text: "Start from an opportunity, a tracked question or a blank page.",
 			},
 		],
-		metrics: [
-			{ term: "Headline cards", definition: "Visibility, share of voice, sentiment, and position, with their change." },
-			{
-				term: "Competitors by model",
-				definition: "Every tracked company on every AI tool, sortable by any model or by the overall figure.",
-			},
-			{ term: "Prompts tracked and evaluations", definition: "How much tracking is behind the numbers." },
-			{
-				term: "Prompt chart exports",
-				definition:
-					"Any prompt's visibility chart as a PNG, with your brand and competitors over the chosen time range, ready for a slide or a report.",
-			},
-		],
-		useCases: [
-			"Answer 'why is organic traffic down?' with numbers on how AI answers mention you instead.",
-			"Drop prompt charts into a monthly client or leadership report.",
-			"Combine AI visibility with your other marketing data in your own BI tool.",
-		],
-		why: [
-			{
-				name: "Numbers you can defend",
-				text: "Every figure traces back to stored answers, and the methodology is documented in the open.",
-			},
-			{
-				name: "Your data, your tools",
-				text: "Everything on the dashboard is available through the REST API and the MCP server, both included on every plan.",
-			},
-		],
-		docs: { title: "Dashboard docs", href: "/docs/user-guide/dashboard" },
-		guides: [
-			{
-				kind: "Blog",
-				title: "AI visibility reporting: what to show clients when organic traffic drops",
-				href: "/blog/ai-visibility-client-reporting",
-			},
-			{
-				kind: "Blog",
-				title: "Who should own AI visibility: a dedicated hire or your SEO team?",
-				href: "/blog/who-should-own-ai-visibility",
-			},
-			{
-				kind: "Blog",
-				title: "Can Google Search Console measure your AI visibility?",
-				href: "/blog/search-console-ai-visibility",
-			},
-		],
-		directoryFeatures: ["dataExportApi"],
-		related: ["ai-visibility-tracking", "api-and-mcp", "aeo-recommendations"],
 		faqs: [
 			{
-				question: "Can I export CiteRank.com data into my own dashboards?",
+				question: "What does an agentic content editor do?",
 				answer:
-					"Yes. CiteRank.com's REST API lets you pull your data into your own dashboards and BI tools. It returns visibility, share of voice, citations, per-model, prompt and query fan-out metrics. An OpenAPI spec describes every endpoint.",
+					"It is an editor where an AI agent does the drafting and you make the decisions. The agent writes from your brand facts and from the sources AI cites for your questions. The agent proposes, and you accept or reject each change.",
 			},
 			{
-				question: "Can I export charts?",
+				question: "Does the agent publish pages by itself?",
+				answer: `In your own work nothing is published or sent without your click. Sending to a CMS creates a draft there, and you publish it there yourself. On ${GROWTH}, an admin can allow chosen agents to publish on their own.`,
+			},
+			{
+				question: "How does it avoid made-up facts?",
 				answer:
-					"Yes. You can download any prompt's visibility chart as a PNG that includes CiteRank.com's branding. Each chart shows your brand and competitors over the time range you choose. The PNG is sized for slides and reports.",
+					"The agent looks up each fact a page needs and links it to the page it came from. A fact that no trusted page has is left out of the sentence. Anything only you know stays in square brackets for you to fill in.",
+			},
+			{
+				question: "Which CMS can it send to?",
+				answer:
+					"Pages can be sent to Webflow, Framer, WordPress, Wix or a HubSpot blog, where they arrive as drafts. You can also send them to a workflow tool by webhook. Word and HTML exports cover any system that is not on the list.",
 			},
 		],
 	},
 	{
-		slug: "api-and-mcp",
-		name: "API and MCP",
-		title: "AI visibility REST API and MCP server",
-		metaTitle: "AI Visibility REST API & MCP Server · CiteRank.com",
+		slug: "content-plan-workflows",
+		group: "action",
+		name: "Content plan",
+		title: "One plan for what to create, improve and protect",
+		metaTitle: "Content Plan and Workflows for AI Search · CiteRank.com",
 		metaDescription:
-			"CiteRank.com's REST API and MCP server give your code and AI assistants the same AI visibility data as the dashboard, on every plan, with read-only or read-write keys.",
-		lede: "Everything in CiteRank.com is available outside the dashboard, through a REST API and an MCP server.",
-		summary:
-			"A REST API and an MCP server, so your scripts, BI tools, and AI assistants get the same data as the dashboard.",
-		graphic: "api",
-		steps: [
+			"A ranked plan of the pages to create, optimise or protect for AI search, with who is on each one and where it stands, from draft to published.",
+		lede: "The content plan ranks what to create, optimise or protect next, shows who is on each page and follows it from a draft to a published page.",
+		summary: "A ranked list of pages to create, optimise or protect, with who is on each one and where it stands.",
+		graphic: "plan",
+		sections: [
 			{
-				name: "Issue a key, or sign in",
-				text: "Create an organization API key, read-only or read-write, optionally limited to some brands and given an expiry. MCP clients can also sign in from a browser.",
+				kind: "cards",
+				title: "What the plan holds",
+				items: [
+					{ name: "Create", text: "New pages AI needs: open opportunities with no page on your site yet." },
+					{
+						name: "Optimise",
+						text: "Pages losing ground, and opportunities to improve a page you already have.",
+					},
+					{ name: "Protect", text: "Your most cited pages, so you notice before they slip." },
+				],
 			},
 			{
-				name: "Call it from code",
-				text: "Send your key as a bearer token to list brands, pull analytics, or create prompts from any language.",
+				kind: "cards",
+				title: "Three ways a page gets on the plan",
+				items: [
+					{
+						name: "Open opportunities",
+						text: "Groups of questions where AI does not name you yet.",
+					},
+					{
+						name: "Pages losing citations",
+						text: "A page cited at least 20% less per tracked answer than in the period before.",
+					},
+					{ name: "Pages your team starts", text: "Any page someone starts themselves." },
+				],
 			},
 			{
-				name: "Ask your assistant",
-				text: "Connect over MCP and ask 'What are some AEO opportunities for my brand?' The assistant can also pull analytics and create or update prompts.",
+				kind: "steps",
+				title: "Four statuses",
+				items: [
+					{ name: "In progress", text: "The page is being written, by a person or by the agent." },
+					{ name: "In review", text: "A draft the agent wrote waits for a person." },
+					{ name: "Ready", text: "The page is marked ready to go out." },
+					{ name: "Published", text: "Marked published by you, or by your CMS." },
+				],
+			},
+			{ kind: "cards", title: "Who is on each page", items: WHO_WRITES },
+			{
+				kind: "cards",
+				title: "One library for every draft",
+				columns: 2,
+				items: [
+					{
+						name: "Everything in one list",
+						text: "Every page you, your teammates and the agent wrote or changed, with filters and an export.",
+					},
+					{
+						name: "How it was made",
+						text: "An export can end with the opportunity, questions, brief and rules behind the page.",
+					},
+				],
+			},
+			{
+				kind: "links",
+				title: "The two features beside it",
+				slugs: ["content-intelligence-optimization", "agentic-content-editor"],
+			},
+			{
+				kind: "cta",
+				title: "Plan the pages AI should quote",
+				text: "The plan fills in from your opportunities and from the pages AI already cites.",
 			},
 		],
-		metrics: [
-			{
-				term: "Analytics",
-				definition:
-					"Visibility, share of voice, sentiment, position, citations, per-model, prompt, and query fan-out metrics.",
-			},
-			{ term: "Runs", definition: "Every prompt evaluation, with the full response and its mention assessments." },
-			{
-				term: "Prompts, competitors, and brands",
-				definition: "Manage the setup behind your tracking programmatically.",
-			},
-			{ term: "Opportunities", definition: "The latest generated recommendations for a brand." },
-			{
-				term: "MCP tools",
-				definition:
-					"Read tools like get_analytics, get_citations, and get_query_fanout, and write tools for creating and updating prompts.",
-			},
-		],
-		useCases: [
-			"Pipe AI visibility into a warehouse or BI tool alongside SEO and revenue data.",
-			"Let a coding agent audit why a prompt lost visibility and draft the fix, using your real data.",
-			"Keep prompts and competitors in sync across many brands from a script.",
-		],
-		why: [
-			{
-				name: "Included on every plan",
-				text: "API and MCP access come with every CiteRank.com plan, so there's no separate API tier to buy.",
-			},
-			{
-				name: "Scoped access",
-				text: "An MCP client is only offered the tools its key allows, and no MCP tool deletes data or changes billing.",
-			},
-			{
-				name: "OpenAPI spec included",
-				text: "The API serves its own OpenAPI spec, so you can generate a client in the language you work in and regenerate it as endpoints are added.",
-			},
-		],
-		docs: { title: "API reference", href: "/docs/api" },
-		guides: [{ kind: "Docs", title: "MCP server", href: "/docs/api/mcp" }],
-		directoryFeatures: ["dataExportApi", "mcpServer"],
-		related: ["ai-visibility-reporting", "prompt-tracking", "aeo-recommendations"],
 		faqs: [
 			{
-				question: "Does CiteRank.com have an API?",
+				question: "What does the content plan do?",
 				answer:
-					"Yes. CiteRank.com serves a REST API at https://app.citerank.com/api/v1, with Bearer-token authentication. Its OpenAPI spec is at /api/v1/openapi.json. API access comes with every plan, so there's no separate API tier to buy.",
+					"It is a ranked list of the pages to create, improve or protect so AI answers name you more often. Each row has a priority score and the reason it is listed. The plan covers the last 7, 30 or 90 days, as you choose.",
 			},
 			{
-				question: "Which AI clients work with CiteRank.com's MCP server?",
+				question: "How are the rows ranked?",
 				answer:
-					"CiteRank.com's MCP server works with Claude Code, Codex, Cursor, VS Code and OpenCode. Other clients that support remote MCP servers over HTTP work the same way. Sign in from the client, or send an API key as a bearer token.",
+					"Each row has a priority score and says why it is listed: an opportunity, a drop in citations or a page worth protecting. The highest scores come first. The plan's score is separate from the Action Center's.",
+			},
+			{
+				question: "When is a page losing ground?",
+				answer:
+					"A page is losing ground when it is cited at least 20% less per tracked answer than in the period before. It needs at least three citations to count. A week with fewer tracking runs does not move it, since it is counted per answer.",
+			},
+			{
+				question: "Who can work on a page?",
+				answer:
+					"A page can go to you, a colleague or the content agent. The plan shows who is on each one, and the library lists every draft with its status. Drafts the agent wrote wait in review until a person looks at them.",
 			},
 		],
 	},
 	{
-		slug: "multi-engine-tracking",
-		name: "AI tools",
-		title: `Track your brand across ${TOOL_COUNT} AI tools`,
-		metaTitle: "Multi-Engine AI Visibility Tracking: ChatGPT, AI Overviews, Gemini & More · CiteRank.com",
-		metaDescription: `Track your brand in ${PLAN_TOOLS}, each asked in the tool itself once a day.${EXTRA_TOOLS_NOTE}`,
-		lede: "Most AI search happens in ChatGPT and Google, and neither offers a public API for its consumer answers, so CiteRank.com reads them from the interfaces your customers use.",
-		summary: `${PLAN_TOOLS}, each asked in the tool itself.${EXTRA_TOOLS_NOTE}`,
-		graphic: "engines",
-		steps: [
+		slug: "ai-agent-chat",
+		group: "agents",
+		name: "Chat",
+		title: "Ask questions about your brand in AI answers",
+		metaTitle: "Chat: Ask Your AI Visibility Data · CiteRank.com",
+		metaDescription:
+			"Ask questions about your tracked answers, citations, competitors and AI traffic in plain words, and let Chat do the work step by step with your approval.",
+		lede: "Chat answers questions about your brand from your own tracking data, and can do the work step by step when you ask it to.",
+		summary: "Ask questions about your data in plain words, and let Chat do the work step by step.",
+		graphic: "chat",
+		sections: [
 			{
-				name: "Start with the tools in your plan",
-				text: `${ENTRY_PLAN.name} asks ${toolNames(planTools(ENTRY_PLAN))}. ${TOP_PLAN.name} asks ${planTools(TOP_PLAN).length} AI tools, and can buy more tracking as add-ons.`,
+				kind: "cards",
+				title: "What Chat can read",
+				items: [
+					{ name: "Tracked answers", text: "Every answer your questions got, on every AI tool in your plan." },
+					{ name: "Mentions and tone", text: "Where you were named, and how." },
+					{ name: "Citations", text: "The pages AI cited, yours and other people's." },
+					{ name: "Competitors", text: "Who was named beside you, and how often." },
+					{ name: "AI traffic", text: "Visits from AI assistants, once that is connected." },
+					{ name: "Audits and content", text: "Your site audits, opportunities and drafts." },
+				],
 			},
 			{
-				name: "Run the same prompts everywhere",
-				text: "Every prompt runs on every engine you track, so the results are directly comparable.",
+				kind: "cards",
+				title: "What you can do with it",
+				columns: 2,
+				items: [
+					{
+						name: "Ask about your data",
+						text: "The figures in an answer match the figures on the page beside it.",
+					},
+					{
+						name: "Let it do the work",
+						text: "Choose how far it goes alone: ask first, ask before changes, or full auto.",
+					},
+					{
+						name: "Schedule it",
+						text: "Ask for a report every Monday and Chat shows a card. The job is made when you click.",
+					},
+					{
+						name: "Teach it your preferences",
+						text: "Short notes it remembers between chats, saved only with your click.",
+					},
+				],
 			},
 			{
-				name: "Compare engine by engine",
-				text: "Filter any page by model, and compare yourself with competitors on each engine side by side.",
+				kind: "steps",
+				title: "How one request runs",
+				items: [
+					{ name: "You ask", text: "On the Chat page, or in the panel beside any other page." },
+					{ name: "It reads", text: "Chat reads your data for the dates in question and checks its figures." },
+					{ name: "It proposes", text: "A change is shown on a card before anything happens." },
+					{ name: "You decide", text: "Approve it, change it or stop the run." },
+				],
+			},
+			{
+				kind: "code",
+				title: "Use the same data in Claude or ChatGPT",
+				text: "An MCP server lets the AI apps you already use read your CiteRank.com data. You sign in from the app, so there is no key to paste. API keys are there for your own tools.",
+				code: "MCP server address\nhttps://app.citerank.com/api/mcp",
+				note: "Chat inside CiteRank.com needs no AI key of your own. It runs on a monthly AI allowance that is part of every plan.",
+			},
+			{
+				kind: "split",
+				title: "Hand a job to an agent",
+				text: "An agent is a saved skill that runs in Chat again and again: on a schedule, when a signal appears or when a KPI changes. It drafts the work and waits for you.",
+				points: ["Ready-to-use agents for common jobs", "A page for each agent with its runs and its AI use"],
+				graphic: "agents",
+			},
+			{
+				kind: "cta",
+				title: "Ask your own data",
+				text: "Chat is ready as soon as your first answers are in.",
 			},
 		],
-		metrics: [
-			{
-				term: "Asked in the tool itself",
-				definition: `${PLAN_TOOLS}.`,
-			},
-			{
-				term: `Add-ons on ${TOP_PLAN.name}`,
-				definition: `More tracking on any of them${EXTRA_TOOLS.length > 0 ? `, and on ${toolNames(EXTRA_TOOLS)}` : ""}.`,
-			},
-		],
-		useCases: [
-			"Compare how ChatGPT and Google AI Overviews treat your brand, since they often disagree.",
-			"Add an engine your audience uses, like Bing AI Mode for buyers who search in Microsoft's tools, without switching tools.",
-			"See which pages Google AI Mode quotes that ChatGPT does not, and the other way round.",
-		],
-		why: [
-			{
-				name: "What your customers see",
-				text: "A model's API isn't the consumer product. Scraping the real ChatGPT and Google apps is closer to the answers your buyers get.",
-			},
-			{
-				name: `${TOOL_COUNT} AI tools in one place`,
-				text: "Every AI tool is asked in the tool itself, from one account and one set of prompts.",
-			},
-			{
-				name: "Every answer kept",
-				text: "Each answer is stored in full, so a number for any AI tool traces back to the words it wrote.",
-			},
-		],
-		docs: { title: "Provider docs", href: "/docs/user-guide/providers" },
-		guides: [
-			{ kind: "Guide", title: "How to show up in each AI search engine", href: "/ai-search" },
-			{ kind: "Blog", title: "The best LLM scraping APIs, compared", href: "/blog/best-llm-scraping-apis" },
-			{
-				kind: "Blog",
-				title: "Do AI engines cite the same sources?",
-				href: "/blog/do-ai-engines-cite-the-same-sources",
-			},
-		],
-		directoryFeatures: ["multiLlmTracking"],
-		related: ["ai-visibility-tracking", "query-fan-out", "citation-tracking"],
 		faqs: [
 			{
-				question: "Which AI tools does CiteRank.com track?",
-				answer: `CiteRank.com tracks ${PLAN_TOOLS} in its plans.${EXTRA_TOOLS_NOTE} Each is asked in the tool itself, as your buyers see it.`,
+				question: "What can I ask Chat?",
+				answer:
+					"Anything about your tracked answers, mentions, citations, competitors and AI traffic. Chat reads your own data for the dates you name and shows what it read. Its figures match the ones on the page it sits beside.",
 			},
 			{
-				question: "Why scrape instead of using the API?",
+				question: "Do I need my own AI key?",
+				answer: `Chat runs on a monthly AI allowance that is part of every plan, so there is no key to set up. ${GROWTH} includes ${TOP_PLAN.aiUsageMultiple} times the allowance of ${STARTER}. One-time top-ups are sold on ${GROWTH} if you need more in a busy month.`,
+			},
+			{
+				question: "Can Chat change things by itself?",
 				answer:
-					"CiteRank.com scrapes because ChatGPT and Google AI Mode offer no public API for their consumer answers. The two drive most AI search traffic. A model's API with web search only comes close to what your customers see.",
+					"Only as far as you choose to let it. You pick a mode: ask first, ask before changes, or full auto, which needs the Growth plan. In your own chats nothing is published or sent anywhere without your click on a card.",
+			},
+			{
+				question: "Can I use my data in Claude or ChatGPT?",
+				answer:
+					"An MCP server lets those apps read your CiteRank.com data once you sign in from the app. API keys are also available, for your own tools and scripts. Both the MCP server and the API are included in every plan.",
+			},
+		],
+	},
+	{
+		slug: "agent-center",
+		group: "agents",
+		name: "Agents",
+		title: "Put the repeat work on agents",
+		metaTitle: "AI Agents for AI Visibility Work · CiteRank.com",
+		metaDescription:
+			"Saved agents that run on a schedule, on a signal or on a KPI change, draft the work for your brand and wait for your approval.",
+		lede: "An agent is a saved skill that runs again and again: on a schedule, when the Action Center finds a signal, or when a KPI changes. It drafts the work and waits for your approval.",
+		summary: "Saved agents that run on a schedule or a signal, draft the work and wait for your approval.",
+		graphic: "agents",
+		sections: [
+			{
+				kind: "cards",
+				title: "What an agent is made of",
+				columns: 4,
+				items: [
+					{ name: "A skill", text: "What to read, the steps to take and what the result looks like." },
+					{ name: "A mode", text: "Ask me first, ask before changes, or full auto." },
+					{ name: "Connections", text: "The tools it may use, such as your CMS or Slack." },
+					{ name: "A model", text: "The AI model that does the thinking." },
+				],
+			},
+			{
+				kind: "cards",
+				title: "Ready-made agents",
+				intro:
+					"Ready-to-use agents open with their skill, trigger and mode filled in. Nothing turns on until you turn it on.",
+				items: [
+					{
+						name: "Fan-out Gap Filler",
+						text: "Each Monday, finds the searches AI ran where no answer named you and drafts a section for each.",
+					},
+					{
+						name: "Prompt Portfolio Manager",
+						text: "Each Monday, proposes questions to track and questions to pause.",
+					},
+					{
+						name: "Content Plan Builder",
+						text: "Each Monday, reads your opportunities and the searches where you are missing, and builds the plan.",
+					},
+					{
+						name: "Crawler & Technical Fixer",
+						text: "Reads each page's latest site audit and lists what keeps AI crawlers out.",
+					},
+					{ name: "Onboarding & Help", text: "Gets a new brand or a new teammate going." },
+					{
+						name: "AEO Operator",
+						text: `Each weekday morning, picks which of your agents to run and asks you once. On ${GROWTH}.`,
+					},
+				],
+			},
+			{
+				kind: "cards",
+				title: "Three kinds of trigger",
+				items: [
+					{ name: "A set time", text: "At a set time, in your own time zone." },
+					{ name: "A new signal", text: "When the Action Center raises a signal that matches." },
+					{
+						name: "A change",
+						text: "When a KPI moves, a page is published, a brand is added or your catalog syncs.",
+					},
+				],
+			},
+			{
+				kind: "steps",
+				title: "You approve, the agent does the rest",
+				items: [
+					{ name: "It reads", text: "It reads your data and spots what needs doing." },
+					{ name: "It prepares", text: "It prepares the change and shows it to you." },
+					{ name: "You decide", text: "Nothing is changed until you say so." },
+				],
+			},
+			{
+				kind: "links",
+				title: "What agents work with",
+				slugs: ["skills", "ai-agent-chat", "ai-search-actions-kpis-action-center"],
+			},
+		],
+		faqs: [
+			{
+				question: "What is an agent?",
+				answer:
+					"An agent is a saved skill, mode, set of connections and model that runs in Chat again and again. It starts on a schedule, on a signal or when you click Run now. Each agent has a page with its runs and its AI use.",
+			},
+			{
+				question: "Will an agent do things on its own?",
+				answer: `Only if you choose that for the agent. An agent set to ask first asks before every step, and the default asks before every change. Publishing on its own needs an admin to allow that agent, and the ${GROWTH} plan.`,
+			},
+			{
+				question: "Are there ready-made agents?",
+				answer:
+					"A set of ready-to-use agents covers common jobs, such as a weekly report or winning back lost citations. Each card says what the agent does, what starts it and its mode. Nothing turns on until you turn it on.",
+			},
+			{
+				question: "What do agents cost to run?",
+				answer: `Agents use the same monthly AI allowance as Chat, which is part of every plan. Each agent's own page shows how much of the allowance that agent has used. On ${GROWTH}, a one-time top-up adds more for the rest of the month.`,
+			},
+		],
+	},
+	{
+		slug: "skills",
+		group: "agents",
+		name: "Skills",
+		title: "Skills that teach Chat how to do the job",
+		metaTitle: "Skills for Chat and Agents · CiteRank.com",
+		metaDescription:
+			"Skills tell Chat what to read, which steps to take and what the result should look like. Twenty-nine are built in, and you can add your own.",
+		lede: "A skill tells Chat what to read, which steps to take and what the result should look like. Twenty-nine come built in, and you can add your own.",
+		summary: "Built-in skills for common AI visibility jobs, a library of shared ones, and your own.",
+		graphic: "skills",
+		sections: [
+			{
+				kind: "cards",
+				title: "Six of the built-in skills",
+				items: [
+					{
+						name: "Fan-out gaps",
+						text: "Finds the searches AI ran where no answer named you, and drafts a section for each.",
+					},
+					{ name: "Prompt portfolio", text: "Proposes questions to track, and questions to pause." },
+					{
+						name: "30-day plan",
+						text: "Reads your visibility, competitors and open actions, and proposes 8 to 12 actions for four weeks.",
+					},
+					{ name: "Win back lost citations", text: "Works through the pages AI stopped citing." },
+					{ name: "Weekly report", text: "Writes the week's report from your tracked answers." },
+					{ name: "Setup guide", text: "Gets a new brand or a new teammate going." },
+				],
+			},
+			{
+				kind: "cards",
+				title: "A library of shared skills",
+				items: [
+					{
+						name: "A shared library",
+						text: "Skills other people share openly, for SEO, content, brand, analytics, social, email, ads and growth work.",
+					},
+					{
+						name: "Read before you add",
+						text: "Open any skill to read exactly what it does before it joins your list.",
+					},
+					{
+						name: "Your own",
+						text: "Save the steps you repeat as a skill of your own, written with Chat.",
+					},
+				],
+			},
+			{
+				kind: "steps",
+				title: "Two ways to run a skill",
+				items: [
+					{ name: "From Chat", text: "Type / in Chat and pick a skill, such as /faq or /plan." },
+					{ name: "From an agent", text: "The same skills can run on a schedule or on a signal." },
+					{ name: "Then check", text: "The result comes back in Chat for you to accept." },
+				],
+			},
+			{
+				kind: "links",
+				title: "Where skills are used",
+				slugs: ["ai-agent-chat", "agent-center"],
+			},
+		],
+		faqs: [
+			{
+				question: "What is a skill?",
+				answer:
+					"A skill is a set of instructions that teaches Chat how to do one job well. It says what to read, the steps to take and what the result looks like. You start one by typing a slash at the start of a message.",
+			},
+			{
+				question: "How many skills come built in?",
+				answer:
+					"Twenty-nine skills come built in for AI visibility work. A library lists more than 700 that other people share for marketing jobs. Admins and managers can also save the steps they repeat as skills of their own.",
+			},
+			{
+				question: "Can I write my own skill?",
+				answer:
+					"Admins and managers can save steps they repeat as a skill. Start by telling Chat in a sentence what the skill should do. It asks at most two questions and then shows a draft, which you can change before you save it.",
+			},
+			{
+				question: "Can an agent use a skill?",
+				answer:
+					"Every agent is built around one skill. The agent then adds a mode, connections, a model and a trigger to it. The same skill can then run every Monday, or whenever a matching signal appears in the Action Center.",
 			},
 		],
 	},
 ];
 
-export function getProductFeature(slug: string): ProductFeature | undefined {
-	return productFeatures.find((f) => f.slug === slug);
+/** What is particular to each AI tool: how it is asked, and one thing worth knowing about it. */
+const TRACKER_NOTES: Record<string, { asks: string; note: string }> = {
+	chatgpt: {
+		asks: "CiteRank.com asks ChatGPT, with web search on, your buyers' questions once a day.",
+		note: "ChatGPT also shares a sample of the web searches it ran, so you can see what was behind an answer.",
+	},
+	gemini: {
+		asks: "CiteRank.com asks Gemini, Google's assistant, your buyers' questions once a day.",
+		note: "Gemini is in every plan, so it is tracked from your first day.",
+	},
+	"google-ai-overviews": {
+		asks: "CiteRank.com runs your buyers' questions as Google searches once a day and reads the AI Overview at the top.",
+		note: "Google does not show an AI Overview for every search. A day without one is recorded as no answer.",
+	},
+	"google-ai-mode": {
+		asks: "CiteRank.com asks Google's AI Mode your buyers' questions once a day.",
+		note: "AI Mode is tracked apart from AI Overviews, because the two give different answers.",
+	},
+	"bing-ai-mode": {
+		asks: "CiteRank.com runs your buyers' questions on Bing once a day and reads the Copilot answer.",
+		note: "This is the answer Microsoft's Copilot gives on Bing, tracked as Bing AI Mode.",
+	},
+	"meta-ai": {
+		asks: "CiteRank.com asks Meta AI your buyers' questions once a day, on its own website.",
+		note: "Meta AI gives no answer to some product questions. That day is recorded as no answer, not as an error.",
+	},
+	naver: {
+		asks: "CiteRank.com asks Naver your buyers' questions once a day and reads its AI answer.",
+		note: "Naver is the search service most people use in South Korea.",
+	},
+	wenxin: {
+		asks: "CiteRank.com asks Wenxin, Baidu's ERNIE assistant, your buyers' questions once a day.",
+		note: "Wenxin is used mostly in China, and it has no country setting.",
+	},
+};
+
+const TRACKER_SLUGS: Record<string, string> = {
+	"google-ai-overviews": "google-ai-overviews-rank-tracker",
+	naver: "naver-ai-visibility-tracker",
+	wenxin: "ernie-visibility-tracker",
+};
+
+export function trackerSlug(toolId: string): string {
+	return TRACKER_SLUGS[toolId] ?? `${toolId}-visibility-tracker`;
 }
+
+function trackerPlanAnswer(tool: AiTool): string {
+	if (tool.tier === "starter") {
+		return `${tool.label} is included in every plan, starting with ${STARTER} at ${STARTER_PRICE} a month. ${STARTER} tracks ${ENTRY_PLAN.prompts} questions on it, each asked once a day. ${GROWTH}, at ${GROWTH_PRICE} a month, tracks ${TOP_PLAN.prompts} questions and adds ${GROWTH_TOOL_COUNT - planTools(ENTRY_PLAN).length} more AI tools to it.`;
+	}
+	if (tool.tier === "growth") {
+		return `${tool.label} is part of the ${GROWTH} plan, which costs ${GROWTH_PRICE} a month. ${GROWTH} tracks ${TOP_PLAN.prompts} questions on ${GROWTH_TOOL_COUNT} AI tools, each asked once a day. ${STARTER}, at ${STARTER_PRICE} a month, is limited to ${STARTER_TOOLS}, so it does not include this one.`;
+	}
+	const addOn = addOnsOnSale("slots").find((entry) => entry.toolId === tool.id);
+	const price = addOn?.monthlyUsd ? usd(addOn.monthlyUsd) : "a set price";
+	return `${tool.label} is sold as a paid add-on for workspaces on the ${GROWTH} plan. It costs ${price} a month for each pack of ${SLOTS_PER_PACK} tracked questions, each asked once a day. Paying for a year at once costs the same as ten months.`;
+}
+
+function tracker(tool: AiTool): ProductFeature {
+	const { label } = tool;
+	const facts = TRACKER_NOTES[tool.id] ?? {
+		asks: `CiteRank.com asks ${label} your buyers' questions once a day.`,
+		note: `${label} is tracked like every other AI tool, once a day.`,
+	};
+	return {
+		slug: trackerSlug(tool.id),
+		group: "trackers",
+		name: `${label} tracker`,
+		title: `What ${label} says about your brand`,
+		metaTitle: `${label} Visibility Tracker · CiteRank.com`,
+		metaDescription: `See whether ${label} names your brand, what it says about you and which pages it cites, for the questions your buyers ask, every day.`,
+		lede: `${facts.asks} It shows whether the answers name your brand, what they say and which pages they cite.`,
+		summary: `Whether ${label} names your brand, what it says and which pages it cites.`,
+		graphic: "tracker",
+		tool: { id: tool.id, label },
+		sections: [
+			{ kind: "summary", text: facts.note },
+			{
+				kind: "cards",
+				title: "Three things you learn",
+				items: [
+					{ name: `Whether ${label} names you`, text: "For every question you track, each day." },
+					{ name: "What it says", text: "The sentence about you, its tone and how early you appear." },
+					{
+						name: "Which pages it cites",
+						text: "Your pages, your competitors' and the third-party sites it relies on.",
+					},
+				],
+			},
+			{
+				kind: "cards",
+				title: `What is tracked on ${label}`,
+				items: [
+					{ name: "Questions", text: "The questions your buyers ask, with the answer each one got." },
+					{ name: "Mentions", text: "Each time an answer names your brand or your domain." },
+					{ name: "Citations", text: "The pages shown as sources, yours and other people's." },
+					{ name: "Competitors", text: "The brands named beside you, and how often." },
+					{
+						name: "Position and share of voice",
+						text: "How early you are named, and your share of all the mentions.",
+					},
+					{ name: "Changes", text: "What moved since the period before, and why." },
+				],
+			},
+			{
+				kind: "steps",
+				title: "Set it up in four steps",
+				items: [
+					{ name: "Add your brand", text: "Enter your website and choose your market." },
+					{ name: "Pick your questions", text: "Choose from the suggested topics and questions, or write your own." },
+					{ name: "Let it run", text: `${label} is asked once a day, and the first answers arrive the same day.` },
+					{ name: "Work the ranked list", text: "Each change becomes a signal, and signals become ranked work." },
+				],
+			},
+			{
+				kind: "plans",
+				title: `What ${label} tracking costs`,
+				intro: `You get ${TRIAL.days} days free on any plan, and you enter a card to start.`,
+			},
+			{
+				kind: "tools",
+				title: "Track the other AI tools too",
+				intro: "Each AI tool has a page of its own.",
+			},
+		],
+		faqs: [
+			{
+				question: `What happens when I track ${label}?`,
+				answer: `Add the questions your buyers ask, and CiteRank.com asks ${label} each of them once a day. Every answer is checked for your brand, your competitors and the pages it cites. You can read the first results the same day.`,
+			},
+			{
+				question: "What do I see for each answer?",
+				answer:
+					"You see whether your brand was named, the sentence that names it, its tone and its position among the other brands. You also see every page the answer cited. The full answer is kept, so you can read it again later.",
+			},
+			{ question: `Which plan includes ${label}?`, answer: trackerPlanAnswer(tool) },
+			{
+				question: `How often is ${label} asked?`,
+				answer: `Each tracked question is asked once a day, and the figures update after that run. You can also start a run yourself, ${RUNS}. Past answers are kept, so you can compare any two periods.`,
+			},
+		],
+	};
+}
+
+export const productFeatures: ProductFeature[] = [...FEATURES, ...toolsOnSale().map(tracker)];
+
+export function getProductFeature(slug: string): ProductFeature | undefined {
+	return productFeatures.find((feature) => feature.slug === slug);
+}
+
+/** The features index, in the four groups of the menu. */
+export const FEATURE_GROUPS: { key: FeatureGroup; heading: string; lede: string }[] = [
+	{ key: "analytics", heading: "Analytics", lede: "See where you are named, by whom and why." },
+	{
+		key: "action",
+		heading: "Built for action",
+		lede: "Turn what changed into work, and check that it paid off.",
+	},
+	{
+		key: "agents",
+		heading: "Agentic AI",
+		lede: "Ask your data a question, and hand the repeat work to agents.",
+	},
+	{ key: "trackers", heading: "AI visibility trackers", lede: "One page for each AI tool you can track." },
+];
+
+/** The overview of the whole product, at /platform. It is not one of the features, so it is kept out of their list. */
+export const platformPage: ProductFeature = {
+	slug: "platform",
+	group: "analytics",
+	name: "Platform",
+	title: "One place for your brand in AI answers",
+	metaTitle: "The AI Visibility Platform · CiteRank.com",
+	metaDescription:
+		"CiteRank.com asks the AI tools your buyers use the questions they ask, shows where you are named and cited, ranks what to do next and drafts the pages.",
+	lede: "CiteRank.com asks the AI tools your buyers use the questions they ask. It shows where you are named and cited, turns each change into ranked work, and gives you agents that draft the pages.",
+	summary: "Tracking, analytics, ranked work and agents for your brand in AI answers.",
+	graphic: "workspace",
+	sections: [
+		{
+			kind: "split",
+			title: "Ask a question, get the figures",
+			text: "Chat reads your tracked answers, citations, competitors and AI traffic, and answers in plain words with the figures behind it.",
+			points: [
+				"It works beside any page",
+				"It schedules a report when you ask",
+				"It does the work step by step, with your approval",
+			],
+			graphic: "chat",
+		},
+		{
+			kind: "cards",
+			title: "Find out where AI names you",
+			items: [
+				{
+					name: "Prompts",
+					text: "The questions you track, suggestions for new ones, the searches behind them and their estimated volume.",
+				},
+				{
+					name: "Visibility",
+					text: "Your score, mentions, citations and tone, for each AI tool and each topic.",
+				},
+				{
+					name: "Visits and rivals",
+					text: "Visits from AI assistants, and your results beside each competitor's.",
+				},
+			],
+		},
+		{
+			kind: "split",
+			title: "A ranked list of what to do",
+			text: "The Action Center groups each day's changes into ranked actions with tasks, and tracks KPIs to show whether they worked.",
+			points: [
+				"Five kinds of action: growth, protect, recover, fix and compete",
+				"A site audit with 49 checks and written fixes",
+				"Agents that run the repeat work",
+			],
+			graphic: "actions",
+		},
+		{
+			kind: "split",
+			title: "Pages written for the questions you lose",
+			text: "Content opportunities name the pages to write. An agent drafts them in the editor from your brand facts and the sources AI cites, and a quality score says when a page is ready.",
+			points: [
+				"A brief for every opportunity",
+				"You accept each change yourself",
+				"The page goes to your CMS as a draft",
+			],
+			graphic: "editor",
+		},
+		{
+			kind: "tools",
+			title: "The AI tools you can track",
+			intro: `On ${STARTER} you track ${STARTER_TOOLS}. ${GROWTH} raises that to ${GROWTH_TOOL_COUNT} AI tools, and more can be added to it.`,
+		},
+		{
+			kind: "cards",
+			title: "Works with the tools you run",
+			items: [
+				{ name: "Google data", text: "Google Search Console and Google Analytics." },
+				{ name: "Publishing", text: "WordPress, Webflow, Wix and Framer." },
+				{ name: "Products", text: "A product feed, or your store's catalog." },
+				{ name: "Alerts", text: "Slack, for alerts and the daily digest." },
+				{ name: "CRM", text: `HubSpot, on ${GROWTH}.` },
+				{ name: "AI apps and code", text: "An MCP server, API keys and webhooks." },
+			],
+		},
+		{
+			kind: "links",
+			title: "Start with one part",
+			slugs: [
+				"answer-engine-insights",
+				"ai-search-actions-kpis-action-center",
+				"agentic-content-editor",
+				"ai-agent-chat",
+			],
+		},
+		{
+			kind: "cta",
+			title: "Start with your own brand",
+			text: "Add your website, and your first answers arrive the same day.",
+		},
+	],
+	faqs: [
+		{
+			question: "What does an AI visibility platform do?",
+			answer:
+				"It is software that shows how AI assistants answer the questions your buyers ask. It records whether your brand is named, what is said and which pages are cited. A full platform also helps you fix what it finds.",
+		},
+		{
+			question: "Which AI tools does CiteRank.com track?",
+			answer: `${STARTER} tracks ${STARTER_TOOLS}, each asked once a day. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. More AI tools can be added on ${GROWTH} as paid add-ons, in packs of ${SLOTS_PER_PACK} tracked questions each.`,
+		},
+		{
+			question: "How is it different from an SEO tool?",
+			answer:
+				"An SEO tool measures where your pages rank in a list of links. CiteRank.com measures what AI assistants say in their answers and which sources they use. It then turns the gaps it finds into pages, fixes and tasks.",
+		},
+		{
+			question: "How long does set-up take?",
+			answer:
+				"Set-up takes a few minutes. You add your website, pick topics and questions from the suggestions, and choose competitors. The first answers arrive the same day, and each question is asked again every day after that.",
+		},
+		{
+			question: "What does it cost?",
+			answer: `${STARTER} is ${STARTER_PRICE} a month and ${GROWTH} is ${GROWTH_PRICE} a month, or ${YEARLY_PERCENT_OFF}% less when you pay for a year. Both plans start with a ${TRIAL.days}-day free trial, and a card is required to begin it. Custom plans start at ${usd(CUSTOM_PLAN.fromMonthlyUsd)} a month and are sold by contract.`,
+		},
+	],
+};

@@ -51,7 +51,8 @@ const cols: { heading: string; links: FooterLink[] }[] = [
 			{ label: "AEO glossary", href: "/glossary" },
 			{ label: "AI search guides", href: "/ai-search" },
 			{ label: "AI search statistics", href: "/statistics" },
-			{ label: "AEO by industry", href: "/aeo-for" },
+			{ label: "Industries", href: "/industries" },
+			{ label: "Solutions", href: "/solutions" },
 		],
 	},
 	{

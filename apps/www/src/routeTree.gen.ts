@@ -18,6 +18,7 @@ import { Route as LlmsFullDottxtRouteImport } from './routes/llms-full[.]txt'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as OffSiteAeoRouteImport } from './routes/off-site-aeo'
 import { Route as OgDotpngRouteImport } from './routes/og[.]png'
+import { Route as PlatformRouteImport } from './routes/platform'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -48,9 +49,13 @@ import { Route as FeaturesIndexRouteImport } from './routes/features/index'
 import { Route as FeaturesSlugRouteImport } from './routes/features/$slug'
 import { Route as GlossaryIndexRouteImport } from './routes/glossary/index'
 import { Route as GlossarySlugRouteImport } from './routes/glossary/$slug'
+import { Route as IndustriesIndexRouteImport } from './routes/industries/index'
+import { Route as IndustriesSlugRouteImport } from './routes/industries/$slug'
 import { Route as LegalIndexRouteImport } from './routes/legal/index'
 import { Route as LegalSplatRouteImport } from './routes/legal/$'
 import { Route as OffSiteAeoBookRouteImport } from './routes/off-site-aeo_.book'
+import { Route as SolutionsIndexRouteImport } from './routes/solutions/index'
+import { Route as SolutionsSlugRouteImport } from './routes/solutions/$slug'
 import { Route as AiVisibilityToolsAlternativesIndexRouteImport } from './routes/ai-visibility-tools/alternatives/index'
 import { Route as AiVisibilityToolsAlternativesSlugRouteImport } from './routes/ai-visibility-tools/alternatives/$slug'
 import { Route as AiVisibilityToolsCategoryIndexRouteImport } from './routes/ai-visibility-tools/category/index'
@@ -110,6 +115,11 @@ const OffSiteAeoRoute = OffSiteAeoRouteImport.update({
 const OgDotpngRoute = OgDotpngRouteImport.update({
   id: '/og.png',
   path: '/og.png',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlatformRoute = PlatformRouteImport.update({
+  id: '/platform',
+  path: '/platform',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PricingRoute = PricingRouteImport.update({
@@ -264,6 +274,16 @@ const GlossarySlugRoute = GlossarySlugRouteImport.update({
   path: '/glossary/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IndustriesIndexRoute = IndustriesIndexRouteImport.update({
+  id: '/industries/',
+  path: '/industries/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IndustriesSlugRoute = IndustriesSlugRouteImport.update({
+  id: '/industries/$slug',
+  path: '/industries/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LegalIndexRoute = LegalIndexRouteImport.update({
   id: '/legal/',
   path: '/legal/',
@@ -277,6 +297,16 @@ const LegalSplatRoute = LegalSplatRouteImport.update({
 const OffSiteAeoBookRoute = OffSiteAeoBookRouteImport.update({
   id: '/off-site-aeo_/book',
   path: '/off-site-aeo/book',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SolutionsIndexRoute = SolutionsIndexRouteImport.update({
+  id: '/solutions/',
+  path: '/solutions/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SolutionsSlugRoute = SolutionsSlugRouteImport.update({
+  id: '/solutions/$slug',
+  path: '/solutions/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AiVisibilityToolsAlternativesIndexRoute =
@@ -364,6 +394,7 @@ export interface FileRoutesByFullPath {
   '/llms.txt': typeof LlmsDottxtRoute
   '/off-site-aeo': typeof OffSiteAeoRoute
   '/og.png': typeof OgDotpngRoute
+  '/platform': typeof PlatformRoute
   '/pricing': typeof PricingRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -387,8 +418,10 @@ export interface FileRoutesByFullPath {
   '/docs/$': typeof DocsSplatRoute
   '/features/$slug': typeof FeaturesSlugRoute
   '/glossary/$slug': typeof GlossarySlugRoute
+  '/industries/$slug': typeof IndustriesSlugRoute
   '/legal/$': typeof LegalSplatRoute
   '/off-site-aeo/book': typeof OffSiteAeoBookRoute
+  '/solutions/$slug': typeof SolutionsSlugRoute
   '/aeo-for/': typeof AeoForIndexRoute
   '/ai-search/': typeof AiSearchIndexRoute
   '/ai-visibility-tools/': typeof AiVisibilityToolsIndexRoute
@@ -396,7 +429,9 @@ export interface FileRoutesByFullPath {
   '/docs/': typeof DocsIndexRoute
   '/features/': typeof FeaturesIndexRoute
   '/glossary/': typeof GlossaryIndexRoute
+  '/industries/': typeof IndustriesIndexRoute
   '/legal/': typeof LegalIndexRoute
+  '/solutions/': typeof SolutionsIndexRoute
   '/ai-visibility-tools/alternatives/$slug': typeof AiVisibilityToolsAlternativesSlugRoute
   '/ai-visibility-tools/category/$slug': typeof AiVisibilityToolsCategorySlugRoute
   '/ai-visibility-tools/compare/$slug': typeof AiVisibilityToolsCompareSlugRoute
@@ -421,6 +456,7 @@ export interface FileRoutesByTo {
   '/llms.txt': typeof LlmsDottxtRoute
   '/off-site-aeo': typeof OffSiteAeoRoute
   '/og.png': typeof OgDotpngRoute
+  '/platform': typeof PlatformRoute
   '/pricing': typeof PricingRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -444,8 +480,10 @@ export interface FileRoutesByTo {
   '/docs/$': typeof DocsSplatRoute
   '/features/$slug': typeof FeaturesSlugRoute
   '/glossary/$slug': typeof GlossarySlugRoute
+  '/industries/$slug': typeof IndustriesSlugRoute
   '/legal/$': typeof LegalSplatRoute
   '/off-site-aeo/book': typeof OffSiteAeoBookRoute
+  '/solutions/$slug': typeof SolutionsSlugRoute
   '/aeo-for': typeof AeoForIndexRoute
   '/ai-search': typeof AiSearchIndexRoute
   '/ai-visibility-tools': typeof AiVisibilityToolsIndexRoute
@@ -453,7 +491,9 @@ export interface FileRoutesByTo {
   '/docs': typeof DocsIndexRoute
   '/features': typeof FeaturesIndexRoute
   '/glossary': typeof GlossaryIndexRoute
+  '/industries': typeof IndustriesIndexRoute
   '/legal': typeof LegalIndexRoute
+  '/solutions': typeof SolutionsIndexRoute
   '/ai-visibility-tools/alternatives/$slug': typeof AiVisibilityToolsAlternativesSlugRoute
   '/ai-visibility-tools/category/$slug': typeof AiVisibilityToolsCategorySlugRoute
   '/ai-visibility-tools/compare/$slug': typeof AiVisibilityToolsCompareSlugRoute
@@ -479,6 +519,7 @@ export interface FileRoutesById {
   '/llms.txt': typeof LlmsDottxtRoute
   '/off-site-aeo': typeof OffSiteAeoRoute
   '/og.png': typeof OgDotpngRoute
+  '/platform': typeof PlatformRoute
   '/pricing': typeof PricingRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -502,8 +543,10 @@ export interface FileRoutesById {
   '/docs/$': typeof DocsSplatRoute
   '/features/$slug': typeof FeaturesSlugRoute
   '/glossary/$slug': typeof GlossarySlugRoute
+  '/industries/$slug': typeof IndustriesSlugRoute
   '/legal/$': typeof LegalSplatRoute
   '/off-site-aeo_/book': typeof OffSiteAeoBookRoute
+  '/solutions/$slug': typeof SolutionsSlugRoute
   '/aeo-for/': typeof AeoForIndexRoute
   '/ai-search/': typeof AiSearchIndexRoute
   '/ai-visibility-tools/': typeof AiVisibilityToolsIndexRoute
@@ -511,7 +554,9 @@ export interface FileRoutesById {
   '/docs/': typeof DocsIndexRoute
   '/features/': typeof FeaturesIndexRoute
   '/glossary/': typeof GlossaryIndexRoute
+  '/industries/': typeof IndustriesIndexRoute
   '/legal/': typeof LegalIndexRoute
+  '/solutions/': typeof SolutionsIndexRoute
   '/ai-visibility-tools/alternatives/$slug': typeof AiVisibilityToolsAlternativesSlugRoute
   '/ai-visibility-tools/category/$slug': typeof AiVisibilityToolsCategorySlugRoute
   '/ai-visibility-tools/compare/$slug': typeof AiVisibilityToolsCompareSlugRoute
@@ -538,6 +583,7 @@ export interface FileRouteTypes {
     | '/llms.txt'
     | '/off-site-aeo'
     | '/og.png'
+    | '/platform'
     | '/pricing'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -561,8 +607,10 @@ export interface FileRouteTypes {
     | '/docs/$'
     | '/features/$slug'
     | '/glossary/$slug'
+    | '/industries/$slug'
     | '/legal/$'
     | '/off-site-aeo/book'
+    | '/solutions/$slug'
     | '/aeo-for/'
     | '/ai-search/'
     | '/ai-visibility-tools/'
@@ -570,7 +618,9 @@ export interface FileRouteTypes {
     | '/docs/'
     | '/features/'
     | '/glossary/'
+    | '/industries/'
     | '/legal/'
+    | '/solutions/'
     | '/ai-visibility-tools/alternatives/$slug'
     | '/ai-visibility-tools/category/$slug'
     | '/ai-visibility-tools/compare/$slug'
@@ -595,6 +645,7 @@ export interface FileRouteTypes {
     | '/llms.txt'
     | '/off-site-aeo'
     | '/og.png'
+    | '/platform'
     | '/pricing'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -618,8 +669,10 @@ export interface FileRouteTypes {
     | '/docs/$'
     | '/features/$slug'
     | '/glossary/$slug'
+    | '/industries/$slug'
     | '/legal/$'
     | '/off-site-aeo/book'
+    | '/solutions/$slug'
     | '/aeo-for'
     | '/ai-search'
     | '/ai-visibility-tools'
@@ -627,7 +680,9 @@ export interface FileRouteTypes {
     | '/docs'
     | '/features'
     | '/glossary'
+    | '/industries'
     | '/legal'
+    | '/solutions'
     | '/ai-visibility-tools/alternatives/$slug'
     | '/ai-visibility-tools/category/$slug'
     | '/ai-visibility-tools/compare/$slug'
@@ -652,6 +707,7 @@ export interface FileRouteTypes {
     | '/llms.txt'
     | '/off-site-aeo'
     | '/og.png'
+    | '/platform'
     | '/pricing'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -675,8 +731,10 @@ export interface FileRouteTypes {
     | '/docs/$'
     | '/features/$slug'
     | '/glossary/$slug'
+    | '/industries/$slug'
     | '/legal/$'
     | '/off-site-aeo_/book'
+    | '/solutions/$slug'
     | '/aeo-for/'
     | '/ai-search/'
     | '/ai-visibility-tools/'
@@ -684,7 +742,9 @@ export interface FileRouteTypes {
     | '/docs/'
     | '/features/'
     | '/glossary/'
+    | '/industries/'
     | '/legal/'
+    | '/solutions/'
     | '/ai-visibility-tools/alternatives/$slug'
     | '/ai-visibility-tools/category/$slug'
     | '/ai-visibility-tools/compare/$slug'
@@ -710,6 +770,7 @@ export interface RootRouteChildren {
   LlmsDottxtRoute: typeof LlmsDottxtRoute
   OffSiteAeoRoute: typeof OffSiteAeoRoute
   OgDotpngRoute: typeof OgDotpngRoute
+  PlatformRoute: typeof PlatformRoute
   PricingRoute: typeof PricingRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -733,8 +794,10 @@ export interface RootRouteChildren {
   DocsSplatRoute: typeof DocsSplatRoute
   FeaturesSlugRoute: typeof FeaturesSlugRoute
   GlossarySlugRoute: typeof GlossarySlugRoute
+  IndustriesSlugRoute: typeof IndustriesSlugRoute
   LegalSplatRoute: typeof LegalSplatRoute
   OffSiteAeoBookRoute: typeof OffSiteAeoBookRoute
+  SolutionsSlugRoute: typeof SolutionsSlugRoute
   AeoForIndexRoute: typeof AeoForIndexRoute
   AiSearchIndexRoute: typeof AiSearchIndexRoute
   AiVisibilityToolsIndexRoute: typeof AiVisibilityToolsIndexRoute
@@ -742,7 +805,9 @@ export interface RootRouteChildren {
   DocsIndexRoute: typeof DocsIndexRoute
   FeaturesIndexRoute: typeof FeaturesIndexRoute
   GlossaryIndexRoute: typeof GlossaryIndexRoute
+  IndustriesIndexRoute: typeof IndustriesIndexRoute
   LegalIndexRoute: typeof LegalIndexRoute
+  SolutionsIndexRoute: typeof SolutionsIndexRoute
   AiVisibilityToolsAlternativesSlugRoute: typeof AiVisibilityToolsAlternativesSlugRoute
   AiVisibilityToolsCategorySlugRoute: typeof AiVisibilityToolsCategorySlugRoute
   AiVisibilityToolsCompareSlugRoute: typeof AiVisibilityToolsCompareSlugRoute
@@ -821,6 +886,13 @@ declare module '@tanstack/react-router' {
       path: '/og.png'
       fullPath: '/og.png'
       preLoaderRoute: typeof OgDotpngRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/platform': {
+      id: '/platform'
+      path: '/platform'
+      fullPath: '/platform'
+      preLoaderRoute: typeof PlatformRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pricing': {
@@ -1033,6 +1105,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GlossarySlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/industries/': {
+      id: '/industries/'
+      path: '/industries'
+      fullPath: '/industries/'
+      preLoaderRoute: typeof IndustriesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/industries/$slug': {
+      id: '/industries/$slug'
+      path: '/industries/$slug'
+      fullPath: '/industries/$slug'
+      preLoaderRoute: typeof IndustriesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/legal/': {
       id: '/legal/'
       path: '/legal'
@@ -1052,6 +1138,20 @@ declare module '@tanstack/react-router' {
       path: '/off-site-aeo/book'
       fullPath: '/off-site-aeo/book'
       preLoaderRoute: typeof OffSiteAeoBookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/solutions/': {
+      id: '/solutions/'
+      path: '/solutions'
+      fullPath: '/solutions/'
+      preLoaderRoute: typeof SolutionsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/solutions/$slug': {
+      id: '/solutions/$slug'
+      path: '/solutions/$slug'
+      fullPath: '/solutions/$slug'
+      preLoaderRoute: typeof SolutionsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ai-visibility-tools/alternatives/': {
@@ -1158,6 +1258,7 @@ const rootRouteChildren: RootRouteChildren = {
   LlmsDottxtRoute: LlmsDottxtRoute,
   OffSiteAeoRoute: OffSiteAeoRoute,
   OgDotpngRoute: OgDotpngRoute,
+  PlatformRoute: PlatformRoute,
   PricingRoute: PricingRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
@@ -1181,8 +1282,10 @@ const rootRouteChildren: RootRouteChildren = {
   DocsSplatRoute: DocsSplatRoute,
   FeaturesSlugRoute: FeaturesSlugRoute,
   GlossarySlugRoute: GlossarySlugRoute,
+  IndustriesSlugRoute: IndustriesSlugRoute,
   LegalSplatRoute: LegalSplatRoute,
   OffSiteAeoBookRoute: OffSiteAeoBookRoute,
+  SolutionsSlugRoute: SolutionsSlugRoute,
   AeoForIndexRoute: AeoForIndexRoute,
   AiSearchIndexRoute: AiSearchIndexRoute,
   AiVisibilityToolsIndexRoute: AiVisibilityToolsIndexRoute,
@@ -1190,7 +1293,9 @@ const rootRouteChildren: RootRouteChildren = {
   DocsIndexRoute: DocsIndexRoute,
   FeaturesIndexRoute: FeaturesIndexRoute,
   GlossaryIndexRoute: GlossaryIndexRoute,
+  IndustriesIndexRoute: IndustriesIndexRoute,
   LegalIndexRoute: LegalIndexRoute,
+  SolutionsIndexRoute: SolutionsIndexRoute,
   AiVisibilityToolsAlternativesSlugRoute:
     AiVisibilityToolsAlternativesSlugRoute,
   AiVisibilityToolsCategorySlugRoute: AiVisibilityToolsCategorySlugRoute,
