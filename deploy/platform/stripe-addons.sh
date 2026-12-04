@@ -17,9 +17,14 @@ umask 077
 . ./.env.keys
 : "${STRIPE_SECRET_KEY:?Set STRIPE_SECRET_KEY in deploy/platform/.env.keys}"
 
-# Cloro runs these; Perplexity, Claude, the Copilot app, Naver and Wenxin need
-# the platform's other answer supplier.
-SLOT_PLATFORMS=${ADDON_SLOT_PLATFORMS:-chatgpt-web gemini-web google-aio google-aimode copilot-web meta-ai-web grok-web}
+# Cloro runs the first seven. Perplexity, Claude, the Copilot app, Naver and
+# Wenxin need the platform's other answer supplier, so they join only once its
+# key is in .env.keys.
+SLOT_PLATFORMS="chatgpt-web gemini-web google-aio google-aimode copilot-web meta-ai-web grok-web"
+if [ -n "${ANAKIN_API_KEY:-}" ]; then
+	SLOT_PLATFORMS="$SLOT_PLATFORMS perplexity-web claude-web copilot-app naver-web wenxin-web"
+fi
+SLOT_PLATFORMS=${ADDON_SLOT_PLATFORMS:-$SLOT_PLATFORMS}
 
 # The key goes to curl on standard input, never on a command line.
 api() {
