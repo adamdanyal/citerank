@@ -13,7 +13,7 @@ services:
         - web_env
     restart: unless-stopped
     env_file:
-      - ./web.env
+      - ./.env.web
     depends_on:
       - server
 
@@ -22,7 +22,7 @@ services:
       context: ../../platform/server
     restart: unless-stopped
     env_file:
-      - ./server.env
+      - ./.env.server
 
   caddy:
     image: caddy:2-alpine
@@ -54,7 +54,7 @@ services:
 
 secrets:
   web_env:
-    file: ./web.env
+    file: ./.env.web
 
 networks:
   supabase:
