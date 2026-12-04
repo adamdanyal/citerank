@@ -66,6 +66,14 @@ COMPETITOR_SUGGESTION_MODEL=$STAND_IN
 AUDIT_LLM_MODEL=$STAND_IN"
 fi
 
+# A plain install leaves several parts of the product switched off that the
+# platform's own help pages describe to customers, and that its plans name:
+# agents that may publish by themselves once an admin allows each one
+# (CHAT_AUTO_GO_LIVE), the AEO Operator (CHAT_OPERATOR), page Quality in the
+# content editor (CONTENT_QUALITY_PHASE), AI-written action tasks
+# (ACTION_TASKS_AI) and weekly demand readings (DEMAND_SIGNALS). They are set
+# on in the two files below so the product is the one its plan screen sells.
+
 # The plan screen's half-price first month is given through a code in Stripe.
 # Without that code a buyer is shown the discount and charged the full price,
 # so the offer shows only once stripe-setup.sh has recorded the code.
@@ -85,6 +93,10 @@ OPENROUTER_API_KEY=$OPENROUTER_API_KEY
 ANSVISOR_ENCRYPTION_KEY=$ANSVISOR_ENCRYPTION_KEY
 CRON_SECRET=$CRON_SECRET
 CHAT_AGENTIC=true
+CHAT_AUTO_GO_LIVE=true
+CHAT_OPERATOR=true
+NEXT_PUBLIC_CONTENT_QUALITY_PHASE=3
+NEXT_PUBLIC_ACTION_TASKS_AI=true
 CHAT_INTERNAL_SECRET=$CHAT_INTERNAL_SECRET
 CHAT_ACTING_SECRET=$CHAT_ACTING_SECRET
 RESEND_API_KEY=$RESEND_API_KEY
@@ -123,6 +135,9 @@ CLORO_WEBHOOK_URL=https://$API_HOST/cloro/callback
 AI_VOLUME_MULTIPLIER=0.45
 CRON_SECRET=$CRON_SECRET
 CHAT_AGENTIC=true
+CHAT_AUTO_GO_LIVE=true
+CONTENT_QUALITY_PHASE=3
+ACTION_TASKS_AI=true
 CHAT_INTERNAL_SECRET=$CHAT_INTERNAL_SECRET
 CHAT_ACTING_SECRET=$CHAT_ACTING_SECRET
 CONNECTOR_CREDENTIALS_KEY=$CONNECTOR_CREDENTIALS_KEY
@@ -142,6 +157,11 @@ optional GOOGLE_GENERATIVE_AI_API_KEY \
 	COMPOSIO_API_KEY COMPOSIO_GSC_AUTH_CONFIG_ID COMPOSIO_GA_AUTH_CONFIG_ID COMPOSIO_GMC_AUTH_CONFIG_ID \
 	COMPOSIO_SLACK_AUTH_CONFIG_ID COMPOSIO_WEBFLOW_AUTH_CONFIG_ID COMPOSIO_HUBSPOT_AUTH_CONFIG_ID \
 	SLACK_SIGNING_SECRET >>.env.server
+
+# Demand readings are paid DataForSEO tasks: about $0.004 a tracked question a week.
+if [ -n "${DATAFORSEO_LOGIN:-}" ]; then
+	printf 'DEMAND_SIGNALS=true\n' >>.env.server
+fi
 
 # The platform's second answer supplier runs the AI tools Cloro does not. With
 # its key in .env.keys those go to it and the rest stay on Cloro. Its answers
