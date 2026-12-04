@@ -1,8 +1,10 @@
 #!/bin/sh
 # Creates, once, what the app needs in Stripe: the two plans with a monthly and
-# a yearly price each, and the webhook that tells the app about payments. It
-# uses whichever Stripe key is in .env.keys, so a test key makes test objects.
-# Their ids go to .env.stripe; run write-env.sh afterwards.
+# a yearly price each, the code behind the plan screen's half-price first month,
+# and the webhook that tells the app about payments. It uses whichever Stripe
+# key is in .env.keys, so a test key makes test objects. Their ids go to
+# .env.stripe; run write-env.sh afterwards. The add-ons have their own script,
+# stripe-addons.sh.
 #   ./deploy/platform/stripe-setup.sh
 set -eu
 
@@ -49,6 +51,23 @@ STARTER_YEAR=$(price citerank_starter_year citerank_starter 47000 year)
 GROWTH_MONTH=$(price citerank_growth_month citerank_growth 24900 month)
 GROWTH_YEAR=$(price citerank_growth_year citerank_growth 239000 year)
 
+# The app applies this code itself when someone picks "Buy now": half off the
+# first month of a monthly plan. The code's name is fixed in the app
+# (FIRST_MONTH_OFFER in platform/web/src/config/plans.ts).
+OFFER_CODE=SAVE50
+OFFER_COUPON=citerank_first_month_half
+OFFER=$(api GET promotion_codes -G -d "code=$OFFER_CODE" -d active=true | jq -r '.data[0].id // empty')
+if [ -z "$OFFER" ]; then
+	api POST coupons -d "id=$OFFER_COUPON" -d percent_off=50 -d duration=once --data-urlencode "name=First month half price" >/dev/null
+	OFFER=$(api POST promotion_codes -d "coupon=$OFFER_COUPON" -d "code=$OFFER_CODE" | jq -r '.id // empty')
+	# Newer Stripe API versions name the coupon inside "promotion".
+	[ -n "$OFFER" ] || OFFER=$(api POST promotion_codes -d "promotion[type]=coupon" -d "promotion[coupon]=$OFFER_COUPON" -d "code=$OFFER_CODE" | jq -r '.id // empty')
+fi
+[ -n "$OFFER" ] || {
+	echo "Stripe returned no promotion code for $OFFER_CODE." >&2
+	exit 1
+}
+
 WEBHOOK_URL="https://$APP_HOST/api/stripe/webhook"
 SECRET=""
 if [ -f .env.stripe ]; then
@@ -78,10 +97,11 @@ STRIPE_GROWTH_MONTHLY_PRICE_ID=$GROWTH_MONTH
 STRIPE_GROWTH_ANNUAL_PRICE_ID=$GROWTH_YEAR
 STRIPE_WEBHOOK_URL=$WEBHOOK_URL
 STRIPE_WEBHOOK_SECRET=$SECRET
+STRIPE_FIRST_MONTH_CODE=$OFFER_CODE
 EOF
 
 case "$STRIPE_SECRET_KEY" in
 sk_test_* | rk_test_*) MODE="test mode" ;;
 *) MODE="LIVE mode" ;;
 esac
-echo "Stripe is set up in $MODE: four prices and the webhook for $WEBHOOK_URL."
+echo "Stripe is set up in $MODE: four prices, the $OFFER_CODE code and the webhook for $WEBHOOK_URL."

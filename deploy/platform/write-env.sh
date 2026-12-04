@@ -66,9 +66,11 @@ COMPETITOR_SUGGESTION_MODEL=$STAND_IN
 AUDIT_LLM_MODEL=$STAND_IN"
 fi
 
-# The plan screen's half-price first month is given through a SAVE50 code in
-# Stripe. Without that code a buyer is shown the discount and charged the full
-# price, so the offer stays off until FIRST_MONTH_OFFER=on is set in .env.
+# The plan screen's half-price first month is given through a code in Stripe.
+# Without that code a buyer is shown the discount and charged the full price,
+# so the offer shows only once stripe-setup.sh has recorded the code.
+# FIRST_MONTH_OFFER=off in .env turns it off either way.
+if [ -n "${STRIPE_FIRST_MONTH_CODE:-}" ]; then OFFER=on; else OFFER=off; fi
 cat >.env.web <<EOF
 NEXT_PUBLIC_SUPABASE_URL=https://$DATA_HOST
 NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY
@@ -76,7 +78,7 @@ SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY
 NEXT_PUBLIC_APP_URL=https://$APP_HOST
 NEXT_PUBLIC_API_URL=https://$API_HOST
 NEXT_PUBLIC_IS_CLOUD=true
-NEXT_PUBLIC_FIRST_MONTH_OFFER=${FIRST_MONTH_OFFER:-off}
+NEXT_PUBLIC_FIRST_MONTH_OFFER=${FIRST_MONTH_OFFER:-$OFFER}
 OPENAI_API_KEY=$OPENAI_API_KEY
 ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY
 OPENROUTER_API_KEY=$OPENROUTER_API_KEY
