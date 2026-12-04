@@ -1,0 +1,22 @@
+{
+  "id": "shopping-readiness",
+  "goal": "shopping",
+  "businessTypes": [],
+  "industries": [],
+  "roles": [],
+  "skills": ["shopping"],
+  "triggers": [
+    {
+      "kind": "catalog_synced"
+    }
+  ],
+  "mode": "auto",
+  "connections": [
+    {
+      "key": "catalog",
+      "required": true
+    }
+  ],
+  "status": "ready",
+  "needs": []
+}

@@ -1,0 +1,128 @@
+'use client';
+
+import { useEffect, useState, type ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
+import { Link, usePathname } from '@/i18n/navigation';
+import { TabDot, useTabDots } from '@/components/layout/tab-dots';
+import { AREA_TABS, areaTabClass } from '@/components/layout/area-tabs';
+import {
+  ACTION_CENTER_TABS,
+  AGENTS_SECTION,
+  actionCenterTabOf,
+  agentsWaitingOn,
+  type ActionCenterTabKey,
+} from '@/lib/action-center/tabs';
+import type { AgentListItem } from '@/lib/chat/agents';
+import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
+import { useHiddenMenuSections } from '@/components/providers/menu-access-provider';
+import { useFeatureGate } from '@/hooks/use-feature-gate';
+import { FirstRunNote } from './first-run-note';
+
+/**
+ * The Action Center's section nav: Today | Actions | Signals | Agents |
+ * History, each a page of its own, so each is linkable and the browser's
+ * back button works across them. History is the tab on
+ * KPIs, one of its views; Needs review is reached from Today. Agents is
+ * Agent Center, there only with the new Chat on, a plan with agents and its
+ * section on the person's menu (menu access). Actions and Signals carry no
+ * count: a number that differed from their lists' read as wrong, and the
+ * menu's dots say when something is new or waiting. Agents counts the
+ * person's agents whose newest run waits on them, as Agents › Your agents
+ * shows them: best-effort, read on each page change, a failed read showing
+ * nothing. A plain number, as in the mockup: the menu's green and yellow
+ * dots keep their colours to themselves. The first run's note sits under
+ * it while a new brand's first analysis goes on.
+ *
+ * `actions` sit at the row's right (the redesign's header): the page's date
+ * range, its secondary actions as icons named on hover, and at most one word
+ * button.
+ */
+export function ActionCenterTabs({ actions }: { actions?: ReactNode } = {}) {
+  const pathname = usePathname();
+  // The menu's dot for each tab (Actions' yellow, Agents' red), as its submenu showed it.
+  const dots = useTabDots();
+  const t = useTranslations('actionCenter.tabs');
+  const chatAgentic = useChatAgentic();
+  const { canUse } = useFeatureGate();
+  const hiddenSections = useHiddenMenuSections();
+  const agentsOn = chatAgentic && canUse('ai_agent') && !hiddenSections.has(AGENTS_SECTION);
+
+  // The person's agents, as Agents › Your agents lists them: those whose run waits on them.
+  const [agentsWaiting, setAgentsWaiting] = useState(0);
+  useEffect(() => {
+    if (!agentsOn) return;
+    let cancelled = false;
+    fetch('/api/chat/agents?view=mine', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body: { ok?: boolean; agents?: AgentListItem[] } | null) => {
+        if (!cancelled && body?.ok && Array.isArray(body.agents)) {
+          setAgentsWaiting(agentsWaitingOn(body.agents));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [agentsOn, pathname]);
+
+  const counts: Partial<Record<ActionCenterTabKey, number>> = {
+    agents: agentsOn ? agentsWaiting : 0,
+  };
+  const current = actionCenterTabOf(pathname);
+  const tabs = ACTION_CENTER_TABS.filter((tab) => tab.key !== 'agents' || agentsOn);
+
+  const nav = (
+    <nav className={AREA_TABS} aria-label={t('label')}>
+      {tabs.map((tab) => {
+        const isActive = tab.key === current;
+        const counted = tab.key in counts;
+        const count = counts[tab.key] ?? 0;
+        return (
+          <Link
+            key={tab.key}
+            href={tab.href}
+            aria-current={isActive ? 'page' : undefined}
+            className={areaTabClass(isActive)}
+          >
+            {t(tab.key)}
+            <TabDot dot={dots.dotOf(tab.href)} />
+            {/* The count sits in the gap after its tab, taking no width: every
+                  tab keeps the same gap (UX audit GL-03), and the row doesn't
+                  move under an early click when the count arrives. */}
+            {counted && (
+              <span
+                data-count={tab.key}
+                className="absolute -end-1 -top-1.5 text-[11px] font-semibold tabular-nums text-muted-foreground"
+              >
+                {count > 0 ? count : null}
+              </span>
+            )}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+
+  return (
+    <>
+      {actions ? (
+        <div
+          data-slot="action-center-tabs-row"
+          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
+        >
+          <div className="min-w-0 max-w-full">{nav}</div>
+          <div
+            data-slot="action-center-actions"
+            className="flex shrink-0 flex-wrap items-center gap-1"
+          >
+            {actions}
+          </div>
+        </div>
+      ) : (
+        nav
+      )}
+      {/* Under the tabs on every section: they all fill in from the first run. */}
+      <FirstRunNote />
+    </>
+  );
+}

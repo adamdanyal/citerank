@@ -1,0 +1,319 @@
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { NextIntlClientProvider } from 'next-intl';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import messages from '../../../../../../../messages/en.json';
+import type { InsightsSummary, TrackedPromptsKpi } from '@/lib/actions/tracking';
+import type { PromptComparison } from '@/lib/insights-same-prompts';
+import { InfoTip, KpiRows } from './_kpi-cards';
+
+(
+  globalThis as typeof globalThis & {
+    IS_REACT_ACT_ENVIRONMENT: boolean;
+  }
+).IS_REACT_ACT_ENVIRONMENT = true;
+
+// Only what the cards read; the rest of the summary doesn't matter here.
+const summary = (over: Partial<InsightsSummary> = {}) =>
+  ({
+    totalResults: 120,
+    mentioningResults: 80,
+    positionedResults: 60,
+    totalMentions: 340,
+    mentionsChange: 12,
+    totalCitations: 90,
+    citationsChange: -4,
+    netSentiment: null,
+    netSentimentChange: null,
+    positiveSentimentPct: null,
+    negativeSentimentPct: null,
+    avgPosition: null,
+    avgPositionChange: null,
+    citationRate: null,
+    citationRateChange: null,
+    ...over,
+  }) as unknown as InsightsSummary;
+
+let container: HTMLDivElement;
+let root: Root;
+const onBreakdown = vi.fn();
+const onNavigate = vi.fn();
+
+function render(
+  trackedPrompts: TrackedPromptsKpi,
+  over: Partial<InsightsSummary> = {},
+  props: {
+    mentionsHref?: string;
+    trendPending?: boolean;
+    comparison?: PromptComparison | null;
+  } = {},
+) {
+  act(() => {
+    root.render(
+      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+        <KpiRows
+          summary={summary(over)}
+          trend={null}
+          trackedPrompts={trackedPrompts}
+          coverage={null}
+          sov={null}
+          competitors={null}
+          comparison={null}
+          series={null}
+          onBreakdown={onBreakdown}
+          onNavigate={onNavigate}
+          {...props}
+        />
+      </NextIntlClientProvider>,
+    );
+  });
+}
+
+const plan = (quotaUsed: number, quotaLimit: number): TrackedPromptsKpi => ({
+  activeInPeriod: 7,
+  quotaUsed,
+  quotaLimit,
+});
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  container = document.createElement('div');
+  document.body.appendChild(container);
+  root = createRoot(container);
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+});
+
+describe('the two rows', () => {
+  const cards = (row: string) => [
+    ...container.querySelectorAll<HTMLElement>(`[data-slot="${row}"] > [data-slot="card"]`),
+  ];
+  const label = (card: HTMLElement) => card.querySelector('span[title]')?.getAttribute('title');
+
+  it('put four larger cards first and five smaller below, as in the mockup', () => {
+    render(plan(47, 50));
+    const main = cards('kpi-row-main');
+    const more = cards('kpi-row-more');
+    expect(main.map(label)).toEqual(['Visibility', 'Mentions', 'Citations', 'Net sentiment']);
+    expect(more.map(label)).toEqual([
+      'Tracked prompts',
+      'Coverage',
+      'Share of voice',
+      'Avg. position',
+      'Citation rate',
+    ]);
+    expect(main.every((card) => !card.hasAttribute('data-kpi-size'))).toBe(true);
+    expect(more.every((card) => card.getAttribute('data-kpi-size') === 'compact')).toBe(true);
+  });
+
+  it('keep the plan bar and the Prompts link on the smaller Tracked prompts card', () => {
+    render(plan(47, 50));
+    const tracked = cards('kpi-row-more')[0];
+    expect(tracked.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe(
+      '47 of 50 active prompt locations used',
+    );
+    expect(tracked.getAttribute('aria-label')).toBe('Tracked prompts: open Prompts');
+    act(() => tracked.click());
+    expect(onNavigate).toHaveBeenLastCalledWith('/dashboard/prompts');
+  });
+});
+
+describe('the Tracked prompts card', () => {
+  it('says how many more prompts or locations the plan can take', () => {
+    render(plan(47, 50));
+    expect(container.textContent).toContain('3 prompts/locations left to add');
+    expect(container.textContent).not.toContain('all brands');
+  });
+
+  it('says one more in the singular', () => {
+    render(plan(49, 50));
+    expect(container.textContent).toContain('1 prompt/location left to add');
+  });
+
+  it('formats a large count', () => {
+    render(plan(250, 1500));
+    expect(container.textContent).toContain('1,250 prompts/locations left to add');
+  });
+
+  it('says the limit is reached when the plan is full', () => {
+    render(plan(50, 50));
+    expect(container.textContent).toContain('Plan limit reached');
+  });
+
+  it('says how far over the limit an account is after a downgrade', () => {
+    render(plan(52, 50));
+    expect(container.textContent).toContain('2 over your plan limit');
+  });
+});
+
+describe('the Mentions and Citations cards', () => {
+  it('say their change is against the previous period', () => {
+    render(plan(47, 50));
+    expect(container.textContent?.match(/vs previous period/g)).toHaveLength(2);
+    expect(container.textContent).not.toMatch(/same \d+ prompts?/);
+  });
+
+  it('open their own pages', () => {
+    render(plan(47, 50));
+    const card = (label: string) =>
+      container.querySelector(`[role=button][aria-label="${label}"]`) as HTMLElement;
+    act(() => card('Mentions: open Mentions').click());
+    expect(onNavigate).toHaveBeenLastCalledWith('/dashboard/mentions');
+    act(() => card('Citations: open Citations').click());
+    // The card counts the brand's own citations: Citations opens on Brand.
+    expect(onNavigate).toHaveBeenLastCalledWith('/dashboard/citations?scope=own');
+    expect(onBreakdown).not.toHaveBeenCalled();
+  });
+
+  it('opens Mentions on the same range from Mentions and Net sentiment', () => {
+    render(plan(47, 50), {}, { mentionsHref: '/dashboard/mentions?range=7d' });
+    const card = (label: string) =>
+      container.querySelector(`[role=button][aria-label="${label}"]`) as HTMLElement;
+    act(() => card('Mentions: open Mentions').click());
+    expect(onNavigate).toHaveBeenLastCalledWith('/dashboard/mentions?range=7d');
+    onNavigate.mockClear();
+    act(() => card('Net sentiment: open Mentions').click());
+    expect(onNavigate).toHaveBeenLastCalledWith('/dashboard/mentions?range=7d');
+  });
+
+  it('show Visibility as loading while its trend is read again, and "No data" without it', () => {
+    render(plan(47, 50), {}, { trendPending: true });
+    const card = () =>
+      container.querySelector('[data-slot="kpi-pending"]')?.closest('[data-slot="card"]');
+    expect(card()).toBeTruthy();
+    expect(card()!.textContent).toContain('Visibility');
+    expect(card()!.textContent).not.toContain('No data');
+    render(plan(47, 50));
+    expect(container.querySelector('[data-slot="kpi-pending"]')).toBeNull();
+    expect(container.textContent).toContain('No data');
+  });
+
+  it('say nothing of a change they do not have', () => {
+    render(plan(47, 50), { mentionsChange: null, citationsChange: null });
+    expect(container.textContent).not.toContain('vs previous period');
+  });
+});
+
+/**
+ * A brand's first measurement (no prompt answered in the period before):
+ * nothing to compare, so no card shows a change, and Tracked prompts no
+ * "+50" for prompts that are all new.
+ */
+describe('a first measurement', () => {
+  const first: PromptComparison = {
+    basis: 'same',
+    samePrompts: 0,
+    newPrompts: 50,
+    droppedPrompts: 0,
+  };
+
+  it('shows no change on any card, nor new prompts on Tracked prompts', () => {
+    render(plan(47, 50), {}, { comparison: first });
+    expect(container.textContent).not.toContain('vs previous period');
+    expect(container.textContent).not.toMatch(/\+12|−4|\+50/);
+  });
+
+  it('shows them once an earlier period has answers', () => {
+    render(plan(47, 50), {}, { comparison: { ...first, samePrompts: 10 } });
+    expect(container.textContent?.match(/vs previous period/g)).toHaveLength(2);
+    expect(container.textContent).toMatch(/\+12/);
+    expect(container.textContent).toMatch(/\+50/);
+  });
+});
+
+describe('"How is this calculated?" on the cards', () => {
+  const formulaButton = (label: string) =>
+    container.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`);
+
+  it('is on every card with a Formulas section, not on Tracked prompts', () => {
+    render(plan(47, 50));
+    const labels = [...container.querySelectorAll('[data-slot="kpi-formula"]')].map((b) =>
+      b.getAttribute('aria-label'),
+    );
+    expect(labels).toEqual([
+      'Visibility: how is this calculated?',
+      'Mentions: how is this calculated?',
+      'Citations: how is this calculated?',
+      'Net sentiment: how is this calculated?',
+      'Coverage: how is this calculated?',
+      'Share of voice: how is this calculated?',
+      'Avg. position: how is this calculated?',
+      'Citation rate: how is this calculated?',
+    ]);
+  });
+
+  it("opens Formulas on the card's section with its sample, not the card's page", () => {
+    render(plan(47, 50));
+    act(() => formulaButton('Visibility: how is this calculated?')!.click());
+    expect(onBreakdown).not.toHaveBeenCalled();
+    const active = document.querySelector('[role="dialog"] [data-active]');
+    expect(active?.getAttribute('data-formula-section')).toBe('visibility');
+    expect(active?.textContent).toContain('Based on 120 answers in this period.');
+  });
+
+  it('opens the Mentions section without leaving the page', () => {
+    render(plan(47, 50));
+    act(() => formulaButton('Mentions: how is this calculated?')!.click());
+    expect(onNavigate).not.toHaveBeenCalled();
+    expect(
+      document.querySelector('[role="dialog"] [data-active]')?.getAttribute('data-formula-section'),
+    ).toBe('mentions');
+  });
+});
+
+describe('"See answers" on Visibility and Mentions', () => {
+  const see = (label: string) =>
+    container.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`);
+
+  it('says how many answers each counts and opens them, not the card', () => {
+    render(plan(47, 50));
+    const lines = [...container.querySelectorAll('[data-slot="kpi-see-answers"]')].map(
+      (b) => b.parentElement!.textContent,
+    );
+    expect(lines).toEqual(['Based on 120 answers·See answers', '80 answers name you·See answers']);
+    act(() => see('Visibility: see the answers behind it')!.click());
+    expect(onBreakdown).toHaveBeenLastCalledWith('visibility', 'answers');
+    act(() => see('Mentions: see the answers behind it')!.click());
+    expect(onBreakdown).toHaveBeenLastCalledWith('mentions', 'answers');
+    expect(onNavigate).not.toHaveBeenCalled();
+  });
+
+  it('is left out with no answers to list', () => {
+    render(plan(47, 50), { totalResults: 0, mentioningResults: 0 });
+    expect(container.querySelector('[data-slot="kpi-see-answers"]')).toBeNull();
+  });
+});
+
+describe('InfoTip', () => {
+  /** Hovers an icon whose box starts at `left`, and returns where the tooltip is centred. */
+  function tooltipCentreFor(left: number) {
+    act(() => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <InfoTip content="What this counts" />
+        </NextIntlClientProvider>,
+      );
+    });
+    const icon = container.querySelector<HTMLElement>('[aria-label="More information"]')!;
+    icon.getBoundingClientRect = () => ({ left, width: 12, bottom: 100 }) as DOMRect;
+    act(() => {
+      icon.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    });
+    const tooltip = document.querySelector<HTMLElement>('[role="tooltip"]')!;
+    expect(tooltip.textContent).toBe('What this counts');
+    return parseFloat(tooltip.style.left);
+  }
+
+  it('centres on its icon', () => {
+    expect(tooltipCentreFor(500)).toBe(506);
+  });
+
+  it("stays on screen beside the window's edges", () => {
+    // 224px wide, 8px from either edge.
+    expect(tooltipCentreFor(window.innerWidth - 20)).toBe(window.innerWidth - 120);
+    expect(tooltipCentreFor(2)).toBe(120);
+  });
+});

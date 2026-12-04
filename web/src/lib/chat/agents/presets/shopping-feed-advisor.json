@@ -1,0 +1,28 @@
+{
+  "id": "shopping-feed-advisor",
+  "goal": "shopping",
+  "businessTypes": [
+    "ecommerce"
+  ],
+  "industries": [],
+  "roles": [],
+  "skills": [
+    "feed-advisor"
+  ],
+  "triggers": [
+    {
+      "kind": "schedule",
+      "repeat": "MO",
+      "time": "09:00"
+    }
+  ],
+  "mode": "auto",
+  "connections": [
+    {
+      "key": "catalog",
+      "required": true
+    }
+  ],
+  "status": "ready",
+  "needs": []
+}
