@@ -1,0 +1,142 @@
+import { z } from 'zod';
+import { createClient } from '@/lib/supabase/server';
+import { brandHasCitations, getCitationGaps, getCitationsOverview } from '@/lib/actions/citations';
+import { getCompetitors } from '@/lib/actions/competitor';
+import { getDataHealth } from '@/lib/actions/data-health';
+import { getMentionsOverview, getMentionsPerception, listMentions } from '@/lib/actions/mentions';
+import {
+  getCompetitorProducts,
+  getCompetitorSummary,
+  getOwnProducts,
+  getShoppingActionResults,
+  getShoppingAiOrders,
+  getShoppingAmazonShareDropAlert,
+  getShoppingCategories,
+  getShoppingFilterOptions,
+  getShoppingOverview,
+  getShoppingProducts,
+  getShoppingSearchAppearance,
+  getShoppingShelf,
+} from '@/lib/actions/shopping';
+import { getBrandMarketCountries } from '@/lib/actions/shopping-market';
+import { getOpenAiIndexRead } from '@/lib/actions/shopping-openai-index';
+import { getTopics } from '@/lib/actions/topic';
+import {
+  getBrandFilterOptions,
+  getBrandPrompts,
+  getInsightsData,
+  getInsightsOpportunities,
+  getInsightsSections,
+  getTrackingWindow,
+} from '@/lib/actions/tracking';
+import { createReadTiming, serverTiming, withReadTiming } from '@/lib/perf/read-timing';
+import { logVisibilityTiming } from '@/lib/perf/visibility-timing';
+import { getProductSources, getShoppingDestinations } from '@/lib/shopping/page-reads';
+import { cachedVisibilityRead } from '@/lib/visibility-cache';
+import { CACHED_VISIBILITY_READS } from '@/lib/visibility-cache/keys';
+import { VISIBILITY_READS, type VisibilityRead } from '@/lib/visibility-reads';
+
+/**
+ * POST /api/visibility/read — one of the Visibility tabs' reads, by name,
+ * with the server action's own arguments (lib/visibility-reads.ts). A route
+ * because the browser runs fetches side by side, where Next runs a page's
+ * server actions one at a time.
+ *
+ * Reads through the signed-in member's session, as the actions do, so RLS
+ * and the functions' brand checks decide whose brand this is.
+ */
+
+export const runtime = 'nodejs';
+
+// Every read takes the brand first.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise<unknown>> = {
+  insights: getInsightsData,
+  insightsSections: getInsightsSections,
+  insightsOpportunities: getInsightsOpportunities,
+  dataHealth: getDataHealth,
+  filterOptions: getBrandFilterOptions,
+  trackingWindow: getTrackingWindow,
+  prompts: getBrandPrompts,
+  topics: getTopics,
+  competitors: getCompetitors,
+  mentionsOverview: getMentionsOverview,
+  mentionsList: listMentions,
+  mentionsPerception: getMentionsPerception,
+  citationsOverview: getCitationsOverview,
+  citationGaps: getCitationGaps,
+  hasCitations: brandHasCitations,
+  shoppingMarket: getBrandMarketCountries,
+  shoppingFilterOptions: getShoppingFilterOptions,
+  shoppingSources: getProductSources,
+  shoppingAmazonAlert: getShoppingAmazonShareDropAlert,
+  shoppingOverview: getShoppingOverview,
+  shoppingShelf: getShoppingShelf,
+  shoppingOrders: getShoppingAiOrders,
+  shoppingDestinations: getShoppingDestinations,
+  shoppingProducts: getShoppingProducts,
+  shoppingOwnProducts: getOwnProducts,
+  shoppingCategories: getShoppingCategories,
+  shoppingActionResults: getShoppingActionResults,
+  shoppingSearchAppearance: getShoppingSearchAppearance,
+  shoppingOpenAiIndex: getOpenAiIndexRead,
+  shoppingCompetitorSummary: getCompetitorSummary,
+  shoppingCompetitorProducts: getCompetitorProducts,
+};
+
+const body = z.object({
+  read: z.enum(VISIBILITY_READS),
+  args: z
+    .tuple([z.guid()])
+    .rest(z.unknown())
+    .refine((args) => args.length <= 4),
+});
+
+export async function POST(req: Request) {
+  const parsed = body.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return Response.json({ error: 'invalid' }, { status: 400 });
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return Response.json({ error: 'unauthorized' }, { status: 401 });
+
+  const [brandId, ...rest] = parsed.data.args;
+  // JSON has no undefined: an argument left out arrives as null.
+  const args = rest.map((arg) => (arg === null ? undefined : arg));
+  // One log line a read, with how long it took and each section's time
+  // (lib/perf/visibility-timing.ts), and the same in a Server-Timing header.
+  const name = parsed.data.read;
+  const timing = createReadTiming();
+  const started = performance.now();
+  const took = () => Math.round(performance.now() - started);
+  const done = (status: number) => {
+    const totalMs = took();
+    logVisibilityTiming({ read: name, args, brandId, status, totalMs, timing });
+    return serverTiming(totalMs, timing);
+  };
+  try {
+    // Mentions' and Citations' reads (and the filters' choices) go through the
+    // result cache (lib/visibility-cache) when it is on; the Overview's
+    // figures are cached inside getInsightsData.
+    const keyOf = CACHED_VISIBILITY_READS[name];
+    const run = () => READS[name](brandId, ...args);
+    const data = await withReadTiming(timing, () =>
+      keyOf
+        ? cachedVisibilityRead({ read: name, brandId, key: keyOf(args, Date.now()), compute: run })
+        : run(),
+    );
+    return Response.json(
+      { data },
+      { headers: { 'Cache-Control': 'private, no-store', 'Server-Timing': done(200) } },
+    );
+  } catch (err) {
+    // The tabs show their own failed state, with Retry; the details stay in the log.
+    console.error(`[visibility/read] ${name} failed after ${took()}ms:`, err);
+    return Response.json(
+      { error: 'Failed to load' },
+      { status: 500, headers: { 'Server-Timing': done(500) } },
+    );
+  }
+}

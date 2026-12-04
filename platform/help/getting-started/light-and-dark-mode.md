@@ -1,0 +1,30 @@
+---
+title: Switch between light and dark mode
+route: /dashboard
+keywords: [dark mode, light mode, theme, night mode, appearance, account menu, sign out, settings shortcut]
+synonyms: [change colors, dark theme, light theme, make it darker, brighter screen, why is it dark now, log out, where is settings, menu under my name]
+plan: all
+updated: 2026-11-30
+last_checked: 2026-11-30
+owner: Cihan
+app_version: 0.3.0
+approved: true
+sources: [docs/faq.mdx]
+---
+Ansvisor has a light and a dark mode. You can switch between them at any time, from any page.
+
+## Which mode you start in
+
+On Ansvisor Cloud, new people start in dark mode for now. The **Sign up**, **Log in** and password reset pages give it to a browser where no mode has been picked yet, and the browser then keeps it, as if you had picked it. People who already use Ansvisor keep the mode they have: if you never picked one, each browser where you open Ansvisor signed in keeps light mode. A mode you picked with the sun or moon button is never changed. Self-hosted installs start in light mode.
+
+## Switch the mode
+
+The sun or moon button sits at the bottom of the main menu, between the arrows that fold the menu and the pin that keeps it open. When the menu is folded to icons, it stays there, under the arrows. On a phone, it is at the top of the menu. The moon switches to dark mode, and the sun to light mode. **Settings › Appearance** also offers **System**, which follows your device.
+
+While you set up your first brand, the main menu isn't there yet: a **Light | Dark** switch sits in the top-right corner of every setup step instead, and switches at once.
+
+Your choice is kept in this browser, so each page opens in it. Another browser or device keeps its own mode. On Ansvisor Cloud, one where you never used Ansvisor starts in dark mode when you sign in there, until you switch.
+
+## The account menu
+
+Your name at the bottom of the main menu opens the account menu. At its top are your e-mail, your workspace and its plan, such as **Brewline · Growth**. Below are shortcuts into **Settings**: **Your account**, **Members & invites**, **Integrations**, **API & MCP** and, on Ansvisor Cloud, **Plans & billing**. Then come **What's new** (with Chat on), **Help**, **Send feedback** and **Sign out**. The gear beside your name opens **Settings** as before, and so does ⌘, on a Mac or Ctrl+, elsewhere. When the menu is folded to icons, your avatar opens the same menu. Enter or Space opens it, the arrow keys move through it and Esc closes it. Admins and managers see dots on its items: see **Dots in the menu**.

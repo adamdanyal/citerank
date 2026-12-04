@@ -1,0 +1,131 @@
+---
+title: Tracked Prompts list, statuses and columns
+route: /dashboard/prompts/tracked
+keywords: [tracked prompts, runs column, what runs means, prompts tabs, prompt locations left, positions panel, claude api, full text, compact, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, analyze volume, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, skip a guide step, finish the guide]
+synonyms: [prompt list, my prompts, prompt table, tracked queries]
+plan: all
+updated: 2026-12-01
+last_checked: 2026-12-01
+owner: Cihan
+app_version: 0.3.0
+approved: true
+sources: [docs/guides/prompts.mdx]
+---
+
+**Tracked Prompts** lists every prompt Ansvisor asks the AI engines for your brand, with its results over the date range you pick (24h, 7d, 30d, 90d or custom). It is the **Tracked** tab of the **Prompts** page, whose tabs sit in one row: **Tracked**, **Suggestions**, **Topics**, **Fan-outs** and **Volumes**, with the date range at their right. A range you pick carries over to Topics and Fan-outs.
+
+## What a prompt is, and the guide
+
+A prompt is a question or a request your potential customers type into an AI assistant. The **(i)** beside the **Prompts** title explains this, with examples, and how Ansvisor works: it finds the best prompts, you pick what to track, it asks the AI platforms every day, builds your own data, and smart AI systems show you what to do next. They work for you in the background, every day.
+
+**Open the step-by-step guide**, at its bottom, opens the steps to find the best prompts and get positioned in their answers, such as connecting Search Console and Analytics, adding the AI traffic code and running Site Audit.
+
+## Work through the guide
+
+Each step's button opens its page in one tab beside the Prompts page, the same tab for every step, so the guide stays open. Steps your brand's data already shows are ticked.
+
+A step that doesn't fit you has **Skip**; **Track more prompts** has **Mark done**, since the data can't show it. Skips and marks are kept for the brand, for everyone in it. A skipped step can still be done later. The two **Coming soon** steps don't count.
+
+Once every step is done or skipped, the guide says you've finished it, with **Finish**. **Close guide** at its bottom, or a click outside it, closes it any time.
+
+## The line under the title, and the counts
+
+Under the **Prompts** title, a line says how many prompts are tracked and, on a plan with a limit, how many prompt locations are left on it. The **Tracked**, **Suggestions** and **Topics** tabs show their counts beside their names: tracked prompts, suggestions waiting, and topics.
+
+## Where the page's actions are
+
+You manage the brand's prompts on this page. At the right of the tabs, after the date range:
+
+- **Export CSV**, the download icon, downloads the list.
+- The **…** menu (More actions) holds **Plan & usage**, which opens your plan and billing, and **Show usage**, which opens cards with this brand's active and total prompts, and your account's prompt locations and slots left. Click a brand card to filter the table; **Hide** folds them away.
+- Admins and managers have **Add prompt** last.
+
+When your prompt locations are nearly or fully used, a line under the filters says so, with **Plan & usage**, and the menu says so under **Show usage**. Once your plan has ended, the line says so instead, since nothing is tracked until you choose a plan.
+
+The **Location** filter, for a brand tracked in more than one place, sits in the table's filter row, beside **Status** and **Work**.
+
+## Prompt statuses
+
+Each row has a status:
+
+- **New** (amber): added in the last 24 hours. New prompts lead the table until you sort by a column; after a day they read as Active.
+- **Active**: tracked on its schedule.
+- **Paused**: kept, but not tracked.
+- **Waiting · plan full**: saved past your plan's limit, not tracked and not counted. If your plan shrinks, the newest prompts past it wait. It never starts by itself.
+
+While prompts wait, a yellow banner says how many, and why; admins and managers get **Make room**, which lists prompts you could pause, least useful first, and **Pause it and track this one**. On Growth, **Add more tracking** opens your plan's add-ons in **Settings › Billing**. The table opens on **Active + New**. The **Status** filter, or the usage cards (**…** › **Show usage**), show one status or all of them.
+
+## Track new prompts now
+
+A prompt gets its first answers with the next tracking run. When some active prompts have no answers yet, a line under the filters says how many, with **Track now**: admins and managers click it to have the AI engines asked now. To track only some, tick their rows and click **Track now** in the bar that appears; it counts only the selected prompts without answers.
+
+The line then says **Tracking N prompts now**, and **See answers** opens **Visibility**, which counts the answers as they arrive, such as **New answers are arriving (3 of 40)**. They arrive over the next minutes, and every Visibility tab, in any date range, counts them within a minute. A pulsing grey ring in the menu means **Sent · waiting for answers**. Your plan sets how many runs you can start a day, and the wait between them; the message says so when you reach either.
+
+## Rows without figures
+
+When some active prompts have no volume yet, a line under the filters says **Volume and competition missing for N prompts**. Those prompts are tracked as usual, with their visibility, mentions, citations and positions; only these two columns wait for a volume check. Admins and managers click **Analyze** to run it.
+
+A new prompt has no results until it's first asked. Until then, for its first two days, the row says **Within 24h** in its first figure column, such as Visibility. While a new brand's first tracking runs, it says **Arriving now** instead: that tracking is asking it. A paused prompt says **Paused** there when the Status column is hidden. An older prompt with no results in the range, such as days without a run, shows a dash, as does a range that ended before today.
+
+## Read each prompt in full
+
+The **Prompt** column shows each prompt's whole text, on as many lines as it needs, so you can read it without hovering. It is the table's widest column, and it stays in view on the left, with its checkbox, while you scroll the other columns sideways.
+
+**Full text** | **Compact**, beside **Columns**, picks how prompts show: **Full text**, the default, shows them whole; **Compact** cuts each at two lines for a shorter table. Hover a cut prompt to read it all, or use its **Show full text** button. Your choice is kept in this browser, and the **Locations** view follows it too.
+
+## Choose your columns
+
+**Columns**, at the end of the filter row, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. The **Added** column shows when each prompt was added; click it to sort by it. The **Volume** column shows each prompt's estimated AI search volume. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status.
+
+Your columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**.
+
+## What the Runs column counts
+
+The **Runs** column counts the answers collected in the date range: one from each AI platform every time the prompt is asked, so 5 platforms asked once a day make 5 a day. Hover a number to see its sum, such as **5 platforms × 2 = 10**.
+
+## Share a column view with the brand
+
+Admins and managers can tick **Share with everyone on** the brand: their columns become the brand's view, which everyone without columns of their own sees. Anyone can still change their own. **Reset to the brand's view** goes back to the brand's columns, and **Reset to default** to the default columns when the brand has none.
+
+## Filter by performance
+
+The **Performance** filter groups prompts by where your brand is named in their AI answers over the selected range, across every platform the prompt tracks:
+
+- **Best**: named in the first third of the brands an answer lists.
+- **Good**: named in the middle third.
+- **Late**: named in the last third.
+- **Missing**: named in fewer than half the answers.
+
+Late and Missing list the furthest behind first. A prompt with no answers in the range, such as a new one, has no performance yet. The **Positions** column shows your average position and its change; hover it for each platform, or use its chart button to open the positions panel. The panel's **See AI answers** opens the prompt's answers; so does **See AI answers** in each row's menu.
+
+## Platforms in the positions panel
+
+The positions panel lists each platform with its logo and its results in the range. A platform you have no slots on says it is not in your plan yet, with **Add slots** on its own line under that sentence, which opens **Settings › Billing**; one that comes with another plan shows **Upgrade** or **Contact us**. Answers from an AI model asked directly, such as **Claude API**, are listed only when the prompt has some in the range: the panel never offers them.
+
+## Organize with tags
+
+Tags label prompts with your own words, such as a campaign or product line. A prompt carries up to 10 tags, each up to 50 characters. Admins and managers tag one from **Edit** on its **…** menu, under **Tags**: type and press Enter. Tags show beside the prompt's text in the table.
+
+To tag many at once, tick their rows and open **Tags** in the bar that appears: **Add tags** puts them on every selected prompt, leaving one that would go over 10 alone, and **Remove tags** takes the picked tags off. The dialog says how many prompts will change before you save.
+
+The **Tags** filter beside the search box narrows the table to one or more tags. With several picked, **Match all** keeps prompts carrying every one; **Match any** keeps those carrying at least one. It combines with search and the other filters.
+
+## Tracking slots per platform
+
+On Growth and Enterprise, **Show usage** also lists **Tracking slots**: each platform's slots in use against the slots you have, amber near full and red when full. A slot is one prompt in one location on one platform. **Add slots** opens **Settings › Billing**.
+
+To track prompts on another platform, tick their rows and open **Platforms** in the bar: **Add platforms** offers the platforms you have slots on, each with its free slots, and says if one has too few for the selection. **Remove platforms** takes a platform off, freeing its slots; a prompt it would leave with nothing to run is left alone. When a platform runs out of slots, the newest prompts wait on it; adding it again here runs it again.
+
+## Pause or resume several prompts
+
+Tick prompts in the table to open the bar of bulk actions. **Pause** stops tracking the selected prompts; paused prompts don't count against your plan. **Resume** starts them again, and each one counts once for every location it tracks.
+
+Before you click **Resume**, the bar says what it uses, such as "Uses 3 of your 10 prompt locations left". When the selected prompts need more prompt locations than you have left, the bar says how many they need, **Resume** stays off, and a button shows the way to more: see Growth on Starter, add tracking on Growth, or contact us on Enterprise. Nothing is resumed until all of them fit, so pick fewer prompts, pause others first, or raise your limit.
+
+## Open a prompt or act on it
+
+Click a prompt's text to open its own page, with its visibility, mentions, citations and per-platform results. For admins and managers, each row's **…** menu offers **Edit**, **Pause tracking** (or **Resume tracking**), **Improve position…**, **Suggest content** (or **Open content suggestion**), **Create content** (or **Open draft**) and **Delete**.
+
+When an Improve action sent for a prompt is still being tracked, its **Work** cell shows a link with the action's code, such as **AC-12 · Improving**. It opens the prompt's positions panel on its **Improve** tab.
+
+**Export CSV** downloads the list. Estimated volumes in it are marked as estimates, with their confidence and range, so a spreadsheet doesn't read them as counts.

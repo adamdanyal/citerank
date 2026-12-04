@@ -1,0 +1,17 @@
+{
+  "id": "localization",
+  "goal": "content",
+  "businessTypes": [],
+  "industries": [],
+  "roles": [],
+  "skills": ["translate"],
+  "triggers": [
+    {
+      "kind": "page_published"
+    }
+  ],
+  "mode": "auto",
+  "connections": [],
+  "status": "ready",
+  "needs": []
+}

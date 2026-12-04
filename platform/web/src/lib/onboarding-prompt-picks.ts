@@ -1,0 +1,124 @@
+/** How many of the suggested prompts the onboarding prompts step ticks at first. */
+export const DEFAULT_PICKED_PROMPTS = 15;
+
+export interface PromptPick {
+  text: string;
+  picked: boolean;
+}
+
+export interface TopicPromptPicks {
+  topic: string;
+  prompts: PromptPick[];
+}
+
+/**
+ * The prompts step's checklist from the generated groups: `count` prompts
+ * ticked, a topic at a time (each topic's first prompt, then each one's
+ * second, and so on), so every topic starts with some and the person
+ * unticks the rest of what they don't want.
+ */
+export function withDefaultPicks(
+  groups: { topic: string; prompts: string[] }[],
+  count: number = DEFAULT_PICKED_PROMPTS,
+): TopicPromptPicks[] {
+  const ticked = groups.map(() => 0);
+  let left = count;
+  for (let rank = 0; left > 0; rank++) {
+    let more = false;
+    groups.forEach((group, i) => {
+      if (left > 0 && rank < group.prompts.length) {
+        ticked[i]++;
+        left--;
+        more = true;
+      }
+    });
+    if (!more) break;
+  }
+  return groups.map((group, i) => ({
+    topic: group.topic,
+    prompts: group.prompts.map((text, rank) => ({ text, picked: rank < ticked[i] })),
+  }));
+}
+
+/**
+ * Prompts the brand may still track on the organization's plan: its cap less
+ * what the organization's other brands use. Null when unknown (not read yet,
+ * or the read failed) or unlimited (-1).
+ */
+export function promptRoom(
+  capacity: { maxPrompts: number; used: number } | null | undefined,
+): number | null {
+  if (!capacity || capacity.maxPrompts === -1) return null;
+  return Math.max(0, capacity.maxPrompts - capacity.used);
+}
+
+/**
+ * How many prompts the step ticks at first: 15, or the plan's room when it
+ * has less, so nothing starts out waiting for a spot.
+ */
+export function defaultPickCount(room: number | null): number {
+  return room === null ? DEFAULT_PICKED_PROMPTS : Math.min(DEFAULT_PICKED_PROMPTS, room);
+}
+
+/** The ticked prompts: the ones the step saves, and counts toward the plan. */
+export function pickedCount(groups: TopicPromptPicks[]): number {
+  return groups.reduce((sum, group) => sum + group.prompts.filter((p) => p.picked).length, 0);
+}
+
+/**
+ * Select all: every prompt ticked, or as many as `limit` (the plan's room,
+ * promptRoom) allows. The ticked ones stay, and more are ticked a topic at a
+ * time, each topic's next prompt in turn, like the first ticks; only the
+ * topic at `topicIndex` when one is given. `limit` null: unknown or
+ * unlimited, so every prompt.
+ */
+export function pickAll(
+  groups: TopicPromptPicks[],
+  limit: number | null,
+  topicIndex?: number,
+): TopicPromptPicks[] {
+  let toTick = limit === null ? Infinity : limit - pickedCount(groups);
+  const ticked = groups.map((group) => group.prompts.map((p) => p.picked));
+  const longest = Math.max(0, ...groups.map((group) => group.prompts.length));
+  for (let rank = 0; rank < longest && toTick > 0; rank++) {
+    ticked.forEach((picks, i) => {
+      if (topicIndex !== undefined && i !== topicIndex) return;
+      if (toTick > 0 && rank < picks.length && !picks[rank]) {
+        picks[rank] = true;
+        toTick--;
+      }
+    });
+  }
+  return groups.map((group, i) => ({
+    topic: group.topic,
+    prompts: group.prompts.map((p, rank) => ({ text: p.text, picked: ticked[i][rank] })),
+  }));
+}
+
+/** Clear: no prompt ticked, or none of the topic's at `topicIndex`. */
+export function clearPicks(groups: TopicPromptPicks[], topicIndex?: number): TopicPromptPicks[] {
+  return groups.map((group, i) =>
+    topicIndex !== undefined && i !== topicIndex
+      ? group
+      : {
+          topic: group.topic,
+          prompts: group.prompts.map((p) => ({ text: p.text, picked: false })),
+        },
+  );
+}
+
+/**
+ * Whether Select all would tick anything: a prompt not ticked yet (in the
+ * topic at `topicIndex` when one is given), and room on the plan for it.
+ */
+export function canPickMore(
+  groups: TopicPromptPicks[],
+  limit: number | null,
+  topicIndex?: number,
+): boolean {
+  if (limit !== null && pickedCount(groups) >= limit) return false;
+  return groups.some(
+    (group, i) =>
+      (topicIndex === undefined || i === topicIndex) && group.prompts.some((p) => !p.picked),
+  );
+}
