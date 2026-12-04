@@ -14,6 +14,14 @@ WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--max-old-space-size=6144
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+
+# Our name and addresses go onto the copy before it is built. In paid mode the
+# app otherwise sends people to the platform owners' own API address.
+ARG BRAND_APP_URL
+ARG BRAND_API_URL
+COPY --from=brand . /brand
+RUN BRAND_APP_URL=$BRAND_APP_URL BRAND_API_URL=$BRAND_API_URL node /brand/apply-brand.mjs src messages public
+
 # The settings file is lent to this one step and kept in no layer. Next fixes the
 # public values into the browser code, and loads modules that refuse to start
 # without the secret ones.

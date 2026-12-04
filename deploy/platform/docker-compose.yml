@@ -4,9 +4,17 @@
 
 name: citerank-platform
 
+x-brand-build: &brand-build
+  additional_contexts:
+    brand: ./brand
+  args:
+    BRAND_APP_URL: https://${APP_HOST:?Set APP_HOST in deploy/platform/.env}
+    BRAND_API_URL: https://${API_HOST:?Set API_HOST in deploy/platform/.env}
+
 services:
   web:
     build:
+      <<: *brand-build
       context: ../../platform/web
       dockerfile: ../../deploy/platform/web.Dockerfile
       secrets:
@@ -19,7 +27,9 @@ services:
 
   server:
     build:
+      <<: *brand-build
       context: ../../platform/server
+      dockerfile: ../../deploy/platform/server.Dockerfile
     restart: unless-stopped
     env_file:
       - ./.env.server
@@ -32,8 +42,8 @@ services:
       - "443:443"
       - "443:443/udp"
     environment:
-      APP_HOST: ${APP_HOST:?Set APP_HOST in deploy/platform/.env}
-      API_HOST: ${API_HOST:?Set API_HOST in deploy/platform/.env}
+      APP_HOST: ${APP_HOST}
+      API_HOST: ${API_HOST}
       DATA_HOST: ${DATA_HOST:?Set DATA_HOST in deploy/platform/.env}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
