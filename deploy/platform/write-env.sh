@@ -13,10 +13,17 @@ umask 077
 . ./.env
 . ./.env.keys
 
-if [ ! -f .env.secrets ]; then
-	printf 'CRON_SECRET=%s\nANSVISOR_ENCRYPTION_KEY=%s\nCHAT_INTERNAL_SECRET=%s\nCHAT_ACTING_SECRET=%s\n' \
-		"$(openssl rand -hex 32)" "$(openssl rand -base64 32)" "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" >.env.secrets
-fi
+# Each secret is made on its own, so a new name joins a file that already exists.
+secret() {
+	grep -q "^$1=" .env.secrets 2>/dev/null || printf '%s=%s\n' "$1" "$2" >>.env.secrets
+}
+secret CRON_SECRET "$(openssl rand -hex 32)"
+secret ANSVISOR_ENCRYPTION_KEY "$(openssl rand -base64 32)"
+secret CHAT_INTERNAL_SECRET "$(openssl rand -hex 32)"
+secret CHAT_ACTING_SECRET "$(openssl rand -hex 32)"
+# Seals the sign-ins the platform keeps itself (a store, WordPress, Framer, Wix).
+# A changed value makes the saved ones unreadable.
+secret CONNECTOR_CREDENTIALS_KEY "$(openssl rand -base64 32)"
 . ./.env.secrets
 if [ -f .env.stripe ]; then
 	. ./.env.stripe
@@ -32,14 +39,36 @@ SERVICE_ROLE_KEY=$(from_supabase SERVICE_ROLE_KEY)
 	exit 1
 }
 
-MAIL_FROM="${MAIL_FROM_NAME:-CiteRank.com} <${MAIL_FROM_ADDRESS:-team@citerank.com}>"
-# The platform's suggestion and audit models are Google's, and we hold no
-# Google key. Reached through OpenRouter, Google refuses the suggestion format
-# ("too many states"), and OpenAI refuses it too; Claude accepts it. The
-# research before a suggestion goes through Cloro's Google search
-# (WEB_RESEARCH_PROVIDERS below), whichever model writes the result.
-FAST_MODEL=anthropic/claude-haiku-5-5
+# A line for each of the names that .env.keys holds a value for.
+optional() {
+	for name in "$@"; do
+		eval "value=\${$name:-}"
+		[ -z "$value" ] || printf '%s=%s\n' "$name" "$value"
+	done
+}
 
+MAIL_FROM="${MAIL_FROM_NAME:-CiteRank.com} <${MAIL_FROM_ADDRESS:-team@citerank.com}>"
+
+# The platform writes suggestions and judges the site audit with Google's
+# models, on a Google AI key. With that key in .env.keys the audit and the
+# single suggestion kinds are left to the platform's own defaults. Without it
+# Claude stands in: reached through OpenRouter, Google refuses the suggestion
+# format ("too many states"), and OpenAI refuses it too. The research before a
+# suggestion goes through Cloro's Google search either way.
+if [ -n "${GOOGLE_GENERATIVE_AI_API_KEY:-}" ]; then
+	MODELS="DEFAULT_SUGGESTION_MODEL=google/gemini-3-flash-preview"
+else
+	STAND_IN=anthropic/claude-haiku-5-5
+	MODELS="DEFAULT_SUGGESTION_MODEL=$STAND_IN
+TOPIC_SUGGESTION_MODEL=$STAND_IN
+PROMPT_SUGGESTION_MODEL=$STAND_IN
+COMPETITOR_SUGGESTION_MODEL=$STAND_IN
+AUDIT_LLM_MODEL=$STAND_IN"
+fi
+
+# The plan screen's half-price first month is given through a SAVE50 code in
+# Stripe. Without that code a buyer is shown the discount and charged the full
+# price, so the offer stays off until FIRST_MONTH_OFFER=on is set in .env.
 cat >.env.web <<EOF
 NEXT_PUBLIC_SUPABASE_URL=https://$DATA_HOST
 NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY
@@ -47,6 +76,7 @@ SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY
 NEXT_PUBLIC_APP_URL=https://$APP_HOST
 NEXT_PUBLIC_API_URL=https://$API_HOST
 NEXT_PUBLIC_IS_CLOUD=true
+NEXT_PUBLIC_FIRST_MONTH_OFFER=${FIRST_MONTH_OFFER:-off}
 OPENAI_API_KEY=$OPENAI_API_KEY
 ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY
 OPENROUTER_API_KEY=$OPENROUTER_API_KEY
@@ -63,6 +93,7 @@ STRIPE_STARTER_ANNUAL_PRICE_ID=${STRIPE_STARTER_ANNUAL_PRICE_ID:-}
 STRIPE_GROWTH_MONTHLY_PRICE_ID=${STRIPE_GROWTH_MONTHLY_PRICE_ID:-}
 STRIPE_GROWTH_ANNUAL_PRICE_ID=${STRIPE_GROWTH_ANNUAL_PRICE_ID:-}
 EOF
+optional GOOGLE_GENERATIVE_AI_API_KEY >>.env.web
 
 cat >.env.server <<EOF
 NODE_ENV=production
@@ -73,11 +104,7 @@ SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY
 OPENAI_API_KEY=$OPENAI_API_KEY
 ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY
 OPENROUTER_API_KEY=$OPENROUTER_API_KEY
-DEFAULT_SUGGESTION_MODEL=$FAST_MODEL
-TOPIC_SUGGESTION_MODEL=$FAST_MODEL
-PROMPT_SUGGESTION_MODEL=$FAST_MODEL
-COMPETITOR_SUGGESTION_MODEL=$FAST_MODEL
-AUDIT_LLM_MODEL=$FAST_MODEL
+$MODELS
 WEB_RESEARCH_PROVIDERS=cloro
 ALLOWED_ORIGINS=https://$APP_HOST
 IS_CLOUD=true
@@ -89,6 +116,7 @@ CRON_SECRET=$CRON_SECRET
 CHAT_AGENTIC=true
 CHAT_INTERNAL_SECRET=$CHAT_INTERNAL_SECRET
 CHAT_ACTING_SECRET=$CHAT_ACTING_SECRET
+CONNECTOR_CREDENTIALS_KEY=$CONNECTOR_CREDENTIALS_KEY
 STRIPE_SECRET_KEY=$STRIPE_SECRET_KEY
 STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-}
 RESEND_API_KEY=$RESEND_API_KEY
@@ -97,5 +125,13 @@ PUBLIC_APP_URL=https://$APP_HOST
 PUBLIC_SERVER_URL=https://$API_HOST
 TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY:-}
 EOF
+# The outside services that are not needed to start: each switches its part of
+# the product on once its key is in .env.keys.
+optional GOOGLE_GENERATIVE_AI_API_KEY \
+	SCRAPEDO_API_KEY FIRECRAWL_API_KEY AUDIT_FETCHER \
+	DATAFORSEO_LOGIN DATAFORSEO_PASSWORD \
+	COMPOSIO_API_KEY COMPOSIO_GSC_AUTH_CONFIG_ID COMPOSIO_GA_AUTH_CONFIG_ID COMPOSIO_GMC_AUTH_CONFIG_ID \
+	COMPOSIO_SLACK_AUTH_CONFIG_ID COMPOSIO_WEBFLOW_AUTH_CONFIG_ID COMPOSIO_HUBSPOT_AUTH_CONFIG_ID \
+	SLACK_SIGNING_SECRET >>.env.server
 
 echo "Wrote .env.web ($(grep -c = .env.web) settings) and .env.server ($(grep -c = .env.server) settings)."
