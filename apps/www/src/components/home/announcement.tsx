@@ -1,20 +1,111 @@
+import { cloudSignupUrl } from "@workspace/config/referrals";
 import { ArrowRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { FIRST_MONTH_OFFER, TOP_PLAN, usd, usdPerThousandAnswers } from "@/data/product";
+import { trackEvent } from "@/lib/posthog";
 import { REPORT_PATH } from "@/lib/report";
+import { TRIAL_BUTTON } from "@/lib/sign-up";
 
-/* One line above the bar, for the thing a returning visitor has not seen yet. */
+const FROM = "marketing-page-cta";
+const SIGN_UP = cloudSignupUrl(FROM);
+const COST = usd(Number(usdPerThousandAnswers(TOP_PLAN).toFixed(2)));
+
+const MESSAGES = [
+	{
+		id: "offer",
+		text: `${FIRST_MONTH_OFFER.percentOff}% off your first month with code ${FIRST_MONTH_OFFER.code}.`,
+		action: "Start now",
+		href: SIGN_UP,
+	},
+	{
+		id: "report",
+		text: "Is AI naming your brand? Get a free report by email.",
+		action: "Get the free report",
+		href: REPORT_PATH,
+	},
+	{
+		id: "why",
+		text: "Why CiteRank.com: numbers you can check, then actions.",
+		action: "See why",
+		href: "/why-citerank",
+	},
+	{
+		id: "answers",
+		text: "Open the real AI answer behind every number.",
+		action: "How answers are collected",
+		href: "/ai-visibility-methodology",
+	},
+	{
+		id: "cost",
+		text: `${COST} for every 1,000 AI answers on ${TOP_PLAN.name}.`,
+		action: "Work out your cost",
+		href: "/ai-visibility-cost-calculator",
+	},
+	{ id: "workspace", text: "Workspace, Chat and MCP in one place.", action: "Start now", href: SIGN_UP },
+	{ id: "tools", text: "Track ChatGPT, Gemini and Google’s AI every day.", action: TRIAL_BUTTON, href: SIGN_UP },
+];
+
+const TURN_MS = 5000;
+const QUIET_START_MS = 8000;
+const FIRST_MOVES = ["pointermove", "pointerdown", "keydown", "scroll", "touchstart"] as const;
+
+/*
+ * One line above the bar that changes every few seconds. The bar keeps its
+ * height whatever the line, the first line is in the page as sent, and the
+ * lines start to change once the visitor moves or a few seconds have passed.
+ * A pointer or the keyboard on the bar holds the line that is showing.
+ */
 export function Announcement() {
+	const [turn, setTurn] = useState(0);
+	const held = useRef(false);
+
+	useEffect(() => {
+		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		let timer: number | undefined;
+		const start = () => {
+			if (timer !== undefined) return;
+			timer = window.setInterval(() => {
+				if (!held.current) setTurn((current) => current + 1);
+			}, TURN_MS);
+			window.clearTimeout(wait);
+			for (const move of FIRST_MOVES) window.removeEventListener(move, start);
+		};
+		const wait = window.setTimeout(start, QUIET_START_MS);
+		for (const move of FIRST_MOVES) window.addEventListener(move, start, { passive: true });
+		return () => {
+			window.clearTimeout(wait);
+			window.clearInterval(timer);
+			for (const move of FIRST_MOVES) window.removeEventListener(move, start);
+		};
+	}, []);
+
+	const message = MESSAGES[turn % MESSAGES.length];
+	const hold = (value: boolean) => () => {
+		held.current = value;
+	};
+
 	return (
-		<aside aria-label="Announcement" className="border-b border-blue-600/15 bg-blue-50">
-			<p className="mx-auto max-w-6xl px-4 py-2.5 text-center text-[13px]/5 text-balance text-zinc-700 md:px-6">
-				Is AI naming your brand? See it in a free report, sent by email.{" "}
-				<a
-					href={REPORT_PATH}
-					className="inline-flex items-center gap-1 rounded-sm font-medium whitespace-nowrap text-blue-700 underline decoration-dotted underline-offset-4 hover:text-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-				>
-					Get the free report
-					<ArrowRight className="size-3.5" aria-hidden="true" />
-				</a>
-			</p>
+		<aside
+			aria-label="Announcements"
+			onPointerEnter={hold(true)}
+			onPointerLeave={hold(false)}
+			onFocus={hold(true)}
+			onBlur={hold(false)}
+			className="border-b border-blue-600/15 bg-blue-50"
+		>
+			<div className="mx-auto flex min-h-[3.75rem] max-w-6xl items-center justify-center px-4 py-2.5 md:min-h-[2.5625rem] md:px-6">
+				<p key={turn} className={`text-center text-[13px]/5 text-balance text-zinc-700 ${turn > 0 ? "hero-word" : ""}`}>
+					{message.text}{" "}
+					<a
+						href={message.href}
+						onClick={() => trackEvent("announcement_click", { message: message.id })}
+						className="inline-flex items-center gap-1 rounded-sm font-medium whitespace-nowrap text-blue-700 underline decoration-dotted underline-offset-4 hover:text-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+					>
+						{message.action}
+						<ArrowRight className="size-3.5" aria-hidden="true" />
+					</a>
+				</p>
+			</div>
 		</aside>
 	);
 }

@@ -121,8 +121,8 @@ export const TOP_PLAN = PRODUCT_PLANS[PRODUCT_PLANS.length - 1] as ProductPlan;
 /** A card is taken when the trial starts, and the plan begins when it ends. */
 export const TRIAL = { days: 7, cardRequired: true } as const;
 
-/** For a monthly plan bought outright ("Buy now"): it does not combine with the trial. */
-export const FIRST_MONTH_OFFER = { percentOff: 50 } as const;
+/** For a monthly plan's first paid month, with the code typed at checkout or with "Buy now". */
+export const FIRST_MONTH_OFFER = { percentOff: 50, code: "SAVE50" } as const;
 
 /** A year paid at once is twelve months less this, rounded to the dollar. */
 export const YEARLY_PERCENT_OFF = 20;

@@ -31,9 +31,6 @@ const FOR: Record<ProductPlan["key"], string> = {
 	growth: "For growing teams that track their AI visibility and write content for AI search.",
 };
 
-/* The code a buyer types at checkout for the first-month offer, as the app's own plan settings name it. */
-const OFFER_CODE = "SAVE50";
-
 /* About how many pages a plan's AI allowance writes or improves in a month, as the app's plan cards say it. */
 const CONTENT: Record<ProductPlan["key"], { pages: number; optimizations: number }> = {
 	starter: { pages: 25, optimizations: 50 },
@@ -235,7 +232,7 @@ export function PricingPlans({ from = "pricing" }: { from?: string }) {
 										First month {dollarsAndCents((plan.monthlyUsd * (100 - FIRST_MONTH_OFFER.percentOff)) / 100)} with
 										code{" "}
 										<strong className="rounded bg-rust px-1.5 py-0.5 font-mono text-[0.8125rem] font-medium text-paper">
-											{OFFER_CODE}
+											{FIRST_MONTH_OFFER.code}
 										</strong>
 									</>
 								) : (
