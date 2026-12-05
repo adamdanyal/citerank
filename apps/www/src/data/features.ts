@@ -2008,8 +2008,8 @@ const FEATURES: ProductFeature[] = [
 		title: "Skills that teach Chat how to do the job",
 		metaTitle: "Skills for Chat and Agents · CiteRank.com",
 		metaDescription:
-			"Skills tell Chat what to read, which steps to take and what the result should look like. Twenty-nine are built in, and you can add your own.",
-		lede: "A skill tells Chat what to read, which steps to take and what the result should look like. Twenty-nine come built in, and you can add your own.",
+			"Skills tell Chat what to read, which steps to take and what the result should look like. Thirty-one are built in, and you can add your own.",
+		lede: "A skill tells Chat what to read, which steps to take and what the result should look like. Thirty-one come built in, and you can add your own.",
 		summary: "Built-in skills for common AI visibility jobs, a library of shared ones, and your own.",
 		graphic: "skills",
 		sections: [
@@ -2073,7 +2073,7 @@ const FEATURES: ProductFeature[] = [
 			{
 				question: "How many skills come built in?",
 				answer:
-					"Twenty-nine skills come built in for AI visibility work. A library lists more than 700 that other people share for marketing jobs. Admins and managers can also save the steps they repeat as skills of their own.",
+					"Thirty-one skills come built in for AI visibility work. A library lists more than 700 that other people share for marketing jobs. Admins and managers can also save the steps they repeat as skills of their own.",
 			},
 			{
 				question: "Can I write my own skill?",
