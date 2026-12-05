@@ -46,5 +46,9 @@ const REAL_SCREEN: Partial<Record<FeatureGraphicKey, AppScreen>> = {
 /** The top of a feature's page: the app's own screen where one was photographed, the drawn one otherwise. */
 export function FeatureScreen({ graphic, tool }: { graphic: FeatureGraphicKey; tool?: string }) {
 	const screen = REAL_SCREEN[graphic];
-	return screen ? <AppShot screen={screen} priority /> : <FeatureGraphic graphic={graphic} tool={tool} />;
+	return screen ? (
+		<AppShot screen={screen} shape="beside" priority />
+	) : (
+		<FeatureGraphic graphic={graphic} tool={tool} />
+	);
 }

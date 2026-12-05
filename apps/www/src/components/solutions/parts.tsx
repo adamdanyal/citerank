@@ -54,7 +54,7 @@ export function TrialActions({
 	);
 }
 
-/** A page's opening: the h1, one sentence, the two actions, and with children a picture beside them. */
+/** A page's opening: the h1, one sentence, the two actions, and with children a picture beside them. On a phone the words take the first screen, so they paint first and the picture loads under them. */
 export function SolutionHero({
 	title,
 	lede,
@@ -71,7 +71,13 @@ export function SolutionHero({
 			<Page
 				className={children ? "grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-12 lg:items-center lg:gap-16" : ""}
 			>
-				<div className={children ? "min-w-0 lg:col-span-7" : "min-w-0"}>
+				<div
+					className={
+						children
+							? "min-w-0 max-sm:flex max-sm:min-h-[calc(100svh-6.5625rem)] max-sm:flex-col max-sm:justify-center lg:col-span-5"
+							: "min-w-0"
+					}
+				>
 					<h1 className={`${DISPLAY_S} max-w-[20ch] text-ink`}>{title}</h1>
 					<p data-speakable className={`${LEAD} mt-6 max-w-[56ch] text-zinc-600`}>
 						{lede}
@@ -80,7 +86,7 @@ export function SolutionHero({
 						<TrialActions from={from} />
 					</div>
 				</div>
-				{children ? <div className="min-w-0 lg:col-span-5">{children}</div> : null}
+				{children ? <div className="min-w-0 lg:col-span-7">{children}</div> : null}
 			</Page>
 		</section>
 	);

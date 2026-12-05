@@ -29,17 +29,25 @@ export type AppScreen = keyof typeof APP_SCREENS;
 const WIDTHS = [780, 1440, 2160];
 const PHONE_WIDTHS = [780, 1170];
 
+const HERO_WIDTHS = [900, 1800];
+
 /** One screen as a picture: the phone-shaped photo on a phone, the desktop one from there up. */
 export function AppPicture({
 	screen,
-	sizes = "(min-width: 1280px) 1152px, 94vw",
+	sizes,
 	priority = false,
+	shape = "wide",
 }: {
 	screen: AppScreen;
 	sizes?: string;
 	/** For the one picture at the top of a page; the rest wait until they are scrolled to. */
 	priority?: boolean;
+	/** "beside" is the app's main area without its side menu, cut 4:3 to stand beside a page's head. */
+	shape?: "wide" | "beside";
 }) {
+	const beside = shape === "beside";
+	const widths = beside ? HERO_WIDTHS : WIDTHS;
+	const file = (width: number) => `/product/${screen}-${beside ? "hero-" : ""}${width}.webp`;
 	return (
 		<picture>
 			<source
@@ -50,16 +58,16 @@ export function AppPicture({
 				height={1200}
 			/>
 			<img
-				src={`/product/${screen}-1440.webp`}
-				srcSet={WIDTHS.map((width) => `/product/${screen}-${width}.webp ${width}w`).join(", ")}
-				sizes={sizes}
-				width={1440}
-				height={900}
+				src={file(beside ? 900 : 1440)}
+				srcSet={widths.map((width) => `${file(width)} ${width}w`).join(", ")}
+				sizes={sizes ?? (beside ? "(min-width: 1024px) min(660px, 54vw), 94vw" : "(min-width: 1280px) 1152px, 94vw")}
+				width={beside ? 900 : 1440}
+				height={beside ? 675 : 900}
 				alt={APP_SCREENS[screen]}
 				loading={priority ? undefined : "lazy"}
 				fetchPriority={priority ? "high" : undefined}
 				decoding="async"
-				className="block aspect-[13/20] h-auto w-full sm:aspect-[8/5]"
+				className={`block aspect-[13/20] h-auto w-full ${beside ? "sm:aspect-[4/3]" : "sm:aspect-[8/5]"}`}
 			/>
 		</picture>
 	);
@@ -71,17 +79,19 @@ export function AppShot({
 	screen,
 	sizes,
 	priority,
+	shape,
 	className = "",
 }: {
 	screen: AppScreen;
 	sizes?: string;
 	priority?: boolean;
+	shape?: "wide" | "beside";
 	className?: string;
 }) {
 	return (
 		<figure className={`min-w-0 ${className}`}>
 			<BrowserFrame>
-				<AppPicture screen={screen} sizes={sizes} priority={priority} />
+				<AppPicture screen={screen} sizes={sizes} priority={priority} shape={shape} />
 			</BrowserFrame>
 			<figcaption className="mt-4">
 				<ExampleTag>{SAMPLE_BRAND_NOTE}</ExampleTag>

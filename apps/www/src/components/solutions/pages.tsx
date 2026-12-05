@@ -43,10 +43,14 @@ const FIRST_SCREEN: Record<string, AppScreen> = {
 };
 
 function FirstScreen({ slug }: { slug: string }) {
+	return <AppShot screen={FIRST_SCREEN[slug] ?? "overview"} shape="beside" priority />;
+}
+
+function ExampleQuestions({ prompts }: { prompts: string[] }) {
 	return (
 		<section className={`${PANEL} ${PANEL_PAD}`}>
 			<Page>
-				<AppShot screen={FIRST_SCREEN[slug] ?? "overview"} priority />
+				<PromptCard label="Example questions to track" prompts={prompts} className="max-w-[46rem]" />
 			</Page>
 		</section>
 	);
@@ -77,9 +81,9 @@ function TeamPage({ solution, others }: { solution: TeamSolution; others: PageLi
 	return (
 		<PageShell>
 			<SolutionHero title={solution.title} lede={solution.lede} from={FROM}>
-				<PromptCard label="Example questions to track" prompts={solution.prompts} />
+				<FirstScreen slug={solution.slug} />
 			</SolutionHero>
-			<FirstScreen slug={solution.slug} />
+			<ExampleQuestions prompts={solution.prompts} />
 			<Section title={solution.outcomes.title}>
 				<PointCards points={solution.outcomes.cards} />
 				<PricingLink />
@@ -113,9 +117,9 @@ function UseCasePage({ solution, others }: { solution: UseCaseSolution; others: 
 	return (
 		<PageShell>
 			<SolutionHero title={solution.title} lede={solution.lede} from={FROM}>
-				<PromptCard label="Example questions to track" prompts={solution.prompts} />
+				<FirstScreen slug={solution.slug} />
 			</SolutionHero>
-			<FirstScreen slug={solution.slug} />
+			<ExampleQuestions prompts={solution.prompts} />
 			<Section title={solution.shift.title}>
 				<PointCards points={solution.shift.cards} />
 			</Section>

@@ -487,23 +487,50 @@ export function FeaturePageView({
 }) {
 	/* A tool that is not running yet has no screen to show and no trial to start: its page offers to say when it is ready. */
 	const awaited = page.soon;
+	const actions = (
+		<>
+			{awaited ? <NotifyButtons awaited={awaited} /> : <TrialButtons from={HERO} />}
+			<p className={`${SMALL} mt-4 flex flex-wrap gap-x-6 gap-y-2 text-zinc-600`}>
+				<span>{awaited ? NOTIFY_NOTE : TRIAL_NOTE}</span>
+				{back ? (
+					<a href={back.href} className={`${LINK} text-zinc-700`}>
+						{back.label}
+					</a>
+				) : null}
+			</p>
+		</>
+	);
+	/* A page with its own picture keeps the head above it; the others set the screen beside the head. */
+	const beside = !hero && !awaited;
 	return (
 		<PageShell>
-			<PageHead title={page.title} lede={page.lede} fillPhone>
-				{awaited ? <NotifyButtons awaited={awaited} /> : <TrialButtons from={HERO} />}
-				<p className={`${SMALL} mt-4 flex flex-wrap gap-x-6 gap-y-2 text-zinc-600`}>
-					<span>{awaited ? NOTIFY_NOTE : TRIAL_NOTE}</span>
-					{back ? (
-						<a href={back.href} className={`${LINK} text-zinc-700`}>
-							{back.label}
-						</a>
-					) : null}
-				</p>
-			</PageHead>
-			{awaited ? null : (
-				<section className={`${PANEL} ${PANEL_PAD}`}>
-					<Page>{hero ?? <FeatureScreen graphic={page.graphic} tool={page.tool?.label} />}</Page>
+			{beside ? (
+				<section className={`${PANEL} pt-12 pb-9 sm:pt-16 sm:pb-12 lg:pt-20 lg:pb-18`}>
+					<Page className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-12 lg:items-center lg:gap-12">
+						{/* On a phone the words take the whole first screen, so they paint first and the picture loads under them. */}
+						<div className="min-w-0 max-sm:flex max-sm:min-h-[calc(100svh-6.5625rem)] max-sm:flex-col max-sm:justify-center lg:col-span-5">
+							<h1 className={`${DISPLAY_S} max-w-[18ch] text-ink`}>{page.title}</h1>
+							<p data-speakable className={`${LEAD} mt-6 max-w-[56ch] text-zinc-600`}>
+								{page.lede}
+							</p>
+							<div className="mt-9">{actions}</div>
+						</div>
+						<div className="min-w-0 lg:col-span-7">
+							<FeatureScreen graphic={page.graphic} tool={page.tool?.label} />
+						</div>
+					</Page>
 				</section>
+			) : (
+				<>
+					<PageHead title={page.title} lede={page.lede} fillPhone={!awaited}>
+						{actions}
+					</PageHead>
+					{awaited ? null : (
+						<section className={`${PANEL} ${PANEL_PAD}`}>
+							<Page>{hero}</Page>
+						</section>
+					)}
+				</>
 			)}
 			{page.sections.map((section) => (
 				<Section
