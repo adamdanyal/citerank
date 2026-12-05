@@ -197,6 +197,10 @@ optional GOOGLE_GENERATIVE_AI_API_KEY \
 	COMPOSIO_SLACK_AUTH_CONFIG_ID COMPOSIO_WEBFLOW_AUTH_CONFIG_ID COMPOSIO_HUBSPOT_AUTH_CONFIG_ID \
 	SLACK_SIGNING_SECRET >>.env.server
 
+# The 06:00 health report is emailed only to the addresses named in .env, and
+# times the dashboard's reads only for the brand and member named there.
+optional HEALTH_REPORT_RECIPIENTS HEALTH_PROBE_BRAND_ID HEALTH_PROBE_USER_ID >>.env.server
+
 # Demand readings are paid DataForSEO tasks: about $0.004 a tracked question a week.
 if [ -n "${DATAFORSEO_LOGIN:-}" ]; then
 	printf 'DEMAND_SIGNALS=true\n' >>.env.server
