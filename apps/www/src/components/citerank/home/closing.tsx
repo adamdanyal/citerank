@@ -1,15 +1,13 @@
-import { cloudSignupUrl, demoSiteUrl, type ReferralSource } from "@workspace/config/referrals";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals";
+import { ArrowRight } from "lucide-react";
 import { ENTRY_PLAN } from "@/data/product";
-import { externalRel } from "@/lib/external-link";
 import { trackEvent } from "@/lib/posthog";
 import { SIGN_UP_BUTTON } from "@/lib/sign-up";
-import { DEMO_BRAND_PATH } from "../product/data";
 import { Container, PRIMARY_BUTTON_LG, Reveal, SECONDARY_BUTTON_LG } from "../ui";
 
 export function Closing({ from = "marketing-closing" }: { from?: ReferralSource }) {
 	const signupUrl = cloudSignupUrl(from);
-	const demoUrl = demoSiteUrl(from, DEMO_BRAND_PATH);
 	return (
 		<section className="relative overflow-hidden bg-paper">
 			<div aria-hidden="true" className="pointer-events-none absolute inset-0" />
@@ -24,16 +22,9 @@ export function Closing({ from = "marketing-closing" }: { from?: ReferralSource 
 							{SIGN_UP_BUTTON}
 							<ArrowRight className="size-4" aria-hidden="true" />
 						</a>
-						<a
-							href={demoUrl}
-							target="_blank"
-							rel={externalRel(demoUrl)}
-							onClick={() => trackEvent("demo_open", { from })}
-							className={SECONDARY_BUTTON_LG}
-						>
-							Try the live demo
-							<ArrowUpRight className="size-4" aria-hidden="true" />
-						</a>
+						<Link to="/platform" className={SECONDARY_BUTTON_LG}>
+							See how it works
+						</Link>
 					</div>
 				</Reveal>
 			</Container>

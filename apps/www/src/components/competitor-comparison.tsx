@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { cloudSignupUrl, demoSiteUrl } from "@workspace/config/referrals";
+import { cloudSignupUrl } from "@workspace/config/referrals";
 import { AlertTriangle } from "lucide-react";
 import {
 	type Competitor,
@@ -16,10 +16,8 @@ import {
 	isLowDR,
 	PLAN_RANGE,
 } from "@/lib/competitors";
-import { externalRel } from "@/lib/external-link";
 import { trackEvent } from "@/lib/posthog";
 import { SIGN_UP_BUTTON } from "@/lib/sign-up";
-import { DEMO_BRAND_PATH } from "./citerank/product/data";
 import {
 	ACTION,
 	ACTION_QUIET,
@@ -117,7 +115,6 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 		) : null;
 
 	const signupUrl = cloudSignupUrl(FROM);
-	const demoUrl = demoSiteUrl(FROM, DEMO_BRAND_PATH);
 
 	return (
 		<>
@@ -127,15 +124,9 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 					<a href={signupUrl} onClick={() => trackEvent("signup_click", { from: FROM })} className={ACTION}>
 						{SIGN_UP_BUTTON}
 					</a>
-					<a
-						href={demoUrl}
-						target="_blank"
-						rel={externalRel(demoUrl)}
-						onClick={() => trackEvent("demo_open", { from: FROM })}
-						className={ACTION_QUIET}
-					>
-						Try the live demo
-					</a>
+					<Link to="/platform" className={ACTION_QUIET}>
+						See how it works
+					</Link>
 				</div>
 			</DirectoryHero>
 

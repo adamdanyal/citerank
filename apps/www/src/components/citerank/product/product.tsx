@@ -1,10 +1,7 @@
-import type { ReferralSource } from "@workspace/config/referrals";
-import { demoSiteUrl } from "@workspace/config/referrals";
 import { type ReactNode, useState } from "react";
-import { externalRel } from "@/lib/external-link";
 import { trackEvent } from "@/lib/posthog";
-import { DEMO_BRAND_PATH, PREVIEW } from "./data";
-import { FOCUS, Press, Still } from "./parts";
+import { PREVIEW } from "./data";
+import { Press, Still } from "./parts";
 import {
 	Citations,
 	FanOut,
@@ -52,7 +49,6 @@ export function Product({
 	lead = false,
 	still = false,
 	peek = "",
-	from = "marketing-demo-frame",
 	className = "",
 }: {
 	screen?: ScreenId;
@@ -60,14 +56,12 @@ export function Product({
 	lead?: boolean;
 	still?: boolean;
 	peek?: string;
-	from?: ReferralSource;
 	className?: string;
 }) {
 	const [current, setCurrent] = useState<ScreenId>(screen);
 	const shown = SCREENS[current];
 	const brief = lead || (tabs ? !WHOLE_IN_TABS.includes(current) : false);
 	const View = shown.view;
-	const demoUrl = demoSiteUrl(from, `${DEMO_BRAND_PATH}${shown.path}`);
 
 	return (
 		<figure
@@ -103,17 +97,6 @@ export function Product({
 				{peek ? null : (
 					<figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-zinc-200 px-4 py-2 text-sm text-zinc-600">
 						<span>Sample data. {PREVIEW.brand} is a made-up brand.</span>
-						{still ? null : (
-							<a
-								href={demoUrl}
-								target="_blank"
-								rel={externalRel(demoUrl)}
-								onClick={() => trackEvent("demo_open", { from: `product-${current}` })}
-								className={`rounded-sm font-medium text-ink underline decoration-dotted decoration-zinc-500 underline-offset-4 transition-colors duration-200 hover:text-rust hover:decoration-rust ${FOCUS}`}
-							>
-								Open {shown.label} in the live demo
-							</a>
-						)}
 					</figcaption>
 				)}
 			</Still>

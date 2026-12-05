@@ -1,12 +1,11 @@
+import { Link } from "@tanstack/react-router";
 import { CLOUD_PLATFORMS } from "@workspace/config/plans";
 import type { ReferralSource } from "@workspace/config/referrals";
-import { cloudSignupUrl, demoSiteUrl } from "@workspace/config/referrals";
+import { cloudSignupUrl } from "@workspace/config/referrals";
 import { Check } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
-import { externalRel } from "@/lib/external-link";
 import { trackEvent } from "@/lib/posthog";
 import { PRICE_LINE, SIGN_UP_BUTTON } from "@/lib/sign-up";
-import { DEMO_BRAND_PATH } from "../product/data";
 import { Product, type ScreenId } from "../product/product";
 import { ACTION, ACTION_QUIET_ON_INK, HERO_TITLE, LEAD, Pen, SMALL, WRAP } from "./kit";
 
@@ -83,7 +82,6 @@ export function Hero({
 	from?: ReferralSource;
 } = {}) {
 	const signupUrl = cloudSignupUrl(from);
-	const demoUrl = demoSiteUrl(from, DEMO_BRAND_PATH);
 
 	return (
 		<section className="relative overflow-x-clip bg-(--v3-ink) text-(--v3-on-ink)">
@@ -104,15 +102,9 @@ export function Hero({
 						<a href={signupUrl} onClick={() => trackEvent("signup_click", { from })} className={ACTION}>
 							{SIGN_UP_BUTTON}
 						</a>
-						<a
-							href={demoUrl}
-							target="_blank"
-							rel={externalRel(demoUrl)}
-							onClick={() => trackEvent("demo_open", { from })}
-							className={ACTION_QUIET_ON_INK}
-						>
-							Try the live demo
-						</a>
+						<Link to="/platform" className={ACTION_QUIET_ON_INK}>
+							See how it works
+						</Link>
 					</div>
 					<p className={`${SMALL} mt-4 text-balance text-center text-(--v3-on-ink-3) sm:text-left`}>
 						{PRICE_LINE} <span className="inline-block">Cancel any time.</span>
@@ -123,7 +115,6 @@ export function Hero({
 				<Product
 					screen="overview"
 					tabs={HERO_TABS}
-					from={from}
 					className="min-w-0 min-[1100px]:[--chart-height:clamp(6rem,calc(100svh-43.5rem),9rem)]"
 				/>
 			</div>

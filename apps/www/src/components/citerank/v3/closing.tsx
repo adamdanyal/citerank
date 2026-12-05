@@ -1,9 +1,8 @@
-import { cloudSignupUrl, demoSiteUrl } from "@workspace/config/referrals";
-import { externalRel } from "@/lib/external-link";
+import { Link } from "@tanstack/react-router";
+import { cloudSignupUrl } from "@workspace/config/referrals";
 import { FOUNDERS } from "@/lib/founders";
 import { trackEvent } from "@/lib/posthog";
 import { PRICE_LINE, SIGN_UP_BUTTON } from "@/lib/sign-up";
-import { DEMO_BRAND_PATH } from "../product/data";
 import { LinkedInMark } from "../socials";
 import {
 	ACTION,
@@ -75,7 +74,6 @@ function FounderQuotes() {
 export function Closing() {
 	const from = "marketing-closing";
 	const signupUrl = cloudSignupUrl(from);
-	const demoUrl = demoSiteUrl(from, DEMO_BRAND_PATH);
 	return (
 		<section className="relative pt-8 pb-16 sm:pt-12 sm:pb-24 lg:pt-14 lg:pb-28">
 			<Page>
@@ -86,21 +84,15 @@ export function Closing() {
 						See what AI says about your brand
 					</h2>
 					<p className={`${LEAD} mx-auto mt-4 max-w-[44ch] text-(--v3-on-ink-2)`}>
-						See your own brand's answers today. Or try the live demo first.
+						See your own brand's answers today. Or look round the sample brand first.
 					</p>
 					<div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
 						<a href={signupUrl} onClick={() => trackEvent("signup_click", { from })} className={ACTION}>
 							{SIGN_UP_BUTTON}
 						</a>
-						<a
-							href={demoUrl}
-							target="_blank"
-							rel={externalRel(demoUrl)}
-							onClick={() => trackEvent("demo_open", { from })}
-							className={ACTION_QUIET_ON_INK}
-						>
-							Try the live demo
-						</a>
+						<Link to="/platform" className={ACTION_QUIET_ON_INK}>
+							See how it works
+						</Link>
 					</div>
 					<p className={`${SMALL} mt-4 text-balance text-(--v3-on-ink-3)`}>
 						{PRICE_LINE} <span className="inline-block">Cancel any time.</span>

@@ -1,10 +1,10 @@
-import { cloudSignupUrl, demoSiteUrl } from "@workspace/config/referrals";
+import { Link } from "@tanstack/react-router";
+import { cloudSignupUrl } from "@workspace/config/referrals";
 import { Check } from "lucide-react";
 import type { ReactNode } from "react";
-import { externalRel } from "@/lib/external-link";
 import { trackEvent } from "@/lib/posthog";
 import { SIGN_UP_BUTTON } from "@/lib/sign-up";
-import { DEMO_BRAND_PATH, engineOf, PREVIEW, percent } from "../product/data";
+import { engineOf, PREVIEW, percent } from "../product/data";
 import { Mark } from "../product/parts";
 import { AppLogo, appIconId } from "../v2/app-logo";
 import {
@@ -155,7 +155,6 @@ function Picture({ step }: { step: (typeof STEPS)[number] }) {
 
 /* Three steps a child could follow, side by side, each one line over one picture; the pictures share a row so they line up. */
 export function HowItWorks() {
-	const demoUrl = demoSiteUrl("marketing-page-cta", DEMO_BRAND_PATH);
 	return (
 		<section id="how-it-works" className={SECTION}>
 			<Page>
@@ -181,15 +180,9 @@ export function HowItWorks() {
 					>
 						{SIGN_UP_BUTTON}
 					</a>
-					<a
-						href={demoUrl}
-						target="_blank"
-						rel={externalRel(demoUrl)}
-						onClick={() => trackEvent("demo_open", { from: "demo-section" })}
-						className={ACTION_QUIET}
-					>
-						Try the live demo
-					</a>
+					<Link to="/platform" className={ACTION_QUIET}>
+						See how it works
+					</Link>
 				</div>
 			</Page>
 		</section>

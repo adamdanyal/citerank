@@ -1,10 +1,10 @@
-import { cloudSignupUrl, demoSiteUrl } from "@workspace/config/referrals";
+import { Link } from "@tanstack/react-router";
+import { cloudSignupUrl } from "@workspace/config/referrals";
 import type { ReactNode } from "react";
 import { EngineIcon } from "@/components/home/engines";
-import { externalRel } from "@/lib/external-link";
 import { trackEvent } from "@/lib/posthog";
 import { SIGN_UP_BUTTON } from "@/lib/sign-up";
-import { DEMO_BRAND_PATH, engineOf, PREVIEW, percent } from "../product/data";
+import { engineOf, PREVIEW, percent } from "../product/data";
 import { Mark } from "../product/parts";
 import { ACTION, ACTION_QUIET, BODY, PANEL_PAD_WIDE, Page, PanelHead, SMALL, StepDisc, SUBHEAD } from "./kit";
 
@@ -133,7 +133,6 @@ const STEPS: { title: string; body: string; picture: ReactNode; shows: string }[
  * the hero above; here the job is only to say what it does.
  */
 export function HowItWorks() {
-	const demoUrl = demoSiteUrl("marketing-page-cta", DEMO_BRAND_PATH);
 	return (
 		<section id="how-it-works" className={`relative bg-white ${PANEL_PAD_WIDE}`}>
 			<Page>
@@ -167,15 +166,9 @@ export function HowItWorks() {
 					>
 						{SIGN_UP_BUTTON}
 					</a>
-					<a
-						href={demoUrl}
-						target="_blank"
-						rel={externalRel(demoUrl)}
-						onClick={() => trackEvent("demo_open", { from: "demo-section" })}
-						className={ACTION_QUIET}
-					>
-						Try the live demo
-					</a>
+					<Link to="/platform" className={ACTION_QUIET}>
+						See how it works
+					</Link>
 				</div>
 			</Page>
 		</section>

@@ -4,7 +4,7 @@ const PARAGRAPHS = [
 	"Your buyers ask ChatGPT, Perplexity or Gemini which product to pick. The answer names two or three brands. There is no page two, and nothing tells you whether you were in it.",
 	"So you check by hand: one prompt, one AI tool, one day. It says nothing about the trend or what to change. The big tools are sold with sales calls and yearly contracts.",
 	"CiteRank.com is the tracker we wanted instead. If nobody on your side has time for the fixes it finds, our agency does them.",
-	"Try the live demo first. If it is useful, start tracking. We would be glad to have you.",
+	"Look round the sample brand first. If it is useful, start tracking. We would be glad to have you.",
 ];
 
 /* A letter, set as one: narrow measure, the opening line large, the signature at the end. */
