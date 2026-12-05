@@ -110,9 +110,7 @@ function BillingSwitch({ billing, onChange }: { billing: Billing; onChange: (bil
 				>
 					{option.label}
 					{option.tag ? (
-						<span className="rounded-full bg-rust px-2 py-0.5 text-[0.75rem] font-medium text-paper">
-							{option.tag}
-						</span>
+						<span className="rounded-full bg-rust px-2 py-0.5 text-[0.75rem] font-medium text-paper">{option.tag}</span>
 					) : null}
 				</button>
 			))}
