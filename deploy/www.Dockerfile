@@ -14,9 +14,13 @@ RUN pnpm install --frozen-lockfile
 ARG VITE_MARKETING_SITE_URL
 ARG VITE_CLOUD_APP_URL
 ARG VITE_DEMO_SITE_URL
+# The bot check's public key, for the free report's form. Without it the form
+# says it is unavailable.
+ARG VITE_TURNSTILE_SITE_KEY
 ENV VITE_MARKETING_SITE_URL=$VITE_MARKETING_SITE_URL \
     VITE_CLOUD_APP_URL=$VITE_CLOUD_APP_URL \
-    VITE_DEMO_SITE_URL=$VITE_DEMO_SITE_URL
+    VITE_DEMO_SITE_URL=$VITE_DEMO_SITE_URL \
+    VITE_TURNSTILE_SITE_KEY=$VITE_TURNSTILE_SITE_KEY
 
 RUN pnpm --filter @workspace/www build
 

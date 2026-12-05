@@ -143,11 +143,13 @@ optional GOOGLE_GENERATIVE_AI_API_KEY >>.env.web
 # The app's build fixes the public values into the browser code. Their stamp
 # goes to .env, where the build reads it, so a changed one rebuilds the app.
 # Docker Compose reads COMPOSE_FILE there too: the self-hosted database adds
-# its own file to the main one.
+# its own file to the main one. The site's build reads the bot check's public
+# key there, for the free report's form.
 STAMP=$(grep '^NEXT_PUBLIC_' .env.web | cksum | cut -d' ' -f1)
-grep -v -e '^PUBLIC_SETTINGS_STAMP=' -e '^COMPOSE_FILE=' .env >.env.next || true
+grep -v -e '^PUBLIC_SETTINGS_STAMP=' -e '^COMPOSE_FILE=' -e '^TURNSTILE_SITE_KEY=' .env >.env.next || true
 printf 'PUBLIC_SETTINGS_STAMP=%s\n' "$STAMP" >>.env.next
 [ -z "$COMPOSE_FILES" ] || printf 'COMPOSE_FILE=%s\n' "$COMPOSE_FILES" >>.env.next
+[ -z "${TURNSTILE_SITE_KEY:-}" ] || printf 'TURNSTILE_SITE_KEY=%s\n' "$TURNSTILE_SITE_KEY" >>.env.next
 mv .env.next .env
 
 cat >.env.server <<EOF
@@ -183,6 +185,7 @@ RESEND_FROM_EMAIL="$MAIL_FROM"
 PUBLIC_APP_URL=https://$APP_HOST
 PUBLIC_SERVER_URL=https://$API_HOST
 TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY:-}
+REPORT_CARD_ORIGINS=${SITE_URL:-}
 EOF
 # The outside services that are not needed to start: each switches its part of
 # the product on once its key is in .env.keys.

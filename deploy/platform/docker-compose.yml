@@ -43,6 +43,7 @@ services:
       args:
         VITE_MARKETING_SITE_URL: ${SITE_URL:?Set SITE_URL in deploy/platform/.env}
         VITE_CLOUD_APP_URL: https://${APP_HOST}
+        VITE_TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
     restart: unless-stopped
     environment:
       SITE_NOINDEX: ${SITE_NOINDEX:-1}

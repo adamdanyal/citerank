@@ -116,6 +116,12 @@
 			"file": "src/lib/prompt-suggestion-refresh.js",
 			"find": "    return object.suggestions;\n",
 			"replace": "    return object.suggestions.slice(0, SUGGESTIONS_PER_CALL);\n"
+		},
+		{
+			"why": "the free report's PDF is attached to its email under a file name that began with the platform's name in small letters, which the name swap leaves alone",
+			"file": "src/lib/report-card/deliver.js",
+			"find": "  `ansvisor-ai-visibility-report-card-${String(site)",
+			"replace": "  `citerank-ai-visibility-report-card-${String(site)"
 		}
 	]
 }
