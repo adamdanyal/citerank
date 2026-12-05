@@ -44,7 +44,7 @@ function ToolDisc({ icon }: { icon: string }) {
 
 const TURN_MS = 2800;
 const LEAVE_MS = 700;
-const QUIET_START_MS = 8000;
+const QUIET_START_MS = 20_000;
 const FIRST_MOVES = ["pointermove", "pointerdown", "keydown", "scroll", "touchstart"] as const;
 
 /*

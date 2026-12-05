@@ -47,7 +47,7 @@ const MESSAGES = [
 
 const TURN_MS = 4000;
 const HIDE_MS = 300;
-const QUIET_START_MS = 8000;
+const QUIET_START_MS = 20_000;
 const FIRST_MOVES = ["pointermove", "pointerdown", "keydown", "scroll", "touchstart"] as const;
 
 /*
