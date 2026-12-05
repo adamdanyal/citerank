@@ -7136,6 +7136,198 @@ export const competitors: Competitor[] = [
 			"ahrefsDR is a placeholder at the listing threshold, set without an Ahrefs key on 2026-11-21. Replace it with the real rating.",
 	},
 	{
+		slug: "geogenie",
+		name: "GeoGenie",
+		domain: "geogenie.ai",
+		url: "https://geogenie.ai/",
+		tagline: "AI visibility tracking that maps the sources behind AI answers and drafts actions to get cited",
+		description:
+			"GeoGenie tracks prompts across a chosen set of AI engines and maps which sources the answers draw on. Its modules cover prompt tracking, monitoring, action briefs, AI bot visits seen at the CDN edge, and site audits. Plans set the number of prompts, brands and engines, with extra engines sold as add-ons.",
+		category: "tracking",
+		ahrefsDR: 25,
+		status: "active",
+		noScreenshot: true,
+		features: {
+			multiLlmTracking: true,
+			chatgpt: true,
+			gemini: true,
+			googleAiOverviews: true,
+			copilot: true,
+			perplexity: true,
+			claude: true,
+			citationAnalytics: true,
+			brandMentionTracking: true,
+			actionRecommendations: true,
+			crawlerAnalytics: true,
+			siteAudits: true,
+			contentGeneration: true,
+			mcpServer: true,
+			dataExportApi: true,
+			biConnectors: true,
+			whiteLabelAgency: true,
+		},
+		pricing: { hasFree: false, startingPrice: "$100/mo", hasEnterprise: true },
+		highlights: [
+			"Plans pick two to five engines from ChatGPT, Gemini, Google AI Overviews, Copilot and Perplexity; Claude is an add-on",
+			"BotsGenie shows AI bot visits seen at the CDN edge",
+			"5-day free trial on paid plans, and a free AI visibility report",
+		],
+		notes:
+			"ahrefsDR is a placeholder at the listing threshold, set without an Ahrefs key on 2026-12-05. Replace it with the real rating. No screenshot was taken, because the screenshot keys are not set.",
+	},
+	{
+		slug: "ranketta",
+		name: "Ranketta",
+		domain: "ranketta.com",
+		url: "https://ranketta.com/",
+		tagline: "Product-level AI visibility tracking and feed merchandising for online shops",
+		description:
+			"Ranketta tracks which individual products AI assistants recommend, including shopping assistants from Amazon, Walmart and Instacart. It connects to Shopify, Google Merchant Center and Amazon to adjust the product data behind those answers. Plans include AI bot analytics, a site crawl, a content studio and an MCP server, priced in euros.",
+		category: "ecommerce",
+		ahrefsDR: 25,
+		status: "active",
+		noScreenshot: true,
+		features: {
+			multiLlmTracking: true,
+			chatgpt: true,
+			googleAiOverviews: true,
+			googleAiMode: true,
+			gemini: true,
+			perplexity: true,
+			claude: true,
+			copilot: true,
+			grok: true,
+			citationAnalytics: true,
+			brandMentionTracking: true,
+			sentimentAnalysis: true,
+			shoppingTracking: true,
+			crawlerAnalytics: true,
+			siteAudits: true,
+			keywordResearch: true,
+			contentGeneration: true,
+			mcpServer: true,
+			dataExportApi: true,
+			biConnectors: true,
+			whiteLabelAgency: true,
+		},
+		pricing: { hasFree: false, startingPrice: "€79/mo", hasEnterprise: true },
+		highlights: [
+			"Tracks single products rather than the brand as a whole",
+			"Lists twelve AI tools, among them Amazon Alexa, Walmart Sparky and Instacart Clementine",
+			"7-day free trial on its Starter, Growth and Scale plans",
+		],
+		notes:
+			"ahrefsDR is a placeholder at the listing threshold, set without an Ahrefs key on 2026-12-05. Replace it with the real rating. No screenshot was taken, because the screenshot keys are not set.",
+	},
+	{
+		slug: "similarweb",
+		name: "Similarweb AI Search Intelligence",
+		domain: "similarweb.com",
+		url: "https://aisearch.similarweb.com/",
+		tagline: "AI brand visibility, sentiment and AI referral traffic from a web traffic data company",
+		description:
+			"Similarweb, known for web traffic and market data, sells AI visibility tracking as AI Search Intelligence. Its entry plan covers 150 tracked prompts with sentiment, citation analysis and traffic that arrives from AI tools. Higher plans add Similarweb's SEO, competitor and ad data on the same account.",
+		category: "seo-traditional",
+		ahrefsDR: 25,
+		status: "active",
+		noScreenshot: true,
+		features: {
+			multiLlmTracking: true,
+			chatgpt: true,
+			googleAiMode: true,
+			googleAiOverviews: true,
+			gemini: true,
+			perplexity: true,
+			brandMentionTracking: true,
+			citationAnalytics: true,
+			sentimentAnalysis: true,
+			actionRecommendations: true,
+			siteAudits: true,
+			mcpServer: true,
+			dataExportApi: true,
+		},
+		pricing: { hasFree: false, startingPrice: "$129/mo", hasEnterprise: false },
+		highlights: [
+			"Entry plan of 150 tracked prompts for one user, $99 a month paid yearly",
+			"Counts visits that come from AI tools alongside AI answers",
+			"Higher plans add SEO, competitor and ad data",
+		],
+		notes:
+			"ahrefsDR is a placeholder at the listing threshold, set without an Ahrefs key on 2026-12-05. Replace it with the real rating. No screenshot was taken, because the screenshot keys are not set.",
+	},
+	{
+		slug: "surfer-ai-tracker",
+		name: "Surfer AI Tracker",
+		domain: "surfer.ai",
+		url: "https://surfer.ai/",
+		tagline: "AI visibility tracking inside a content optimization tool",
+		description:
+			"Surfer is a content optimization tool, and its AI Tracker follows how five AI engines mention a brand. AI tracking is sold on its own as AI Search Analytics and is also included in Surfer's content plans. The same account has a content editor that scores pages for SEO and AI search.",
+		category: "content",
+		ahrefsDR: 25,
+		status: "active",
+		noScreenshot: true,
+		features: {
+			multiLlmTracking: true,
+			chatgpt: true,
+			gemini: true,
+			perplexity: true,
+			googleAiOverviews: true,
+			googleAiMode: true,
+			brandMentionTracking: true,
+			sentimentAnalysis: true,
+			contentGeneration: true,
+			mcpServer: true,
+			dataExportApi: true,
+			whiteLabelAgency: true,
+		},
+		pricing: { hasFree: false, startingPrice: "$95/mo", hasEnterprise: true },
+		highlights: [
+			"AI Search Analytics plan asks 50 prompts a day, $82 a month paid yearly",
+			"Five engines: ChatGPT, Gemini, Perplexity, Google AI Overviews and Google AI Mode",
+			"AI tracking is also included in its Standard, Pro and Peace of Mind content plans",
+		],
+		notes:
+			"ahrefsDR is a placeholder at the listing threshold, set without an Ahrefs key on 2026-12-05. Replace it with the real rating. No screenshot was taken, because the screenshot keys are not set.",
+	},
+	{
+		slug: "visby-ai",
+		name: "Visby AI",
+		domain: "visby.ai",
+		url: "https://visby.ai/",
+		tagline: "AI visibility tracking that turns gaps in AI answers into weekly GEO tasks",
+		description:
+			"Visby tracks how ChatGPT, Claude, Gemini and Google AI Overviews mention a brand, with each plan picking three of them. It turns visibility gaps into new tasks each week and drafts articles from the same data. It also tracks reviews on Reddit, G2 and Trustpilot, and connects to Shopify and Google Merchant Center.",
+		category: "tracking",
+		ahrefsDR: 25,
+		status: "active",
+		noScreenshot: true,
+		features: {
+			multiLlmTracking: true,
+			chatgpt: true,
+			claude: true,
+			gemini: true,
+			googleAiOverviews: true,
+			brandMentionTracking: true,
+			citationAnalytics: true,
+			competitorBenchmarking: true,
+			sentimentAnalysis: true,
+			socialMediaTracking: true,
+			shoppingTracking: true,
+			actionRecommendations: true,
+			contentGeneration: true,
+			mcpServer: true,
+		},
+		pricing: { hasFree: false, startingPrice: "$79/mo", hasEnterprise: true },
+		highlights: [
+			"Each plan picks three engines from ChatGPT, Claude, Gemini and Google AI Overviews",
+			"Two new GEO tasks a week and generated articles on every plan",
+			"Tracks Reddit, G2 and Trustpilot alongside AI answers",
+		],
+		notes:
+			"ahrefsDR is a placeholder at the listing threshold, set without an Ahrefs key on 2026-12-05. Replace it with the real rating. No screenshot was taken, because the screenshot keys are not set.",
+	},
+	{
 		slug: "waikay",
 		name: "Waikay",
 		domain: "waikay.io",
@@ -8788,6 +8980,9 @@ const aeoPopularityRanking: string[] = [
 	"highlighted", // Narrow AI Overviews + ChatGPT tracker sold white-label to SEO agencies
 	"rankshift", // 850+ brands, BI connectors (Looker/BigQuery/Power BI)
 	"opttab", // Very broad suite (bot pages, commerce, ads) but DR 11 and no disclosed customers
+	"ranketta", // Product-level tracking for shops incl. Amazon/Walmart/Instacart assistants, MCP + Looker Studio; no disclosed customers
+	"geogenie", // Source mapping, bot visits and site audits from $100/mo; no disclosed customers
+	"visby-ai", // Three engines a plan with weekly GEO tasks and review tracking; no disclosed customers
 	"socialchamps-govisible", // Published seven-pillar framework + ecommerce edition, agency-built
 	"brandpeek", // 15-model coverage, AI fact sheet generator, free plan; no disclosed customers
 	"siftly", // Y Combinator-backed GEO platform with A/B testing
@@ -8971,7 +9166,14 @@ export const graveyardRanking: string[] = [
  * Tools where AI visibility is NOT the primary product — large platforms
  * that added AEO features. Graded "N/A" and sorted after all ranked tools.
  */
-const aeoNotApplicable = new Set(["semrush-ai-toolkit", "ahrefs-brand-radar", "dataforseo", "hubspot-aeo-grader"]);
+const aeoNotApplicable = new Set([
+	"semrush-ai-toolkit",
+	"ahrefs-brand-radar",
+	"dataforseo",
+	"hubspot-aeo-grader",
+	"similarweb",
+	"surfer-ai-tracker",
+]);
 
 const rankingIndex = new Map(aeoPopularityRanking.map((slug, i) => [slug, i]));
 

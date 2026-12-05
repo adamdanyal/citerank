@@ -19,11 +19,9 @@ import {
 import { BrowserFrame } from "@/components/home/ui";
 import type { FeatureItem, FeatureScan } from "@/data/features";
 import { trackEvent } from "@/lib/posthog";
-import { NOTIFY_BUTTON, TRIAL_BUTTON, TRIAL_NOTE } from "@/lib/sign-up";
+import { TRIAL_BUTTON, TRIAL_NOTE } from "@/lib/sign-up";
 import { Sample, tone } from "./figures";
 import { Icon, type IconKey, Looping, MoreLink, nth } from "./parts";
-
-export const NOTIFY_NOTE = "Not available today. The button opens an email to our team.";
 
 /* The band of light that crosses the main button now and then, as on the pages this one follows. It is drawn only once the page's card starts to move. */
 export function Shine() {
@@ -72,19 +70,9 @@ export function TrialButtons({
 	);
 }
 
-/* For a tool that is not running yet. The email's subject names it, so the team knows what to write back about. */
-export function NotifyButtons({ awaited, center = false }: { awaited: string; center?: boolean }) {
-	const subject = encodeURIComponent(`Tell me when ${awaited} tracking is ready`);
-	return (
-		<div className={`flex flex-col gap-3 sm:flex-row ${center ? "sm:justify-center" : ""}`}>
-			<a href={`mailto:team@citerank.com?subject=${subject}`} className={ACTION}>
-				{NOTIFY_BUTTON}
-			</a>
-			<Link to="/pricing" className={ACTION_QUIET}>
-				See pricing
-			</Link>
-		</div>
-	);
+/* The email a visitor sends to hear when an AI tool that is not running yet works. Its subject names the tool, so the team knows what to write back about. */
+export function notifyHref(awaited: string): string {
+	return `mailto:team@citerank.com?subject=${encodeURIComponent(`Tell me when ${awaited} tracking is ready`)}`;
 }
 
 /** The small line under the buttons: what the trial needs, said beside the button that starts it. */
@@ -349,6 +337,8 @@ export interface PinnedNotes {
 	score: string;
 	change: string;
 	asked: number;
+	/** For a tool not running yet: how many AI tools work today. The notes then say it is coming soon. */
+	live?: number;
 }
 
 /** A tracker's head: the words, then the app's screen with two notes pinned over it, then what stands under them both. */
@@ -386,25 +376,43 @@ export function ToolHero({
 						</BrowserFrame>
 						<figcaption className="sr-only">{APP_SCREENS.overview}</figcaption>
 					</figure>
-					<div aria-hidden="true">
-						<p className={`${note} top-0 left-0 flex items-center gap-3`}>
-							{notes.icon ? <AppLogo id={appIconId(notes.icon)} className="size-5" /> : null}
-							<span>
-								<span className="block text-[0.8125rem] leading-5 text-ink">{notes.label} visibility</span>
-								<span className="block text-[1.0625rem] leading-6 font-semibold text-ink tabular-nums">
-									{notes.score}{" "}
-									<span className={`text-[0.8125rem] font-medium ${tone(notes.change)}`}>{notes.change}</span>
+					{notes.live === undefined ? (
+						<div aria-hidden="true">
+							<p className={`${note} top-0 left-0 flex items-center gap-3`}>
+								{notes.icon ? <AppLogo id={appIconId(notes.icon)} className="size-5" /> : null}
+								<span>
+									<span className="block text-[0.8125rem] leading-5 text-ink">{notes.label} visibility</span>
+									<span className="block text-[1.0625rem] leading-6 font-semibold text-ink tabular-nums">
+										{notes.score}{" "}
+										<span className={`text-[0.8125rem] font-medium ${tone(notes.change)}`}>{notes.change}</span>
+									</span>
 								</span>
-							</span>
-						</p>
-						<p className={`${note} right-0 bottom-0`}>
-							<span className="block text-[0.8125rem] leading-5 text-ink">Checked today</span>
-							<span className="block text-[0.8125rem] leading-5 text-zinc-600">
-								<b className="text-[1.0625rem] font-semibold text-ink tabular-nums">{notes.asked}</b> questions · full
-								answers kept
-							</span>
-						</p>
-					</div>
+							</p>
+							<p className={`${note} right-0 bottom-0`}>
+								<span className="block text-[0.8125rem] leading-5 text-ink">Checked today</span>
+								<span className="block text-[0.8125rem] leading-5 text-zinc-600">
+									<b className="text-[1.0625rem] font-semibold text-ink tabular-nums">{notes.asked}</b> questions · full
+									answers kept
+								</span>
+							</p>
+						</div>
+					) : (
+						<div>
+							<p className={`${note} top-0 left-0 flex items-center gap-3`}>
+								{notes.icon ? <AppLogo id={appIconId(notes.icon)} className="size-5" /> : null}
+								<span>
+									<span className="block text-[0.8125rem] leading-5 text-ink">{notes.label} tracking</span>
+									<span className="block text-[1.0625rem] leading-6 font-semibold text-ink">Coming soon</span>
+								</span>
+							</p>
+							<p className={`${note} right-0 bottom-0`}>
+								<span className="block text-[0.8125rem] leading-5 text-ink">Live today</span>
+								<span className="block text-[0.8125rem] leading-5 text-zinc-600">
+									<b className="text-[1.0625rem] font-semibold text-ink tabular-nums">{notes.live}</b> AI tools
+								</span>
+							</p>
+						</div>
+					)}
 				</div>
 			</Page>
 			<Page className="mt-12 lg:mt-16">{under}</Page>

@@ -280,7 +280,9 @@ export type FeatureSection = SectionFrame &
 				note?: string;
 		  }
 		/** What the page's AI tool costs beside what other tools charge, then the trial on a card of its own. */
-		| { kind: "cost"; title: string; check: { label: string; title: string; text: string } }
+		| { kind: "cost"; title: string; check?: { label: string; title: string; text: string } }
+		/** For an AI tool that is not running yet: the trial on the tools that run today, a way to hear when it opens, and three figures. */
+		| { kind: "early"; title: string; text: string; counts: FeatureCount[] }
 		/** A drawn sample with a card of points beside it. */
 		| { kind: "pair"; title: string; intro?: string; figure: FeatureFigure; aside: FeatureAside }
 		/** Cells of two, each with its words over a drawn sample. */
@@ -3677,24 +3679,6 @@ function trackerPlanAnswer(tool: AiTool): string {
 	return `${tool.label} is sold as a paid add-on for workspaces on the ${GROWTH} plan. It costs ${price} a month for each pack of ${SLOTS_PER_PACK} tracked questions, each asked once a day. Paying for a whole year at once costs the same as ten months.`;
 }
 
-function learned(label: string): FeatureItem[] {
-	return [
-		{ name: `Whether ${label} names you`, text: "For every question you track, each day." },
-		{ name: "What it says", text: "The sentence about you, its tone and how early you appear." },
-		{
-			name: "Which pages it cites",
-			text: "Your pages, your competitors' and the third-party sites it relies on.",
-		},
-	];
-}
-
-const OTHER_TOOLS: FeatureSection = {
-	kind: "tools",
-	label: "AI tools",
-	title: "The other AI tools",
-	intro: "Each AI tool has a page of its own. A tool marked Soon is not tracked yet.",
-};
-
 /* What a tool is called inside a sentence, where its short name on a list would read oddly. */
 const TRACKER_PROSE_NAMES: Record<string, string> = { "chatgpt-ads": "ChatGPT with ads" };
 
@@ -3838,6 +3822,33 @@ function trackerFaqs(tool: AiTool, label: string): FaqItem[] {
 	];
 }
 
+/* The three cards under a tracker's head. The first opens on what its answers show, so a tool not running yet can say it in the future tense. */
+function trackerPromises(answers: string): FeatureItem[] {
+	return [
+		{
+			icon: "eye",
+			name: "Real answers",
+			text: `${answers}, with its date and the pages it cites.`,
+			href: "/ai-visibility-methodology",
+			link: "How answers are collected",
+		},
+		{
+			icon: "zap",
+			name: "Clear next steps",
+			text: "Drops and gaps become ranked actions, and agents draft the work for your approval.",
+			href: "/actionable-ai-visibility",
+			link: "From signal to action",
+		},
+		{
+			icon: "tag",
+			name: ANSWER_RATE,
+			text: `for 1,000 AI answers on ${GROWTH}${LOWEST_RATE ? ", the lowest of the tools we compared" : ""}.`,
+			href: "/ai-visibility-cost-calculator",
+			link: "Work out your cost",
+		},
+	];
+}
+
 function tracker(tool: AiTool): ProductFeature {
 	const label = TRACKER_PROSE_NAMES[tool.id] ?? tool.label;
 	const facts = TRACKER_NOTES[tool.id] ?? {
@@ -3860,29 +3871,7 @@ function tracker(tool: AiTool): ProductFeature {
 			kind: "tool",
 			button: `Track my ${tool.label} visibility`,
 			note: `${TRIAL_NOTE} ${trackerAvailability(tool, label)}`,
-			promises: [
-				{
-					icon: "eye",
-					name: "Real answers",
-					text: `Every figure opens the full ${label} answer, with its date and the pages it cites.`,
-					href: "/ai-visibility-methodology",
-					link: "How answers are collected",
-				},
-				{
-					icon: "zap",
-					name: "Clear next steps",
-					text: "Drops and gaps become ranked actions, and agents draft the work for your approval.",
-					href: "/actionable-ai-visibility",
-					link: "From signal to action",
-				},
-				{
-					icon: "tag",
-					name: ANSWER_RATE,
-					text: `for 1,000 AI answers on ${GROWTH}${LOWEST_RATE ? ", the lowest of the tools we compared" : ""}.`,
-					href: "/ai-visibility-cost-calculator",
-					link: "Work out your cost",
-				},
-			],
+			promises: trackerPromises(`Every figure opens the full ${label} answer`),
 		},
 		sections: [
 			{
@@ -3927,74 +3916,163 @@ function tracker(tool: AiTool): ProductFeature {
 	};
 }
 
-const HOW_YOU_HEAR: FeatureItem = {
-	name: "How you will hear",
-	text: `Press “${NOTIFY_BUTTON}” and send the email it opens. We write back when it works.`,
-};
-
 /** What a visitor can use today in place of a tool that is not running yet, and the question that raises. */
-const TRACKED_TODAY: Record<string, { row: FeatureItem; faq: FaqItem }> = {
+const TRACKED_TODAY: Record<string, FaqItem> = {
 	copilot: {
-		row: {
-			name: "On Bing today",
-			text: `The ${GROWTH} plan reads the Copilot answer on Bing once a day, tracked as Bing AI Mode.`,
-		},
-		faq: {
-			question: "Is the Copilot answer on Bing tracked today?",
-			answer: `Yes, on the ${GROWTH} plan, where it is tracked as Bing AI Mode. CiteRank.com runs your questions on Bing once a day and reads the Copilot answer there. The Copilot app itself is a separate tool, and it is not tracked yet.`,
-		},
+		question: "Is the Copilot answer on Bing tracked today?",
+		answer: `Yes, on the ${GROWTH} plan, where it is tracked as Bing AI Mode. CiteRank.com runs your questions on Bing once a day and reads the Copilot answer there. The Copilot app itself is a separate tool, and it is not tracked yet.`,
 	},
 };
 
-/* The page of an AI tool that is not running yet. It says so first, sells nothing and names no price. */
+function soonShots(label: string): FeatureShot[] {
+	return [
+		{
+			screen: "prompts",
+			name: `Track ${label} questions`,
+			text: `The questions your buyers ask ${label} will be asked again every day.`,
+		},
+		{
+			screen: "mentions",
+			name: `See when ${label} names you`,
+			text: "How often your brand will be named, for which questions and in what tone.",
+		},
+		{
+			screen: "citations",
+			name: `Follow ${label}'s sources`,
+			text: "Every site and page it will cite: yours, your competitors' and other sites.",
+		},
+		{
+			screen: "competitors",
+			name: "Compare with competitors",
+			text: `The brands ${label} will name for your questions, ranked beside you.`,
+		},
+		{
+			screen: "overview",
+			name: "See your visibility over time",
+			text: `A daily ${label} score beside your other AI tools, with the full answer behind it.`,
+		},
+		{
+			screen: "actions",
+			name: "Signals when something moves",
+			text: "A daily signal will show when mentions, citations or competitors change.",
+		},
+	];
+}
+
+function soonPath(label: string): FeatureShot[] {
+	return [
+		{
+			screen: "prompts",
+			name: "Track your questions",
+			text: "Add your brand and your questions now, and track them on the AI tools that work today.",
+		},
+		{
+			screen: "competitors",
+			name: "Find the gaps",
+			text: `When ${label} opens, see where it names competitors and not you.`,
+		},
+		{
+			screen: "actions",
+			name: "Rank the work",
+			text: "Gaps become ranked tasks, and agents draft the work for your approval.",
+		},
+		{
+			screen: "traffic",
+			name: "Measure the result",
+			text: `Follow ${label} beside the visits and sign-ups that AI sends you.`,
+		},
+	];
+}
+
+/* The page of an AI tool that is not running yet: the regular tracker's layout, saying first that it is coming soon. It names no price and sells only the tools that run today. */
 function soonTracker(tool: AiTool): ProductFeature {
 	const { label } = tool;
 	const today = TRACKED_TODAY[tool.id];
+	const running = toolsOnSale().length;
 	return {
 		slug: trackerSlug(tool.id),
 		group: "trackers",
-		name: `${label} tracker`,
-		title: `${label} tracking is coming soon`,
+		name: `${label} visibility tracker`,
+		flag: "Soon",
+		title: `Track your brand in ${label}`,
+		mark: label,
 		metaTitle: `${label} Visibility Tracker: Coming Soon · CiteRank.com`,
-		metaDescription: `${label} tracking is coming to CiteRank.com and is not available today. Ask us to tell you when it is ready, and see the AI tools you can track now.`,
-		lede: `CiteRank.com does not track ${label} yet. Tracking is coming, and it is not available today. Ask us to tell you when it is ready.`,
+		metaDescription: `${label} tracking is coming to CiteRank.com and is not available today. See what it will show, and track the AI tools that work now.`,
+		lede: `${label} tracking is coming soon, and it is not available today. When it opens, you will see whether ${label} names your brand, which pages it cites and which competitors it names, beside the AI tools you track now.`,
 		summary: `Coming soon. ${label} tracking is not available today.`,
 		graphic: "tracker",
 		tool: { id: tool.id, label },
 		soon: label,
+		hero: {
+			kind: "tool",
+			button: "Start with today's AI tools",
+			note: `${TRIAL_NOTE} ${label} tracking is coming soon.`,
+			promises: trackerPromises(`Every figure will open the full ${label} answer`),
+		},
 		sections: [
 			{
-				kind: "metrics",
-				label: "Status",
-				title: "What you need to know",
-				items: [
-					{
-						name: "Not available today",
-						text: `You cannot track ${label} yet. No plan includes it, and it is not sold as an add-on.`,
-					},
-					{
-						name: "Coming soon",
-						text: `${label} tracking is on the way. It keeps its Soon tag on this site until it works.`,
-					},
-					...(today ? [today.row] : []),
-					HOW_YOU_HEAR,
+				kind: "shots",
+				label: `${label} visibility tracking`,
+				title: `What will a ${label} tracker follow?`,
+				intro: `When it opens, ${label} tracking will follow mentions, citations, competitors and tone for each question, on the same screens as your other AI tools.`,
+				items: soonShots(label),
+			},
+			{
+				kind: "shots",
+				label: `How ${label} tracking will work`,
+				title: `From ${label} tracking to action`,
+				items: soonPath(label),
+				steps: true,
+				links: [
+					{ href: "/actionable-ai-visibility", label: "How actions work" },
+					{ href: "/ai-visibility-methodology", label: "How answers are collected" },
+				],
+			},
+			{ kind: "cost", label: `${label} tracking cost`, title: `${label} tracking is coming soon` },
+			{
+				kind: "early",
+				label: `${label} tracking`,
+				title: `Be ready when ${label} opens`,
+				text: `${label} tracking is coming soon. Start a ${TRIAL.days}-day free trial on the AI tools that work today, such as ${STARTER_TOOLS}. Press “${NOTIFY_BUTTON}”, and we will write to you when ${label} works.`,
+				counts: [
+					{ value: String(running), label: "AI tools work today" },
+					{ value: "Soon", label: `${label} tracking` },
+					{ value: `${TRIAL.days} days`, label: "free trial on the others" },
 				],
 			},
 			{
-				kind: "cards",
-				label: "When it is ready",
-				title: `What ${label} tracking will show`,
-				intro: "When it is ready, it will work like our other trackers.",
-				items: learned(label),
+				kind: "tools",
+				label: `${running} AI tools`,
+				title: `Compare ${label} visibility across the AI tools`,
+				intro: `Start with the AI tools in your plan, and add any other one when you need it. ${label} is marked Soon until it works.`,
+				legend: true,
 			},
-			OTHER_TOOLS,
+			{ kind: "strip", title: "The AI tools tracked today" },
 		],
 		faqs: [
+			{
+				question: `What is a ${label} visibility tracker?`,
+				answer: `It is software that asks ${label} the questions your buyers ask and keeps every answer. It records whether your brand is named, which pages are cited and which competitors appear. CiteRank.com does not track ${label} yet.`,
+			},
 			{
 				question: `Can I track ${label} today?`,
 				answer: `No, ${label} tracking is not available today. It is coming soon, and until then no plan includes it and it is not sold as an add-on. Press “${NOTIFY_BUTTON}” on this page, and we will write to you when it works.`,
 			},
-			...(today ? [today.faq] : []),
+			...(today ? [today] : []),
+			{
+				question: `How will ${label} tracking work?`,
+				answer: `When it opens, each question you track will be asked in ${label} once a day. Every answer will be checked for your brand, your pages and the competitors it names. The results will sit beside your other AI tools.`,
+			},
+			{
+				question: `Which questions should I track in ${label}?`,
+				answer:
+					"Start with the questions buyers ask before they choose a product like yours. Think of comparisons, lists of the best tools and how-to questions. The prompt generator suggests more from your own website and search data.",
+			},
+			{
+				question: `How can I improve my visibility in ${label}?`,
+				answer:
+					"AI tools tend to cite pages that answer a question clearly and come from sites they trust. The Action Center turns the gaps in AI answers into ranked tasks. You can start on them today with the AI tools that work now.",
+			},
 			{
 				question: "Which AI tools can I track today?",
 				answer: `${STARTER} tracks ${STARTER_TOOLS}, each asked once a day. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. On ${GROWTH} you can add ${ADD_ON_TOOL_COUNT} more AI tools as paid add-ons, in packs of ${SLOTS_PER_PACK} tracked questions each.`,

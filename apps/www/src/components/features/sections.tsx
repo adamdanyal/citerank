@@ -24,7 +24,7 @@ import {
 	SUBHEAD,
 	Tick,
 } from "@/components/citerank/v2/kit";
-import { PageHead, PageShell } from "@/components/citerank/v2/shell";
+import { PageShell } from "@/components/citerank/v2/shell";
 import { FeatureGraphic, FeatureScreen } from "@/components/features";
 import { ToolStrip } from "@/components/site-page-kit";
 import type {
@@ -48,18 +48,18 @@ import {
 	planTools,
 	SLOTS_PER_PACK,
 	TOP_PLAN,
+	toolsOnSale,
 	usd,
 } from "@/data/product";
 import { externalRel } from "@/lib/external-link";
 import type { FaqItem } from "@/lib/faqs";
-import { TRIAL_NOTE } from "@/lib/sign-up";
+import { NOTIFY_BUTTON, TRIAL_NOTE } from "@/lib/sign-up";
 import { FeatureFaq } from "./faq";
 import { Figure } from "./figure";
 import {
 	HeroLabel,
 	Marked,
-	NOTIFY_NOTE,
-	NotifyButtons,
+	notifyHref,
 	Promises,
 	ScanCard,
 	ShotHero,
@@ -69,7 +69,7 @@ import {
 	TrialNote,
 	WideShot,
 } from "./hero";
-import { Count, Entrances, FeatureStyles, Flow, Head, IconTile, type Look, Looping, nth, Rich } from "./parts";
+import { Count, Entrances, FeatureStyles, Flow, Head, IconTile, Label, type Look, Looping, nth, Rich } from "./parts";
 import { SCORE, TOOL_ROWS, type ToolRow } from "./sample";
 import { barClass, TakingTurns, type Turns } from "./step-bars";
 import { CheckCard, ShotCards, ShotSteps, ToolCost } from "./tracker";
@@ -855,6 +855,35 @@ function CtaBand({ section }: { section: Of<"cta"> }) {
 	);
 }
 
+/* For an AI tool that is not running yet: the trial on the tools that run today, the email that asks to hear when it opens, and three figures. */
+function EarlyBand({ section, awaited }: { section: Of<"early">; awaited: string }) {
+	return (
+		<section className={`${PANEL_TINT} border-y border-zinc-200 ${BAND_PAD}`}>
+			<Page className="lg:flex lg:items-end lg:justify-between lg:gap-12">
+				<div className="min-w-0">
+					{section.label ? <Label look="tracker">{section.label}</Label> : null}
+					<h2 className={`${DISPLAY_S} max-w-[18ch] text-ink`}>{section.title}</h2>
+					<p className={`${LEAD} mt-5 max-w-[52ch] text-zinc-700`}>{section.text}</p>
+					<ul className="mt-8 grid max-w-[36rem] grid-cols-3 gap-2 sm:gap-3">
+						{section.counts.map((count) => (
+							<li key={count.label} className="min-w-0 rounded-card bg-white p-3 ring-1 ring-zinc-200 sm:p-4">
+								<p className="text-[1.375rem] leading-7 font-semibold tracking-[-0.01em] text-ink tabular-nums">
+									{count.value}
+								</p>
+								<p className="mt-1 text-[0.75rem] leading-4 text-zinc-600">{count.label}</p>
+							</li>
+						))}
+					</ul>
+				</div>
+				<div className="mt-8 shrink-0 lg:mt-0">
+					<TrialButtons from={MIDDLE} second={{ href: notifyHref(awaited), label: NOTIFY_BUTTON }} arrow />
+					<p className={`${SMALL} mt-4 text-zinc-600`}>{TRIAL_NOTE}</p>
+				</div>
+			</Page>
+		</section>
+	);
+}
+
 /* Small marks scattered over a card, as a sky of answers. Their places are fixed, so the card is drawn the same each time. */
 const SPECKS = Array.from({ length: 46 }, (_, index) => ({
 	x: (index * 37 + 11) % 100,
@@ -1000,10 +1029,12 @@ function Section({ section, look, tool }: { section: ShownSection; look: Look; t
 					<Head look={look} label={section.label} title={section.title} wide />
 					<div className={BODY_GAP}>
 						<ToolCost tool={tool ?? { id: "", label: "" }} />
-						<CheckCard {...section.check} row={sampleRow(tool)} from={MIDDLE} />
+						{section.check ? <CheckCard {...section.check} row={sampleRow(tool)} from={MIDDLE} /> : null}
 					</div>
 				</Band>
 			);
+		case "early":
+			return <EarlyBand section={section} awaited={tool?.label ?? ""} />;
 		case "strip":
 			return <ToolStrip />;
 		case "pair":
@@ -1061,18 +1092,6 @@ export function FeatureClosing() {
 			}
 		>
 			<TrialButtons from={CLOSING} second={{ href: "/pricing", label: "See all plans" }} center />
-		</ClosingBand>
-	);
-}
-
-function SoonClosing({ awaited }: { awaited: string }) {
-	return (
-		<ClosingBand
-			title="We will tell you when it is ready"
-			text={`Send us one email, and we write back when ${awaited} tracking works.`}
-			note={NOTIFY_NOTE}
-		>
-			<NotifyButtons awaited={awaited} center />
 		</ClosingBand>
 	);
 }
@@ -1198,7 +1217,14 @@ function ToolOpening({ page, hero }: { page: ShownPage; hero: Extract<FeatureHer
 					<p className={`${SMALL} mt-4 text-zinc-600`}>{hero.note}</p>
 				</>
 			}
-			notes={{ icon, label: page.tool?.label ?? "", score: row.visibility, change: row.change, asked: 50 }}
+			notes={{
+				icon,
+				label: page.tool?.label ?? "",
+				score: row.visibility,
+				change: row.change,
+				asked: 50,
+				live: page.soon ? toolsOnSale().length : undefined,
+			}}
 			under={<Promises items={hero.promises} />}
 		/>
 	);
@@ -1273,33 +1299,19 @@ export function FeaturePageView({
 	/** What stands under the head in place of the page's screen. */
 	hero?: ReactNode;
 }) {
-	/* A tool that is not running yet has no screen to show and no trial to start: its page offers to say when it is ready. */
-	const awaited = page.soon;
 	const look: Look = page.look ?? "editorial";
 	const reading: FeatureLink[] = page.sections.flatMap((section) => (section.kind === "reading" ? section.links : []));
 	return (
 		<PageShell>
 			<FeatureStyles />
 			<Entrances key={page.title} />
-			{awaited ? (
-				<PageHead title={page.title} lede={page.lede}>
-					<NotifyButtons awaited={awaited} />
-					<p className={`${SMALL} mt-4 flex flex-wrap gap-x-6 gap-y-2 text-zinc-600`}>
-						<span>{NOTIFY_NOTE}</span>
-						<a href="/platform" className={`${LINK} text-zinc-700`}>
-							All features
-						</a>
-					</p>
-				</PageHead>
-			) : (
-				<Opening page={page} hero={hero} back={back} />
-			)}
+			<Opening page={page} hero={hero} back={back} />
 			{page.sections.map((section) => (
 				<Section key={`${section.kind}:${section.title}`} section={section} look={look} tool={page.tool} />
 			))}
 			<FeatureFaq items={page.faqs} reading={reading} />
-			{page.source && !awaited ? <FurtherReading source={page.source} /> : null}
-			{awaited ? <SoonClosing awaited={awaited} /> : <FeatureClosing />}
+			{page.source ? <FurtherReading source={page.source} /> : null}
+			<FeatureClosing />
 		</PageShell>
 	);
 }

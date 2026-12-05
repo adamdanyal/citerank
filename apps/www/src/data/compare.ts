@@ -61,6 +61,7 @@ export interface Rival {
 }
 
 const CHECKED_AT = "2026-12-04";
+const LATER_CHECKED_AT = "2026-12-05";
 
 const TRACKING = "AI visibility tracking";
 const SEO_SUITE = "Traditional SEO";
@@ -656,6 +657,190 @@ export const rivals: Rival[] = [
 			"Its Lite plan works out at €33 a month when paid yearly.",
 		],
 		checkedAt: CHECKED_AT,
+	},
+	{
+		slug: "geogenie",
+		directorySlug: "geogenie",
+		name: "GeoGenie",
+		url: "https://geogenie.ai/",
+		domain: "geogenie.ai",
+		kind: TRACKING,
+		about: "GeoGenie is an AI visibility platform that maps the sources behind AI answers and suggests actions.",
+		price: {
+			cell: "$100 a month (Mini)",
+			sentence: "The GeoGenie Mini plan is shown at $100 a month, with 100 prompts and two AI tools.",
+		},
+		trial: {
+			cell: "5-day free trial",
+			sentence: "GeoGenie has a 5-day free trial, and its site does not say if a card is needed.",
+		},
+		tools: {
+			cell: "Two on Mini, three on Lite and Standard, chosen from ChatGPT, Gemini, Google AI Overviews, Microsoft Copilot and Perplexity; Claude as an add-on",
+			sentence:
+				"Each GeoGenie plan picks its AI tools from ChatGPT, Gemini, Google AI Overviews, Microsoft Copilot and Perplexity, and Claude is an add-on.",
+		},
+		lists: {
+			botAnalytics: "named “BotsGenie”",
+			siteAudit: "SiteGenie, Standard plan and up",
+			content: "action briefs and article drafts",
+			mcp: "",
+			api: "Enterprise plan",
+			whiteLabel: "for agencies",
+			dataStudio: "Looker, Standard plan and up",
+		},
+		strengths: [
+			"Its plans let you pick which AI tools to track, from two on Mini to five on Enterprise.",
+			"Its BotsGenie feature shows AI bot visits to a site on every plan.",
+			"It offers a free AI visibility report that needs no card.",
+		],
+		checkedAt: LATER_CHECKED_AT,
+	},
+	{
+		slug: "ranketta",
+		directorySlug: "ranketta",
+		name: "Ranketta",
+		url: "https://ranketta.com/",
+		domain: "ranketta.com",
+		kind: "E-commerce",
+		about: "Ranketta is an AI visibility tool for online shops that tracks which products AI assistants recommend.",
+		price: {
+			cell: "€79 a month (Starter)",
+			sentence: "The Ranketta Starter plan is shown at €79 a month, with three AI tools and 50 prompts for each.",
+		},
+		trial: {
+			cell: "7-day free trial",
+			sentence:
+				"Ranketta has a 7-day free trial on its Starter, Growth and Scale plans, and its site does not say if a card is needed.",
+		},
+		tools: {
+			cell: "Three on Starter, from a list of twelve that has ChatGPT, Gemini, Perplexity, Google AI Overviews, Google AI Mode, Claude, Microsoft Copilot and Grok",
+			sentence:
+				"Ranketta lists twelve AI tools, among them ChatGPT, Gemini, Perplexity and Claude, and Starter covers three.",
+		},
+		lists: {
+			sentiment: "",
+			shopping: "product merchandising for AI shopping",
+			botAnalytics: "named “Agent analytics”",
+			siteAudit: "a continuous site crawl",
+			content: "content studio",
+			mcp: "every plan",
+			api: "",
+			whiteLabel: "for agencies",
+			dataStudio: "Looker Studio",
+		},
+		strengths: [
+			"It tracks AI shopping assistants such as Amazon Alexa, Walmart Sparky and Instacart Clementine.",
+			"It connects to Shopify, Google Merchant Center and Amazon to work on product data.",
+			"Its plans include unlimited seats.",
+		],
+		checkedAt: LATER_CHECKED_AT,
+	},
+	{
+		slug: "similarweb",
+		directorySlug: "similarweb",
+		name: "Similarweb",
+		product: "Similarweb AI Search Intelligence",
+		url: "https://aisearch.similarweb.com/",
+		domain: "similarweb.com",
+		kind: "Web analytics",
+		about: "Similarweb is a web traffic data company that sells AI visibility tracking as AI Search Intelligence.",
+		price: {
+			cell: "$129 a month (AEO Intelligence), or $99 a month paid yearly",
+			sentence:
+				"The Similarweb AEO Intelligence plan is shown at $129 a month, or $99 a month paid yearly, for one user and 150 prompts.",
+		},
+		trial: {
+			cell: "A free trial, length not stated",
+			sentence: "Similarweb has a free trial, and its site does not state how long it runs or if a card is needed.",
+		},
+		tools: {
+			cell: "ChatGPT, Google AI Mode, Google AI Overviews, Gemini and Perplexity",
+			sentence: "Similarweb names ChatGPT, Google AI Mode, Google AI Overviews, Gemini and Perplexity.",
+		},
+		lists: {
+			sentiment: "",
+			siteAudit: "on its plans with SEO data",
+			mcp: "",
+			api: "",
+		},
+		strengths: [
+			"Its AI plans include AI Traffic, which counts the visits a site gets from AI tools.",
+			"Its higher plans add Similarweb's SEO and competitor traffic data on the same account.",
+			"Its site names an MCP server and an API.",
+		],
+		checkedAt: LATER_CHECKED_AT,
+	},
+	{
+		slug: "surfer",
+		directorySlug: "surfer-ai-tracker",
+		name: "Surfer",
+		product: "Surfer AI Tracker",
+		url: "https://surfer.ai/",
+		domain: "surfer.ai",
+		kind: "Content optimization",
+		about: "Surfer is a content optimization tool whose AI Tracker follows how AI answers mention a brand.",
+		price: {
+			cell: "$95 a month (AI Search Analytics)",
+			sentence:
+				"The Surfer AI Search Analytics plan is shown at $95 a month for 50 prompts asked daily, or $82 a month paid yearly.",
+		},
+		trial: {
+			cell: "“Start for free” buttons; no trial length stated",
+			sentence: "Surfer has Start for free buttons, and its site does not state a trial length or if a card is needed.",
+		},
+		tools: {
+			cell: "ChatGPT, Gemini, Perplexity, Google AI Overviews and Google AI Mode",
+			sentence: "Surfer lists five AI tools: ChatGPT, Gemini, Perplexity, Google AI Overviews and Google AI Mode.",
+		},
+		lists: {
+			sentiment: "brand sentiment",
+			siteAudit: "SEO and content audits",
+			content: "Content Editor",
+			mcp: "AI Search Analytics, Pro and Peace of Mind plans",
+			api: "Peace of Mind plan",
+			whiteLabel: "Enterprise plan",
+		},
+		strengths: [
+			"Its AI Tracker sits next to a content editor that scores pages for SEO and AI search.",
+			"AI tracking is also included in its Standard, Pro and Peace of Mind content plans.",
+			"Its AI Search Analytics plan asks 50 prompts every day.",
+		],
+		checkedAt: LATER_CHECKED_AT,
+	},
+	{
+		slug: "visby-ai",
+		directorySlug: "visby-ai",
+		name: "Visby AI",
+		url: "https://visby.ai/",
+		domain: "visby.ai",
+		kind: TRACKING,
+		about: "Visby AI is an AI visibility tracker that turns gaps in AI answers into new tasks each week.",
+		price: {
+			cell: "$79 a month (Starter)",
+			sentence: "The Visby AI Starter plan is shown at $79 a month, with 15 prompts and three AI tools.",
+		},
+		trial: {
+			cell: "A free trial on Starter, length not stated",
+			sentence:
+				"Visby AI has a free trial of its Starter plan, and its site does not state how long it runs or if a card is needed.",
+		},
+		tools: {
+			cell: "Three chosen from ChatGPT, Claude, Gemini and Google AI Overviews",
+			sentence: "Each Visby AI plan picks three AI tools from ChatGPT, Claude, Gemini and Google AI Overviews.",
+		},
+		lists: {
+			sentiment: "",
+			shopping: "Shopify and Google Merchant Center",
+			siteAudit: "expert audit, Enterprise plan",
+			content: "5 articles a month on Starter",
+			mcp: "every plan",
+		},
+		strengths: [
+			"Claude is one of the four AI tools its plans can pick from.",
+			"It tracks what Reddit, G2 and Trustpilot say about a brand.",
+			"Every plan includes an MCP server.",
+		],
+		checkedAt: LATER_CHECKED_AT,
 	},
 ];
 

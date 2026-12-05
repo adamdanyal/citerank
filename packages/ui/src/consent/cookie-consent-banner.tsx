@@ -21,6 +21,14 @@ const CATEGORIES: { key: keyof CookieConsent; label: string; description: string
 const buttonBase =
 	"rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
+/*
+ * The question shows on a visitor's first move, scroll, key or touch, or after
+ * a quiet spell, so a page's own words paint first and the card is never the
+ * largest thing a page draws. Nothing is tracked while it waits.
+ */
+const QUIET_MS = 20_000;
+const FIRST_SIGNS = ["pointermove", "pointerdown", "keydown", "scroll", "touchstart"] as const;
+
 /**
  * Cookie consent banner.
  *
@@ -38,18 +46,32 @@ export function CookieConsentBanner({ consentRequired, policyHref }: { consentRe
 	const [expanded, setExpanded] = useState(false);
 
 	useEffect(() => {
-		if (consentRequired && readConsent() === null) {
+		let quiet: number | undefined;
+		const ask = () => {
+			wait();
 			setChoice(REJECT_ALL);
 			setOpen(true);
+		};
+		const wait = () => {
+			window.clearTimeout(quiet);
+			for (const sign of FIRST_SIGNS) window.removeEventListener(sign, ask);
+		};
+		if (consentRequired && readConsent() === null) {
+			quiet = window.setTimeout(ask, QUIET_MS);
+			for (const sign of FIRST_SIGNS) window.addEventListener(sign, ask, { once: true, passive: true });
 		}
 
 		const reopen = () => {
+			wait();
 			setChoice(readConsent() ?? resolveConsent(null, consentRequired));
 			setExpanded(true);
 			setOpen(true);
 		};
 		window.addEventListener(CONSENT_OPEN_EVENT, reopen);
-		return () => window.removeEventListener(CONSENT_OPEN_EVENT, reopen);
+		return () => {
+			wait();
+			window.removeEventListener(CONSENT_OPEN_EVENT, reopen);
+		};
 	}, [consentRequired]);
 
 	if (!open) return null;

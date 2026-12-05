@@ -505,6 +505,150 @@ export const integrations: Integration[] = [
 		},
 	},
 	{
+		slug: "cloro",
+		name: "Cloro",
+		group: "analytics",
+		title: "Cloro collects the AI answers we track",
+		metaTitle: "Cloro: How CiteRank.com Collects AI Answers · CiteRank.com",
+		metaDescription:
+			"CiteRank.com uses Cloro to ask AI tools your questions on their own websites and bring back each answer with its sources. It is built in, with nothing to connect.",
+		lede: "CiteRank.com asks AI tools your questions the way a person does, on their own websites. Cloro is the service that does the asking for most of them.",
+		summary: "The built-in service that asks AI tools your questions and brings back their answers.",
+		does: {
+			title: "What Cloro does for your tracking",
+			cards: [
+				{
+					title: "Answers people see",
+					text: "Questions are asked on the AI tools' own websites, not through a developer API.",
+				},
+				{
+					title: "The answer and its sources",
+					text: "Each answer comes back with the links it cites, so citations can be counted.",
+				},
+				{
+					title: "Several AI tools",
+					text: "ChatGPT, Gemini, Google AI Overviews, Google AI Mode and Bing AI Mode among them.",
+				},
+				{
+					title: "Nothing to set up",
+					text: "It is part of the product. There is no account to connect and no key to paste.",
+				},
+			],
+		},
+		flow: {
+			title: "From your question to a tracked answer",
+			lede: "It runs on its own once your questions are in.",
+			steps: [
+				{ title: "Add your questions", text: "Write them yourself or pick from the suggestions." },
+				{ title: "The AI tools are asked", text: "Cloro asks each AI tool your plan tracks." },
+				{ title: "The answers are read", text: "Mentions, citations and sentiment are taken from each answer." },
+				{ title: "Read your results", text: "Visibility, mentions and citations fill in under each question." },
+			],
+		},
+		glance: [
+			{ label: "Kind", value: `${GROUP_LABELS.analytics}, built in` },
+			{ label: "What it does", value: "Asks AI tools your questions and brings back each answer with its sources" },
+			{ label: "What it receives", value: "Your tracked questions, never your name, email or billing details" },
+			{ label: "Set-up", value: "None" },
+			{ label: "Plans", value: EVERY_PLAN },
+		],
+		faqs: [
+			{
+				question: "Why are AI answers collected through Cloro?",
+				answer:
+					"Many AI tools answer a person on their website differently from a developer API, or have no API at all. Cloro asks on the websites themselves, so the answer you track is close to the one your customers read.",
+			},
+			{
+				question: "What does Cloro receive from my account?",
+				answer:
+					"It receives the questions you track, which are market research questions, not personal data. It never receives your name, email address or billing details. Cloro is named, with its role and location, on our list of subprocessors.",
+			},
+			{
+				question: "What happens when an AI tool gives no answer?",
+				answer:
+					"Some questions get no answer on a given day, such as a Google search that shows no AI Overview. Nothing is stored for that tool on that day, and the question is asked again on the next run as usual.",
+			},
+		],
+		closing: {
+			title: "See what AI tools say about you",
+			text: "Add your questions and the answers start coming in, with nothing to connect.",
+		},
+	},
+	{
+		slug: "data-for-seo",
+		name: "DataForSEO",
+		group: "analytics",
+		title: "DataForSEO behind your search volumes",
+		metaTitle: "DataForSEO: Search Volumes Behind Your Questions · CiteRank.com",
+		metaDescription:
+			"CiteRank.com reads monthly Google search figures from DataForSEO to estimate how often your tracked questions are asked in AI tools. Built in, with nothing to connect.",
+		lede: "No AI tool says how often people ask it something. CiteRank.com estimates it from Google search figures, and DataForSEO is where those figures come from.",
+		summary: "The built-in source of the Google search figures behind each question's volume.",
+		does: {
+			title: "What DataForSEO does for your questions",
+			cards: [
+				{
+					title: "Google search figures",
+					text: "Monthly Google searches for short keywords close to each of your questions.",
+				},
+				{
+					title: "An estimate, shown as one",
+					text: "Each AI search volume is a range, with a badge that says it is an estimate.",
+				},
+				{
+					title: "A confidence for each",
+					text: "High, medium or low, by how many keywords have data and how close they are.",
+				},
+				{
+					title: "Nothing to set up",
+					text: "It is part of the product. There is no account to connect and no key to paste.",
+				},
+			],
+		},
+		flow: {
+			title: "From a question to its volume",
+			lede: "It runs when a question's volume is analyzed.",
+			steps: [
+				{ title: "Pick the keywords", text: "Five short Google keywords are chosen for the question's category." },
+				{ title: "Read their searches", text: "DataForSEO returns each keyword's monthly Google searches." },
+				{
+					title: "Estimate the AI share",
+					text: "The middle figure times the share of searches that get an AI answer.",
+				},
+				{ title: "Read the range", text: "It shows in the Volume column and on the question's own page." },
+			],
+		},
+		glance: [
+			{ label: "Kind", value: `${GROUP_LABELS.analytics}, built in` },
+			{ label: "What it gives", value: "Monthly Google search figures, from Google Ads data" },
+			{ label: "What you see", value: "An estimated range of AI searches a month, with its confidence" },
+			{ label: "What it receives", value: "Short keywords for your questions, never your name or email" },
+			{ label: "Set-up", value: "None" },
+			{ label: "Plans", value: EVERY_PLAN },
+		],
+		faqs: [
+			{
+				question: "Is the AI search volume a count?",
+				answer:
+					"No. AI tools do not publish how often they are asked something, so every AI search volume is an estimate. It is shown as a range with an estimate badge, and the note beside it says how it was built.",
+			},
+			{
+				question: "Is this a Google Keyword Planner connection?",
+				answer:
+					"No. The figures are Google Ads search volumes that DataForSEO supplies, the same kind of data Keyword Planner shows. You do not connect a Google Ads account, and nothing is read from yours. DataForSEO is on our subprocessor list.",
+			},
+			{
+				question: "Can I get newer volumes?",
+				answer:
+					"Yes. Volumes older than six months count one confidence level lower, and Refresh Volumes on the Volumes tab of Prompts gets newer ones. A question with no volume yet is still tracked; only its volume waits for a check.",
+			},
+		],
+		closing: {
+			title: "Know which questions are worth it",
+			text: "Track your questions and see how often each one is likely asked.",
+		},
+	},
+	{
 		slug: "tracking-snippet",
 		name: "Tracking snippet",
 		group: "analytics",
@@ -1223,5 +1367,10 @@ export const NOT_CONNECTED: NotConnected[] = [
 		name: "Google Docs",
 		kind: "Writing",
 		text: "It is not connected. A page can be copied out of the editor.",
+	},
+	{
+		name: "Google Keyword Planner",
+		kind: GROUP_LABELS.analytics,
+		text: "It is not connected. Search volumes are Google Ads figures that DataForSEO supplies.",
 	},
 ];

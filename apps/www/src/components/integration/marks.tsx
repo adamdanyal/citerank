@@ -1,4 +1,4 @@
-import { Code, Rss, Webhook } from "lucide-react";
+import { ChartLine, Code, MessagesSquare, Rss, Webhook } from "lucide-react";
 import type { ReactNode } from "react";
 
 /*
@@ -61,6 +61,8 @@ const PLAIN: Record<string, ReactNode> = {
 	"tracking-snippet": <Code aria-hidden="true" className="size-full text-ink" />,
 	"product-feed": <Rss aria-hidden="true" className="size-full text-ink" />,
 	webhooks: <Webhook aria-hidden="true" className="size-full text-ink" />,
+	cloro: <MessagesSquare aria-hidden="true" className="size-full text-ink" />,
+	"data-for-seo": <ChartLine aria-hidden="true" className="size-full text-ink" />,
 };
 
 const symbolId = (slug: string) => `integration-mark-${slug}`;

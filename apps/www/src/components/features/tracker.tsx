@@ -5,7 +5,17 @@ import { ACTION, CARD_LIFT, HEADING, LEAD, LINK, SMALL } from "@/components/cite
 import { barWidth, cents, DAYS_A_MONTH, MARKET_RATES, OUR_RATE } from "@/components/cost-calculator-rates";
 import type { FeatureShot } from "@/data/features";
 import { MARKET_READ_IN } from "@/data/market-costs";
-import { addOnsOnSale, CUSTOM_PLAN, PRODUCT_PLANS, planTools, SLOTS_PER_PACK, TOP_PLAN, usd } from "@/data/product";
+import {
+	addOnsOnSale,
+	allTools,
+	CUSTOM_PLAN,
+	PRODUCT_PLANS,
+	planTools,
+	SLOTS_PER_PACK,
+	TOP_PLAN,
+	toolsOnSale,
+	usd,
+} from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
 import { TRIAL_BUTTON, TRIAL_NOTE } from "@/lib/sign-up";
 import { Shine } from "./hero";
@@ -183,6 +193,29 @@ function WhereIncluded({ tool }: { tool: Tool }) {
 	);
 }
 
+/* For a tool that is not running yet: no plan includes it and it has no price, only its status. */
+function SoonStatus({ tool }: { tool: Tool }) {
+	return (
+		<div className={`${CARD_LIFT} fx-up flex min-w-0 flex-col p-5 sm:p-7`}>
+			<h3 className="text-[0.9375rem] leading-6 font-semibold text-ink">Where {tool.label} tracking is included</h3>
+			<div className="mt-4 rounded-card bg-white px-4 py-5 ring-1 ring-zinc-200">
+				<p className="text-[0.8125rem] leading-5 text-zinc-600">Status</p>
+				<p className="mt-1 text-[1.375rem] leading-7 font-semibold tracking-[-0.01em] text-ink">Soon</p>
+				<p className="mt-2 text-[0.875rem] leading-[1.55] text-pretty text-zinc-600">
+					No plan includes {tool.label} yet, and it has no price. Track the other {toolsOnSale().length} AI tools today,
+					and we will publish its price when it works.
+				</p>
+			</div>
+			<p className="mt-auto flex flex-wrap gap-x-6 gap-y-3 pt-6">
+				<MoreLink href="/ai-visibility-cost-calculator">Work out your cost</MoreLink>
+				<a href="/pricing" className={`${LINK} text-[0.9375rem] font-medium text-ink`}>
+					See pricing
+				</a>
+			</p>
+		</div>
+	);
+}
+
 /* What 1,000 answers cost on each tool's middle plan, ours first, as bars on one scale. */
 function CostBars() {
 	const rows = [
@@ -225,7 +258,11 @@ function CostBars() {
 export function ToolCost({ tool }: { tool: Tool }) {
 	return (
 		<div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
-			<WhereIncluded tool={tool} />
+			{allTools().find((entry) => entry.id === tool.id)?.soon ? (
+				<SoonStatus tool={tool} />
+			) : (
+				<WhereIncluded tool={tool} />
+			)}
 			<CostBars />
 		</div>
 	);
