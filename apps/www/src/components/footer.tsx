@@ -61,7 +61,6 @@ const COMPANY: FooterLink[] = [
 	{ label: "About", href: "/about" },
 	{ label: "Support", href: "/support" },
 	{ label: "Status", href: "https://status.citerank.com/", external: true },
-	{ label: "Provider status", href: "/status" },
 ];
 
 const ACCOUNT: FooterLink[] = [
