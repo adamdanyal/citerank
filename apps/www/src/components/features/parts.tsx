@@ -31,7 +31,7 @@ import {
 	Users,
 	Zap,
 } from "lucide-react";
-import { type CSSProperties, Fragment, type ReactNode, useEffect, useState } from "react";
+import { type CSSProperties, Fragment, type ReactNode, useEffect, useRef, useState } from "react";
 import { DISPLAY_S, HEADING, LEAD, LINK } from "@/components/citerank/v2/kit";
 
 /*
@@ -52,6 +52,10 @@ const FX_CSS = `
 @keyframes fx-pulse{0%,100%{opacity:1;transform:none}50%{opacity:.55;transform:scale(.72)}}
 @keyframes fx-shine{0%,60%{transform:translateX(-140%) skewX(-18deg)}100%{transform:translateX(520%) skewX(-18deg)}}
 @keyframes fx-twinkle{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes fx-float{0%,100%{margin-top:0}50%{margin-top:-8px}}
+@keyframes fx-flow{from{top:94%;opacity:0}25%{opacity:1}to{top:2%;opacity:0}}
+@keyframes fx-spin{to{rotate:360deg}}
+@keyframes fx-breathe{from{transform:scaleX(.72)}to{transform:none}}
 @media (prefers-reduced-motion: no-preference){
 .fx-up[data-fx="run"]{animation:fx-up 620ms cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(min(var(--i,0),8)*60ms)}
 .fx-pop[data-fx="run"]{animation:fx-pop 420ms cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(min(var(--i,0),14)*22ms)}
@@ -61,6 +65,10 @@ const FX_CSS = `
 [data-fx="loop"] .fx-pulse{animation:fx-pulse 2s ease-in-out infinite}
 [data-fx="loop"] .fx-shine{animation:fx-shine 3.2s ease-in-out infinite}
 [data-fx="loop"] .fx-twinkle{animation:fx-twinkle 3.8s ease-in-out infinite;animation-delay:calc(var(--i,0)*-470ms)}
+@media (min-width:64rem){[data-fx="loop"] .fx-float{animation:fx-float 5s ease-in-out infinite;animation-delay:calc(var(--i,0)*700ms)}}
+[data-fx="loop"] .fx-flow{animation:fx-flow 2.8s linear infinite}
+[data-fx="loop"] .fx-spin{animation:fx-spin 18s linear infinite}
+[data-fx="loop"] .fx-breathe{animation:fx-breathe 3s ease-in-out infinite alternate;animation-delay:calc(var(--i,0)*-400ms)}
 }
 `;
 
@@ -138,6 +146,27 @@ export function Looping({
 		<Tag data-fx={moving ? "loop" : undefined} className={className}>
 			{children}
 		</Tag>
+	);
+}
+
+/** A drawing that keeps moving only while it is on screen, and never with motion turned down. */
+export function Live({ children, className = "" }: { children: ReactNode; className?: string }) {
+	const ref = useRef<HTMLDivElement | null>(null);
+	const [moving, setMoving] = useState(false);
+
+	useEffect(() => {
+		const node = ref.current;
+		if (!node || !("IntersectionObserver" in window)) return;
+		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		const observer = new IntersectionObserver(([entry]) => setMoving(Boolean(entry?.isIntersecting)));
+		observer.observe(node);
+		return () => observer.disconnect();
+	}, []);
+
+	return (
+		<div ref={ref} data-fx={moving ? "loop" : undefined} className={className}>
+			{children}
+		</div>
 	);
 }
 
@@ -247,11 +276,11 @@ function CenterHead({ look, label, title, intro, more, id }: HeadParts) {
 	);
 }
 
-function StackHead({ look, label, title, intro, more, id }: HeadParts) {
+function StackHead({ look, label, title, intro, more, id, wide }: HeadParts & { wide: boolean }) {
 	return (
 		<div>
 			{label ? <Label look={look}>{label}</Label> : null}
-			<h2 id={id} className={`${HEADING} max-w-[26ch] text-ink`}>
+			<h2 id={id} className={`${HEADING} ${wide ? "max-w-[44ch]" : "max-w-[26ch]"} text-ink`}>
 				{title}
 			</h2>
 			{intro ? (
@@ -313,7 +342,7 @@ function BesideHead({ look, label, title, intro, more, id, wide }: HeadParts & {
  */
 export function Head({ center = false, wide = false, ...parts }: HeadParts & { center?: boolean; wide?: boolean }) {
 	if (center) return <CenterHead {...parts} />;
-	if (parts.look === "product" || parts.look === "tracker") return <StackHead {...parts} />;
+	if (parts.look === "product" || parts.look === "tracker") return <StackHead {...parts} wide={wide} />;
 	return <BesideHead {...parts} wide={wide} />;
 }
 

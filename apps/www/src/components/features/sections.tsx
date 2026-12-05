@@ -8,6 +8,7 @@ import {
 	BODY,
 	CARD_LIFT,
 	DISPLAY_S,
+	HEADING,
 	LEAD,
 	LINK,
 	LIST_CARD,
@@ -24,7 +25,9 @@ import {
 } from "@/components/citerank/v2/kit";
 import { PageHead, PageShell } from "@/components/citerank/v2/shell";
 import { FeatureGraphic, FeatureScreen } from "@/components/features";
+import { ToolStrip } from "@/components/site-page-kit";
 import type {
+	FeatureAside,
 	FeatureGraphicKey,
 	FeatureHero,
 	FeatureIcon,
@@ -52,14 +55,18 @@ import {
 	Marked,
 	NOTIFY_NOTE,
 	NotifyButtons,
+	Promises,
 	ScanCard,
 	ShotHero,
 	SplitHero,
+	ToolHero,
 	TrialButtons,
 	TrialNote,
 	WideShot,
 } from "./hero";
 import { Count, Entrances, FeatureStyles, Flow, Head, IconTile, type Look, Looping, nth, Rich } from "./parts";
+import { SCORE, TOOL_ROWS, type ToolRow } from "./sample";
+import { CheckCard, ShotCards, ShotSteps, ToolCost } from "./tracker";
 
 interface Linked {
 	href: string;
@@ -73,7 +80,14 @@ type Frame = Pick<FeatureSection, "label" | "rule" | "id">;
 export type ShownSection =
 	| Exclude<FeatureSection, { kind: "links" | "tools" | "steps" }>
 	| (Frame & { kind: "links"; title: string; intro?: string; items: Linked[]; current?: FeatureItem })
-	| (Frame & { kind: "tools"; title: string; intro?: string; note?: string; hrefs: Record<string, string> })
+	| (Frame & {
+			kind: "tools";
+			title: string;
+			intro?: string;
+			note?: string;
+			legend?: boolean;
+			hrefs: Record<string, string>;
+	  })
 	| (Frame & {
 			kind: "steps";
 			title: string;
@@ -302,12 +316,29 @@ function toolTag(tool: AiTool): string {
 	return addOn?.monthlyUsd ? `+${usd(addOn.monthlyUsd)}` : "Add-on";
 }
 
+const TIERS: AiTool["tier"][] = ["starter", "growth", "extra"];
+
+function packUsd(tool: AiTool): number {
+	return addOnsOnSale("slots").find((entry) => entry.toolId === tool.id)?.monthlyUsd ?? Number.POSITIVE_INFINITY;
+}
+
+/* The tools in the order a buyer meets them: each plan's own, then the add-ons from the cheapest, then the ones not running yet. */
+function byPrice(tools: AiTool[]): AiTool[] {
+	return [...tools].sort(
+		(a, b) =>
+			Number(a.soon) - Number(b.soon) ||
+			TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier) ||
+			(a.tier === "extra" ? packUsd(a) - packUsd(b) : 0),
+	);
+}
+
 /* Every AI tool the site lists, each a link to its own tracker page. One that is not running yet says so in place of its plan. */
-function ToolGrid({ hrefs, own }: { hrefs: Record<string, string>; own?: string }) {
+function ToolGrid({ hrefs, own, priced = false }: { hrefs: Record<string, string>; own?: string; priced?: boolean }) {
 	const tile = `${CARD_LIFT} fx-up flex h-full w-full flex-col items-center gap-2 px-3 py-5 text-center`;
+	const tools = priced ? byPrice(allTools()) : allTools();
 	return (
 		<ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-7">
-			{allTools()
+			{tools
 				.filter((tool) => hrefs[tool.id] || tool.id === own)
 				.map((tool, index) => {
 					const inner = (
@@ -370,6 +401,29 @@ function ToolPlans({ toolId, label }: { toolId: string; label: string }) {
 }
 
 type Tool = { id: string; label: string };
+
+/* The sample figures a tracker shows for its own tool: the tool's row where the samples have one, the brand's overall score where not. */
+function sampleRow(tool?: Tool): ToolRow {
+	const row = TOOL_ROWS.find((entry) => entry.label === tool?.label);
+	if (row) return row;
+	const first = TOOL_ROWS[0] as ToolRow;
+	return { ...first, label: tool?.label ?? first.label, visibility: SCORE.value, change: SCORE.change };
+}
+
+/* What the tags under the tools mean. */
+function Legend() {
+	return (
+		<p className={`${SMALL} mt-6 flex flex-wrap gap-x-6 gap-y-2 text-zinc-600`}>
+			<span>All plans or {TOP_PLAN.name}: included</span>
+			<span>
+				+$: a {TOP_PLAN.name} add-on for {SLOTS_PER_PACK} tracked questions a month, each asked once a day
+			</span>
+			<a href="/pricing#add-ons" className={`${LINK} font-medium text-ink`}>
+				See add-ons
+			</a>
+		</p>
+	);
+}
 type Of<K extends ShownSection["kind"]> = Extract<ShownSection, { kind: K }>;
 
 function Points({ points }: { points?: string[] }) {
@@ -540,6 +594,123 @@ function FigureSection({ section, look }: { section: Of<"figure">; look: Look })
 			</div>
 			<Note text={section.note} className="mt-5 max-w-[80ch]" />
 		</Band>
+	);
+}
+
+function AsideView({ aside }: { aside: FeatureAside }) {
+	const tagged = aside.kind === "tags";
+	return (
+		<div className={`${CARD_LIFT} fx-up min-w-0 p-6 sm:p-7`}>
+			{aside.icon ? <IconTile name={aside.icon} /> : null}
+			<h3 className={`${CARD_HEAD} ${aside.icon ? "mt-5" : ""}`}>{aside.title}</h3>
+			<ul className="mt-4">
+				{aside.items.map((item) =>
+					tagged ? (
+						<li
+							key={item.name}
+							className="grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-1.5 border-t border-zinc-200 py-4 first:border-t-0 first:pt-0 last:pb-0 sm:grid-cols-[6.5rem_minmax(0,1fr)]"
+						>
+							<span className="h-fit w-fit rounded-md bg-paper-2 px-2 py-0.5 text-[0.75rem] leading-5 font-medium text-zinc-700 ring-1 ring-zinc-200">
+								{item.name}
+							</span>
+							<span className="min-w-0 text-[0.875rem] leading-[1.55] text-pretty text-zinc-600">{item.text}</span>
+						</li>
+					) : (
+						<li key={item.name} className="flex items-start gap-3 py-2 first:pt-0 last:pb-0">
+							<Tick tone="quiet" className="mt-0.5 size-5 shrink-0 rounded-full bg-paper-2 ring-1 ring-zinc-200" />
+							<span className="min-w-0 text-[0.9375rem] leading-[1.6] text-pretty text-zinc-600">
+								<strong className="font-semibold text-ink">{item.name}</strong> {item.text}
+							</span>
+						</li>
+					),
+				)}
+			</ul>
+			{aside.note ? (
+				<p className="mt-4 border-t border-zinc-200 pt-4 text-[0.875rem] leading-[1.55] text-pretty text-zinc-600">
+					<Rich text={aside.note} />
+				</p>
+			) : null}
+		</div>
+	);
+}
+
+/* A drawn sample with a card of points beside it. */
+function PairSection({ section, look }: { section: Of<"pair">; look: Look }) {
+	return (
+		<Band frame={section}>
+			<Head look={look} label={section.label} title={section.title} intro={section.intro} wide />
+			<div
+				className={`${BODY_GAP} grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)] lg:items-start`}
+			>
+				<Figure name={section.figure} />
+				<AsideView aside={section.aside} />
+			</div>
+		</Band>
+	);
+}
+
+/* Cells of two in a ruled grid, each with its words over its drawn sample. */
+function ShowcaseSection({ section, look }: { section: Of<"showcase">; look: Look }) {
+	return (
+		<Band frame={section}>
+			<Head look={look} label={section.label} title={section.title} intro={section.intro} wide />
+			<ul className={`${BODY_GAP} grid grid-cols-[minmax(0,1fr)] border-t border-l border-zinc-200 lg:grid-cols-2`}>
+				{section.items.map((item, index) => (
+					<li key={item.name} className="min-w-0 border-r border-b border-zinc-200 p-5 sm:p-8">
+						<div style={nth(index)} className="fx-up">
+							<h3 className="font-heading text-[1.375rem] leading-[1.25] font-semibold text-ink">{item.name}</h3>
+							<p className={`${CARD_TEXT} mt-2 max-w-[56ch]`}>{item.text}</p>
+							<div className="mt-7">
+								<Figure name={item.figure} />
+							</div>
+						</div>
+					</li>
+				))}
+			</ul>
+		</Band>
+	);
+}
+
+/* The page's subject as one plain question, answered in a boxed paragraph, with what follows from it on numbered cards. */
+function AnswerSection({ section }: { section: Of<"answer"> }) {
+	return (
+		<section id={section.id} className={`relative border-y border-zinc-200 bg-white ${PANEL_PAD_WIDE}`}>
+			<Page>
+				<div className="mx-auto max-w-[70rem]">
+					{section.label ? (
+						<p className="mb-3 text-[0.8125rem] leading-5 font-semibold text-zinc-600">{section.label}</p>
+					) : null}
+					<h2 className={`${HEADING} max-w-[24ch] text-ink`}>{section.title}</h2>
+					<p className={`${LEAD} mt-4 max-w-[62ch] text-zinc-700`}>{section.lead}</p>
+					<p className={`${BODY} mt-8 rounded-r-card border-l-[3px] border-ink bg-paper-2 px-6 py-5 text-ink`}>
+						<strong className="font-semibold">Short answer:</strong> {section.answer}
+					</p>
+					<ol className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3">
+						{section.items.map((item, index) => (
+							<li key={item.name} style={nth(index)} className="fx-up min-w-0 rounded-card p-6 ring-1 ring-zinc-200">
+								<span
+									aria-hidden="true"
+									className="grid size-8 place-items-center rounded-full bg-ink font-mono text-[0.75rem] font-medium text-paper"
+								>
+									{String(index + 1).padStart(2, "0")}
+								</span>
+								<h3 className={`${CARD_HEAD} mt-6`}>{item.name}</h3>
+								<p className={`${CARD_TEXT} mt-2`}>{item.text}</p>
+							</li>
+						))}
+					</ol>
+					<div className="mt-8 flex flex-col gap-6 rounded-card bg-paper-2 p-6 ring-1 ring-zinc-200 sm:p-7 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+						<div className="min-w-0 lg:max-w-[40rem]">
+							<h3 className="font-heading text-[1.375rem] leading-[1.25] font-semibold text-ink">
+								{section.closing.title}
+							</h3>
+							<p className={`${CARD_TEXT} mt-2`}>{section.closing.text}</p>
+						</div>
+						<Flow steps={section.closing.flow} className="lg:shrink-0 lg:justify-end" />
+					</div>
+				</div>
+			</Page>
+		</section>
 	);
 }
 
@@ -783,13 +954,45 @@ function Section({ section, look, tool }: { section: ShownSection; look: Look; t
 		case "tools":
 			return (
 				<Band frame={section} tint>
-					<Head look={look} label={section.label} title={section.title} intro={section.intro} />
+					<Head look={look} label={section.label} title={section.title} intro={section.intro} wide />
 					<div className={BODY_GAP}>
-						<ToolGrid hrefs={section.hrefs} own={tool?.id} />
+						<ToolGrid hrefs={section.hrefs} own={tool?.id} priced={section.legend} />
 					</div>
+					{section.legend ? <Legend /> : null}
 					<Note text={section.note} className="mt-6 max-w-[80ch]" />
 				</Band>
 			);
+		case "shots":
+			return (
+				<Band frame={section}>
+					<Head look={look} label={section.label} title={section.title} intro={section.intro} wide />
+					<div className={BODY_GAP}>
+						{section.steps ? (
+							<ShotSteps items={section.items} links={section.links} note={section.note} />
+						) : (
+							<ShotCards items={section.items} />
+						)}
+					</div>
+				</Band>
+			);
+		case "cost":
+			return (
+				<Band frame={section}>
+					<Head look={look} label={section.label} title={section.title} wide />
+					<div className={BODY_GAP}>
+						<ToolCost tool={tool ?? { id: "", label: "" }} />
+						<CheckCard {...section.check} row={sampleRow(tool)} from={MIDDLE} />
+					</div>
+				</Band>
+			);
+		case "strip":
+			return <ToolStrip />;
+		case "pair":
+			return <PairSection section={section} look={look} />;
+		case "showcase":
+			return <ShowcaseSection section={section} look={look} />;
+		case "answer":
+			return <AnswerSection section={section} />;
 		case "reading":
 			return null;
 		case "cta":
@@ -951,8 +1154,30 @@ function SplitOpening({ page, back }: OpeningParts) {
 	);
 }
 
+/* A tracker: the words beside the app's screen with the tool's figures pinned over it, then three promises. */
+function ToolOpening({ page, hero }: { page: ShownPage; hero: Extract<FeatureHero, { kind: "tool" }> }) {
+	const row = sampleRow(page.tool);
+	const icon = allTools().find((tool) => tool.id === page.tool?.id)?.icon;
+	return (
+		<ToolHero
+			label={pageLabel(page, { dot: true })}
+			title={<Marked title={page.title} mark={page.mark} />}
+			lede={page.lede}
+			actions={
+				<>
+					<TrialButtons from={HERO} trial={hero.button} second={{ href: "/pricing", label: "See pricing" }} arrow />
+					<p className={`${SMALL} mt-4 text-zinc-600`}>{hero.note}</p>
+				</>
+			}
+			notes={{ icon, label: page.tool?.label ?? "", score: row.visibility, change: row.change, asked: 50 }}
+			under={<Promises items={hero.promises} />}
+		/>
+	);
+}
+
 function Opening({ page, hero, back }: OpeningParts) {
 	if (page.hero?.kind === "window") return <WindowOpening page={page} hero={hero} />;
+	if (page.hero?.kind === "tool") return <ToolOpening page={page} hero={page.hero} />;
 	const screen = WIDE_SCREEN[page.graphic];
 	const across = hero ?? (page.look === "product" && screen ? <WideShot screen={screen} priority /> : null);
 	if (!page.hero && across) {

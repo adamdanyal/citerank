@@ -1,3 +1,5 @@
+import type { AppScreen } from "@/components/app-shot";
+import { cents, LOWEST_RATE, OUR_RATE } from "@/components/cost-calculator-rates";
 import { BRAND } from "@/components/features/sample";
 import {
 	type AiTool,
@@ -17,7 +19,7 @@ import {
 } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
 import { glossaryPath } from "@/lib/glossary-paths";
-import { NOTIFY_BUTTON } from "@/lib/sign-up";
+import { NOTIFY_BUTTON, TRIAL_NOTE } from "@/lib/sign-up";
 
 /** Which product screen is drawn for a feature; each is built in components/feature-graphics.tsx. */
 export type FeatureGraphicKey =
@@ -43,7 +45,29 @@ export type FeatureGraphicKey =
 	| "tracker";
 
 /** A drawn sample of one of the app's cards; each is built in components/features. */
-export type FeatureFigure = "status-line" | "rivals" | "by-tool" | "changes" | "topics" | "missing";
+export type FeatureFigure =
+	| "status-line"
+	| "rivals"
+	| "by-tool"
+	| "changes"
+	| "topics"
+	| "missing"
+	| "sources"
+	| "cite-rivals"
+	| "cite-questions"
+	| "cite-pages"
+	| "cite-gaps"
+	| "top-actions"
+	| "kpis";
+
+/** What stands beside a drawn sample in a section of two halves: a card of ticked points, or of tagged rows. */
+export type FeatureAside = {
+	kind: "points" | "tags";
+	icon?: FeatureIcon;
+	title: string;
+	items: FeatureItem[];
+	note?: string;
+};
 
 /** The mark a card opens on, named by what it stands for. */
 export type FeatureIcon =
@@ -127,7 +151,12 @@ export type FeatureHero =
 	| { kind: "scan"; scan: FeatureScan; shot?: boolean }
 	| { kind: "figure"; figure: FeatureFigure; shot?: boolean }
 	/** The platform page: the words in the middle, then the app's window with its tabs. */
-	| { kind: "window" };
+	| { kind: "window" }
+	/** A tracker: the words beside the app's screen, its own button and line under them, then three promises. */
+	| { kind: "tool"; button: string; note: string; promises: FeatureItem[] };
+
+/** A card that opens on a photo of one of the app's screens. */
+export type FeatureShot = FeatureItem & { screen: AppScreen };
 
 interface SectionFrame {
 	/** The few words over the heading. */
@@ -180,8 +209,35 @@ export type FeatureSection = SectionFrame &
 		| { kind: "links"; title: string; intro?: string; slugs: string[]; current?: FeatureItem }
 		/** What the page's AI tool costs: the plans that include it, or its add-on. */
 		| { kind: "plans"; title: string; intro?: string }
-		/** Every AI tool the site lists, each linked to its tracker page. */
-		| { kind: "tools"; title: string; intro?: string; note?: string }
+		/** Every AI tool the site lists, each linked to its tracker page; `legend` says what the tags under them mean. */
+		| { kind: "tools"; title: string; intro?: string; note?: string; legend?: boolean }
+		/** Cards that open on the app's screens; as `steps` they are numbered, with links and a note under them. */
+		| {
+				kind: "shots";
+				title: string;
+				intro?: string;
+				items: FeatureShot[];
+				steps?: boolean;
+				links?: { href: string; label: string }[];
+				note?: string;
+		  }
+		/** What the page's AI tool costs beside what other tools charge, then the trial on a card of its own. */
+		| { kind: "cost"; title: string; check: { label: string; title: string; text: string } }
+		/** A drawn sample with a card of points beside it. */
+		| { kind: "pair"; title: string; intro?: string; figure: FeatureFigure; aside: FeatureAside }
+		/** Cells of two, each with its words over a drawn sample. */
+		| { kind: "showcase"; title: string; intro?: string; items: (FeatureItem & { figure: FeatureFigure })[] }
+		/** The page's subject as one plain question: a short answer, numbered points, then a chain of what follows. */
+		| {
+				kind: "answer";
+				title: string;
+				lead: string;
+				answer: string;
+				items: FeatureItem[];
+				closing: { title: string; text: string; flow: string[] };
+		  }
+		/** The row of AI tools that stands where other pages line up customers' logos. */
+		| { kind: "strip"; title: string }
 		| { kind: "reading"; title: string; links: FeatureLink[] }
 		| { kind: "cta"; title: string; text: string; as?: "card" }
 	);
@@ -225,6 +281,8 @@ const STARTER_TOOLS = toolNames(planTools(ENTRY_PLAN));
 const GROWTH_TOOL_COUNT = planTools(TOP_PLAN).length;
 const GROWTH_ONLY_TOOLS = toolNames(planTools(TOP_PLAN).filter((tool) => tool.tier === "growth"));
 const ADD_ON_TOOL_COUNT = toolsOnSale().length - GROWTH_TOOL_COUNT;
+const ANSWER_RATE = cents(OUR_RATE.monthly);
+const RATE_NOTE = LOWEST_RATE ? ", the lowest of the tools we compared" : ", from the public plan prices";
 const RUNS = `${ENTRY_PLAN.onDemandRunsPerDay} times a day on ${STARTER} and ${TOP_PLAN.onDemandRunsPerDay} on ${GROWTH}`;
 
 const term = (slug: string, title: string): FeatureLink => ({ kind: "Glossary", title, href: glossaryPath(slug) });
@@ -934,79 +992,124 @@ const FEATURES: ProductFeature[] = [
 		lede: "The Citations tab lists the sites and pages AI tools cited in their answers to your tracked questions, how often, and whether those sources name you or a competitor.",
 		summary: "The domains and pages behind AI answers, with the gaps where a competitor is cited and you are not.",
 		graphic: "citations",
+		icon: "quote",
+		hero: {
+			kind: "scan",
+			scan: {
+				icon: "quote",
+				title: "Top cited sources",
+				status: "Updated after each run",
+				scope: `${BRAND} · all AI tools`,
+				range: "Last 30 days",
+				rows: [
+					{ name: "reddit.com · Forum", note: "Cited by ChatGPT, Gemini and Google AI Overviews", value: "9.0%" },
+					{ name: "youtube.com · Video", note: "Cited by ChatGPT and Gemini", value: "7.4%" },
+					{ name: "g2.com · Review site", note: "Cited by ChatGPT and Google AI Mode", value: "6.8%" },
+					{ name: "techradar.com · News", note: "Cited by Gemini and Google AI Overviews", value: "5.7%" },
+					{ name: "queueloft.com · Competitor", note: "Cited in 61 answers that leave you out", value: "4.9%" },
+				],
+				result: {
+					value: "1,603",
+					unit: "citations",
+					title: "312 sites · 5.1 per answer",
+					chips: ["96 of your pages", "18 gap sites", "+42 in 30 days"],
+				},
+			},
+		},
 		sections: [
 			{
-				kind: "metrics",
+				kind: "figure",
 				label: "Citation discovery",
-				title: "Three ways to read the sources",
-				items: [
-					{ name: "By domain", text: "Every site AI cited for your questions, with how often." },
-					{ name: "By page", text: "The exact addresses, each with a page of its own figures." },
-					{
-						name: "By source type",
-						text: "How much of what AI cites is your site, a competitor, a review site, news or a community.",
-					},
-				],
+				title: "See where AI tools get their answers",
+				intro:
+					"Find out which news sites, forums, review sites, videos and competitor pages AI tools rely on in your market, and which kinds of content they quote most.",
+				figure: "sources",
 			},
 			{
-				kind: "cards",
+				kind: "showcase",
+				rule: true,
 				label: "Citation intelligence",
-				title: "Four uses for the list",
-				columns: 2,
+				title: "Turn citations into pages to write and sites to reach",
 				items: [
-					{ name: "You against competitors", text: "How often your pages are cited beside each competitor's." },
 					{
-						name: "Question by question",
-						text: "The sources behind one tracked question, and which of them name you.",
+						name: "Compare your citations with competitors'",
+						text: "Set your own pages apart from other sites, and see which brand earns the most citations for your tracked questions.",
+						figure: "cite-rivals",
 					},
 					{
-						name: "The most cited pages",
-						text: "Open a page to see which questions and AI tools cite it.",
+						name: "Read citations question by question",
+						text: "See which sites and pages appear for each tracked question, and narrow by topic, AI tool and region.",
+						figure: "cite-questions",
 					},
 					{
-						name: "Competitor gaps",
-						text: "Third-party sites that AI cites when it names a competitor and not you. These are your outreach list.",
+						name: "Open the most cited pages",
+						text: "Open any cited page, see which questions and AI tools cite it, and learn what makes it worth quoting.",
+						figure: "cite-pages",
+					},
+					{
+						name: "Find the sites that leave you out",
+						text: "Third-party sites that AI cites when it names a competitor and not you, strongest first. They are your outreach list.",
+						figure: "cite-gaps",
 					},
 				],
 			},
 			{
 				kind: "steps",
-				label: "From tracking to action",
-				title: "A routine for citations",
+				rule: true,
+				label: "From monitoring to action",
+				title: "Build a citation plan from real answers",
 				items: [
-					{ name: "Follow", text: "Follow the questions your buyers ask on every AI tool in your plan." },
-					{ name: "Open", text: "Open the pages AI cites most and read why they are used." },
-					{ name: "List", text: "List the sites that cite a competitor and not you." },
-					{ name: "Act", text: "Write the page that earns the citation, or ask to be included." },
+					{
+						name: "Track",
+						text: "Follow the pages cited for you and your competitors, by question, AI tool and topic.",
+					},
+					{ name: "Inspect", text: "Open the cited pages and read what they cover and how they are built." },
+					{ name: "Discover", text: "List the sites that cite a competitor and not you, and the pages that win most." },
+					{ name: "Position", text: "Write or improve the page, and ask the sites AI trusts to include you." },
 				],
 			},
 			{
 				kind: "cta",
-				title: "Start with your first cited page",
-				text: "Citations fill in from the first day your questions are tracked.",
+				title: "Find the sources behind every AI answer",
+				text: "Track citations, compare them with your competitors' and find where your brand needs to appear. Citations fill in from your first day.",
 			},
 			{
-				kind: "cards",
-				label: "What is tracked",
-				title: "Citations, tool by tool",
+				kind: "answer",
+				label: "AI citation tracking",
+				title: "How do I find out which AI tools cite my website?",
+				lead: "Track citations on every AI tool in your plan, and tie each one to the question, the answer and the page that earned it.",
+				answer:
+					"Track the questions your buyers ask on each AI tool, then read which pages every answer cites. CiteRank.com does this once a day and lists your own pages, your competitors' pages and the other sites that shape the answers.",
 				items: [
-					{ name: "By AI tool", text: "Filter the tab to one tool to see only what it cites." },
-					{ name: "The exact pages", text: "Every cited address, not only the domain." },
+					{
+						name: "Citations on every AI tool",
+						text: "See whether your site is cited by each AI tool in your plan, side by side.",
+					},
+					{ name: "The exact pages", text: "See which of your pages are cited, not only whether your domain appears." },
 					{
 						name: "Tied to questions",
-						text: "Each citation is linked to the question whose answer showed it.",
+						text: "See which tracked question each citation came from, and the topics where your pages earn them.",
 					},
 					{
-						name: "Your own pages",
-						text: "Extra figures for the pages on your site, such as how often each one is cited.",
+						name: "Competitor citations",
+						text: "Find the questions where a competitor's page is cited in place of yours.",
 					},
-					{ name: "Filters and export", text: "Narrow by topic, question, region or date, and export a CSV." },
 					{
-						name: "Lost citations",
-						text: "A page that stops being cited becomes a signal in the Action Center.",
+						name: "Other sites",
+						text: "See which news sites, forums, review sites and videos shape the answers in your market.",
+					},
+					{
+						name: "Change over time",
+						text: "Follow citations won and lost after each page you publish or fix. A lost one becomes a signal.",
 					},
 				],
+				closing: {
+					title: "See which sources shape AI answers",
+					text: "A citation is only the start. Each one leads back to the question and the answer that showed it, so you know what to do next.",
+					flow: ["Question", "AI answer", "Citation", "Page", "Next step"],
+				},
 			},
+			{ kind: "strip", title: "The AI tools tracked today" },
 		],
 		faqs: [
 			{
@@ -1028,6 +1131,26 @@ const FEATURES: ProductFeature[] = [
 				question: "What can I do with a citation gap?",
 				answer:
 					"A gap is a site AI already uses for your questions, where you are missing. You can ask that site to include you, or write the page that deserves the citation. The gap closes when a later answer cites your page.",
+			},
+			{
+				question: "Can I track my citations and competitors' citations apart?",
+				answer:
+					"Yes. The Citations tab can show your own site, your competitors' sites or every source at once. Each brand's citations are counted apart, so you can see which brand earns more of them for the questions you track.",
+			},
+			{
+				question: "Can I open a cited page and read it?",
+				answer:
+					"Yes. Every cited page opens with the questions and AI tools that cite it, and a link to the page itself. Read it to learn what makes it worth quoting, then use that on a page of your own or on one you update.",
+			},
+			{
+				question: "How does citation data help with content?",
+				answer:
+					"It shows which pages AI already trusts for your questions, and what those pages cover. Use that to plan new pages and fill gaps in the ones you have. You can also reach the sites that cite your competitors and not you.",
+			},
+			{
+				question: "Which kinds of source can I find?",
+				answer:
+					"Each cited site is sorted by kind: your own site, a competitor, a review site, news or a community. You can see how much of what AI cites comes from each kind. The list also shows which of those sites matter most.",
 			},
 		],
 	},
@@ -1291,6 +1414,7 @@ const FEATURES: ProductFeature[] = [
 		group: "action",
 		name: "Action Center and KPIs",
 		title: "Turn what changed into a short list of work",
+		mark: "a short list of work",
 		metaTitle: "Action Center: AI Search Actions and KPIs · CiteRank.com",
 		metaDescription:
 			"A ranked daily list of AI search work, the signals behind each action, tasks written for your brand, and KPIs that show whether it paid off.",
@@ -1298,81 +1422,76 @@ const FEATURES: ProductFeature[] = [
 		summary: "A ranked daily list of work, the signals behind it, and KPIs that show whether it paid off.",
 		graphic: "actions",
 		sections: [
+			{ kind: "strip", title: "The AI tools tracked today" },
 			{
-				kind: "table",
+				kind: "pair",
 				label: "Actions",
-				title: "Five kinds of action",
-				intro: "New actions are added after each day's tracking run, highest priority first.",
-				columns: ["Kind", "What it means"],
-				rows: [
-					["Growth", "Ground you could win: demand, topics, AI tools or pages where you could appear more."],
-					["Protect", "Ground you hold that is starting to slip."],
-					["Recover", "Ground you held and lost, in visibility, citations, mentions or traffic."],
-					["Fix", "Issues on your own site, such as low audit scores, blocked crawlers or broken links."],
-					["Compete", "Places where a competitor leads you."],
-				],
+				title: "What should your team work on next?",
+				intro:
+					"CiteRank.com groups related signals into one action and ranks it with a **priority score**. Each action has a kind, the questions and pages it affects and a list of **tasks**, so the next step is never a guess.",
+				figure: "top-actions",
+				aside: {
+					kind: "points",
+					icon: "target",
+					title: "Every action explains itself",
+					items: [
+						{ name: "Why this priority.", text: "A plain reason for the action's place on the list, from 0 to 100." },
+						{
+							name: "The signals behind it.",
+							text: "Six pages with no AI traffic become one action with six signals, not six rows.",
+						},
+						{
+							name: "Tasks in order.",
+							text: "Steps written for your brand and your kind of site, which you can ask to be written again.",
+						},
+						{
+							name: "An agent to run.",
+							text: "Hand the action to an agent, which drafts the work and waits for your approval.",
+						},
+					],
+					note: "Five kinds of action: **Growth**, **Protect**, **Recover**, **Fix** and **Compete**.",
+				},
 			},
 			{
-				kind: "cards",
-				label: "Inside an action",
-				title: "What you see inside an action",
-				columns: 2,
-				items: [
-					{ name: "A priority score", text: "From 0 to 100, with a plain reason for its place on the list." },
-					{
-						name: "Why this action?",
-						text: "Six pages with no AI traffic become one action with six signals, not six rows.",
-					},
-					{
-						name: "The tasks to do",
-						text: "Steps written for your brand and your kind of site, which you can ask to be written again.",
-					},
-					{
-						name: "An agent to run",
-						text: "Hand the action to an agent, which drafts the work and waits for your approval.",
-					},
-				],
-			},
-			{
-				kind: "table",
-				label: "KPIs",
-				title: "KPIs you can set",
-				intro: "Each KPI shows its value, its goal and whether it is on track, over 7, 30 or 90 days.",
-				columns: ["KPI", "What it counts"],
-				rows: [
-					["AI visibility", "Your visibility score over the period, out of 100."],
-					["Citations", "How often answers cited your pages."],
-					["Mentions", "How often answers named your brand."],
-					["Share of voice", "Your mentions out of all mentions of the brands you track."],
-					["AI referral traffic", "Visits from AI assistants, once analytics is connected."],
-					["AI conversions", "Conversions credited to AI visits."],
-					["AI revenue", "Revenue from AI visits."],
-					["Positive sentiment", "The share of answers that name you in a positive tone."],
-				],
-			},
-			{
-				kind: "cards",
-				label: "Signals",
-				title: "Six things that raise a signal",
-				items: [
-					{ name: "Visibility", text: "Your score dropped or rose on a tool, a topic or a question." },
-					{ name: "Citation", text: "A page gained or lost citations." },
-					{ name: "Mention", text: "How often, or in what tone, answers name you has changed." },
-					{ name: "Traffic", text: "A page AI cites gets no AI visits, or AI visits moved." },
-					{ name: "Technical", text: "A site audit found something that keeps AI from reading a page." },
-					{ name: "Competitor", text: "A competitor gained ground on your questions." },
-				],
+				kind: "pair",
+				label: "KPIs and signals",
+				title: "Which numbers tell you it is working?",
+				intro:
+					"Set goals for **AI visibility**, **citations**, **mentions**, **share of voice**, **AI referral traffic** and **positive sentiment**. Signals show what moved them, as new answers, visits and audits arrive.",
+				figure: "kpis",
+				aside: {
+					kind: "tags",
+					icon: "trend",
+					title: "Six kinds of signals",
+					items: [
+						{ name: "Visibility", text: "Your score dropped or rose on a tool, a topic or a question." },
+						{ name: "Citation", text: "A page gained or lost citations." },
+						{ name: "Mention", text: "How often, or in what tone, answers name you has changed." },
+						{ name: "Traffic", text: "A page AI cites gets no AI visits, or AI visits moved." },
+						{ name: "Technical", text: "A site audit found something that keeps AI from reading a page." },
+						{ name: "Competitor", text: "A competitor gained ground on your questions." },
+					],
+				},
 			},
 			{
 				kind: "steps",
 				label: "From signal to result",
-				title: "The daily loop",
+				title: "How does a signal become a result?",
 				intro:
 					"The Action Center runs the same loop every day: find what changed, turn it into work, then check that the work paid off.",
 				items: [
-					{ name: "Find", text: "Signals are found after each day's tracking run." },
-					{ name: "Rank", text: "Signals are grouped into actions, ranked and given tasks." },
-					{ name: "Look back", text: "The History tab shows what was measured after each action." },
+					{
+						name: "Detect",
+						text: "New signals arrive with each day's answers, visits and audits, each with its kind and what it affects.",
+					},
+					{
+						name: "Act",
+						text: "Related signals become one ranked action with tasks, and an agent can draft the work.",
+					},
+					{
+						name: "Measure",
+						text: "Finished actions move to History with what was measured afterwards, so you see which work moved your KPIs.",
+					},
 				],
 				slugs: [
 					"answer-engine-insights",
@@ -1383,8 +1502,8 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "links",
-				label: "Where signals come from",
-				title: "Where the signals come from",
+				label: "Execution",
+				title: "Where do the signals come from?",
 				intro:
 					"The Action Center sits on top of the rest of CiteRank.com. Its signals come from your AI answers, your AI traffic and your site audits.",
 				current: {
@@ -1430,6 +1549,36 @@ const FEATURES: ProductFeature[] = [
 				question: "Can I see what an action changed?",
 				answer:
 					"The History tab lists actions once they start, with what was measured afterwards. A result is measured after the action, not proven to be caused by it. If the problem comes back later, a new signal is raised for it.",
+			},
+			{
+				question: "What do Growth, Protect, Recover, Fix and Compete mean?",
+				answer:
+					"They are the five kinds of action. Growth is ground you could win, Protect is ground you hold that is slipping, and Recover is ground you lost. Fix covers issues on your own site, and Compete covers places a competitor leads.",
+			},
+			{
+				question: "What are signals?",
+				answer:
+					"Signals are changes worth knowing about, such as a visibility drop, a lost citation or a new competitor. Each has a kind, an impact and what it affects. Related signals are grouped into one action, so you never work through rows.",
+			},
+			{
+				question: "What does an action contain?",
+				answer:
+					"Each action has a priority score, the reason for its place, the signals behind it and the tasks to do. The tasks are written for your brand and your kind of site. You can ask for them to be written again at any time.",
+			},
+			{
+				question: "Can agents help with the tasks?",
+				answer:
+					"Yes. You can hand an action to an agent, which drafts the work, such as a new page or a fix to one you have. Nothing goes live without your approval, and every change waits on a card for you to accept, edit or reject.",
+			},
+			{
+				question: "How often are new actions added?",
+				answer:
+					"New actions are added after each day's tracking run, highest priority first. The Today tab shows what changed since your last visit and what waits for you. Each action says in one line why it sits where it does.",
+			},
+			{
+				question: "Where do the signals come from?",
+				answer:
+					"Visibility, citation, mention and competitor signals come from your daily AI answers. Traffic signals come from your connected analytics, and technical signals come from site audits. All of them meet in one ranked list.",
 			},
 		],
 	},
@@ -2457,7 +2606,7 @@ function trackerPlanAnswer(tool: AiTool): string {
 	}
 	const addOn = addOnsOnSale("slots").find((entry) => entry.toolId === tool.id);
 	const price = addOn?.monthlyUsd ? usd(addOn.monthlyUsd) : "a set price";
-	return `${tool.label} is sold as a paid add-on for workspaces on the ${GROWTH} plan. It costs ${price} a month for each pack of ${SLOTS_PER_PACK} tracked questions, each asked once a day. Paying for a year at once costs the same as ten months.`;
+	return `${tool.label} is sold as a paid add-on for workspaces on the ${GROWTH} plan. It costs ${price} a month for each pack of ${SLOTS_PER_PACK} tracked questions, each asked once a day. Paying for a whole year at once costs the same as ten months.`;
 }
 
 function learned(label: string): FeatureItem[] {
@@ -2481,6 +2630,146 @@ const OTHER_TOOLS: FeatureSection = {
 /* What a tool is called inside a sentence, where its short name on a list would read oddly. */
 const TRACKER_PROSE_NAMES: Record<string, string> = { "chatgpt-ads": "ChatGPT with ads" };
 
+/* Where a tool's tracking is sold, in the words of the line under a tracker's buttons. */
+function trackerAvailability(tool: AiTool, label: string): string {
+	if (tool.tier === "starter") return `${label} is in every plan.`;
+	if (tool.tier === "growth") return `${label} is in ${GROWTH} and ${CUSTOM}.`;
+	return `${label} is a ${GROWTH} add-on.`;
+}
+
+function trackerPackPrice(tool: AiTool): string {
+	const addOn = addOnsOnSale("slots").find((entry) => entry.toolId === tool.id);
+	return addOn?.monthlyUsd ? usd(addOn.monthlyUsd) : "a set price";
+}
+
+function trackerCostAnswer(tool: AiTool, label: string): string {
+	if (tool.tier === "starter") {
+		return `${label} is in every plan: ${STARTER} at ${STARTER_PRICE} a month, ${GROWTH} at ${GROWTH_PRICE} a month and ${CUSTOM}. On ${GROWTH}, 1,000 AI answers cost ${ANSWER_RATE}${RATE_NOTE}. Extra ${label} questions cost ${trackerPackPrice(tool)} a month for every ${SLOTS_PER_PACK}.`;
+	}
+	if (tool.tier === "growth") {
+		return `${label} is in ${GROWTH}, at ${GROWTH_PRICE} a month, and in every ${CUSTOM} plan. On ${GROWTH}, 1,000 AI answers cost ${ANSWER_RATE}${RATE_NOTE}. ${STARTER}, at ${STARTER_PRICE} a month, covers ${STARTER_TOOLS} and not this AI tool.`;
+	}
+	return `${label} is a ${GROWTH} add-on at ${trackerPackPrice(tool)} a month for each ${SLOTS_PER_PACK} tracked questions, each asked once a day. ${GROWTH} itself costs ${GROWTH_PRICE} a month and includes ${GROWTH_TOOL_COUNT} AI tools. ${CUSTOM} plans include every AI tool we track, by contract.`;
+}
+
+function trackerCostTitle(tool: AiTool): string {
+	if (tool.tier === "starter") return "In every plan, at a low cost per answer";
+	if (tool.tier === "growth") return `In ${GROWTH}, at a low cost per answer`;
+	return `A ${GROWTH} add-on, at a low cost per answer`;
+}
+
+function trackerCheckText(tool: AiTool, label: string): string {
+	const start = `Try CiteRank.com free for ${TRIAL.days} days. Add your brand and the questions your buyers ask, and read the answers before you decide.`;
+	if (tool.tier === "extra") {
+		return `${start} ${label} is then added on ${GROWTH}, in packs of ${SLOTS_PER_PACK} tracked questions.`;
+	}
+	return `${start} A card is needed to start, and you can cancel any time.`;
+}
+
+function trackerShots(label: string): FeatureShot[] {
+	return [
+		{
+			screen: "prompts",
+			name: `Track ${label} questions`,
+			text: `The questions your buyers ask ${label}, asked again every day.`,
+		},
+		{
+			screen: "mentions",
+			name: `See when ${label} names you`,
+			text: "How often your brand is named, for which questions and in what tone.",
+		},
+		{
+			screen: "citations",
+			name: `Follow ${label}'s sources`,
+			text: "Every site and page it cites: yours, your competitors' and other sites.",
+		},
+		{
+			screen: "competitors",
+			name: "Compare with competitors",
+			text: `Your place and share of voice beside the brands ${label} names.`,
+		},
+		{
+			screen: "overview",
+			name: `Check your visibility in ${label}`,
+			text: "One score, your place among the brands and the full answer behind it.",
+		},
+		{
+			screen: "actions",
+			name: "Signals when something moves",
+			text: "A daily signal when mentions, citations or competitors change.",
+		},
+	];
+}
+
+function trackerPath(label: string): FeatureShot[] {
+	return [
+		{
+			screen: "prompts",
+			name: "Track your questions",
+			text: `Add your brand and the questions that matter. ${label} is asked every day.`,
+		},
+		{
+			screen: "competitors",
+			name: "Find the gaps",
+			text: "See where competitors are named and you are not, and the sources behind them.",
+		},
+		{
+			screen: "actions",
+			name: "Rank the work",
+			text: "Gaps become ranked tasks, and agents draft the work for your approval.",
+		},
+		{
+			screen: "traffic",
+			name: "Measure the result",
+			text: "Ship the fixes, then follow the visits and sign-ups that AI sends you.",
+		},
+	];
+}
+
+function trackerFaqs(tool: AiTool, label: string): FaqItem[] {
+	return [
+		{
+			question: `What is a ${label} visibility tracker?`,
+			answer: `It is software that asks ${label} the questions your buyers ask and reads every answer. It records whether your brand is named, which pages are cited and which competitors appear. Over time it shows what changed.`,
+		},
+		{
+			question: `How can I track my brand in ${label}?`,
+			answer:
+				"Pick the questions your buyers ask, and each one is asked once a day. Every answer is checked for your brand, your website and the competitors it names. The results add up to a visibility score you can follow.",
+		},
+		{
+			question: `Does it track mentions and citations in ${label}?`,
+			answer:
+				"Yes, each is counted on its own. A mention is an answer that names your brand, and a citation is an answer that shows one of your pages as a source. You can have either one without the other, so both matter.",
+		},
+		{
+			question: `Can I see which questions make ${label} name me?`,
+			answer:
+				"Yes. Every tracked question has its own row, showing whether you were named, your position and the pages cited. Open any row to read the full answer, and set it beside the answers to each of your other questions.",
+		},
+		{
+			question: `How can I improve my visibility in ${label}?`,
+			answer:
+				"Start with the questions where a competitor is named and you are not, and the pages cited there. The Action Center turns those gaps into ranked tasks. Agents can draft the pages and fixes for you to approve.",
+		},
+		{ question: `Which plans include ${label}?`, answer: trackerPlanAnswer(tool) },
+		{
+			question: `How do I see when ${label} names my brand?`,
+			answer:
+				"Add your brand and the questions your buyers ask. Each day's answers are read, and every one that names you is listed with its date, its tone and the pages it cites. Each drop or gain since the day before becomes a signal.",
+		},
+		{
+			question: `Is there a free ${label} visibility check?`,
+			answer: `Yes, with a ${TRIAL.days}-day free trial. Add your brand and the questions your buyers ask, and read the first answers on the same day. A card is needed to start the trial, and you can cancel it at any time before the trial ends.`,
+		},
+		{ question: `How much does ${label} tracking cost?`, answer: trackerCostAnswer(tool, label) },
+		{
+			question: `What is the best ${label} visibility tracker?`,
+			answer: `Look for daily answers, the full answer behind every figure, citation and competitor data, and a clear list of what to fix next. CiteRank.com gives you all four in one place. On ${GROWTH}, 1,000 AI answers cost ${ANSWER_RATE}.`,
+		},
+	];
+}
+
 function tracker(tool: AiTool): ProductFeature {
 	const label = TRACKER_PROSE_NAMES[tool.id] ?? tool.label;
 	const facts = TRACKER_NOTES[tool.id] ?? {
@@ -2490,67 +2779,83 @@ function tracker(tool: AiTool): ProductFeature {
 	return {
 		slug: trackerSlug(tool.id),
 		group: "trackers",
-		name: `${tool.label} tracker`,
-		title: `What ${label} says about your brand`,
+		name: `${tool.label} visibility tracker`,
+		title: `Track your brand in ${label}`,
+		mark: label,
 		metaTitle: `${tool.label} Visibility Tracker · CiteRank.com`,
 		metaDescription: `See whether ${label} names your brand, what it says about you and which pages it cites, for the questions your buyers ask, every day.`,
-		lede: `${facts.asks} It shows whether the answers name your brand, what they say and which pages they cite.`,
+		lede: `See whether ${label} names your brand, which pages it cites and which competitors it names in your place. ${facts.asks}`,
 		summary: `Whether ${label} names your brand, what it says and which pages it cites.`,
 		graphic: "tracker",
 		tool: { id: tool.id, label: tool.label },
+		hero: {
+			kind: "tool",
+			button: `Track my ${tool.label} visibility`,
+			note: `${TRIAL_NOTE} ${trackerAvailability(tool, label)}`,
+			promises: [
+				{
+					icon: "eye",
+					name: "Real answers",
+					text: `Every figure opens the full ${label} answer, with its date and the pages it cites.`,
+					href: "/ai-visibility-methodology",
+					link: "How answers are collected",
+				},
+				{
+					icon: "zap",
+					name: "Clear next steps",
+					text: "Drops and gaps become ranked actions, and agents draft the work for your approval.",
+					href: "/actionable-ai-visibility",
+					link: "From signal to action",
+				},
+				{
+					icon: "tag",
+					name: ANSWER_RATE,
+					text: `for 1,000 AI answers on ${GROWTH}${LOWEST_RATE ? ", the lowest of the tools we compared" : ""}.`,
+					href: "/ai-visibility-cost-calculator",
+					link: "Work out your cost",
+				},
+			],
+		},
 		sections: [
-			{ kind: "cards", label: "What you learn", title: "Three things you learn", items: learned(label) },
 			{
-				kind: "cards",
-				label: "What is tracked",
-				title: `What is tracked on ${label}`,
-				items: [
-					{ name: "Questions", text: "The questions your buyers ask, with the answer each one got." },
-					{ name: "Mentions", text: "Each time an answer names your brand or your domain." },
-					{ name: "Citations", text: "The pages shown as sources, yours and other people's." },
-					{ name: "Competitors", text: "The brands named beside you, and how often." },
-					{
-						name: "Position and share of voice",
-						text: "How early you are named, and your share of all the mentions.",
-					},
-					{ name: "Changes", text: "What moved since the period before, and why." },
+				kind: "shots",
+				label: `${tool.label} visibility tracking`,
+				title: `What can a ${label} tracker follow?`,
+				intro: `A ${label} tracker follows how your brand appears in the answers to the questions you track: mentions, citations, competitors, the pages cited and your visibility over time.`,
+				items: trackerShots(label),
+			},
+			{
+				kind: "shots",
+				label: `How to track your visibility in ${label}`,
+				title: `From ${label} tracking to action`,
+				items: trackerPath(label),
+				steps: true,
+				links: [
+					{ href: "/actionable-ai-visibility", label: "How actions work" },
+					{ href: "/ai-visibility-methodology", label: "How answers are collected" },
 				],
+				note: facts.note,
 			},
 			{
-				kind: "steps",
-				label: "Set-up",
-				title: "Set it up in four steps",
-				items: [
-					{ name: "Add your brand", text: "Enter your website and choose your market." },
-					{ name: "Pick your questions", text: "Choose from the suggested topics and questions, or write your own." },
-					{ name: "Let it run", text: `${label} is asked once a day, and the first answers arrive the same day.` },
-					{ name: "Work the ranked list", text: "Each change becomes a signal, and signals become ranked work." },
-				],
+				kind: "cost",
+				label: `${tool.label} tracking cost`,
+				title: trackerCostTitle(tool),
+				check: {
+					label: `${tool.label} visibility check`,
+					title: `Start tracking your visibility in ${label}`,
+					text: trackerCheckText(tool, label),
+				},
 			},
 			{
-				kind: "plans",
-				label: "Cost",
-				title: `What ${label} tracking costs`,
-				intro: `You get ${TRIAL.days} days free on any plan, and you enter a card to start.`,
+				kind: "tools",
+				label: `${toolsOnSale().length} AI tools`,
+				title: `Compare ${label} visibility across the AI tools`,
+				intro: `Start with the AI tools in your plan, and add any other one when you need it. Every AI tool is included on ${CUSTOM}.`,
+				legend: true,
 			},
-			OTHER_TOOLS,
+			{ kind: "strip", title: "The AI tools tracked today" },
 		],
-		faqs: [
-			{
-				question: `What happens when I track ${label}?`,
-				answer: `Add the questions your buyers ask, and CiteRank.com asks ${label} each of them once a day. Every answer is checked for your brand, your competitors and the pages it cites. You can read the first results the same day.`,
-			},
-			{
-				question: "What do I see for each answer?",
-				answer:
-					"You see whether your brand was named, the sentence that names it, its tone and its position among the other brands. You also see every page the answer cited. The full answer is kept, so you can read it again later.",
-			},
-			{ question: `Which plan includes ${label}?`, answer: trackerPlanAnswer(tool) },
-			{
-				question: `How often is ${label} asked?`,
-				answer: `Each tracked question is asked once a day, and the figures update after that run. You can also start a run yourself, ${RUNS}. Past answers are kept, so you can compare any two periods.`,
-			},
-		],
+		faqs: trackerFaqs(tool, label),
 	};
 }
 

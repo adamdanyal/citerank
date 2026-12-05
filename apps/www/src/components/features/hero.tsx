@@ -4,6 +4,7 @@ import { cloudSignupUrl } from "@workspace/config/referrals";
 import { ArrowRight, Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { APP_SCREENS, AppPicture, type AppScreen } from "@/components/app-shot";
+import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
 import {
 	ACTION,
 	ACTION_QUIET,
@@ -16,16 +17,16 @@ import {
 	SMALL,
 } from "@/components/citerank/v2/kit";
 import { BrowserFrame } from "@/components/home/ui";
-import type { FeatureScan } from "@/data/features";
+import type { FeatureItem, FeatureScan } from "@/data/features";
 import { trackEvent } from "@/lib/posthog";
 import { NOTIFY_BUTTON, TRIAL_BUTTON, TRIAL_NOTE } from "@/lib/sign-up";
 import { Sample, tone } from "./figures";
-import { Icon, type IconKey, Looping, nth } from "./parts";
+import { Icon, type IconKey, Looping, MoreLink, nth } from "./parts";
 
 export const NOTIFY_NOTE = "Not available today. The button opens an email to our team.";
 
 /* The band of light that crosses the main button now and then, as on the pages this one follows. It is drawn only once the page's card starts to move. */
-function Shine() {
+export function Shine() {
 	return (
 		<span
 			aria-hidden="true"
@@ -338,5 +339,104 @@ export function ShotHero({
 				<div className="mt-12 lg:mt-14">{under}</div>
 			</Page>
 		</Looping>
+	);
+}
+
+/** What the two notes pinned over a tracker's screen say: the tool's sample score, and how many questions were asked today. */
+export interface PinnedNotes {
+	icon?: string;
+	label: string;
+	score: string;
+	change: string;
+	asked: number;
+}
+
+/** A tracker's head: the words, then the app's screen with two notes pinned over it, then what stands under them both. */
+export function ToolHero({
+	label,
+	title,
+	lede,
+	actions,
+	notes,
+	under,
+}: {
+	label: ReactNode;
+	title: ReactNode;
+	lede: string;
+	actions: ReactNode;
+	notes: PinnedNotes;
+	under: ReactNode;
+}) {
+	const note = `${CARD_LIFT} absolute z-10 px-4 py-2.5 shadow-[0_12px_32px_-12px_rgb(26_25_23/0.28)]`;
+	return (
+		<Looping as="section" className={`${PANEL} pt-12 pb-9 sm:pt-16 sm:pb-12 lg:pt-20 lg:pb-18`}>
+			<Page className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-2 lg:items-center lg:gap-14">
+				<div className={`min-w-0 ${FILL_PHONE}`}>
+					{label}
+					<h1 className={`${DISPLAY} max-w-[14ch] text-ink`}>{title}</h1>
+					<p data-speakable className={`${LEAD} mt-6 max-w-[52ch] text-zinc-600`}>
+						{lede}
+					</p>
+					<div className="mt-9">{actions}</div>
+				</div>
+				<div className="relative min-w-0 py-6 sm:px-4 sm:py-5">
+					<figure>
+						<BrowserFrame className="shadow-lift ring-1 ring-zinc-200">
+							<AppPicture screen="overview" shape="beside" priority />
+						</BrowserFrame>
+						<figcaption className="sr-only">{APP_SCREENS.overview}</figcaption>
+					</figure>
+					<div aria-hidden="true">
+						<p className={`${note} top-0 left-0 flex items-center gap-3`}>
+							{notes.icon ? <AppLogo id={appIconId(notes.icon)} className="size-5" /> : null}
+							<span>
+								<span className="block text-[0.8125rem] leading-5 text-ink">{notes.label} visibility</span>
+								<span className="block text-[1.0625rem] leading-6 font-semibold text-ink tabular-nums">
+									{notes.score}{" "}
+									<span className={`text-[0.8125rem] font-medium ${tone(notes.change)}`}>{notes.change}</span>
+								</span>
+							</span>
+						</p>
+						<p className={`${note} right-0 bottom-0`}>
+							<span className="block text-[0.8125rem] leading-5 text-ink">Checked today</span>
+							<span className="block text-[0.8125rem] leading-5 text-zinc-600">
+								<b className="text-[1.0625rem] font-semibold text-ink tabular-nums">{notes.asked}</b> questions · full
+								answers kept
+							</span>
+						</p>
+					</div>
+				</div>
+			</Page>
+			<Page className="mt-12 lg:mt-16">{under}</Page>
+		</Looping>
+	);
+}
+
+/** Three things a tracker promises, a card each, under its head. */
+export function Promises({ items }: { items: FeatureItem[] }) {
+	return (
+		<ul className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3">
+			{items.map((item) => (
+				<li key={item.name} className={`${CARD_LIFT} flex min-w-0 flex-col p-6`}>
+					{item.icon ? (
+						<span
+							aria-hidden="true"
+							className="grid size-10 place-items-center rounded-[10px] bg-paper-2 text-ink ring-1 ring-zinc-200"
+						>
+							<Icon name={item.icon} />
+						</span>
+					) : null}
+					<h2 className="mt-4 font-heading text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.01em] text-ink">
+						{item.name}
+					</h2>
+					<p className="mt-2 flex-1 text-[0.9375rem] leading-[1.6] text-pretty text-zinc-600">{item.text}</p>
+					{item.href ? (
+						<p className="mt-4">
+							<MoreLink href={item.href}>{item.link ?? "Read more"}</MoreLink>
+						</p>
+					) : null}
+				</li>
+			))}
+		</ul>
 	);
 }
