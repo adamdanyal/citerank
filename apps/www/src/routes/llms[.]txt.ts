@@ -30,7 +30,6 @@ ${featureLinks}
 - [Pricing](${SITE_URL}/pricing): Two self-serve plans from ${usd(ENTRY_PLAN.monthlyUsd)}/month with a ${TRIAL.days}-day free trial, add-ons, and custom plans from ${usd(CUSTOM_PLAN.fromMonthlyUsd)}/month.
 - [About](${SITE_URL}/about): Company facts, founders, pricing, contract terms, and how the team works.
 - [Support](${SITE_URL}/support): How to reach the team by chat or email, plus the LinkedIn community.
-- [Provider status](${SITE_URL}/status): Whether each AI provider CiteRank.com tracks through is working, tested once a day.
 
 ## Documentation
 
