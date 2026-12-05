@@ -170,8 +170,7 @@ export const ABOUT_FAQS: FaqItem[] = [
 	{
 		question: "Is CiteRank.com open source?",
 		answer:
-			"No. CiteRank.com is a hosted product built on Elmo, an open-source AI visibility tracker. The CiteRank.com service itself is not open source, and there is nothing to self-host. You sign up and use it in your browser.",
-		links: [{ text: "Elmo", href: "https://github.com/elmohq/elmo" }],
+			"No. The CiteRank.com service is not open source, and there is nothing to install or to host yourself. You sign up and use it in your browser, and we look after the servers, the daily tracking runs and the updates.",
 	},
 	{
 		question: "Does CiteRank.com require an annual contract?",

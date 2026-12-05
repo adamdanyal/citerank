@@ -155,15 +155,6 @@ function AboutPage() {
 		},
 		{ term: "Website", detail: <ExternalLink href="https://citerank.com">citerank.com</ExternalLink> },
 		{
-			term: "Built on",
-			detail: (
-				<>
-					<ExternalLink href="https://github.com/elmohq/elmo">Elmo</ExternalLink>, the open-source AI visibility
-					tracker, which CiteRank.com hosts
-				</>
-			),
-		},
-		{
 			term: "Core offering",
 			detail:
 				"Tracking how AI answer engines mention, cite and describe brands, with citation analysis and competitor share of voice",
