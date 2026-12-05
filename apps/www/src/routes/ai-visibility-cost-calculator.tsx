@@ -1,16 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CostCalculator } from "@/components/cost-calculator";
-import { SitePageView } from "@/components/site-page";
+import { CostCalculatorPage } from "@/components/cost-calculator-page";
 import { costPage } from "@/data/site-pages";
 import { loadSitePage, sitePageHead } from "@/lib/site-page";
 
 export const Route = createFileRoute("/ai-visibility-cost-calculator")({
 	loader: () => loadSitePage(costPage),
 	head: ({ loaderData }) => sitePageHead(loaderData),
-	component: CostCalculatorPage,
+	component: CostCalculatorRoute,
 });
 
-function CostCalculatorPage() {
+function CostCalculatorRoute() {
 	const { page } = Route.useLoaderData();
-	return <SitePageView page={page} hero={<CostCalculator />} />;
+	return <CostCalculatorPage title={page.title} lede={page.lede} faqs={page.faqs} />;
 }

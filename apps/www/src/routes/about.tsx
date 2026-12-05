@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { CircleDollarSign, ListChecks, MessageSquareText } from "lucide-react";
 import type { ReactNode } from "react";
+import { AppShot } from "@/components/app-shot";
 import { LinkedInMark, SocialIcons } from "@/components/citerank/socials";
-import { Closing } from "@/components/citerank/v2/closing";
-import { Faq } from "@/components/citerank/v2/faq";
 import {
 	ACTION,
 	ACTION_QUIET,
@@ -13,20 +13,35 @@ import {
 	PANEL,
 	PANEL_PAD,
 	PANEL_PAD_WIDE,
+	PANEL_TINT,
 	Page,
-	PanelHead,
 	SMALL,
 	SUBHEAD,
 } from "@/components/citerank/v2/kit";
-import { PageHead, PageShell } from "@/components/citerank/v2/shell";
+import { PageShell } from "@/components/citerank/v2/shell";
+import { cents } from "@/components/cost-calculator-rates";
+import {
+	ACTION_WHITE,
+	ClosingBand,
+	DotLabel,
+	FaqRows,
+	HeroActions,
+	IconTile,
+	PillLabel,
+	QUESTION,
+	TITLE_L,
+	ToolStrip,
+} from "@/components/site-page-kit";
 import {
 	CUSTOM_PLAN,
 	ENTRY_PLAN,
 	TOOL_COUNT,
 	TOP_PLAN,
 	TRIAL,
+	toolNames,
 	toolsOnSale,
 	usd,
+	usdPerThousandAnswers,
 	YEARLY_PERCENT_OFF,
 } from "@/data/product";
 import { externalRel } from "@/lib/external-link";
@@ -66,11 +81,46 @@ export const Route = createFileRoute("/about")({
 
 const ENGINE_NAMES = toolsOnSale().map((tool) => tool.label);
 
-const NUMBERS = [
-	{ value: String(TOOL_COUNT), label: "AI tools tracked" },
-	{ value: "Daily", label: "checks, on every AI tool in your plan" },
-	{ value: "2.3M+", label: "LinkedIn followers between the founders" },
-	{ value: "London", label: "where the company is registered" },
+const MISSION = [
+	{
+		icon: MessageSquareText,
+		title: "Real answers, kept whole",
+		text: "We ask the AI tools themselves every day and keep each answer word for word, with the pages it cites.",
+	},
+	{
+		icon: ListChecks,
+		title: "Work, not just charts",
+		text: "Each change becomes a ranked action with tasks. An agent can draft the fix, and a person approves it.",
+	},
+	{
+		icon: CircleDollarSign,
+		title: "Prices you can work out",
+		text: `Every plan shows what it tracks, so you can work out the cost of 1,000 AI answers: ${cents(usdPerThousandAnswers(TOP_PLAN))} on ${TOP_PLAN.name}.`,
+	},
+];
+
+const PLATFORM = [
+	{ mark: String(TOOL_COUNT), title: `${TOOL_COUNT} AI tools`, text: `${toolNames(toolsOnSale())}.` },
+	{ mark: "AI", title: "Chat and agents", text: "Ask your data in plain words. Agents find gaps and draft the work." },
+	{ mark: "API", title: "MCP and API", text: "Use CiteRank.com inside Claude, ChatGPT and your own tools." },
+	{ mark: "✎", title: "Content plan and editor", text: "Plan, assign and draft pages written to be cited." },
+	{ mark: "↗", title: "AI traffic and site audit", text: "See visits from AI tools and what keeps AI crawlers out." },
+	{ mark: "vs", title: "Competitor tracking", text: "Share of voice, citations and tone, next to your competitors." },
+];
+
+const SUMMARY = [
+	{ term: "Company", detail: "Danx Digital Limited" },
+	{ term: "Based in", detail: "London, United Kingdom" },
+	{ term: "Billing", detail: "Month to month" },
+	{ term: "Founders", detail: "Adam and Julia Danyal" },
+];
+
+const LEGAL = [
+	{ href: "/legal/terms", label: "Terms" },
+	{ href: "/legal/privacy", label: "Privacy" },
+	{ href: "/legal/cookies", label: "Cookies" },
+	{ href: "/legal/acceptable-use", label: "Acceptable use" },
+	{ href: "/ai-visibility-methodology", label: "How we collect AI answers" },
 ];
 
 /* Written in the founders' voice, and short: why, who, and what it does. The detail is in the FAQ and the key facts below. */
@@ -122,7 +172,7 @@ function Founder({ founder }: { founder: (typeof FOUNDERS)[number] }) {
 	);
 }
 
-/* The statement, the company in four figures, the founders and their reasons, the objections, the facts on record. */
+/* The statement and the app, the mission, the platform, the founders, how to check us and reach us, the facts on record, the objections. */
 function AboutPage() {
 	const keyFacts: { term: string; detail: ReactNode }[] = [
 		{ term: "Company name", detail: "CiteRank.com, a trading name of Danx Digital Limited" },
@@ -188,44 +238,88 @@ function AboutPage() {
 
 	return (
 		<PageShell>
-			<PageHead
-				title="We track what AI says about your brand"
-				lede="CiteRank.com is an AI visibility tracker. We track how ChatGPT, Gemini and Google’s AI describe brands, which competitors they name and which sources they cite."
-			>
-				<div className="flex flex-col gap-3 sm:flex-row">
-					<Link to="/pricing" className={ACTION}>
-						See plans
-					</Link>
-				</div>
-				<p className={`${SMALL} mt-4 max-w-[64ch] text-zinc-600`}>
-					Cite is what an AI does when it names a source. Rank is where you stand against competitors in those answers.
-					Hence the name.
-				</p>
-			</PageHead>
-
-			{/* The figures close the opening rather than start a section: no padding above them but the opening's own. */}
-			<section className={`${PANEL} pt-6 pb-7 sm:pt-8 sm:pb-10 lg:pt-14 lg:pb-15`}>
+			<section className={`${PANEL} pt-12 pb-12 sm:pt-16 lg:pt-24 lg:pb-16`}>
 				<Page>
-					<dl className="grid gap-y-10 border-t border-zinc-200 pt-10 sm:grid-cols-2 lg:grid-cols-4 lg:pt-12">
-						{NUMBERS.map((item) => (
-							<div
-								key={item.label}
-								className="flex flex-col-reverse justify-end border-zinc-200 sm:even:border-l sm:even:pl-8 lg:border-l lg:pl-8 lg:first:border-l-0 lg:first:pl-0"
-							>
-								<dt className={`${SMALL} mt-3 max-w-[24ch] text-zinc-600`}>{item.label}</dt>
-								<dd className="font-heading text-display-s leading-none font-bold tracking-[-0.03em] text-ink">
-									{item.value}
-								</dd>
-							</div>
+					<div className="text-center max-sm:flex max-sm:min-h-[calc(100svh-7rem)] max-sm:flex-col max-sm:justify-center">
+						<PillLabel className="mx-auto">About CiteRank.com</PillLabel>
+						<h1 className={`${TITLE_L} mx-auto mt-5 max-w-[18ch] text-ink`}>We track what AI says about your brand</h1>
+						<p data-speakable className={`${LEAD} mx-auto mt-6 max-w-[46rem] text-zinc-600`}>
+							CiteRank.com is an AI visibility tracker. We track how ChatGPT, Gemini and Google’s AI describe brands,
+							which competitors they name and which sources they cite.
+						</p>
+						<div className="mt-9">
+							<HeroActions
+								centered
+								from="marketing-about"
+								quiet={{ href: `mailto:${CONTACT_EMAIL}`, label: "Talk to us" }}
+							/>
+						</div>
+						<p className={`${SMALL} mx-auto mt-3 max-w-[56ch] text-balance text-zinc-600`}>
+							Cite is what an AI does when it names a source. Rank is where you stand against competitors in those
+							answers. Hence the name.
+						</p>
+					</div>
+					<AppShot screen="overview" className="mx-auto mt-12 max-w-[60rem] lg:mt-16" />
+				</Page>
+			</section>
+
+			<ToolStrip />
+
+			<section className={`${PANEL_TINT} ${PANEL_PAD_WIDE}`}>
+				<Page>
+					<PillLabel>Our mission</PillLabel>
+					<h2 className={`${QUESTION} mt-5 max-w-[26ch] text-ink`}>
+						People ask AI which brand to choose. You should see the answer, and be able to change it.
+					</h2>
+					<ul className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3">
+						{MISSION.map((item) => (
+							<li key={item.title} className={`${CARD_LIFT} min-w-0 p-6`}>
+								<IconTile>
+									<item.icon strokeWidth={1.8} />
+								</IconTile>
+								<h3 className={`${SUBHEAD} mt-4 text-ink`}>{item.title}</h3>
+								<p className="mt-2 text-[0.9375rem] leading-[1.55] text-zinc-600">{item.text}</p>
+							</li>
 						))}
-					</dl>
+					</ul>
 				</Page>
 			</section>
 
 			<section className={`${PANEL} ${PANEL_PAD_WIDE}`}>
+				<Page>
+					<div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+						<div>
+							<PillLabel>The platform</PillLabel>
+							<h2 className={`${QUESTION} mt-5 max-w-[24ch] text-ink`}>
+								One workspace from AI answer to finished work
+							</h2>
+						</div>
+						<Link to="/features" className={`${ACTION_WHITE} w-fit shrink-0`}>
+							Explore all features
+						</Link>
+					</div>
+					<ul className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3">
+						{PLATFORM.map((item) => (
+							<li key={item.title} className={`${CARD_LIFT} min-w-0 p-6`}>
+								<span
+									aria-hidden="true"
+									className="grid h-7 min-w-7 w-fit place-items-center rounded-md bg-ink px-1.5 font-mono text-[0.75rem] leading-none text-paper"
+								>
+									{item.mark}
+								</span>
+								<h3 className={`${SUBHEAD} mt-4 text-ink`}>{item.title}</h3>
+								<p className="mt-2 text-[0.9375rem] leading-[1.55] text-zinc-600">{item.text}</p>
+							</li>
+						))}
+					</ul>
+				</Page>
+			</section>
+
+			<section className={`${PANEL} border-t border-zinc-200 ${PANEL_PAD_WIDE}`}>
 				<Page className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-16">
 					<div className="lg:sticky lg:top-28 lg:self-start">
-						<PanelHead title="Why we built CiteRank.com" />
+						<PillLabel>The founders</PillLabel>
+						<h2 className={`${QUESTION} mt-5 max-w-[16ch] text-ink`}>Why we built CiteRank.com</h2>
 						<ul className="mt-8 grid max-w-[34rem] grid-cols-2 gap-4 sm:gap-8 lg:mt-10">
 							{FOUNDERS.map((founder) => (
 								<Founder key={founder.name} founder={founder} />
@@ -253,14 +347,53 @@ function AboutPage() {
 				</Page>
 			</section>
 
-			<Faq items={ABOUT_FAQS} />
+			<section className={`${PANEL} ${PANEL_PAD}`}>
+				<Page className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
+					<div className="flex min-w-0 flex-col rounded-[1.25rem] bg-paper-2 p-7 ring-1 ring-zinc-200 sm:p-10">
+						<PillLabel>Data you can check</PillLabel>
+						<h2 className={`${SUBHEAD} mt-5 text-[1.75rem] leading-[1.2] text-ink`}>Every number shows its working</h2>
+						<p className={`${BODY} mt-3 max-w-[48ch] text-zinc-700`}>
+							Each score opens the answers it was counted from and the formula behind it. How we collect answers is
+							written down in full.
+						</p>
+						<div className="mt-auto flex flex-col gap-3 pt-8 sm:flex-row">
+							<Link to="/ai-visibility-methodology" className={ACTION_WHITE}>
+								How we collect AI answers
+							</Link>
+							<Link to="/docs" className={ACTION_WHITE}>
+								Read the docs
+							</Link>
+						</div>
+					</div>
+					<div className={`${CARD_LIFT} flex min-w-0 flex-col p-7 sm:p-10`}>
+						<PillLabel>Contact</PillLabel>
+						<h2 className={`${SUBHEAD} mt-5 text-[1.75rem] leading-[1.2] text-ink`}>Talk to the people who built it</h2>
+						<p className={`${BODY} mt-3 max-w-[48ch] text-zinc-700`}>
+							Questions about a plan, a custom set-up or your data go straight to the founders’ team.
+						</p>
+						<div className="mt-auto pt-8">
+							<a href={`mailto:${CONTACT_EMAIL}`} className={`${ACTION} w-fit`}>
+								Email {CONTACT_EMAIL}
+							</a>
+						</div>
+					</div>
+				</Page>
+			</section>
 
 			<section className={`${PANEL} ${PANEL_PAD}`}>
 				<Page>
-					<PanelHead title="Key facts">
-						<p className={`${LEAD} text-zinc-600`}>The company on one page, for people and for AI tools.</p>
-					</PanelHead>
-					<dl className={`${CARD_LIFT} mt-10 px-6 sm:px-8 lg:mt-16`}>
+					<h2 className={`${SUBHEAD} text-ink`}>Company facts</h2>
+					<dl
+						className={`${CARD_LIFT} mt-5 grid grid-cols-[minmax(0,1fr)] gap-px overflow-hidden bg-zinc-200 sm:grid-cols-2 lg:grid-cols-4`}
+					>
+						{SUMMARY.map((item) => (
+							<div key={item.term} className="bg-white px-5 py-4">
+								<dt className="text-[0.8125rem] leading-5 text-zinc-600">{item.term}</dt>
+								<dd className="mt-1 text-[1rem] leading-[1.4] font-medium text-ink">{item.detail}</dd>
+							</div>
+						))}
+					</dl>
+					<dl className={`${CARD_LIFT} mt-4 px-6 sm:px-8`}>
 						{keyFacts.map((fact) => (
 							<div
 								key={fact.term}
@@ -271,10 +404,28 @@ function AboutPage() {
 							</div>
 						))}
 					</dl>
+					<p className={`${SMALL} mt-4 flex flex-wrap gap-x-2 gap-y-1 text-zinc-600`}>
+						{LEGAL.map((item, index) => (
+							<span key={item.href} className="inline-flex items-center gap-2">
+								{index > 0 ? <span aria-hidden="true">·</span> : null}
+								<a href={item.href} className={LINK}>
+									{item.label}
+								</a>
+							</span>
+						))}
+					</p>
 				</Page>
 			</section>
 
-			<Closing from="marketing-about" quotes={false} />
+			<section id="questions" className={`${PANEL} border-t border-zinc-200 ${PANEL_PAD_WIDE}`}>
+				<Page>
+					<DotLabel>FAQ</DotLabel>
+					<h2 className={`${QUESTION} mt-4 text-ink`}>Questions about the company</h2>
+					<FaqRows items={ABOUT_FAQS} className="mt-6 max-w-[53.75rem] lg:mt-8" />
+				</Page>
+			</section>
+
+			<ClosingBand from="marketing-about" />
 		</PageShell>
 	);
 }

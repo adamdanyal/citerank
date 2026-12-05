@@ -1,15 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { SitePageView } from "@/components/site-page";
+import { MethodologyView } from "@/components/why/methodology-page";
 import { methodologyPage } from "@/data/site-pages";
 import { loadSitePage, sitePageHead } from "@/lib/site-page";
 
 export const Route = createFileRoute("/ai-visibility-methodology")({
 	loader: () => loadSitePage(methodologyPage),
 	head: ({ loaderData }) => sitePageHead(loaderData),
-	component: MethodologyPage,
+	component: MethodologyRoute,
 });
 
-function MethodologyPage() {
+function MethodologyRoute() {
 	const { page } = Route.useLoaderData();
-	return <SitePageView page={page} />;
+	return <MethodologyView title={page.title} lede={page.lede} faqs={page.faqs} />;
 }
