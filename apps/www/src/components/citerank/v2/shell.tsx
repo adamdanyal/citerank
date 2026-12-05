@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Footer } from "@/components/footer";
 import { Announcement } from "@/components/home/announcement";
 import { Navbar } from "@/components/navbar";
+import { SignUpNudge } from "../signup-nudge";
 import { ACTION_SM, DISPLAY, LEAD, PANEL, PANEL_PAD, Page } from "./kit";
 
 export const SKIP_LINK = `${ACTION_SM} sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50`;
@@ -17,6 +18,7 @@ export function PageShell({ children }: { children: ReactNode }) {
 			<Navbar wide />
 			<main id="content">{children}</main>
 			<Footer wide />
+			<SignUpNudge />
 		</div>
 	);
 }

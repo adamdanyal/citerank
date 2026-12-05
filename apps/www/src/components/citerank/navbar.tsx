@@ -9,6 +9,7 @@ import { GLOSSARY_PATH } from "@/lib/glossary-paths";
 import { trackEvent } from "@/lib/posthog";
 import { PRICE_LINE, SIGN_UP_BUTTON, TRIAL_BUTTON } from "@/lib/sign-up";
 import { type MenuGroup, type MenuLink, REPORT_LINK, type SiteMenu, useSiteMenu } from "@/lib/site-menu";
+import { SignUpButton } from "./signup-panel";
 import { AppLogo, appIconId } from "./v2/app-logo";
 import { ACTION, ACTION_SM, SoonTag, WRAP } from "./v2/kit";
 
@@ -787,15 +788,12 @@ export function Navbar({ wide = false }: { wide?: boolean } = {}) {
 						>
 							Sign in
 						</a>
-						<a
-							href={SIGN_UP_URL}
-							onClick={() => trackEvent("signup_click", { from: "nav" })}
-							// Below 360px the words would squeeze the logo, so the button leaves the bar; the menu still carries it.
-							className={`${BAR_BUTTON} bg-blue-600 text-white ring-1 ring-blue-600 hover:bg-blue-700 max-[359px]:hidden`}
-						>
-							Sign up
-							<ArrowRight className="size-3.5" aria-hidden="true" />
-						</a>
+						{/* Below 360px the words would squeeze the logo, so the button leaves the bar; the menu still carries it. */}
+						<SignUpButton
+							pad={pad}
+							className={`${BAR_BUTTON} bg-blue-600 text-white ring-1 ring-blue-600 hover:bg-blue-700`}
+							onOpen={() => setPanel(null)}
+						/>
 						<button
 							type="button"
 							onClick={() => {

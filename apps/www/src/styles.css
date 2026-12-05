@@ -815,3 +815,19 @@ html {
 		opacity: 0;
 	}
 }
+
+/* The small sign-up card settles into its corner. */
+@keyframes cr-rise {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+.cr-rise {
+	animation: cr-rise 300ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+	.cr-rise {
+		animation: none;
+	}
+}
