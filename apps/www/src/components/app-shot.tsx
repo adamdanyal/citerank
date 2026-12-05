@@ -1,4 +1,4 @@
-import { BrowserFrame, ExampleTag } from "@/components/home/ui";
+import { BrowserFrame } from "@/components/home/ui";
 
 /* The app's own screens, photographed on its sample brand at desktop and phone width. */
 export const APP_SCREENS = {
@@ -93,9 +93,6 @@ export function AppShot({
 			<BrowserFrame>
 				<AppPicture screen={screen} sizes={sizes} priority={priority} shape={shape} />
 			</BrowserFrame>
-			<figcaption className="mt-4">
-				<ExampleTag>{SAMPLE_BRAND_NOTE}</ExampleTag>
-			</figcaption>
 		</figure>
 	);
 }

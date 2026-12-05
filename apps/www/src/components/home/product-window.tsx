@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { AppPicture, type AppScreen, SAMPLE_BRAND_NOTE } from "@/components/app-shot";
+import { AppPicture, type AppScreen } from "@/components/app-shot";
 import { trackEvent } from "@/lib/posthog";
-import { BrowserFrame, ExampleTag } from "./ui";
+import { BrowserFrame } from "./ui";
 
 const SAYS: Partial<Record<AppScreen, string>> = {
 	overview: "Your score, your next goal and where each rival stands, all from the same answers.",
@@ -110,7 +110,6 @@ export function ProductWindow({ className = "" }: { className?: string }) {
 				) : null}
 
 				<p className="max-w-[56ch] text-pretty text-[15px]/6 text-zinc-600">{SAYS[screen]}</p>
-				<ExampleTag className="justify-center">{SAMPLE_BRAND_NOTE}</ExampleTag>
 			</figcaption>
 		</figure>
 	);
