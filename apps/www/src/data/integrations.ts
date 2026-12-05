@@ -1,4 +1,4 @@
-import type { IndexCard, PageLink } from "@/data/compare";
+import type { IndexCard } from "@/data/compare";
 import { TOP_PLAN } from "@/data/product";
 import type { Point } from "@/data/solutions";
 import type { FaqItem } from "@/lib/faqs";
@@ -1164,42 +1164,64 @@ export function integrationPath(integration: Integration): string {
 	return `/integration/${integration.slug}`;
 }
 
+/** An integration on an index or under another's page. `slug` finds its mark. */
+export interface IntegrationCard extends IndexCard {
+	slug: string;
+}
+
+function card(integration: Integration): IntegrationCard {
+	return {
+		slug: integration.slug,
+		href: integrationPath(integration),
+		tag: GROUP_LABELS[integration.group],
+		title: integration.name,
+		body: integration.summary,
+	};
+}
+
 /** Everything an integration's page shows, or nothing when the address names none. */
 export function integrationPage(
 	slug: string,
-): { integration: Integration; path: string; others: PageLink[] } | undefined {
+): { integration: Integration; path: string; others: IntegrationCard[] } | undefined {
 	const integration = integrations.find((entry) => entry.slug === slug);
 	if (!integration) return undefined;
 	return {
 		integration,
 		path: integrationPath(integration),
-		others: integrations
-			.filter((entry) => entry.slug !== slug)
-			.map((entry) => ({ href: integrationPath(entry), title: entry.name })),
+		others: integrations.filter((entry) => entry.slug !== slug).map(card),
 	};
 }
 
-export function integrationCards(): IndexCard[] {
-	return integrations.map((integration) => ({
-		href: integrationPath(integration),
-		tag: GROUP_LABELS[integration.group],
-		title: integration.name,
-		body: integration.summary,
-	}));
+export function integrationCards(): IntegrationCard[] {
+	return integrations.map(card);
 }
 
 /** What people ask for that the product does not connect to today. */
-export const NOT_CONNECTED: Point[] = [
+export interface NotConnected {
+	name: string;
+	kind: string;
+	text: string;
+}
+
+export const NOT_CONNECTED: NotConnected[] = [
 	{
-		title: "A Shopify store sign-in",
+		name: "A Shopify store sign-in",
+		kind: GROUP_LABELS.stores,
 		text: "Orders and products reach us through a pixel and a feed today, not through a connection to the store.",
 	},
 	{
-		title: "Looker Studio",
+		name: "Looker Studio",
+		kind: "Reporting",
 		text: "There is no connector. Reports can be exported, and the API and the MCP server read the same numbers.",
 	},
 	{
-		title: "Google Merchant Center and Google Docs",
-		text: "Neither is connected. A product feed covers the catalog, and a page can be copied out of the editor.",
+		name: "Google Merchant Center",
+		kind: GROUP_LABELS.stores,
+		text: "It is not connected. A product feed covers the catalog.",
+	},
+	{
+		name: "Google Docs",
+		kind: "Writing",
+		text: "It is not connected. A page can be copied out of the editor.",
 	},
 ];

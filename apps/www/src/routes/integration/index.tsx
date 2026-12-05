@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { IntegrationIndexPage } from "@/components/integration/pages";
-import type { IndexCard } from "@/data/compare";
-import { integrationCards } from "@/data/integrations";
+import { type IntegrationCard, integrationCards } from "@/data/integrations";
 import { breadcrumbJsonLd, canonicalUrl, itemListJsonLd, ogMeta } from "@/lib/seo";
 
 const title = "Integrations: CMS, Google, Stores, Slack, HubSpot and MCP · CiteRank.com";
@@ -32,6 +31,6 @@ export const Route = createFileRoute("/integration/")({
 });
 
 function IntegrationIndexRoute() {
-	const { cards } = Route.useLoaderData() as { cards: IndexCard[] };
+	const { cards } = Route.useLoaderData() as { cards: IntegrationCard[] };
 	return <IntegrationIndexPage cards={cards} />;
 }

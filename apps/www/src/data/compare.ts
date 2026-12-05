@@ -1,5 +1,9 @@
+import { MARKET_READ_IN, MARKET_TOOLS, marketAnswersPerMonth, marketUsdPerThousand } from "@/data/market-costs";
 import {
 	type AiTool,
+	allTools,
+	answersPerMonth,
+	CUSTOM_PLAN,
 	ENTRY_PLAN,
 	FIRST_MONTH_OFFER,
 	planTools,
@@ -8,6 +12,7 @@ import {
 	TRIAL,
 	toolsOnSale,
 	usd,
+	usdPerThousandAnswers,
 } from "@/data/product";
 import type { Point } from "@/data/solutions";
 import type { FaqItem } from "@/lib/faqs";
@@ -690,8 +695,6 @@ export interface CompareRow {
 	label: string;
 	ours: string;
 	theirs: string;
-	/** Its answers run to a sentence, so on a phone they sit one under the other. */
-	long?: true;
 }
 
 export interface CompareGroup {
@@ -700,7 +703,7 @@ export interface CompareGroup {
 }
 
 const CAPABILITIES: Record<Capability, { label: string; ours: string; phrase: string }> = {
-	promptVolumes: { label: "Prompt volume estimates", ours: "Yes", phrase: "prompt volumes" },
+	promptVolumes: { label: "Question volume estimates", ours: "Yes", phrase: "question volumes" },
 	sentiment: { label: "Sentiment", ours: "Yes", phrase: "sentiment" },
 	shopping: { label: "Shopping tracking", ours: `Yes, on ${TOP_PLAN.name}`, phrase: "shopping tracking" },
 	botAnalytics: { label: "AI bot analytics", ours: `Yes, on ${TOP_PLAN.name}`, phrase: "AI bot analytics" },
@@ -724,12 +727,11 @@ function compareGroups(rival: Rival): CompareGroup[] {
 		{
 			label: "Price",
 			rows: [
-				{ label: "Entry plan", ours: `${ENTRY_PRICE} (${ENTRY_PLAN.name})`, theirs: rival.price.cell, long: true },
+				{ label: "Entry plan", ours: `${ENTRY_PRICE} (${ENTRY_PLAN.name})`, theirs: rival.price.cell },
 				{
 					label: "Free plan or trial",
 					ours: `${TRIAL.days}-day free trial, card required`,
 					theirs: rival.trial.cell,
-					long: true,
 				},
 			],
 		},
@@ -740,7 +742,6 @@ function compareGroups(rival: Rival): CompareGroup[] {
 					label: "AI tools tracked",
 					ours: `${STARTER_TOOLS} on ${ENTRY_PLAN.name}; ${GROWTH_ONLY_TOOLS} added on ${TOP_PLAN.name}; ${ADD_ON_TOOLS} as add-ons on ${TOP_PLAN.name}`,
 					theirs: rival.tools.cell,
-					long: true,
 				},
 				...rows("promptVolumes", "sentiment", "shopping", "botAnalytics"),
 			],
@@ -878,11 +879,25 @@ function compareFaqs(rival: Rival): FaqItem[] {
 			),
 		},
 		{
+			question: "Is CiteRank.com only for small teams?",
+			answer: `No. Every CiteRank.com plan has unlimited team members, so a large team pays no more than a small one. ${TOP_PLAN.name} covers ${TOP_PLAN.brands} brands and ${TOP_PLAN.prompts} questions. A ${CUSTOM_PLAN.name} plan is sold by contract, from ${CUSTOM_PLAN.prompts.toLocaleString("en-US")} questions and ${usd(CUSTOM_PLAN.fromMonthlyUsd)} a month.`,
+		},
+		{
 			question: `Can I use CiteRank.com and ${name} at the same time?`,
 			answer: fit([
 				`Yes. CiteRank.com reads AI answers and your own website, so it needs nothing from ${name}. You can run both on the same brand and compare what each one reports. Our ${TRIAL.days}-day trial covers a first week of daily answers.`,
 				`Yes. CiteRank.com reads AI answers and your own website, so it needs nothing from ${name}. You can run both on the same brand and compare the reports. Our ${TRIAL.days}-day trial covers a first week of answers.`,
 			]),
+		},
+		{
+			question: "Do I need a developer to set up CiteRank.com?",
+			answer:
+				"No. You sign up, add your website and pick the questions to track, all in your browser. The first answers arrive the same day. A developer is only needed if you choose to use the API or add the tracking snippet.",
+		},
+		{
+			question: `What should I check before choosing between CiteRank.com and ${name}?`,
+			answer:
+				"Check which AI tools are in the plan you would buy, and how often each question is asked. Then look at what the product helps you fix, not only what it measures. Last, add up the whole price with seats, brands and add-ons.",
 		},
 		{
 			question: `How current are the facts about ${name} on this page?`,
@@ -899,6 +914,11 @@ export interface PageLink {
 	title: string;
 }
 
+/** Another comparison, as a card names it: the matchup and what kind of product the rival is. */
+export interface MatchupLink extends PageLink {
+	kind: string;
+}
+
 export interface ComparePageData {
 	rival: Rival;
 	path: string;
@@ -908,7 +928,7 @@ export interface ComparePageData {
 	differences: Point[];
 	groups: CompareGroup[];
 	faqs: FaqItem[];
-	others: PageLink[];
+	others: MatchupLink[];
 }
 
 function pageTitle(rival: Rival): string {
@@ -930,7 +950,7 @@ export function comparePage(pageSlug: string): ComparePageData | undefined {
 		faqs: compareFaqs(rival),
 		others: rivals
 			.filter((entry) => entry.slug !== rival.slug)
-			.map((entry) => ({ href: comparePath(entry), title: pageTitle(entry) })),
+			.map((entry) => ({ href: comparePath(entry), title: pageTitle(entry), kind: entry.kind })),
 	};
 }
 
@@ -943,9 +963,15 @@ export interface IndexCard {
 	note?: string;
 }
 
-export function rivalCards(): IndexCard[] {
+/** A rival on the comparison index. `name` gives its card a letter mark and the search box something to match. */
+export interface RivalCard extends IndexCard {
+	name: string;
+}
+
+export function rivalCards(): RivalCard[] {
 	return rivals.map((rival) => ({
 		href: comparePath(rival),
+		name: rival.name,
 		tag: rival.kind,
 		title: pageTitle(rival),
 		body: rival.about,
@@ -953,12 +979,14 @@ export function rivalCards(): IndexCard[] {
 	}));
 }
 
+const COST_PER_THOUSAND = `$${usdPerThousandAnswers(TOP_PLAN).toFixed(2)}`;
+
 /** Our own figures, shown as tiles under the answer in short. */
 export const OUR_FIGURES: { value: string; label: string }[] = [
 	{ value: String(TOOL_COUNT), label: "AI tools you can track" },
+	{ value: "API + MCP", label: "on every plan" },
 	{ value: String(AUDIT_CHECKS), label: "checks in the site audit" },
-	{ value: usd(ENTRY_PLAN.monthlyUsd), label: "a month to start" },
-	{ value: `${TRIAL.days} days`, label: "free trial, card required" },
+	{ value: COST_PER_THOUSAND, label: `for 1,000 AI answers on ${TOP_PLAN.name}` },
 ];
 
 export const WHY_US: Point[] = [
@@ -980,15 +1008,53 @@ export const WHY_US: Point[] = [
 	},
 ];
 
-export const EVERY_PLAN: string[] = [
-	`Answers checked once a day, and ${ENTRY_PLAN.onDemandRunsPerDay} extra runs a day when you ask`,
-	`${ENTRY_PLAN.siteAuditsPerMonth} site audits a month`,
-	`${ENTRY_PLAN.contentBriefsPerMonth} content briefs a month, and an editor with an agent that drafts`,
-	"Chat, AI agents and a ranked list of actions",
-	"Unlimited team members, an API and an MCP server",
+/** The same promise on the index, three cards wide. Each opens on a sign that stands for it. */
+export const WHY_SWITCH: (Point & { sign: string })[] = [
+	{
+		sign: "◎",
+		title: "Every answer kept",
+		text: "Each question is asked once a day, and the full answer is stored.",
+	},
+	{
+		sign: "∞",
+		title: "Unlimited team members",
+		text: "Add your whole team on any plan, with no price for a seat.",
+	},
+	{
+		sign: "$",
+		title: `From ${ENTRY_PRICE}`,
+		text: `Start with a ${TRIAL.days}-day free trial, card required, and move up when you need more.`,
+	},
+];
+
+/** What every plan has, each as a few words and the sentence behind them. */
+export const EVERY_PLAN: Point[] = [
+	{
+		title: "Answers checked every day",
+		text: `Each question is asked once a day on every AI tool in your plan, with ${ENTRY_PLAN.onDemandRunsPerDay} extra runs a day when you ask.`,
+	},
+	{
+		title: `A site audit with ${AUDIT_CHECKS} checks`,
+		text: `From ${ENTRY_PLAN.siteAuditsPerMonth} site audits a month, each with a fix for every failed check.`,
+	},
+	{
+		title: "Content, from brief to draft",
+		text: `From ${ENTRY_PLAN.contentBriefsPerMonth} content briefs a month, and an editor with an agent that drafts.`,
+	},
+	{
+		title: "Chat, AI agents and ranked actions",
+		text: "Ask about your own data, and work through a short list of what to do next.",
+	},
+	{
+		title: "Your whole team, and your own tools",
+		text: "Unlimited team members, an API and an MCP server.",
+	},
 ];
 
 export const EVERY_PLAN_LEDE = `${ENTRY_PLAN.name} is ${ENTRY_PRICE} for ${ENTRY_PLAN.brands} brand and ${ENTRY_PLAN.prompts} questions. ${TOP_PLAN.name} is ${usd(TOP_PLAN.monthlyUsd)} for ${TOP_PLAN.brands} brands, ${TOP_PLAN.prompts} questions and ${GROWTH_TOOL_COUNT} AI tools.`;
+
+/** The AI tools the site lists and cannot track yet, as one phrase. */
+export const SOON_TOOLS = named(allTools().filter((tool) => tool.soon));
 
 export const CRITERIA: Point[] = [
 	{
@@ -1017,6 +1083,101 @@ export const CRITERIA: Point[] = [
 	},
 ];
 
+/*
+ * What 1,000 AI answers cost on each tool's middle plan, ours first. The other
+ * tools' figures are data/market-costs.ts, read on their own pricing pages.
+ */
+export interface CostRow {
+	tool: string;
+	/** Left out for a tool that shows no price. */
+	cost?: number;
+	ours?: true;
+}
+
+const OUR_COST_ROW: CostRow = { tool: "CiteRank.com", cost: usdPerThousandAnswers(TOP_PLAN), ours: true };
+
+export const COST_ROWS: CostRow[] = [
+	OUR_COST_ROW,
+	...MARKET_TOOLS.map(({ tool, plan }): CostRow => (plan ? { tool, cost: marketUsdPerThousand(plan) } : { tool })).sort(
+		(a, b) => (a.cost ?? Number.POSITIVE_INFINITY) - (b.cost ?? Number.POSITIVE_INFINITY),
+	),
+];
+
+export const COST_READ_IN = MARKET_READ_IN;
+
+/** The same tools as columns, ours last, and each line of the sum as a row. */
+export interface CostMatrix {
+	tools: { name: string; ours?: true }[];
+	rows: { label: string; cells: string[] }[];
+}
+
+const NOT_SHOWN = "Not shown";
+const count = (value: number) => value.toLocaleString("en-US");
+const dollars = (value: number) => `$${value.toFixed(2)}`;
+
+export const COST_MATRIX: CostMatrix = {
+	tools: [...MARKET_TOOLS.map(({ tool }) => ({ name: tool })), { name: "CiteRank.com", ours: true as const }],
+	rows: [
+		{
+			label: "Plan compared",
+			cells: [...MARKET_TOOLS.map(({ plan }) => plan?.name ?? "By quote only"), TOP_PLAN.name],
+		},
+		{
+			label: "Price a month",
+			cells: [...MARKET_TOOLS.map(({ plan }) => (plan ? usd(plan.monthlyUsd) : NOT_SHOWN)), usd(TOP_PLAN.monthlyUsd)],
+		},
+		{
+			label: "Questions tracked",
+			cells: [
+				...MARKET_TOOLS.map(({ plan }) => (plan?.prompts ? count(plan.prompts) : plan ? "Sold by answers" : NOT_SHOWN)),
+				count(TOP_PLAN.prompts),
+			],
+		},
+		{
+			label: "AI tools on the plan",
+			cells: [
+				...MARKET_TOOLS.map(({ plan }) => (plan ? String(plan.platforms) : NOT_SHOWN)),
+				String(GROWTH_TOOL_COUNT),
+			],
+		},
+		{
+			label: "AI answers a month",
+			cells: [
+				...MARKET_TOOLS.map(({ plan }) => (plan ? count(marketAnswersPerMonth(plan)) : NOT_SHOWN)),
+				count(answersPerMonth(TOP_PLAN)),
+			],
+		},
+		{
+			label: "For 1,000 AI answers",
+			cells: [
+				...MARKET_TOOLS.map(({ plan }) => (plan ? dollars(marketUsdPerThousand(plan)) : NOT_SHOWN)),
+				COST_PER_THOUSAND,
+			],
+		},
+	],
+};
+
+/** Our own pages that set several tools side by side. */
+export const TOOL_LISTS: PageLink[] = [
+	{ href: "/blog/best-ai-visibility-tools", title: "The 14 best AI visibility tools" },
+	{ href: "/blog/best-aeo-tools", title: "The 12 best AEO tools and trackers" },
+	{ href: "/blog/best-geo-tools", title: "The 9 best GEO platforms" },
+	{ href: "/blog/free-ai-visibility-tools", title: "Free AI visibility tools" },
+	{ href: "/blog/best-ai-content-writers", title: "The best AI content writers for AEO" },
+	{ href: "/ai-visibility-tools", title: "Directory of AI visibility tools" },
+];
+
+const LATEST_CHECK = LONG_DATE.format(
+	new Date(
+		`${
+			rivals
+				.map((rival) => rival.checkedAt)
+				.sort()
+				.at(-1) ?? CHECKED_AT
+		}T00:00:00Z`,
+	),
+);
+
 export const COMPARE_INDEX_FAQS: FaqItem[] = [
 	{
 		question: "How do I choose an AI visibility tool?",
@@ -1024,14 +1185,9 @@ export const COMPARE_INDEX_FAQS: FaqItem[] = [
 			"Start with the AI tools your buyers use and check they are in the plan you would buy. Then look at what the product helps you change, not only what it measures. Last, add up the whole price with seats and add-ons.",
 	},
 	{
-		question: "Is one AI visibility tool right for every team?",
+		question: "What is the difference between AI visibility and AEO?",
 		answer:
-			"No single tool suits every team. A company that lives in an SEO suite may want tracking inside it, and a small team may want one product that also drafts pages. These pages set out the facts so you can judge.",
-	},
-	{
-		question: "How were these comparisons made?",
-		answer:
-			"We read each rival's own website and noted its entry price, its trial and the AI tools it lists. Every page shows the day that was done. We did not test the other products, so a feature we found no mention of reads as not seen.",
+			"AI visibility is the measure: how often AI answers name and cite your brand. Answer engine optimization is the work that moves it, on your pages and on the sources AI reads. A useful tool covers both sides.",
 	},
 	{
 		question: "What should an AI visibility tool do?",
@@ -1039,12 +1195,24 @@ export const COMPARE_INDEX_FAQS: FaqItem[] = [
 			"It should ask your buyers' questions often, keep the full answers and show which pages were cited. It should also help you act, with an audit and a ranked list of work. Numbers alone leave the hard part to you.",
 	},
 	{
-		question: "What is the difference between AI visibility and AEO?",
+		question: "Is one AI visibility tool right for every team?",
 		answer:
-			"AI visibility is the measure: how often AI answers name and cite your brand. Answer engine optimization is the work that moves it, on your pages and on the sources AI reads. A useful tool covers both sides.",
+			"No single tool suits every team. A company that lives in an SEO suite may want tracking inside it, and a small team may want one product that also drafts pages. These pages set out the facts so you can judge.",
+	},
+	{
+		question: "Which AI tools does CiteRank.com track?",
+		answer: `${ENTRY_PLAN.name} tracks ${STARTER_TOOLS}, and ${TOP_PLAN.name} adds ${GROWTH_ONLY_TOOLS}. ${ADD_ON_TOOLS} are sold as add-ons on ${TOP_PLAN.name}. Each question is asked once a day on each of them.`,
 	},
 	{
 		question: "What does CiteRank.com cost?",
 		answer: `${ENTRY_PLAN.name} is ${ENTRY_PRICE} for ${ENTRY_PLAN.brands} brand and ${ENTRY_PLAN.prompts} questions, and ${TOP_PLAN.name} is ${usd(TOP_PLAN.monthlyUsd)} a month. Every plan starts with a ${TRIAL.days}-day free trial, and a card is needed to start it. You can also buy now and take ${FIRST_MONTH_OFFER.percentOff}% off your first month instead.`,
+	},
+	{
+		question: "Can I try CiteRank.com before I decide?",
+		answer: `Yes. Every plan starts with a ${TRIAL.days}-day free trial, and a card is needed to start it. Add your website, pick your questions and read the first answers the same day. You can cancel at any time before the trial ends.`,
+	},
+	{
+		question: "How current are these comparisons?",
+		answer: `Each page shows the day we read the other product's own website, most recently ${LATEST_CHECK}. We noted its entry price, its trial and the AI tools it lists. We did not test the other products, so check each site before you buy.`,
 	},
 ];

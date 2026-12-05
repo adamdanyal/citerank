@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CompareIndexPage } from "@/components/compare/pages";
-import { COMPARE_INDEX_FAQS, type IndexCard, rivalCards } from "@/data/compare";
+import { COMPARE_INDEX_FAQS, type RivalCard, rivalCards } from "@/data/compare";
 import type { FaqItem } from "@/lib/faqs";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, itemListJsonLd, ogMeta } from "@/lib/seo";
 
@@ -33,6 +33,6 @@ export const Route = createFileRoute("/compare/")({
 });
 
 function CompareIndexRoute() {
-	const { cards, faqs } = Route.useLoaderData() as { cards: IndexCard[]; faqs: FaqItem[] };
+	const { cards, faqs } = Route.useLoaderData() as { cards: RivalCard[]; faqs: FaqItem[] };
 	return <CompareIndexPage cards={cards} faqs={faqs} />;
 }

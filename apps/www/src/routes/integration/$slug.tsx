@@ -1,7 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { IntegrationPage } from "@/components/integration/pages";
-import type { PageLink } from "@/data/compare";
-import { type Integration, integrationPage } from "@/data/integrations";
+import { type Integration, type IntegrationCard, integrationPage } from "@/data/integrations";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/integration/$slug")({
@@ -35,6 +34,6 @@ export const Route = createFileRoute("/integration/$slug")({
 });
 
 function IntegrationRoute() {
-	const { integration, others } = Route.useLoaderData() as { integration: Integration; others: PageLink[] };
+	const { integration, others } = Route.useLoaderData() as { integration: Integration; others: IntegrationCard[] };
 	return <IntegrationPage integration={integration} others={others} />;
 }
