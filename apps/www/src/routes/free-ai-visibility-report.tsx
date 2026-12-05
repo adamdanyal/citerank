@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { GrowthPanel } from "@/components/citerank/pricing/growth-panel";
 import { Closing } from "@/components/citerank/v2/closing";
 import { Faq } from "@/components/citerank/v2/faq";
 import { LiftedRows, PanelHead, SMALL, StepCards, SUBHEAD, Tick } from "@/components/citerank/v2/kit";
@@ -96,6 +97,11 @@ function ReportPage() {
 			</PanelSection>
 
 			<Faq items={faqs} />
+
+			<PanelSection>
+				<GrowthPanel />
+			</PanelSection>
+
 			<Closing from="marketing-page-cta" />
 		</PageShell>
 	);
