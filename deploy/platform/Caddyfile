@@ -35,14 +35,5 @@
 	import requests
 }
 
-# Sign-in, data and file storage, which the browser calls directly. The database's
-# own dashboard sits behind the same gateway and is not offered to the internet.
-{$DATA_HOST} {
-	@api path /auth/v1/* /rest/v1/* /storage/v1/* /realtime/v1/* /graphql/v1/*
-	handle @api {
-		reverse_proxy api-gw:8000
-	}
-	handle {
-		respond 404
-	}
-}
+# Further addresses, when a set-up adds any: the self-hosted database's gateway.
+import sites/*.caddy

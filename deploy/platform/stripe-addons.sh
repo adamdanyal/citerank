@@ -39,8 +39,9 @@ api() {
 	printf 'user = "%s:"\n' "$STRIPE_SECRET_KEY" | curl -sS -K - -X "$method" "https://api.stripe.com/v1/$path" "$@"
 }
 
+. ./db.sh
 sql() {
-	docker exec -i supabase-db psql -U postgres -d postgres -At -F '|' -v ON_ERROR_STOP=1 "$@"
+	psql_db -At -F '|' "$@"
 }
 
 ROWS=$(sql -c "select id, kind, price_cents, billing, coalesce(stripe_lookup_key, ''), name

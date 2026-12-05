@@ -29,15 +29,32 @@ if [ -f .env.stripe ]; then
 	. ./.env.stripe
 fi
 
-from_supabase() {
-	grep "^$1=" "$SUPABASE_DIR/.env" | head -1 | cut -d= -f2-
-}
-ANON_KEY=$(from_supabase ANON_KEY)
-SERVICE_ROLE_KEY=$(from_supabase SERVICE_ROLE_KEY)
-[ -n "$ANON_KEY" ] && [ -n "$SERVICE_ROLE_KEY" ] || {
-	echo "The database stack has no keys yet: run setup-supabase.sh first." >&2
-	exit 1
-}
+# With SUPABASE_PROJECT_REF in .env the database, sign-in and file storage are a
+# project on Supabase's own hosting, which is the set-up the platform's guide
+# describes, and its two keys come from .env.keys. Without it they are the
+# self-hosted stack on this server, which the web server then also fronts.
+if [ -n "${SUPABASE_PROJECT_REF:-}" ]; then
+	SUPABASE_ADDRESS="https://$SUPABASE_PROJECT_REF.supabase.co"
+	ANON_KEY=${SUPABASE_PUBLISHABLE_KEY:-}
+	SERVICE_ROLE_KEY=${SUPABASE_SECRET_KEY:-}
+	COMPOSE_FILES=""
+	[ -n "$ANON_KEY" ] && [ -n "$SERVICE_ROLE_KEY" ] || {
+		echo "Add SUPABASE_PUBLISHABLE_KEY and SUPABASE_SECRET_KEY to .env.keys." >&2
+		exit 1
+	}
+else
+	from_supabase() {
+		grep "^$1=" "$SUPABASE_DIR/.env" | head -1 | cut -d= -f2-
+	}
+	SUPABASE_ADDRESS="https://${DATA_HOST:?Set DATA_HOST in deploy/platform/.env}"
+	ANON_KEY=$(from_supabase ANON_KEY)
+	SERVICE_ROLE_KEY=$(from_supabase SERVICE_ROLE_KEY)
+	COMPOSE_FILES="docker-compose.yml:docker-compose.selfrun.yml"
+	[ -n "$ANON_KEY" ] && [ -n "$SERVICE_ROLE_KEY" ] || {
+		echo "The database stack has no keys yet: run setup-supabase.sh first." >&2
+		exit 1
+	}
+fi
 
 # A line for each of the names that .env.keys holds a value for.
 optional() {
@@ -94,7 +111,7 @@ fi
 # FIRST_MONTH_OFFER=off in .env turns it off either way.
 if [ -n "${STRIPE_FIRST_MONTH_CODE:-}" ]; then OFFER=on; else OFFER=off; fi
 cat >.env.web <<EOF
-NEXT_PUBLIC_SUPABASE_URL=https://$DATA_HOST
+NEXT_PUBLIC_SUPABASE_URL=$SUPABASE_ADDRESS
 NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY
 SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY
 NEXT_PUBLIC_APP_URL=https://$APP_HOST
@@ -125,15 +142,18 @@ optional GOOGLE_GENERATIVE_AI_API_KEY >>.env.web
 
 # The app's build fixes the public values into the browser code. Their stamp
 # goes to .env, where the build reads it, so a changed one rebuilds the app.
+# Docker Compose reads COMPOSE_FILE there too: the self-hosted database adds
+# its own file to the main one.
 STAMP=$(grep '^NEXT_PUBLIC_' .env.web | cksum | cut -d' ' -f1)
-grep -v '^PUBLIC_SETTINGS_STAMP=' .env >.env.next || true
+grep -v -e '^PUBLIC_SETTINGS_STAMP=' -e '^COMPOSE_FILE=' .env >.env.next || true
 printf 'PUBLIC_SETTINGS_STAMP=%s\n' "$STAMP" >>.env.next
+[ -z "$COMPOSE_FILES" ] || printf 'COMPOSE_FILE=%s\n' "$COMPOSE_FILES" >>.env.next
 mv .env.next .env
 
 cat >.env.server <<EOF
 NODE_ENV=production
 PORT=80
-SUPABASE_URL=https://$DATA_HOST
+SUPABASE_URL=$SUPABASE_ADDRESS
 SUPABASE_ANON_KEY=$ANON_KEY
 SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY
 OPENAI_API_KEY=$OPENAI_API_KEY

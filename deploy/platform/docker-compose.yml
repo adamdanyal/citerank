@@ -1,6 +1,6 @@
 # The product from platform/: its app, its API server and the web server in front.
-# The database, sign-in and file storage are Supabase's own self-hosted stack,
-# run beside this one from its release files and reached over its network.
+# The database, sign-in and file storage are a Supabase project. When that is
+# Supabase's self-hosted stack on this server, docker-compose.selfrun.yml joins this file.
 
 name: citerank-platform
 
@@ -45,7 +45,6 @@ services:
     environment:
       APP_HOST: ${APP_HOST}
       API_HOST: ${API_HOST}
-      DATA_HOST: ${DATA_HOST:?Set DATA_HOST in deploy/platform/.env}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -57,8 +56,6 @@ services:
         aliases:
           - ${APP_HOST}
           - ${API_HOST}
-          - ${DATA_HOST}
-      supabase: {}
     depends_on:
       - web
       - server
@@ -66,11 +63,6 @@ services:
 secrets:
   web_env:
     file: ./.env.web
-
-networks:
-  supabase:
-    external: true
-    name: ${SUPABASE_NETWORK:-supabase_default}
 
 volumes:
   caddy_data:

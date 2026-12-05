@@ -1,0 +1,20 @@
+# Joins docker-compose.yml when the database is Supabase's self-hosted stack on
+# this server (write-env.sh names both files in COMPOSE_FILE): the web server
+# then also answers the data address and reaches the stack's gateway over its network.
+
+services:
+  caddy:
+    environment:
+      DATA_HOST: ${DATA_HOST:?Set DATA_HOST in deploy/platform/.env}
+    volumes:
+      - ./Caddyfile.selfrun:/etc/caddy/sites/data.caddy:ro
+    networks:
+      default:
+        aliases:
+          - ${DATA_HOST}
+      supabase: {}
+
+networks:
+  supabase:
+    external: true
+    name: ${SUPABASE_NETWORK:-supabase_default}
