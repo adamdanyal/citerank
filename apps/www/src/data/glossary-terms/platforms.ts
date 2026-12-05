@@ -161,7 +161,7 @@ export const platformTerms: GlossaryTerm[] = [
 		related: ["ai-search-platforms", "claudebot-claude-searchbot", "answer-engines", "large-language-models-llms"],
 		product: {
 			text: "CiteRank.com tracks Claude on the Custom plan only. It is not part of Starter or Growth, and it is not sold as an add-on.",
-			href: "/features/claude-visibility-tracker",
+			href: `/features/${trackerSlug("claude")}`,
 			label: "Claude tracker",
 		},
 		faqs: [

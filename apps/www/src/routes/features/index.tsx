@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { cloudSignupUrl } from "@workspace/config/referrals";
-import { ACTION, ACTION_QUIET, BODY, LINK, LinkCards, PanelHead, SMALL } from "@/components/citerank/v2/kit";
+import { ACTION, ACTION_QUIET, BODY, LINK, LinkCards, PanelHead, SMALL, SoonTag } from "@/components/citerank/v2/kit";
 import { PageHead, PageShell, PanelSection } from "@/components/citerank/v2/shell";
 import { featurePath } from "@/components/features";
 import { FeatureClosing } from "@/components/features/sections";
@@ -22,9 +22,17 @@ export const Route = createFileRoute("/features/")({
 			lede: group.lede,
 			items: productFeatures
 				.filter((feature) => feature.group === group.key)
-				.map((feature) => ({ href: featurePath(feature.slug), title: feature.name, body: feature.summary })),
+				.map((feature) => ({
+					href: featurePath(feature.slug),
+					title: feature.name,
+					body: feature.summary,
+					soon: Boolean(feature.soon),
+				})),
 		})),
-		items: productFeatures.map((f) => ({ name: f.name, path: featurePath(f.slug), description: f.summary })),
+		/* The list search engines are given names what works today, so a tool that is not running yet is left out of it. */
+		items: productFeatures
+			.filter((feature) => !feature.soon)
+			.map((f) => ({ name: f.name, path: featurePath(f.slug), description: f.summary })),
 	}),
 	head: ({ loaderData }) => ({
 		meta: [
@@ -74,7 +82,21 @@ function FeaturesPage() {
 					<PanelHead title={group.heading}>
 						<p className={`${BODY} text-zinc-600`}>{group.lede}</p>
 					</PanelHead>
-					<LinkCards className="mt-10 sm:grid-cols-2 lg:mt-16 lg:grid-cols-3" items={group.items} />
+					<LinkCards
+						className="mt-10 sm:grid-cols-2 lg:mt-16 lg:grid-cols-3"
+						items={group.items.map((item) => ({
+							href: item.href,
+							body: item.body,
+							title: item.soon ? (
+								<>
+									{item.title}
+									<SoonTag className="ml-1" />
+								</>
+							) : (
+								item.title
+							),
+						}))}
+					/>
 				</PanelSection>
 			))}
 

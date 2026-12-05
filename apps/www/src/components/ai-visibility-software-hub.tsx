@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { cloudSignupUrl } from "@workspace/config/referrals";
 import type { ReactNode } from "react";
-import { ENTRY_PLAN } from "@/data/product";
+import { ENTRY_PLAN, toolNames, toolsOnSale } from "@/data/product";
 import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 import { ACTION, ACTION_QUIET, BODY, LINK, LIST_CARD, PANEL, PANEL_PAD_WIDE, Page, SUBHEAD } from "./citerank/v2/kit";
 
@@ -111,9 +111,9 @@ export function AiVisibilitySoftwareHub() {
 
 					<Topic title="CiteRank.com’s approach">
 						<p className={PROSE}>
-							CiteRank.com is an AI visibility tracker. It tracks mentions, citations, and competitor share across
-							ChatGPT, Claude, Gemini, Grok, Perplexity, Bing AI Mode, and Google AI Mode and AI Overviews, and because
-							it keeps every answer in full, you can read exactly what every metric is based on.
+							CiteRank.com is an AI visibility tracker. It tracks mentions, citations, and competitor share across{" "}
+							{toolNames(toolsOnSale())}, and because it keeps every answer in full, you can read exactly what every
+							metric is based on.
 						</p>
 						<p className={PROSE}>
 							The market is full of opaque scoring and inflated pricing. With CiteRank.com you keep every answer and can

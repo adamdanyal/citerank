@@ -14,22 +14,43 @@ export interface AiTool {
 	/** The model whose mark the site already draws; none for a tool it has no mark for. */
 	icon?: string;
 	tier: ToolTier;
+	/** True while the tool cannot be run yet. The site lists it with a "Soon" tag, and sells and counts nothing for it. */
+	soon: boolean;
 }
 
-export const AI_TOOLS: AiTool[] = [
-	{ id: "chatgpt", label: "ChatGPT", icon: "chatgpt", tier: "starter" },
-	{ id: "gemini", label: "Gemini", icon: "gemini", tier: "starter" },
-	{ id: "google-ai-overviews", label: "Google AI Overviews", icon: "google-ai-overview", tier: "growth" },
-	{ id: "google-ai-mode", label: "Google AI Mode", icon: "google-ai-mode", tier: "growth" },
-	{ id: "bing-ai-mode", label: "Bing AI Mode", icon: "bing-ai-mode", tier: "growth" },
-	{ id: "perplexity", label: "Perplexity", icon: "perplexity", tier: "extra" },
-	{ id: "claude", label: "Claude", icon: "claude", tier: "extra" },
-	{ id: "grok", label: "Grok", icon: "grok", tier: "extra" },
-	{ id: "copilot", label: "Microsoft Copilot", icon: "copilot", tier: "extra" },
-	{ id: "meta-ai", label: "Meta AI", icon: "meta", tier: "extra" },
-	{ id: "naver", label: "Naver", tier: "extra" },
-	{ id: "wenxin", label: "Wenxin (ERNIE)", tier: "extra" },
+/* Every AI tool the product names, in the order the site lists them. */
+const AI_TOOLS: AiTool[] = [
+	{ id: "chatgpt", label: "ChatGPT", icon: "chatgpt", tier: "starter", soon: false },
+	{ id: "google-ai-overviews", label: "Google AI Overviews", icon: "google-ai-overview", tier: "growth", soon: false },
+	{ id: "google-ai-mode", label: "Google AI Mode", icon: "google-ai-mode", tier: "growth", soon: false },
+	{ id: "bing-ai-mode", label: "Bing AI Mode", icon: "bing-ai-mode", tier: "growth", soon: false },
+	{ id: "gemini", label: "Gemini", icon: "gemini", tier: "starter", soon: false },
+	{ id: "claude", label: "Claude", icon: "claude", tier: "extra", soon: true },
+	{ id: "perplexity", label: "Perplexity", icon: "perplexity", tier: "extra", soon: true },
+	{ id: "copilot", label: "Microsoft Copilot", icon: "copilot", tier: "extra", soon: true },
+	{ id: "grok", label: "Grok", icon: "grok", tier: "extra", soon: true },
+	{ id: "deepseek", label: "DeepSeek", icon: "deepseek", tier: "extra", soon: true },
+	{ id: "meta-ai", label: "Meta AI", icon: "meta", tier: "extra", soon: false },
+	{ id: "naver", label: "Naver", tier: "extra", soon: false },
+	{ id: "wenxin", label: "Wenxin (ERNIE)", tier: "extra", soon: false },
 ];
+
+const TIER_ORDER: ToolTier[] = ["starter", "growth", "extra"];
+
+/* A sentence names the running tools in the order a buyer gets them: a plan's own first, then what the next plan adds. */
+const RUNNING_TOOLS = AI_TOOLS.filter((tool) => !tool.soon).sort(
+	(a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier),
+);
+
+/** Every AI tool the site lists, running or marked soon. Only a grid or a list of the tools reads this. */
+export function allTools(): AiTool[] {
+	return [...AI_TOOLS];
+}
+
+/** The AI tools running today: the ones a plan includes, and the ones sold as extra tracking. Prices, counts and every sentence about what is tracked read this. */
+export function toolsOnSale(): AiTool[] {
+	return [...RUNNING_TOOLS];
+}
 
 export interface ProductPlan {
 	key: "starter" | "growth";
@@ -136,12 +157,12 @@ export interface AddOn {
 	yearlyUsd?: number;
 	/** One payment, not a subscription. */
 	onceUsd?: number;
-	/** False takes the add-on off every page. An AI tool the answer supplier cannot run is off. */
+	/** False takes the add-on off every page. */
 	on: boolean;
 }
 
-/** Extra tracking is priced by the month, and a year costs ten of them. */
-function slots(toolId: string, monthlyUsd: number, on: boolean): AddOn {
+/** Extra tracking is priced by the month, and a year costs ten of them. It is on sale while its AI tool runs. */
+function slots(toolId: string, monthlyUsd: number): AddOn {
 	const tool = AI_TOOLS.find((entry) => entry.id === toolId);
 	return {
 		id: `slots-${toolId}`,
@@ -150,23 +171,23 @@ function slots(toolId: string, monthlyUsd: number, on: boolean): AddOn {
 		toolId,
 		monthlyUsd,
 		yearlyUsd: monthlyUsd * 10,
-		on,
+		on: tool?.soon === false,
 	};
 }
 
 export const ADD_ONS: AddOn[] = [
-	slots("chatgpt", 15, true),
-	slots("gemini", 15, true),
-	slots("google-ai-overviews", 15, true),
-	slots("google-ai-mode", 15, true),
-	slots("bing-ai-mode", 15, true),
-	slots("naver", 15, true),
-	slots("wenxin", 15, true),
-	slots("meta-ai", 45, true),
-	slots("grok", 60, false),
-	slots("claude", 60, false),
-	slots("copilot", 60, false),
-	slots("perplexity", 60, false),
+	slots("chatgpt", 15),
+	slots("gemini", 15),
+	slots("google-ai-overviews", 15),
+	slots("google-ai-mode", 15),
+	slots("bing-ai-mode", 15),
+	slots("naver", 15),
+	slots("wenxin", 15),
+	slots("meta-ai", 45),
+	slots("grok", 60),
+	slots("claude", 60),
+	slots("copilot", 60),
+	slots("perplexity", 60),
 	{ id: "brand", kind: "brand", label: "Extra brand", monthlyUsd: 25, yearlyUsd: 250, on: true },
 	{ id: "ai-usage-5x", kind: "ai-usage", label: "AI usage +5x", onceUsd: 39, on: true },
 	{ id: "ai-usage-10x", kind: "ai-usage", label: "AI usage +10x", onceUsd: 69, on: true },
@@ -180,20 +201,12 @@ export function addOnsOnSale(kind?: AddOnKind): AddOn[] {
 	return ADD_ONS.filter((addOn) => addOn.on && (!kind || addOn.kind === kind));
 }
 
-/** The AI tools a visitor can have: the ones a plan includes, and the ones sold as extra tracking. */
-export function toolsOnSale(): AiTool[] {
-	const sold = new Set(addOnsOnSale("slots").map((addOn) => addOn.toolId));
-	return AI_TOOLS.filter((tool) => tool.tier !== "extra" || sold.has(tool.id));
-}
-
 export const TOOL_COUNT = toolsOnSale().length;
-
-const TIER_ORDER: ToolTier[] = ["starter", "growth", "extra"];
 
 /** The AI tools a plan checks without add-ons: its own tier's and every tier's below it. */
 export function planTools(plan: ProductPlan): AiTool[] {
 	const reach = TIER_ORDER.indexOf(plan.key);
-	return AI_TOOLS.filter((tool) => TIER_ORDER.indexOf(tool.tier) <= reach);
+	return RUNNING_TOOLS.filter((tool) => TIER_ORDER.indexOf(tool.tier) <= reach);
 }
 
 /** Every question is asked once a day on each of the plan's AI tools. */

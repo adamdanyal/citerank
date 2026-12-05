@@ -61,6 +61,24 @@ export const PILL_ACCENT = `${PILL_BASE} bg-rust text-paper`;
 export const PILL_INK = `${PILL_BASE} bg-ink-well text-paper`;
 export const PILL_QUIET = `${PILL_BASE} bg-paper-2 text-zinc-700`;
 
+/**
+ * Beside the name of an AI tool the site lists and cannot track yet. It stays
+ * the body face inside a head. The space before it keeps the name and the tag
+ * two words for a screen reader where both sit in one link.
+ */
+export function SoonTag({ className = "" }: { className?: string }) {
+	return (
+		<>
+			{" "}
+			<span
+				className={`inline-block shrink-0 rounded-md bg-paper-2 px-1.5 py-px align-middle font-sans text-[0.75rem] leading-4 font-medium tracking-normal whitespace-nowrap text-zinc-700 ring-1 ring-zinc-200 ${className}`}
+			>
+				Soon
+			</span>
+		</>
+	);
+}
+
 /** A white card lifted off the page: the surface for a picture, a list or a plan. Its padding is the caller's. */
 export const CARD_LIFT = "rounded-card bg-white shadow-lift ring-1 ring-zinc-200";
 /** The same card with its usual padding, for content of another kind than the text around it. */

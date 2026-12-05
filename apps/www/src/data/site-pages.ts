@@ -1,7 +1,7 @@
 import type { ShownPage } from "@/components/features/sections";
 import {
-	AI_TOOLS,
 	addOnsOnSale,
+	allTools,
 	answersPerMonth,
 	CUSTOM_PLAN,
 	ENTRY_PLAN,
@@ -264,7 +264,7 @@ const TOOL_ROWS: Record<string, [string, string]> = {
 		`It is part of the ${CUSTOM} plan, and it is not sold as an add-on.`,
 	],
 };
-const CUSTOM_PLAN_TOOLS = AI_TOOLS.filter((tool) => tool.id === "claude");
+const CUSTOM_PLAN_TOOLS = allTools().filter((tool) => tool.id === "claude");
 const TOOL_TABLE = [...toolsOnSale(), ...CUSTOM_PLAN_TOOLS].flatMap((tool) => {
 	const row = TOOL_ROWS[tool.id];
 	return row ? [[tool.label, ...row]] : [];

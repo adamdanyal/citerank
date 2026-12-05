@@ -1,15 +1,21 @@
 import { rootRouteId, useMatch } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
+import { REPORT_PATH } from "@/lib/report";
 
 export interface MenuLink {
 	href: string;
 	label: string;
+	/** The page is about an AI tool that is not running yet, so its link carries the "Soon" tag. */
+	soon?: boolean;
 }
 
 export interface MenuGroup {
 	heading: string;
 	links: MenuLink[];
 }
+
+/** The free report's link, under Resources in the menu and in the footer. */
+export const REPORT_LINK: MenuLink = { href: REPORT_PATH, label: "Free AI visibility report" };
 
 /** The pages the menu and the footer list, read from the same data the pages are built from. */
 export interface SiteMenu {
@@ -47,7 +53,11 @@ export const getSiteMenu = createServerFn({ method: "GET" }).handler(async (): P
 			heading: group.heading,
 			links: features.productFeatures
 				.filter((feature) => feature.group === group.key)
-				.map((feature) => ({ href: `/features/${feature.slug}`, label: feature.tool?.label ?? feature.name })),
+				.map((feature) => ({
+					href: `/features/${feature.slug}`,
+					label: feature.tool?.label ?? feature.name,
+					...(feature.soon ? { soon: true } : {}),
+				})),
 		})),
 		trackers: Object.fromEntries(
 			features.productFeatures.flatMap((feature) =>

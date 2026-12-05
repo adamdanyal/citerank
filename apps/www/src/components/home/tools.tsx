@@ -1,13 +1,14 @@
 import { appIconId } from "@/components/citerank/v2/app-logo";
+import { SoonTag } from "@/components/citerank/v2/kit";
 import {
 	type AiTool,
+	allTools,
 	answersPerMonth,
 	ENTRY_PLAN,
 	planTools,
 	TOP_PLAN,
 	type ToolTier,
 	toolNames,
-	toolsOnSale,
 	usdPerThousandAnswers,
 } from "@/data/product";
 import { useSiteMenu } from "@/lib/site-menu";
@@ -32,15 +33,21 @@ const TILE = "flex h-14 items-center gap-3 rounded-xl bg-white px-4 text-[15px] 
 const TEXT_LINK =
 	"rounded-sm font-medium text-blue-700 underline decoration-dotted underline-offset-4 hover:text-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
 
-/* A tile opens the AI tool's own page, when the tool has one. */
+/* A tile opens the AI tool's own page, when the tool has one. A tool that is not running yet says so where the others name their plan. */
 function Tile({ tool, href }: { tool: AiTool; href?: string }) {
 	const face = (
 		<>
 			<Mark tool={tool} />
 			<span className="min-w-0">
-				{/* The mark beside it already says Google. */}
-				<span className="block truncate">{tool.label.replace(/^Google /, "")}</span>
-				<span className="block text-xs/4 font-normal text-zinc-500">{TIER_NOTE[tool.tier]}</span>
+				{/* The mark beside it stands for the maker, and the full name would be cut short on a phone. */}
+				<span className="block truncate">{tool.label.replace(/^(Google|Microsoft) /, "")}</span>
+				{tool.soon ? (
+					<span className="flex h-4 items-center">
+						<SoonTag />
+					</span>
+				) : (
+					<span className="block text-xs/4 font-normal text-zinc-500">{TIER_NOTE[tool.tier]}</span>
+				)}
 			</span>
 		</>
 	);
@@ -49,7 +56,7 @@ function Tile({ tool, href }: { tool: AiTool; href?: string }) {
 			{href ? (
 				<a
 					href={href}
-					aria-label={`${tool.label} tracker, ${TIER_NOTE[tool.tier]}`}
+					aria-label={`${tool.label} tracker, ${tool.soon ? "coming soon" : TIER_NOTE[tool.tier]}`}
 					className={`${TILE} transition-colors hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600`}
 				>
 					{face}
@@ -74,15 +81,15 @@ export function Tools() {
 					/>
 				</div>
 				<div className="lg:col-span-7">
-					<ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3" aria-label="AI tools CiteRank.com tracks">
-						{toolsOnSale().map((tool) => (
+					<ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3" aria-label="AI tools, tracked today or coming soon">
+						{allTools().map((tool) => (
 							<Tile key={tool.id} tool={tool} href={trackers[tool.id]} />
 						))}
 					</ul>
 					<p className="mt-4 text-pretty text-sm/6 text-zinc-600">
 						{ENTRY_PLAN.name} follows {toolNames(planTools(ENTRY_PLAN))}. {TOP_PLAN.name} follows{" "}
 						{planTools(TOP_PLAN).length} AI tools and {answersPerMonth(TOP_PLAN).toLocaleString("en-US")} answers a
-						month, which is ${perThousand} for every 1,000 answers.
+						month, which is ${perThousand} for every 1,000 answers. A tool marked Soon is not tracked yet.
 					</p>
 					<p className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm/6">
 						<a href="/ai-visibility-methodology" className={TEXT_LINK}>

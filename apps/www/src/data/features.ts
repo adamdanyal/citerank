@@ -1,7 +1,7 @@
 import {
-	AI_TOOLS,
 	type AiTool,
 	addOnsOnSale,
+	allTools,
 	CUSTOM_PLAN,
 	ENTRY_PLAN,
 	PRODUCT_PLANS,
@@ -16,6 +16,7 @@ import {
 } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
 import { glossaryPath } from "@/lib/glossary-paths";
+import { NOTIFY_BUTTON } from "@/lib/sign-up";
 
 /** Which product screen is drawn for a feature; each is built in components/feature-graphics.tsx. */
 export type FeatureGraphicKey =
@@ -65,7 +66,7 @@ export type FeatureSection =
 	| { kind: "links"; title: string; intro?: string; slugs: string[] }
 	/** What the page's AI tool costs: the plans that include it, or its add-on. */
 	| { kind: "plans"; title: string; intro?: string }
-	/** Every AI tool on sale, each linked to its tracker page. */
+	/** Every AI tool the site lists, each linked to its tracker page. */
 	| { kind: "tools"; title: string; intro?: string }
 	| { kind: "reading"; title: string; links: FeatureLink[] }
 	| { kind: "cta"; title: string; text: string };
@@ -86,8 +87,8 @@ export interface ProductFeature {
 	graphic: FeatureGraphicKey;
 	/** The AI tool a tracker page is about. */
 	tool?: { id: string; label: string };
-	/** Sold by contract only: the page offers a conversation where the others offer the trial. */
-	byContract?: true;
+	/** What the page's AI tool cannot run yet, by name. The page then offers to say when it is ready, where the others offer the trial. */
+	soon?: string;
 	sections: FeatureSection[];
 	faqs: FaqItem[];
 }
@@ -101,6 +102,7 @@ const CUSTOM_PRICE = usd(CUSTOM_PLAN.fromMonthlyUsd);
 const STARTER_TOOLS = toolNames(planTools(ENTRY_PLAN));
 const GROWTH_TOOL_COUNT = planTools(TOP_PLAN).length;
 const GROWTH_ONLY_TOOLS = toolNames(planTools(TOP_PLAN).filter((tool) => tool.tier === "growth"));
+const ADD_ON_TOOL_COUNT = toolsOnSale().length - GROWTH_TOOL_COUNT;
 const RUNS = `${ENTRY_PLAN.onDemandRunsPerDay} times a day on ${STARTER} and ${TOP_PLAN.onDemandRunsPerDay} on ${GROWTH}`;
 
 const term = (slug: string, title: string): FeatureLink => ({ kind: "Glossary", title, href: glossaryPath(slug) });
@@ -2121,16 +2123,14 @@ const TRACKER_NOTES: Record<string, { asks: string; note: string }> = {
 		asks: "CiteRank.com asks Wenxin, Baidu's ERNIE assistant, your buyers' questions once a day.",
 		note: "Wenxin is used mostly in China, and it has no country setting.",
 	},
-	claude: {
-		asks: "CiteRank.com asks Claude your buyers' questions once a day, through Anthropic's own API with web search on.",
-		note: `Claude is not in ${STARTER} or ${GROWTH}, and it is not sold as an add-on. It comes with the ${CUSTOM} plan alone.`,
-	},
 };
 
 const TRACKER_SLUGS: Record<string, string> = {
 	"google-ai-overviews": "google-ai-overviews-rank-tracker",
 	naver: "naver-ai-visibility-tracker",
 	wenxin: "ernie-visibility-tracker",
+	claude: "claude-ai-visibility-tracker",
+	copilot: "microsoft-copilot-visibility-tracker",
 };
 
 export function trackerSlug(toolId: string): string {
@@ -2148,6 +2148,23 @@ function trackerPlanAnswer(tool: AiTool): string {
 	const price = addOn?.monthlyUsd ? usd(addOn.monthlyUsd) : "a set price";
 	return `${tool.label} is sold as a paid add-on for workspaces on the ${GROWTH} plan. It costs ${price} a month for each pack of ${SLOTS_PER_PACK} tracked questions, each asked once a day. Paying for a year at once costs the same as ten months.`;
 }
+
+function learned(label: string): FeatureItem[] {
+	return [
+		{ name: `Whether ${label} names you`, text: "For every question you track, each day." },
+		{ name: "What it says", text: "The sentence about you, its tone and how early you appear." },
+		{
+			name: "Which pages it cites",
+			text: "Your pages, your competitors' and the third-party sites it relies on.",
+		},
+	];
+}
+
+const OTHER_TOOLS: FeatureSection = {
+	kind: "tools",
+	title: "The other AI tools",
+	intro: "Each AI tool has a page of its own. A tool marked Soon is not tracked yet.",
+};
 
 function tracker(tool: AiTool): ProductFeature {
 	const { label } = tool;
@@ -2168,18 +2185,7 @@ function tracker(tool: AiTool): ProductFeature {
 		tool: { id: tool.id, label },
 		sections: [
 			{ kind: "summary", text: facts.note },
-			{
-				kind: "cards",
-				title: "Three things you learn",
-				items: [
-					{ name: `Whether ${label} names you`, text: "For every question you track, each day." },
-					{ name: "What it says", text: "The sentence about you, its tone and how early you appear." },
-					{
-						name: "Which pages it cites",
-						text: "Your pages, your competitors' and the third-party sites it relies on.",
-					},
-				],
-			},
+			{ kind: "cards", title: "Three things you learn", items: learned(label) },
 			{
 				kind: "cards",
 				title: `What is tracked on ${label}`,
@@ -2210,11 +2216,7 @@ function tracker(tool: AiTool): ProductFeature {
 				title: `What ${label} tracking costs`,
 				intro: `You get ${TRIAL.days} days free on any plan, and you enter a card to start.`,
 			},
-			{
-				kind: "tools",
-				title: "Track the other AI tools too",
-				intro: "Each AI tool has a page of its own.",
-			},
+			OTHER_TOOLS,
 		],
 		faqs: [
 			{
@@ -2235,51 +2237,161 @@ function tracker(tool: AiTool): ProductFeature {
 	};
 }
 
-/** AI tools tracked on the Custom plan only: no other plan includes them, and no add-on sells them. */
+const HOW_YOU_HEAR: FeatureItem = {
+	name: "How you will hear",
+	text: `Press “${NOTIFY_BUTTON}” and send the email it opens. We write back when it works.`,
+};
+
+/** What a visitor can use today in place of a tool that is not running yet, and the question that raises. */
+const TRACKED_TODAY: Record<string, { row: FeatureItem; faq: FaqItem }> = {
+	copilot: {
+		row: {
+			name: "On Bing today",
+			text: `The ${GROWTH} plan reads the Copilot answer on Bing once a day, tracked as Bing AI Mode.`,
+		},
+		faq: {
+			question: "Is the Copilot answer on Bing tracked today?",
+			answer: `Yes, on the ${GROWTH} plan, where it is tracked as Bing AI Mode. CiteRank.com runs your questions on Bing once a day and reads the Copilot answer there. The Copilot app itself is a separate tool, and it is not tracked yet.`,
+		},
+	},
+};
+
+/* The page of an AI tool that is not running yet. It says so first, sells nothing and names no price. */
+function soonTracker(tool: AiTool): ProductFeature {
+	const { label } = tool;
+	const today = TRACKED_TODAY[tool.id];
+	return {
+		slug: trackerSlug(tool.id),
+		group: "trackers",
+		name: `${label} tracker`,
+		title: `${label} tracking is coming soon`,
+		metaTitle: `${label} Visibility Tracker: Coming Soon · CiteRank.com`,
+		metaDescription: `${label} tracking is coming to CiteRank.com and is not available today. Ask us to tell you when it is ready, and see the AI tools you can track now.`,
+		lede: `CiteRank.com does not track ${label} yet. Tracking is coming, and it is not available today. Ask us to tell you when it is ready.`,
+		summary: `Coming soon. ${label} tracking is not available today.`,
+		graphic: "tracker",
+		tool: { id: tool.id, label },
+		soon: label,
+		sections: [
+			{
+				kind: "metrics",
+				title: "What you need to know",
+				items: [
+					{
+						name: "Not available today",
+						text: `You cannot track ${label} yet. No plan includes it, and it is not sold as an add-on.`,
+					},
+					{
+						name: "Coming soon",
+						text: `${label} tracking is on the way. It keeps its Soon tag on this site until it works.`,
+					},
+					...(today ? [today.row] : []),
+					HOW_YOU_HEAR,
+				],
+			},
+			{
+				kind: "cards",
+				title: `What ${label} tracking will show`,
+				intro: "When it is ready, it will work like our other trackers.",
+				items: learned(label),
+			},
+			OTHER_TOOLS,
+		],
+		faqs: [
+			{
+				question: `Can I track ${label} today?`,
+				answer: `No, ${label} tracking is not available today. It is coming soon, and until then no plan includes it and it is not sold as an add-on. Press “${NOTIFY_BUTTON}” on this page, and we will write to you when it works.`,
+			},
+			...(today ? [today.faq] : []),
+			{
+				question: "Which AI tools can I track today?",
+				answer: `${STARTER} tracks ${STARTER_TOOLS}, each asked once a day. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. On ${GROWTH} you can add ${ADD_ON_TOOL_COUNT} more AI tools as paid add-ons, in packs of ${SLOTS_PER_PACK} tracked questions each.`,
+			},
+			{
+				question: `How will I know when ${label} tracking is ready?`,
+				answer: `Press “${NOTIFY_BUTTON}” on this page and send the email it opens. It goes to team@citerank.com, and we write back when ${label} tracking works. Until then, the tool keeps its Soon tag on every page of this site.`,
+			},
+			{
+				question: `What will ${label} tracking cost?`,
+				answer: `There is nothing to buy for ${label} today, so you pay nothing for it. We will publish its price when tracking is ready. The plans and add-ons you can buy now are listed on the pricing page, with what each one tracks.`,
+			},
+		],
+	};
+}
+
+/** AI tools the Custom plan tracks through the maker's own API while tracking of the app itself is not running yet. */
 const CUSTOM_PLAN_TOOL_IDS = ["claude"];
 
-/* The page of such a tool says where the others show a plan or a price that it comes with the Custom plan alone. */
+/* The page of such a tool says both things: the app is coming soon, and the Custom plan tracks the tool by API today. */
 function customPlanTracker(tool: AiTool): ProductFeature {
 	const { label } = tool;
-	const page = tracker(tool);
+	const page = soonTracker(tool);
 	const brands = (count: number) => (count === 1 ? "1 brand" : `${count} brands`);
 	return {
 		...page,
-		lede: `${page.lede} ${label} tracking is part of the ${CUSTOM} plan, from ${CUSTOM_PRICE} a month.`,
-		metaDescription: `See whether ${label} names your brand, what it says about you and which pages it cites. ${label} tracking is part of the ${CUSTOM} plan, from ${CUSTOM_PRICE} a month.`,
-		summary: `Whether ${label} names your brand and which pages it cites, on the ${CUSTOM} plan.`,
-		byContract: true,
-		sections: page.sections.map(
-			(section): FeatureSection =>
-				section.kind === "plans"
-					? {
-							kind: "table",
-							title: section.title,
-							intro: `${label} tracking is part of the ${CUSTOM} plan. It is not in ${STARTER} or ${GROWTH}, and it is not sold as an add-on.`,
-							columns: ["Plan", "Price", label, "Tracking", "Brands"],
-							rows: [
-								...PRODUCT_PLANS.map((plan) => [
-									plan.name,
-									`${usd(plan.monthlyUsd)} a month`,
-									"Not included",
-									`${plan.prompts} questions, asked once a day`,
-									brands(plan.brands),
-								]),
-								[
-									CUSTOM,
-									`From ${CUSTOM_PRICE} a month, by contract`,
-									"Included",
-									`From ${CUSTOM_PLAN.prompts.toLocaleString("en-US")} questions, asked once a day`,
-									`From ${brands(CUSTOM_PLAN.brands)}`,
-								],
-							],
-							note: `The ${CUSTOM} plan is sold by contract. Write to team@citerank.com to ask about it.`,
-						}
-					: section,
-		),
+		title: `${label} app tracking is coming soon`,
+		metaDescription: `Tracking for the ${label} app is coming to CiteRank.com and is not available today. Until then, the ${CUSTOM} plan tracks ${label} by API, from ${CUSTOM_PRICE} a month.`,
+		lede: `CiteRank.com does not track the ${label} app yet. Tracking is coming, and it is not available today. Until then, the ${CUSTOM} plan tracks ${label} through Anthropic's own API, from ${CUSTOM_PRICE} a month.`,
+		summary: `The ${label} app is coming soon. Today ${label} is tracked by API, on the ${CUSTOM} plan.`,
+		soon: `${label} app`,
+		sections: [
+			{
+				kind: "metrics",
+				title: "What you need to know",
+				items: [
+					{
+						name: "Not available today",
+						text: `You cannot track the ${label} app yet. It is not in ${STARTER} or ${GROWTH}, and it is not sold as an add-on.`,
+					},
+					{
+						name: "Coming soon",
+						text: `Tracking for the ${label} app is on the way. It keeps its Soon tag on this site until it works.`,
+					},
+					{
+						name: "By API today",
+						text: `The ${CUSTOM} plan tracks ${label} now. Each question is asked once a day through Anthropic's own API, with web search on.`,
+					},
+					HOW_YOU_HEAR,
+				],
+			},
+			{
+				kind: "table",
+				title: `${label} on the ${CUSTOM} plan today`,
+				intro: `Until the app is ready, ${label} tracking by API is part of the ${CUSTOM} plan. It is not in ${STARTER} or ${GROWTH}, and it is not sold as an add-on.`,
+				columns: ["Plan", "Price", `${label}, by API`, "Tracking", "Brands"],
+				rows: [
+					...PRODUCT_PLANS.map((plan) => [
+						plan.name,
+						`${usd(plan.monthlyUsd)} a month`,
+						"Not included",
+						`${plan.prompts} questions, asked once a day`,
+						brands(plan.brands),
+					]),
+					[
+						CUSTOM,
+						`From ${CUSTOM_PRICE} a month, by contract`,
+						"Included",
+						`From ${CUSTOM_PLAN.prompts.toLocaleString("en-US")} questions, asked once a day`,
+						`From ${brands(CUSTOM_PLAN.brands)}`,
+					],
+				],
+				note: `The ${CUSTOM} plan is sold by contract. Write to team@citerank.com to ask about it.`,
+			},
+			{
+				kind: "cards",
+				title: `What ${label} app tracking will show`,
+				intro: "When it is ready, it will work like our other trackers.",
+				items: learned(label),
+			},
+			OTHER_TOOLS,
+		],
 		faqs: [
 			{
-				question: `What happens when I track ${label}?`,
+				question: `Can I track the ${label} app today?`,
+				answer: `No, the ${label} app cannot be tracked today on ${STARTER}, on ${GROWTH} or as an add-on. The ${CUSTOM} plan tracks ${label} now through Anthropic's own API, with web search on. Tracking for the app itself is coming soon.`,
+			},
+			{
+				question: `What happens when ${label} is tracked by API?`,
 				answer: `CiteRank.com asks ${label} each of your questions once a day, through Anthropic's own API with web search on. Every answer is checked for your brand, your competitors and the pages it cites. The full answer is kept to read later.`,
 			},
 			{
@@ -2294,15 +2406,20 @@ function customPlanTracker(tool: AiTool): ProductFeature {
 				question: `How do I get ${label} tracking?`,
 				answer: `Write to team@citerank.com and say which brand and how many questions you want to track. We will reply about a ${CUSTOM} plan that includes ${label}. Until then, ${STARTER} and ${GROWTH} track the other AI tools from your first day.`,
 			},
+			{
+				question: `How will I know when the ${label} app is ready?`,
+				answer: `Press “${NOTIFY_BUTTON}” on this page and send the email it opens. It goes to team@citerank.com, and we write back when tracking for the ${label} app works. Until then ${label} keeps its Soon tag across this site.`,
+			},
 		],
 	};
 }
 
-export const productFeatures: ProductFeature[] = [
-	...FEATURES,
-	...toolsOnSale().map(tracker),
-	...AI_TOOLS.filter((tool) => CUSTOM_PLAN_TOOL_IDS.includes(tool.id)).map(customPlanTracker),
-];
+function trackerPage(tool: AiTool): ProductFeature {
+	if (!tool.soon) return tracker(tool);
+	return CUSTOM_PLAN_TOOL_IDS.includes(tool.id) ? customPlanTracker(tool) : soonTracker(tool);
+}
+
+export const productFeatures: ProductFeature[] = [...FEATURES, ...allTools().map(trackerPage)];
 
 export function getProductFeature(slug: string): ProductFeature | undefined {
 	return productFeatures.find((feature) => feature.slug === slug);
@@ -2321,7 +2438,11 @@ export const FEATURE_GROUPS: { key: FeatureGroup; heading: string; lede: string 
 		heading: "Agentic AI",
 		lede: "Ask your data a question, and hand the repeat work to agents.",
 	},
-	{ key: "trackers", heading: "AI visibility trackers", lede: "One page for each AI tool you can track." },
+	{
+		key: "trackers",
+		heading: "AI visibility trackers",
+		lede: "One page for each AI tool. A tool marked Soon is not tracked yet.",
+	},
 ];
 
 /** The overview of the whole product, at /platform. It is not one of the features, so it is kept out of their list. */
@@ -2390,8 +2511,8 @@ export const platformPage: ProductFeature = {
 		},
 		{
 			kind: "tools",
-			title: "The AI tools you can track",
-			intro: `On ${STARTER} you track ${STARTER_TOOLS}. ${GROWTH} raises that to ${GROWTH_TOOL_COUNT} AI tools, and more can be added to it.`,
+			title: "The AI tools your buyers use",
+			intro: `On ${STARTER} you track ${STARTER_TOOLS}. ${GROWTH} raises that to ${GROWTH_TOOL_COUNT} AI tools, and more can be added to it. A tool marked Soon is not tracked yet.`,
 		},
 		{
 			kind: "cards",

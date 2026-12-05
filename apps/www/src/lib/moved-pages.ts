@@ -12,6 +12,7 @@ export const MOVED_PAGES: Record<string, string> = {
 	"/features/ai-visibility-reporting": "/platform",
 	"/features/api-and-mcp": "/features/ai-agent-chat",
 	"/features/multi-engine-tracking": "/platform",
+	"/features/claude-visibility-tracker": "/features/claude-ai-visibility-tracker",
 	"/aeo-for": "/industries",
 	"/aeo-for/saas": "/industries/saas-technology",
 	"/aeo-for/ecommerce": "/industries/ecommerce-retail",

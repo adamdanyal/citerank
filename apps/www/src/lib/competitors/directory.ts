@@ -1,4 +1,4 @@
-import { TOOL_COUNT } from "@/data/product";
+import { planTools, TOOL_COUNT, TOP_PLAN, toolNames } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
 import { CATEGORY_NOUN, ENTRY_PRICE, indefiniteArticle, isOpenSource, PLAN_RANGE } from "./content";
 import { competitors, getComparisonSlug, getPopularityRank, graveyardRanking } from "./data";
@@ -522,6 +522,9 @@ export function getFeatureFaqs(key: FeatureKey, tools: Competitor[]): FaqItem[] 
 
 // --- Category slices ---------------------------------------------------------
 
+/* The AI tools the plans include, so a sentence about our own tracking names only what runs today. */
+const PLAN_TOOLS = toolNames(planTools(TOP_PLAN));
+
 export function getCategoryVerdict(category: CompetitorCategory, tools: Competitor[]): string {
 	const names = tools.map((t) => t.name);
 	return `The ${CATEGORY_NOUN[category]} category covers ${tools.length} of the tools we list, including ${formatList(names)}. ${CATEGORY_BLURB[category]} CiteRank.com is an option in this space: start from ${ENTRY_PRICE} and check every number against a full answer.`;
@@ -537,8 +540,7 @@ export function getCategoryFaqs(category: CompetitorCategory, tools: Competitor[
 		},
 		{
 			question: `Where does CiteRank.com fit in ${label}?`,
-			answer:
-				"CiteRank.com is an AI visibility tracker. It tracks how ChatGPT, Claude, Perplexity, Gemini, and Google AI Overviews mention and cite your brand. It keeps every answer in full, so you can check each number.",
+			answer: `CiteRank.com is an AI visibility tracker. It tracks how ${PLAN_TOOLS} mention and cite your brand. It keeps every answer in full, so you can check each number.`,
 		},
 	];
 }
@@ -555,12 +557,10 @@ const CATEGORY_CITERANK_PITCH: Record<CompetitorCategory, string> = {
 		"Most tools in this category lead with content generation. CiteRank.com takes a narrower path and focuses on transparent tracking, so you can measure how AI tools mention and cite your brand before you decide what to publish. It is hosted, with no per-seat fees and no scores you cannot check.",
 	"api-developer":
 		"The tools here are API-first. CiteRank.com gives you the data and the answers: a REST API and an MCP server on every plan, every answer kept in full, and mentions and citations pulled into your own dashboards without paying per call or per seat.",
-	ecommerce:
-		"CiteRank.com tracks how ChatGPT, Claude, Perplexity, Gemini, and Google AI Overviews describe your brand across the major engines. It keeps every answer in full, so you can verify every number against the words an AI wrote.",
+	ecommerce: `CiteRank.com tracks how ${PLAN_TOOLS} describe your brand. It keeps every answer in full, so you can verify every number against the words an AI wrote.`,
 	"seo-traditional":
 		"The platforms in this category bolted AI search tracking onto an existing SEO suite. CiteRank.com was built for AI search from the start, and it keeps every answer in full, so you can check what each visibility metric is based on instead of taking a bundled feature on faith.",
-	"open-source":
-		"Unlike the projects here, CiteRank.com is hosted, so there is no code to read or run yourself. It is built specifically for verifiable AI visibility tracking across ChatGPT, Claude, Perplexity, Gemini, and Google AI Overviews, with no per-seat pricing.",
+	"open-source": `Unlike the projects here, CiteRank.com is hosted, so there is no code to read or run yourself. It is built specifically for verifiable AI visibility tracking across ${PLAN_TOOLS}, with no per-seat pricing.`,
 	other: `CiteRank.com is the AI visibility tracker behind this directory. Sign up from ${ENTRY_PRICE}, keep every answer in full, and verify how it tracks the way AI tools mention and cite your brand.`,
 };
 

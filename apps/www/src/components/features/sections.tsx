@@ -25,29 +25,30 @@ import {
 	PanelHead,
 	RuledRow,
 	SMALL,
+	SoonTag,
 	StepCards,
 	StepRows,
 	SUBHEAD,
 	Tick,
 } from "@/components/citerank/v2/kit";
 import { PageHead, PageShell } from "@/components/citerank/v2/shell";
-import { FeatureGraphic } from "@/components/features";
+import { FeatureGraphic, FeatureScreen } from "@/components/features";
 import { EngineIcon } from "@/components/home/engines";
 import type { FeatureGraphicKey, FeatureItem, FeatureSection } from "@/data/features";
 import {
 	type AiTool,
 	addOnsOnSale,
+	allTools,
 	ENTRY_PLAN,
 	PRODUCT_PLANS,
 	planTools,
 	SLOTS_PER_PACK,
 	TOP_PLAN,
-	toolsOnSale,
 	usd,
 } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
 import { trackEvent } from "@/lib/posthog";
-import { TRIAL_BUTTON, TRIAL_NOTE } from "@/lib/sign-up";
+import { NOTIFY_BUTTON, TRIAL_BUTTON, TRIAL_NOTE } from "@/lib/sign-up";
 
 /** A page as the loader hands it over: its links to other features already carry their names. */
 export type ShownSection =
@@ -61,7 +62,8 @@ export interface ShownPage {
 	graphic: FeatureGraphicKey;
 	/** The AI tool a tracker page is about. */
 	tool?: { id: string; label: string };
-	byContract?: true;
+	/** What that tool cannot run yet, by name. */
+	soon?: string;
 	sections: ShownSection[];
 	faqs: FaqItem[];
 }
@@ -94,11 +96,15 @@ function TrialButtons({ from }: { from: ReferralSource }) {
 	);
 }
 
-function ContractButtons() {
+const NOTIFY_NOTE = "Not available today. The button opens an email to our team.";
+
+/* For a tool that is not running yet. The email's subject names it, so the team knows what to write back about. */
+function NotifyButtons({ awaited }: { awaited: string }) {
+	const subject = encodeURIComponent(`Tell me when ${awaited} tracking is ready`);
 	return (
 		<div className="flex flex-col gap-3 sm:flex-row">
-			<a href="mailto:team@citerank.com?subject=Custom%20plan" className={ACTION}>
-				Talk to us
+			<a href={`mailto:team@citerank.com?subject=${subject}`} className={ACTION}>
+				{NOTIFY_BUTTON}
 			</a>
 			<Link to="/pricing" className={ACTION_QUIET}>
 				See pricing
@@ -169,11 +175,11 @@ const TIER_NOTE: Record<AiTool["tier"], string> = {
 	extra: `Add-on for ${TOP_PLAN.name}`,
 };
 
-/* Every AI tool on sale, each a link to its own tracker page. */
+/* Every AI tool the site lists, each a link to its own tracker page. One that is not running yet says so in place of its plan. */
 function ToolGrid({ hrefs }: { hrefs: Record<string, string> }) {
 	return (
 		<ul className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
-			{toolsOnSale()
+			{allTools()
 				.filter((tool) => hrefs[tool.id])
 				.map((tool) => (
 					<li key={tool.id} className="flex min-w-0">
@@ -186,7 +192,7 @@ function ToolGrid({ hrefs }: { hrefs: Record<string, string> }) {
 								<span className="block font-medium text-ink transition-colors duration-200 group-hover:text-rust">
 									{tool.label}
 								</span>
-								<span className={`${SMALL} block text-zinc-600`}>{TIER_NOTE[tool.tier]}</span>
+								<span className={`${SMALL} block text-zinc-600`}>{tool.soon ? <SoonTag /> : TIER_NOTE[tool.tier]}</span>
 							</span>
 						</a>
 					</li>
@@ -411,7 +417,17 @@ function Section({ section, tool }: { section: ShownSection; tool?: Tool }) {
 }
 
 /** The last thing on the page: one head, one line and the two things a visitor can do. */
-export function FeatureClosing() {
+function ClosingBand({
+	title,
+	text,
+	note,
+	children,
+}: {
+	title: string;
+	text: string;
+	note: ReactNode;
+	children: ReactNode;
+}) {
 	return (
 		<section className={`relative bg-white ${BAND_PAD}`}>
 			<Page>
@@ -419,20 +435,42 @@ export function FeatureClosing() {
 					<h2
 						className={`${DISPLAY_S} mx-auto max-w-[20ch] text-ink max-sm:text-[length:min(2.25rem,calc((100vw_-_5rem)_/_8.6))]`}
 					>
-						See what AI says about your brand
+						{title}
 					</h2>
-					<p className={`${LEAD} mx-auto mt-5 max-w-[44ch] text-zinc-600`}>
-						Set up your brand in a few minutes and read your first answers the same day.
-					</p>
-					<div className="mt-8 flex justify-center">
-						<TrialButtons from={CLOSING} />
-					</div>
-					<p className={`${SMALL} mt-4 text-balance text-zinc-600`}>
-						{TRIAL_NOTE} <span className="inline-block">Cancel any time.</span>
-					</p>
+					<p className={`${LEAD} mx-auto mt-5 max-w-[44ch] text-zinc-600`}>{text}</p>
+					<div className="mt-8 flex justify-center">{children}</div>
+					<p className={`${SMALL} mt-4 text-balance text-zinc-600`}>{note}</p>
 				</div>
 			</Page>
 		</section>
+	);
+}
+
+export function FeatureClosing() {
+	return (
+		<ClosingBand
+			title="See what AI says about your brand"
+			text="Set up your brand in a few minutes and read your first answers the same day."
+			note={
+				<>
+					{TRIAL_NOTE} <span className="inline-block">Cancel any time.</span>
+				</>
+			}
+		>
+			<TrialButtons from={CLOSING} />
+		</ClosingBand>
+	);
+}
+
+function SoonClosing({ awaited }: { awaited: string }) {
+	return (
+		<ClosingBand
+			title="We will tell you when it is ready"
+			text={`Send us one email, and we write back when ${awaited} tracking works.`}
+			note={NOTIFY_NOTE}
+		>
+			<NotifyButtons awaited={awaited} />
+		</ClosingBand>
 	);
 }
 
@@ -447,12 +485,14 @@ export function FeaturePageView({
 	/** What stands under the head in place of the page's screen. */
 	hero?: ReactNode;
 }) {
+	/* A tool that is not running yet has no screen to show and no trial to start: its page offers to say when it is ready. */
+	const awaited = page.soon;
 	return (
 		<PageShell>
 			<PageHead title={page.title} lede={page.lede}>
-				{page.byContract ? <ContractButtons /> : <TrialButtons from={HERO} />}
+				{awaited ? <NotifyButtons awaited={awaited} /> : <TrialButtons from={HERO} />}
 				<p className={`${SMALL} mt-4 flex flex-wrap gap-x-6 gap-y-2 text-zinc-600`}>
-					<span>{page.byContract ? "Sold by contract. We reply by email." : TRIAL_NOTE}</span>
+					<span>{awaited ? NOTIFY_NOTE : TRIAL_NOTE}</span>
 					{back ? (
 						<a href={back.href} className={`${LINK} text-zinc-700`}>
 							{back.label}
@@ -460,9 +500,11 @@ export function FeaturePageView({
 					) : null}
 				</p>
 			</PageHead>
-			<section className={`${PANEL} ${PANEL_PAD}`}>
-				<Page>{hero ?? <FeatureGraphic graphic={page.graphic} tool={page.tool?.label} />}</Page>
-			</section>
+			{awaited ? null : (
+				<section className={`${PANEL} ${PANEL_PAD}`}>
+					<Page>{hero ?? <FeatureScreen graphic={page.graphic} tool={page.tool?.label} />}</Page>
+				</section>
+			)}
 			{page.sections.map((section) => (
 				<Section
 					key={`${section.kind}:${"title" in section ? section.title : section.text}`}
@@ -471,7 +513,7 @@ export function FeaturePageView({
 				/>
 			))}
 			<Faq items={page.faqs} />
-			<FeatureClosing />
+			{awaited ? <SoonClosing awaited={awaited} /> : <FeatureClosing />}
 		</PageShell>
 	);
 }

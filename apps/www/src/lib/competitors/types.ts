@@ -1,3 +1,5 @@
+import { toolsOnSale } from "@/data/product";
+
 export type FeatureKey =
 	| "multiLlmTracking"
 	| "chatgpt"
@@ -358,18 +360,40 @@ export function getFeatureDescription(key: FeatureKey): string {
 	return "";
 }
 
+/* The directory's name for an engine, with the product's own id for that AI tool. */
+const ENGINE_TOOL_ID: Partial<Record<FeatureKey, string>> = {
+	chatgpt: "chatgpt",
+	googleAiOverviews: "google-ai-overviews",
+	googleAiMode: "google-ai-mode",
+	gemini: "gemini",
+	perplexity: "perplexity",
+	copilot: "copilot",
+	claude: "claude",
+	grok: "grok",
+	deepseek: "deepseek",
+	metaAi: "meta-ai",
+};
+const RUNNING_TOOL_IDS = new Set(toolsOnSale().map((tool) => tool.id));
+
+/** Whether a plan or an add-on tracks this engine today. An AI tool the site marks soon is not ours to claim. */
+export function runsEngine(key: FeatureKey): boolean {
+	const toolId = ENGINE_TOOL_ID[key];
+	return toolId !== undefined && RUNNING_TOOL_IDS.has(toolId);
+}
+
 export const ELMO_FEATURES: Record<FeatureKey, boolean> = {
 	multiLlmTracking: true,
-	chatgpt: true,
-	googleAiOverviews: true,
-	googleAiMode: true,
-	gemini: true,
-	perplexity: true,
-	copilot: false,
+	chatgpt: runsEngine("chatgpt"),
+	googleAiOverviews: runsEngine("googleAiOverviews"),
+	googleAiMode: runsEngine("googleAiMode"),
+	gemini: runsEngine("gemini"),
+	perplexity: runsEngine("perplexity"),
+	copilot: runsEngine("copilot"),
+	// Ticked for the Custom plan, which tracks it through its maker's API. No listed plan or add-on runs it.
 	claude: true,
-	grok: true,
-	deepseek: true,
-	metaAi: true,
+	grok: runsEngine("grok"),
+	deepseek: runsEngine("deepseek"),
+	metaAi: runsEngine("metaAi"),
 	anyModel: false,
 	uiCapture: true,
 	byoKeys: false,

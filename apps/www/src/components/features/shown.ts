@@ -1,6 +1,6 @@
 import { featurePath } from "@/components/features";
 import { type FeatureSection, getProductFeature, type ProductFeature, trackerSlug } from "@/data/features";
-import { toolsOnSale } from "@/data/product";
+import { allTools } from "@/data/product";
 import type { ShownPage, ShownSection } from "./sections";
 
 function shownSection(section: FeatureSection, ownToolId?: string): ShownSection {
@@ -16,7 +16,7 @@ function shownSection(section: FeatureSection, ownToolId?: string): ShownSection
 		};
 	}
 	if (section.kind === "tools") {
-		const others = toolsOnSale().filter((tool) => tool.id !== ownToolId);
+		const others = allTools().filter((tool) => tool.id !== ownToolId);
 		return {
 			...section,
 			hrefs: Object.fromEntries(others.map((tool) => [tool.id, featurePath(trackerSlug(tool.id))])),
@@ -32,7 +32,7 @@ export function shownPage(feature: ProductFeature): ShownPage {
 		lede: feature.lede,
 		graphic: feature.graphic,
 		tool: feature.tool,
-		byContract: feature.byContract,
+		soon: feature.soon,
 		sections: feature.sections.map((section) => shownSection(section, feature.tool?.id)),
 		faqs: feature.faqs,
 	};

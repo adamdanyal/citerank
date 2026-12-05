@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { cloudSignupUrl } from "@workspace/config/referrals";
 import { Search } from "lucide-react";
+import { appIconId } from "@/components/citerank/v2/app-logo";
 import { Closing } from "@/components/citerank/v2/closing";
 import { Faq } from "@/components/citerank/v2/faq";
 import {
@@ -25,7 +26,7 @@ import { EngineIcon } from "@/components/home/engines";
 import { Hero } from "@/components/home/hero";
 import { LABEL } from "@/components/pillar";
 import { type AeoVertical, aeoHeadline, aeoVerticals, getAeoVertical } from "@/data/aeo-verticals";
-import { ENTRY_PLAN, PRODUCT_PLANS, planTools, toolNames, usd } from "@/data/product";
+import { ENTRY_PLAN, PRODUCT_PLANS, planTools, TOP_PLAN, toolNames, usd } from "@/data/product";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, howToJsonLd, itemListJsonLd, ogMeta } from "@/lib/seo";
 import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 
@@ -72,13 +73,10 @@ export const Route = createFileRoute("/aeo-for/$slug")({
 
 const FROM = "marketing-aeo-for-hero";
 
-const PROMPT_ENGINES = [
-	{ name: "ChatGPT", iconId: "openai" },
-	{ name: "Claude", iconId: "anthropic" },
-	{ name: "Gemini", iconId: "gemini" },
-	{ name: "Perplexity", iconId: "perplexity" },
-	{ name: "AI Overviews", iconId: "google" },
-];
+/* One mark for each maker among the top plan's AI tools. Google's two search answers share a mark, so the second is left out. */
+const PROMPT_ENGINES = planTools(TOP_PLAN)
+	.flatMap((tool) => (tool.icon ? [{ name: tool.label, iconId: appIconId(tool.icon) }] : []))
+	.filter((engine, index, engines) => engines.findIndex((other) => other.iconId === engine.iconId) === index);
 
 function capitalize(s: string) {
 	return s.charAt(0).toUpperCase() + s.slice(1);
@@ -113,7 +111,7 @@ function Prompts({ vertical }: { vertical: AeoVertical }) {
 						<div
 							className={`${SMALL} mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-zinc-200 pt-4 text-zinc-600`}
 						>
-							Tracked up to 4× daily in
+							Asked once a day in
 							<ul className="flex items-center gap-1.5" aria-label="Engines">
 								{PROMPT_ENGINES.map((e) => (
 									<li

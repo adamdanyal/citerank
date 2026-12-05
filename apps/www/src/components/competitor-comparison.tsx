@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { cloudSignupUrl } from "@workspace/config/referrals";
 import { AlertTriangle } from "lucide-react";
+import { TOOL_COUNT } from "@/data/product";
 import {
 	type Competitor,
 	ELMO_FEATURES,
@@ -138,8 +139,7 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 					</div>
 					<ul className={`${CARD_LIFT} px-6 sm:px-8 lg:col-span-6 lg:col-start-7 lg:self-start`}>
 						<ToolSummary name="CiteRank.com" facts={CITERANK_FACTS} className="py-6">
-							AI visibility tracker. Track AI visibility across ChatGPT, Claude, and Google AI Overviews, with every
-							answer kept in full.
+							AI visibility tracker covering {TOOL_COUNT} AI tools, with every answer kept in full.
 						</ToolSummary>
 						<ToolSummary name={competitor.name} facts={toolFacts(competitor)} className="border-t border-zinc-200 py-6">
 							{competitor.tagline}

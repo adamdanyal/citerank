@@ -4,13 +4,13 @@ import { cloudAppUrl, cloudSignupUrl } from "@workspace/config/referrals";
 import { openCookiePreferences } from "@workspace/ui/lib/cookie-consent";
 import { ArrowUpRight } from "lucide-react";
 import { SocialIcons } from "@/components/citerank/socials";
-import { WRAP } from "@/components/citerank/v2/kit";
+import { SoonTag, WRAP } from "@/components/citerank/v2/kit";
 import { Logo } from "@/components/logo";
 import { externalRel } from "@/lib/external-link";
 import { GLOSSARY_PATH } from "@/lib/glossary-paths";
-import { type SiteMenu, useSiteMenu } from "@/lib/site-menu";
+import { REPORT_LINK, type SiteMenu, useSiteMenu } from "@/lib/site-menu";
 
-type FooterLink = { label: string; href: string; external?: boolean };
+type FooterLink = { label: string; href: string; external?: boolean; soon?: boolean };
 
 const OWNER = "Danx Digital Limited";
 
@@ -41,6 +41,7 @@ const PLATFORM: FooterLink[] = [
 ];
 
 const RESOURCES: FooterLink[] = [
+	REPORT_LINK,
 	{ label: "Blog", href: "/blog" },
 	{ label: "Documentation", href: "/docs" },
 	{ label: "API reference", href: "/docs/api" },
@@ -108,6 +109,7 @@ export function Footer({ wide = false }: { wide?: boolean } = {}) {
 											className={`group inline-flex items-center gap-1 text-pretty text-zinc-600 transition-colors hover:text-blue-700 ${FOCUS}`}
 										>
 											{link.label}
+											{link.soon ? <SoonTag className="ml-1" /> : null}
 											{link.external ? (
 												<ArrowUpRight
 													className="size-3 opacity-50 transition group-hover:-translate-y-px group-hover:translate-x-px group-hover:opacity-100"

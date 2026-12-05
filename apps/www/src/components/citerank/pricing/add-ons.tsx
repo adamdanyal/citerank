@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { type AddOn, addOnsOnSale, SLOTS_PER_PACK, usd } from "@/data/product";
-import { LiftedRows } from "../v2/kit";
+import { type AddOn, addOnsOnSale, allTools, SLOTS_PER_PACK, usd } from "@/data/product";
+import { LiftedRows, SoonTag } from "../v2/kit";
 
 const list = new Intl.ListFormat("en", { style: "long", type: "conjunction" });
 
@@ -13,7 +13,8 @@ function slotLines(slots: AddOn[]): string[] {
 	});
 }
 
-function Lines({ lines, note }: { lines: string[]; note: string }) {
+/* `soon` names what is not on sale yet. It stands under the priced lines with the tag and no price. */
+function Lines({ lines, soon, note }: { lines: string[]; soon?: string; note: string }) {
 	return (
 		<>
 			{lines.map((line) => (
@@ -21,6 +22,12 @@ function Lines({ lines, note }: { lines: string[]; note: string }) {
 					{line}
 				</span>
 			))}
+			{soon ? (
+				<span className="block text-ink">
+					<SoonTag className="mr-2" />
+					{soon}
+				</span>
+			) : null}
 			<span className="mt-2 block">{note}</span>
 		</>
 	);
@@ -29,6 +36,7 @@ function Lines({ lines, note }: { lines: string[]; note: string }) {
 /* Each kind of add-on on one row: what it adds, then what it costs. A kind with nothing on sale is left out. */
 export function AddOns() {
 	const slots = addOnsOnSale("slots");
+	const soonTools = allTools().filter((tool) => tool.soon);
 	const brand = addOnsOnSale("brand")[0];
 	const aiUsage = addOnsOnSale("ai-usage");
 	const storage = addOnsOnSale("storage");
@@ -40,7 +48,8 @@ export function AddOns() {
 			body: (
 				<Lines
 					lines={slotLines(slots)}
-					note={`Each pack adds ${SLOTS_PER_PACK} tracked questions on that AI tool, asked once a day. A year costs ten months.`}
+					soon={soonTools.length > 0 ? list.format(soonTools.map((tool) => tool.label)) : undefined}
+					note={`Each pack adds ${SLOTS_PER_PACK} tracked questions on that AI tool, asked once a day. A year costs ten months.${soonTools.length > 0 ? " A tool marked Soon is not tracked yet, so it has no pack to buy." : ""}`}
 				/>
 			),
 		});

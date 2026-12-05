@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/logo";
 import { GLOSSARY_PATH } from "@/lib/glossary-paths";
 import { trackEvent } from "@/lib/posthog";
-import { type MenuGroup, type MenuLink, type SiteMenu, useSiteMenu } from "@/lib/site-menu";
-import { ACTION, WRAP } from "./v2/kit";
+import { type MenuGroup, type MenuLink, REPORT_LINK, type SiteMenu, useSiteMenu } from "@/lib/site-menu";
+import { ACTION, SoonTag, WRAP } from "./v2/kit";
 
 const SIGN_IN_URL = cloudAppUrl("marketing-nav");
 const SIGN_UP_URL = cloudSignupUrl("marketing-nav");
@@ -19,6 +19,8 @@ type PanelGroup = MenuGroup & { columns?: 2 | 3 };
 interface Section {
 	id: string;
 	label: string;
+	/** A shorter name for the bar where the full one does not fit beside the others. */
+	short?: string;
 	/** One line under the section's name in its panel. */
 	about: string;
 	/** The section's own pages, listed before its groups. */
@@ -37,12 +39,12 @@ const RESOURCE_GROUPS: PanelGroup[] = [
 			{ href: "/ai-search", label: "AI search guides" },
 			{ href: GLOSSARY_PATH, label: "Glossary" },
 			{ href: "/statistics", label: "AI search statistics" },
-			{ href: "/ai-visibility-methodology", label: "How we collect AI answers" },
 		],
 	},
 	{
 		heading: "Docs and tools",
 		links: [
+			REPORT_LINK,
 			{ href: "/blog", label: "Blog" },
 			{ href: "/docs", label: "Documentation" },
 			{ href: "/docs/api", label: "API reference" },
@@ -57,6 +59,25 @@ const RESOURCE_GROUPS: PanelGroup[] = [
 
 function sections(menu: SiteMenu): Section[] {
 	return [
+		{
+			id: "why",
+			label: "Why CiteRank.com",
+			short: "Why us",
+			about: "How the numbers are collected, and how they turn into work.",
+			index: [{ href: "/why-citerank", label: "Why CiteRank.com" }],
+			groups: [
+				{
+					heading: "Numbers you can check",
+					links: [{ href: "/ai-visibility-methodology", label: "How we collect AI answers" }],
+				},
+				{
+					heading: "From data to done",
+					links: [{ href: "/actionable-ai-visibility", label: "How answers turn into actions" }],
+				},
+				{ heading: "Company", links: [{ href: "/about", label: "About" }] },
+			],
+			layout: "grid-cols-[11rem_repeat(3,minmax(0,14rem))] xl:grid-cols-[14rem_repeat(3,minmax(0,14rem))]",
+		},
 		{
 			id: "platform",
 			label: "Platform",
@@ -88,7 +109,7 @@ function sections(menu: SiteMenu): Section[] {
 			id: "resources",
 			label: "Resources",
 			about: "Guides, documentation and tools for AI search.",
-			index: [{ href: "/why-citerank", label: "Why CiteRank.com" }],
+			index: [],
 			groups: RESOURCE_GROUPS,
 			layout: "grid-cols-[11rem_repeat(2,minmax(0,16rem))] xl:grid-cols-[14rem_repeat(2,minmax(0,16rem))]",
 		},
@@ -134,6 +155,7 @@ function GroupLinks({ group, pathname }: { group: PanelGroup; pathname: string }
 				<li key={link.href} className="break-inside-avoid">
 					<a href={link.href} aria-current={isUnder(pathname, link.href) ? "page" : undefined} className={MENU_LINK}>
 						{link.label}
+						{link.soon ? <SoonTag className="ml-1" /> : null}
 					</a>
 				</li>
 			))}
@@ -189,7 +211,14 @@ function DropMenu({
 				onClick={(event) => (event.detail === 0 ? onToggle() : onOpen())}
 				className={NAV_ITEM}
 			>
-				{section.label}
+				{section.short ? (
+					<>
+						<span className="xl:hidden">{section.short}</span>
+						<span className="max-xl:hidden">{section.label}</span>
+					</>
+				) : (
+					section.label
+				)}
 				<ChevronDown
 					className={`size-4 transition-transform duration-200 ease-out ${open ? "rotate-180" : ""}`}
 					aria-hidden="true"

@@ -1,6 +1,13 @@
 import { ENTRY_PLAN, TOOL_COUNT, TOP_PLAN, usd, YEARLY_PERCENT_OFF } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
-import { type Competitor, type CompetitorCategory, ELMO_FEATURES, type FeatureKey, getFeatureLabel } from "./types";
+import {
+	type Competitor,
+	type CompetitorCategory,
+	ELMO_FEATURES,
+	type FeatureKey,
+	getFeatureLabel,
+	runsEngine,
+} from "./types";
 
 export const ENTRY_PRICE = `${usd(ENTRY_PLAN.monthlyUsd)}/mo`;
 export const PLAN_RANGE = `${usd(ENTRY_PLAN.monthlyUsd)}/mo (${ENTRY_PLAN.name}) to ${usd(TOP_PLAN.monthlyUsd)}/mo (${TOP_PLAN.name})`;
@@ -125,7 +132,7 @@ export function getSoundbite(competitor: Competitor): string {
 
 	const tracksAnyEngine = SOUNDBITE_ENGINES.some((key) => competitor.features[key]);
 	const missingEngines = tracksAnyEngine
-		? SOUNDBITE_ENGINES.filter((key) => ELMO_FEATURES[key] && !competitor.features[key]).map(getFeatureLabel)
+		? SOUNDBITE_ENGINES.filter((key) => runsEngine(key) && !competitor.features[key]).map(getFeatureLabel)
 		: [];
 	const missingFeatures = SOUNDBITE_FEATURES.filter(([key]) => ELMO_FEATURES[key] && !competitor.features[key]).map(
 		([, label]) => label,
@@ -140,7 +147,11 @@ export function getSoundbite(competitor: Competitor): string {
 
 	const price = competitor.pricing?.startingPrice;
 	if (price && !isOpenSource(competitor)) {
-		return `${name} starts at ${price}. CiteRank.com covers the same engines, and its plans start at ${ENTRY_PRICE}, month to month.`;
+		// The same engines can be claimed only where the tool lists none that we do not run.
+		const listsMore = SOUNDBITE_ENGINES.some((key) => competitor.features[key] && !runsEngine(key));
+		return listsMore
+			? `${name} starts at ${price}. CiteRank.com starts at ${ENTRY_PRICE}, month to month: compare the engines and features below.`
+			: `${name} starts at ${price}. CiteRank.com covers the same engines, and its plans start at ${ENTRY_PRICE}, month to month.`;
 	}
 	if (isOpenSource(competitor)) {
 		return `${name} is open source and CiteRank.com is hosted, so it comes down to fit: compare the engines and features below.`;
