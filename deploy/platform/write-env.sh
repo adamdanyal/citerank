@@ -66,6 +66,20 @@ COMPETITOR_SUGGESTION_MODEL=$STAND_IN
 AUDIT_LLM_MODEL=$STAND_IN"
 fi
 
+# The platform judges sentiment with a decision model through OpenRouter. Its
+# default model there has no endpoint for our account (404), so every answer
+# would fall back to a slower chat model. Jev answers on the same route. With
+# no OpenRouter key, Google's decision model judges and Gemini translates on
+# the Google key, so the product runs without OpenRouter.
+if [ -n "${OPENROUTER_API_KEY:-}" ]; then
+	JUDGE="DECIDER_MODEL=typesafe/jev-1.13"
+elif [ -n "${GOOGLE_GENERATIVE_AI_API_KEY:-}" ]; then
+	JUDGE="DECIDER_PROVIDER=google
+AI_TEXT_TRANSLATE_MODEL=google/gemini-3.8-flash"
+else
+	JUDGE=""
+fi
+
 # A plain install leaves several parts of the product switched off that the
 # platform's own help pages describe to customers, and that its plans name:
 # agents that may publish by themselves once an admin allows each one
@@ -89,7 +103,7 @@ NEXT_PUBLIC_IS_CLOUD=true
 NEXT_PUBLIC_FIRST_MONTH_OFFER=${FIRST_MONTH_OFFER:-$OFFER}
 OPENAI_API_KEY=$OPENAI_API_KEY
 ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY
-OPENROUTER_API_KEY=$OPENROUTER_API_KEY
+OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
 ANSVISOR_ENCRYPTION_KEY=$ANSVISOR_ENCRYPTION_KEY
 CRON_SECRET=$CRON_SECRET
 CHAT_AGENTIC=true
@@ -124,8 +138,9 @@ SUPABASE_ANON_KEY=$ANON_KEY
 SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY
 OPENAI_API_KEY=$OPENAI_API_KEY
 ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY
-OPENROUTER_API_KEY=$OPENROUTER_API_KEY
+OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
 $MODELS
+$JUDGE
 WEB_RESEARCH_PROVIDERS=cloro
 ALLOWED_ORIGINS=https://$APP_HOST
 IS_CLOUD=true
