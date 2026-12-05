@@ -1,12 +1,11 @@
 import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals";
 import { ArrowRight, Check } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useState } from "react";
-import { appIconId } from "@/components/citerank/v2/app-logo";
+import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
 import { ENTRY_PLAN, toolsOnSale, usd } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
 import { REPORT_PATH } from "@/lib/report";
 import { TRIAL_BUTTON } from "@/lib/sign-up";
-import { EngineIcon } from "./engines";
 import { ProductWindow } from "./product-window";
 
 // One size and box model for both buttons, so they sit on the same line.
@@ -68,7 +67,7 @@ function RotatingTool() {
 	return (
 		<span className="block h-[1.2em] whitespace-nowrap">
 			<span key={turn} className={`flex items-center justify-center gap-[0.28em] ${turn > 0 ? "hero-word" : ""}`}>
-				{tool.icon ? <EngineIcon iconId={appIconId(tool.icon)} className="size-[0.82em] shrink-0" /> : null}
+				{tool.icon ? <AppLogo id={appIconId(tool.icon)} className="size-[0.82em]" /> : null}
 				{/* The full name of Google's two tools is wider than a phone's line at this size. */}
 				<span className="sm:hidden">{tool.label.replace(/^Google /, "")}</span>
 				<span className="max-sm:hidden">{tool.label}</span>

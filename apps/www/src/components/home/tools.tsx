@@ -1,4 +1,4 @@
-import { appIconId } from "@/components/citerank/v2/app-logo";
+import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
 import { SoonTag } from "@/components/citerank/v2/kit";
 import {
 	type AiTool,
@@ -12,7 +12,6 @@ import {
 	usdPerThousandAnswers,
 } from "@/data/product";
 import { useSiteMenu } from "@/lib/site-menu";
-import { EngineIcon } from "./engines";
 import { SectionHeading } from "./ui";
 
 const TIER_NOTE: Record<ToolTier, string> = {
@@ -24,7 +23,7 @@ const TIER_NOTE: Record<ToolTier, string> = {
 function Mark({ tool }: { tool: AiTool }) {
 	return (
 		<span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-50 text-[13px] font-semibold text-zinc-600 ring-1 ring-zinc-200/70">
-			{tool.icon ? <EngineIcon iconId={appIconId(tool.icon)} className="size-[18px]" /> : tool.label.charAt(0)}
+			{tool.icon ? <AppLogo id={appIconId(tool.icon)} className="size-[18px]" /> : tool.label.charAt(0)}
 		</span>
 	);
 }

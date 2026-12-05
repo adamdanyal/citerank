@@ -8,6 +8,7 @@
  */
 import { Sparkles } from "lucide-react";
 import type { IconType } from "react-icons";
+import { BsBing } from "react-icons/bs";
 import { RiOpenaiFill } from "react-icons/ri";
 import {
 	SiAnthropic,
@@ -32,6 +33,7 @@ const ICONS: Record<string, IconType> = {
 	openai: RiOpenaiFill,
 	anthropic: SiAnthropic,
 	google: SiGoogle,
+	bing: BsBing,
 	microsoft: SiGithubcopilot,
 	perplexity: SiPerplexity,
 	x: SiX,
