@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { productFeatures } from "@/data/features";
 import { CUSTOM_PLAN, ENTRY_PLAN, planTools, TOOL_COUNT, TOP_PLAN, TRIAL, toolNames, usd } from "@/data/product";
 import { GLOSSARY_PATH } from "@/lib/glossary-paths";
+import { REPORT_PATH } from "@/lib/report";
 import { SITE_URL } from "@/lib/seo";
 
 const featureLinks = productFeatures
@@ -42,6 +43,7 @@ ${featureLinks}
 
 ## Resources
 
+- [Free AI visibility report](${SITE_URL}${REPORT_PATH}): A free four-page PDF, sent by email, of how ChatGPT, Gemini, Google AI Overviews and Google AI Mode answer up to 25 buyer questions about a company: who they name, which sites they cite and what to do first.
 - [AI Visibility Tool Directory](${SITE_URL}/ai-visibility-tools): Compare 100+ AI visibility and answer engine optimization tools, with a feature matrix, pricing, and head-to-head comparisons with CiteRank.com.
 - [Answer Engine Optimization](${SITE_URL}/answer-engine-optimization): What AEO is, how it differs from SEO, how AI answer engines decide what to cite, and what to measure.
 - [Generative Engine Optimization](${SITE_URL}/generative-engine-optimization): What GEO means, how it differs from SEO and AEO, what the research says works, and how to measure it.

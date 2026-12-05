@@ -1,8 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CLOUD_APP_URL } from "@workspace/config/referrals";
+import { API_URL } from "@/lib/api";
 import { canonicalUrl, SITE_NAME } from "@/lib/seo";
-
-const API_URL = "https://api.citerank.com";
 
 const catalog = {
 	linkset: [

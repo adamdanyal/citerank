@@ -16,6 +16,7 @@ import { Route as AgencyRouteImport } from './routes/agency'
 import { Route as AiVisibilityCostCalculatorRouteImport } from './routes/ai-visibility-cost-calculator'
 import { Route as AiVisibilityMethodologyRouteImport } from './routes/ai-visibility-methodology'
 import { Route as AnswerEngineOptimizationRouteImport } from './routes/answer-engine-optimization'
+import { Route as FreeAiVisibilityReportRouteImport } from './routes/free-ai-visibility-report'
 import { Route as GenerativeEngineOptimizationRouteImport } from './routes/generative-engine-optimization'
 import { Route as LlmsFullDottxtRouteImport } from './routes/llms-full[.]txt'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
@@ -115,6 +116,11 @@ const AnswerEngineOptimizationRoute =
     path: '/answer-engine-optimization',
     getParentRoute: () => rootRouteImport,
   } as any)
+const FreeAiVisibilityReportRoute = FreeAiVisibilityReportRouteImport.update({
+  id: '/free-ai-visibility-report',
+  path: '/free-ai-visibility-report',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GenerativeEngineOptimizationRoute =
   GenerativeEngineOptimizationRouteImport.update({
     id: '/generative-engine-optimization',
@@ -443,6 +449,7 @@ export interface FileRoutesByFullPath {
   '/ai-visibility-cost-calculator': typeof AiVisibilityCostCalculatorRoute
   '/ai-visibility-methodology': typeof AiVisibilityMethodologyRoute
   '/answer-engine-optimization': typeof AnswerEngineOptimizationRoute
+  '/free-ai-visibility-report': typeof FreeAiVisibilityReportRoute
   '/generative-engine-optimization': typeof GenerativeEngineOptimizationRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
@@ -513,6 +520,7 @@ export interface FileRoutesByTo {
   '/ai-visibility-cost-calculator': typeof AiVisibilityCostCalculatorRoute
   '/ai-visibility-methodology': typeof AiVisibilityMethodologyRoute
   '/answer-engine-optimization': typeof AnswerEngineOptimizationRoute
+  '/free-ai-visibility-report': typeof FreeAiVisibilityReportRoute
   '/generative-engine-optimization': typeof GenerativeEngineOptimizationRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
@@ -584,6 +592,7 @@ export interface FileRoutesById {
   '/ai-visibility-cost-calculator': typeof AiVisibilityCostCalculatorRoute
   '/ai-visibility-methodology': typeof AiVisibilityMethodologyRoute
   '/answer-engine-optimization': typeof AnswerEngineOptimizationRoute
+  '/free-ai-visibility-report': typeof FreeAiVisibilityReportRoute
   '/generative-engine-optimization': typeof GenerativeEngineOptimizationRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
@@ -656,6 +665,7 @@ export interface FileRouteTypes {
     | '/ai-visibility-cost-calculator'
     | '/ai-visibility-methodology'
     | '/answer-engine-optimization'
+    | '/free-ai-visibility-report'
     | '/generative-engine-optimization'
     | '/llms-full.txt'
     | '/llms.txt'
@@ -726,6 +736,7 @@ export interface FileRouteTypes {
     | '/ai-visibility-cost-calculator'
     | '/ai-visibility-methodology'
     | '/answer-engine-optimization'
+    | '/free-ai-visibility-report'
     | '/generative-engine-optimization'
     | '/llms-full.txt'
     | '/llms.txt'
@@ -796,6 +807,7 @@ export interface FileRouteTypes {
     | '/ai-visibility-cost-calculator'
     | '/ai-visibility-methodology'
     | '/answer-engine-optimization'
+    | '/free-ai-visibility-report'
     | '/generative-engine-optimization'
     | '/llms-full.txt'
     | '/llms.txt'
@@ -867,6 +879,7 @@ export interface RootRouteChildren {
   AiVisibilityCostCalculatorRoute: typeof AiVisibilityCostCalculatorRoute
   AiVisibilityMethodologyRoute: typeof AiVisibilityMethodologyRoute
   AnswerEngineOptimizationRoute: typeof AnswerEngineOptimizationRoute
+  FreeAiVisibilityReportRoute: typeof FreeAiVisibilityReportRoute
   GenerativeEngineOptimizationRoute: typeof GenerativeEngineOptimizationRoute
   LlmsFullDottxtRoute: typeof LlmsFullDottxtRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
@@ -979,6 +992,13 @@ declare module '@tanstack/react-router' {
       path: '/answer-engine-optimization'
       fullPath: '/answer-engine-optimization'
       preLoaderRoute: typeof AnswerEngineOptimizationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/free-ai-visibility-report': {
+      id: '/free-ai-visibility-report'
+      path: '/free-ai-visibility-report'
+      fullPath: '/free-ai-visibility-report'
+      preLoaderRoute: typeof FreeAiVisibilityReportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/generative-engine-optimization': {
@@ -1419,6 +1439,7 @@ const rootRouteChildren: RootRouteChildren = {
   AiVisibilityCostCalculatorRoute: AiVisibilityCostCalculatorRoute,
   AiVisibilityMethodologyRoute: AiVisibilityMethodologyRoute,
   AnswerEngineOptimizationRoute: AnswerEngineOptimizationRoute,
+  FreeAiVisibilityReportRoute: FreeAiVisibilityReportRoute,
   GenerativeEngineOptimizationRoute: GenerativeEngineOptimizationRoute,
   LlmsFullDottxtRoute: LlmsFullDottxtRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,

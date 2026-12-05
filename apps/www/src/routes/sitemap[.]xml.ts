@@ -25,6 +25,7 @@ import {
 import { GLOSSARY_PATH, glossaryPath } from "@/lib/glossary-paths";
 import { listLegalPages } from "@/lib/legal";
 import { MOVED_PAGES } from "@/lib/moved-pages";
+import { REPORT_PATH } from "@/lib/report";
 import { source } from "@/lib/source";
 
 const SITE_URL = "https://citerank.com";
@@ -50,6 +51,7 @@ const staticPages: SitemapEntry[] = [
 	{ path: "/ai-visibility-methodology", changefreq: "monthly", priority: 0.7 },
 	{ path: "/actionable-ai-visibility", changefreq: "monthly", priority: 0.7 },
 	{ path: "/ai-visibility-cost-calculator", changefreq: "monthly", priority: 0.7 },
+	{ path: REPORT_PATH, changefreq: "monthly", priority: 0.8 },
 	{ path: "/features", changefreq: "monthly", priority: 0.8 },
 	{ path: "/solutions", changefreq: "monthly", priority: 0.8 },
 	{ path: "/industries", changefreq: "monthly", priority: 0.8 },
