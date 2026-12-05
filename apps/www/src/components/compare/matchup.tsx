@@ -52,7 +52,8 @@ export function MatchupHero({
 	return (
 		<section className={`${PANEL} pt-10 pb-6 sm:pt-14 lg:pt-20`}>
 			<div className={WRAP_WIDE}>
-				<div className="lg:px-5">
+				{/* On a phone the words take the rest of the first screen, so they paint first and the screen below loads as it is scrolled to. */}
+				<div className="max-sm:flex max-sm:min-h-[calc(100svh-9.875rem)] max-sm:flex-col max-sm:justify-center lg:px-5">
 					<h1 className={`${TITLE} max-w-[24ch] text-ink`}>
 						CiteRank.com vs {rival.name}: prices, AI tools and features
 					</h1>

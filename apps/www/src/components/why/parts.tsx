@@ -282,10 +282,13 @@ export function IconCards({
 	items,
 	columns = 3,
 	className = "mt-10",
+	as: Title = "h3",
 }: {
 	items: IconCard[];
 	columns?: keyof typeof CARD_COLUMNS;
 	className?: string;
+	/** The cards' own heading level: h2 where they stand straight under the page's h1. */
+	as?: "h2" | "h3";
 }) {
 	return (
 		<ul className={`grid grid-cols-[minmax(0,1fr)] gap-4 ${CARD_COLUMNS[columns]} ${className}`}>
@@ -297,7 +300,7 @@ export function IconCards({
 						</IconTile>
 						{item.label ? <p className={CAPTION}>{item.label}</p> : null}
 					</div>
-					<h3 className={`${SUBHEAD} mt-4 text-ink`}>{item.title}</h3>
+					<Title className={`${SUBHEAD} mt-4 text-ink`}>{item.title}</Title>
 					<p className={`${CARD_TEXT} mt-2`}>{item.text}</p>
 					{item.link ? (
 						<p className="mt-auto pt-5 text-[0.9375rem] leading-[1.5]">

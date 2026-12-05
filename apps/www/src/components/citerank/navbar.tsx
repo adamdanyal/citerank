@@ -172,12 +172,14 @@ function sectionPaths(section: Section) {
 }
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust";
-const NAV_ITEM = `inline-flex h-9 items-center gap-1 rounded-md px-3 text-sm font-medium whitespace-nowrap text-zinc-600 transition-colors duration-200 hover:text-zinc-950 aria-[current=page]:text-zinc-950 ${FOCUS}`;
+const NAV_ITEM = `inline-flex h-9 items-center gap-1 rounded-md px-2.5 text-sm xl:px-3 font-medium whitespace-nowrap text-zinc-600 transition-colors duration-200 hover:text-zinc-950 aria-[current=page]:text-zinc-950 ${FOCUS}`;
 const BAR_BUTTON = `inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-sm font-medium leading-none whitespace-nowrap transition-colors duration-200 ${FOCUS}`;
 /* The home page's measure. An inner page asks for the wide one, so the bar lines up with its wider content. */
 const NARROW = "mx-auto w-full max-w-6xl px-4 md:px-6";
 const NARROW_PAD = "px-4 md:px-6";
-const WIDE_PAD = "px-4 sm:px-6 lg:px-16";
+/* Between 1024 and 1280 wide the bar keeps less room at its sides than the page does, or its last buttons would not fit. */
+const WIDE_PAD = "px-4 sm:px-6 lg:px-8 xl:px-16";
+const WIDE_BAR = `mx-auto w-full max-w-[1440px] ${WIDE_PAD}`;
 const MENU_LINK = `block rounded-md px-2 py-2 text-[0.9375rem] leading-snug font-medium text-zinc-700 transition-colors duration-200 hover:bg-paper-2 hover:text-ink aria-[current=page]:text-blue-700 ${FOCUS}`;
 const INDEX_LINK = `inline-flex items-center gap-1.5 rounded-md py-1.5 text-[0.9375rem] font-medium text-blue-700 transition-colors duration-200 hover:text-blue-800 aria-[current=page]:text-ink ${FOCUS}`;
 const GROUP_HEADING = "px-2 text-[0.875rem] text-zinc-500";
@@ -757,7 +759,10 @@ export function Navbar({ wide = false }: { wide?: boolean } = {}) {
 	return (
 		<>
 			<header className="sticky top-0 z-40 border-b border-zinc-200 bg-white/90 backdrop-blur">
-				<nav aria-label="Main" className={`${wrap} relative flex h-14 items-center gap-2 min-[480px]:gap-6`}>
+				<nav
+					aria-label="Main"
+					className={`${wide ? WIDE_BAR : wrap} relative flex h-14 items-center gap-2 min-[480px]:gap-6`}
+				>
 					<Link to="/" aria-label="CiteRank.com home" className={`flex items-center rounded-md ${FOCUS}`}>
 						<Logo className="text-[clamp(1.0625rem,5.2vw,1.25rem)]" />
 					</Link>

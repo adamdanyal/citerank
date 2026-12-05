@@ -160,7 +160,7 @@ export function WhyPage({ title, lede, faqs }: { title: string; lede: string; fa
 	return (
 		<PageShell>
 			<Hero label="Overview" title={title} lede={lede}>
-				<IconCards items={REASONS} columns={4} className="" />
+				<IconCards items={REASONS} columns={4} className="" as="h2" />
 			</Hero>
 
 			<Section>
