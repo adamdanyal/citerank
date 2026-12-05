@@ -109,7 +109,7 @@ export function Announcement() {
 				onBlur={hold(false)}
 				className="group block transition-colors duration-200 hover:bg-blue-100/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600"
 			>
-				<span className="mx-auto flex min-h-[3.75rem] max-w-6xl items-center justify-center gap-2.5 px-4 py-2.5 text-[13px]/5 font-medium text-zinc-900 md:min-h-[2.5625rem] md:px-6">
+				<span className="mx-auto flex min-h-[3.75rem] max-w-6xl items-center justify-center gap-2.5 px-4 py-2.5 text-[12px]/5 font-medium text-zinc-900 sm:text-[13px]/5 md:min-h-[2.5625rem] md:px-6">
 					<span aria-hidden="true" className="relative grid size-4 shrink-0 place-items-center">
 						<span className={`size-2.5 ${ring}`} />
 						<span className={`size-4 [animation-delay:500ms] ${ring}`} />
@@ -121,12 +121,13 @@ export function Announcement() {
 						{message.text}{" "}
 						<span className="font-semibold whitespace-nowrap text-blue-700 group-hover:text-blue-800">
 							{message.action}
+							{/* Inside the line, so a narrow screen spends no column on it and the line keeps to two rows. */}
+							<ArrowRight
+								className="ml-1 inline size-3.5 align-[-0.15em] transition-transform duration-200 group-hover:translate-x-1"
+								aria-hidden="true"
+							/>
 						</span>
 					</span>
-					<ArrowRight
-						className="size-3.5 shrink-0 text-blue-700 transition-transform duration-200 group-hover:translate-x-1"
-						aria-hidden="true"
-					/>
 				</span>
 			</a>
 		</aside>
