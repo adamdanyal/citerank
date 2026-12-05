@@ -23,9 +23,9 @@ function titleWords(title: string) {
 
 // The report is named first so nobody reads the trial's card as a condition of the report.
 const PROMISES = [
-	"Free report, no card",
-	`${toolsOnSale().length} AI tools tracked daily`,
-	`Plans from ${usd(ENTRY_PLAN.monthlyUsd)} a month`,
+	"Best-value AI tracking",
+	`${toolsOnSale().length} AI platforms`,
+	`Plans from ${usd(ENTRY_PLAN.monthlyUsd)}/mo`,
 ];
 
 const HEADLINE = "The AI visibility platform to rank in";
@@ -178,7 +178,7 @@ export function Hero({
 							onClick={() => trackEvent("report_click", { from })}
 							className={`${BUTTON} bg-white text-zinc-950 ring-1 ring-inset ring-zinc-200 hover:bg-zinc-50 hover:ring-zinc-300`}
 						>
-							Get AI report
+							Get your free AI report
 						</a>
 						<a
 							href={signupUrl}
@@ -189,14 +189,16 @@ export function Hero({
 							<ArrowRight className="size-4" aria-hidden="true" />
 						</a>
 					</div>
-					<ul className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-zinc-600">
-						{PROMISES.map((promise) => (
-							<li key={promise} className="flex items-center gap-1.5">
-								<Check className="size-4 text-blue-600" aria-hidden="true" />
-								{promise}
-							</li>
+					{/* One line of words: where it has to wrap, it breaks after a dot, never inside a promise. */}
+					<p className="mt-5 text-balance text-center text-sm/6 text-zinc-600">
+						<Check className="mr-1.5 inline size-4 align-[-0.2em] text-blue-600" aria-hidden="true" />
+						{PROMISES.map((promise, index) => (
+							<Fragment key={promise}>
+								{index > 0 ? "\u00A0· " : null}
+								<span className="whitespace-nowrap">{promise}</span>
+							</Fragment>
 						))}
-					</ul>
+					</p>
 				</div>
 
 				<ProductWindow mat className="mt-16 md:mt-20" />
