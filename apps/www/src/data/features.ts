@@ -990,6 +990,19 @@ const FEATURES: ProductFeature[] = [
 				answer:
 					"No. No AI tool publishes how often a question is asked, so every volume is an estimate. It is shown as a range with a confidence level and marked as an estimate, so use it to rank questions, not to forecast traffic.",
 			},
+			{
+				question: "Which AI tools can I track questions on?",
+				answer: `${STARTER} tracks questions on ${STARTER_TOOLS}. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}, which makes ${GROWTH_TOOL_COUNT} AI tools in all. More AI tools can be added on ${GROWTH} as paid add-ons, on the same questions.`,
+			},
+			{
+				question: "Can I filter by date and location?",
+				answer: `Yes. Pick the last day, 7 days, 30 days, 90 days or your own dates, and every figure follows that range. On ${GROWTH}, a question can be tracked in more than one country, and a filter shows each place on its own.`,
+			},
+			{
+				question: "How does question tracking link to the rest of CiteRank.com?",
+				answer:
+					"Each tracked question feeds your visibility score, the competitor views and the content plan. A weak question can become an action or a content suggestion in one click. The pages AI cites for it are listed on the Citations tab.",
+			},
 		],
 	},
 	{
@@ -1359,6 +1372,11 @@ const FEATURES: ProductFeature[] = [
 				question: "Which AI tools are tracked for mentions?",
 				answer: `Every AI tool in your plan. ${STARTER} tracks ${STARTER_TOOLS}, and ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. More AI tools can be added on ${GROWTH} as paid add-ons, each read the same way for tone.`,
 			},
+			{
+				question: "Do brand mentions in AI answers help SEO?",
+				answer:
+					"A mention is not a link, so it does not pass ranking signals the way a backlink does. It still shapes what buyers think of you before they search. AI traffic analytics shows the visits that come to your site from AI answers.",
+			},
 		],
 	},
 	{
@@ -1710,6 +1728,21 @@ const FEATURES: ProductFeature[] = [
 			{
 				question: "Can I see which AI bots read my site?",
 				answer: `Yes, on ${GROWTH}. Connect Cloudflare, Vercel, Fastly or Netlify, send logs from any server, or upload a file. A bot counts only when its name and its operator's published addresses both match, so fake bots are left out.`,
+			},
+			{
+				question: "How does AI traffic show up in Google Analytics?",
+				answer:
+					"Google Analytics often files AI visits under direct or referral traffic. Connect your GA4 property, and CiteRank.com sorts those sessions by AI assistant and adds their conversions. On days the snippet runs, its own count is used.",
+			},
+			{
+				question: "Can I see visits from Google AI Overviews?",
+				answer:
+					"No. Google counts clicks from AI Overviews and AI Mode as normal Google search clicks, so they cannot be split out. With Search Console you can see pages whose views rose while their clicks fell, a sign that AI may be answering.",
+			},
+			{
+				question: "What is the difference between AI visits and AI bot traffic?",
+				answer:
+					"An AI visit is a person who clicked a link in an AI answer and landed on your site. AI bot traffic is the AI companies' software reading your pages to train or to answer. The two are counted on separate tabs.",
 			},
 		],
 	},
@@ -2309,6 +2342,28 @@ const FEATURES: ProductFeature[] = [
 				},
 			},
 			{
+				kind: "cards",
+				label: "Benchmarking",
+				title: "Benchmark your AI search results against competitors",
+				items: [
+					{
+						name: "See every brand at a glance",
+						icon: "trophy",
+						text: "Each tracked brand gets the same 0 to 100 visibility score, ranked from highest to lowest, with its change on the period before.",
+					},
+					{
+						name: "Compare question by question",
+						icon: "scale",
+						text: "See which brand leads for each tracked question and on each AI tool, with the widest gaps listed first.",
+					},
+					{
+						name: "Read the answers behind it",
+						icon: "eye",
+						text: "Open any answer to see how each brand was named and which pages were cited, so every figure can be checked.",
+					},
+				],
+			},
+			{
 				kind: "links",
 				label: "Analytics",
 				title: "Explore the other analytics",
@@ -2334,6 +2389,37 @@ const FEATURES: ProductFeature[] = [
 					text: "Each gap names a question and an AI tool where a competitor scores higher. Send it to the Action Center or ask for a content suggestion.",
 					flow: ["Gap", "Action", "Page", "Next answer"],
 				},
+			},
+			{
+				kind: "cards",
+				label: "Compare",
+				title: "Compare AI visibility platforms",
+				intro:
+					"See CiteRank.com side by side with the tools people often weigh it against, on price, trial and the AI tools each one tracks.",
+				more: { href: "/compare", label: "See all comparisons" },
+				items: [
+					{
+						name: "CiteRank.com vs Ahrefs",
+						icon: "scale",
+						text: "Ahrefs sells AI visibility as Brand Radar, a part of its SEO toolset.",
+						href: "/compare/citerank-vs-ahrefs",
+						link: "Compare",
+					},
+					{
+						name: "CiteRank.com vs Semrush",
+						icon: "scale",
+						text: "Semrush adds AI visibility tracking to its SEO suite.",
+						href: "/compare/citerank-vs-semrush",
+						link: "Compare",
+					},
+					{
+						name: "CiteRank.com vs Profound",
+						icon: "scale",
+						text: "Profound is a platform built for AI visibility, now sold by quote only.",
+						href: "/compare/citerank-vs-profound",
+						link: "Compare",
+					},
+				],
 			},
 			{
 				kind: "cta",
@@ -2382,6 +2468,15 @@ const FEATURES: ProductFeature[] = [
 				question: "Can I see how AI describes a competitor?",
 				answer:
 					"Yes. Open any answer to read how each brand was described in it. The words AI uses beside each brand's name are counted too, so you can see which qualities AI gives your competitors and which it gives you.",
+			},
+			{
+				question: "What is AI competitor benchmarking?",
+				answer:
+					"It compares how often AI answers name and cite your brand with how often they name and cite your competitors. Every brand is scored on the same questions and the same AI tools. That shows where a rival leads and where you do.",
+			},
+			{
+				question: "Can I track competitors in Google AI Overviews?",
+				answer: `Yes, on ${GROWTH}, which tracks Google AI Overviews and Google AI Mode. Each answer is checked for your brand and every competitor you track. The head-to-head view then shows both scores for Google AI Overviews in its own row.`,
 			},
 		],
 	},
@@ -2859,6 +2954,26 @@ const FEATURES: ProductFeature[] = [
 				question: "How do I know if a page worked?",
 				answer:
 					"The library shows when AI bots first visit a published page. A monthly page lists what you shipped and what each change did in AI answers. A result is measured after the change, and it is not proven to be caused by it.",
+			},
+			{
+				question: "What data does the content agent use?",
+				answer:
+					"It writes from your tracked questions, the searches AI runs for them and the pages AI cites today. It also uses your Search Console queries when they are about the page. You can untick any source and rebuild the draft without it.",
+			},
+			{
+				question: "Which page types can it write?",
+				answer:
+					"It writes many kinds of page, from step-by-step guides and comparison pages to pricing pages and blog posts. Each kind follows a shape that AI finds easy to quote. You pick the kind, or keep the one the page's brief suggests.",
+			},
+			{
+				question: "Does it work with chat and the Action Center?",
+				answer:
+					"Yes. Chat opens beside the page, and the content agent leaves its suggestions in the draft for you to accept. You can send a draft to the Action Center, assign it to a teammate and mark it ready when it is done.",
+			},
+			{
+				question: "Who is the content editor for?",
+				answer:
+					"It is for marketing and content teams who want their pages named and cited in AI answers. One person can write with the agent, or a whole team can share the work. Every plan includes unlimited users, so nobody is left out.",
 			},
 		],
 	},
