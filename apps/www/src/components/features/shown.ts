@@ -44,6 +44,7 @@ export function shownPage(feature: ProductFeature): ShownPage {
 		second: feature.second,
 		counts: feature.counts,
 		wordsOnly: feature.wordsOnly,
+		source: feature.source,
 		tool: feature.tool,
 		soon: feature.soon,
 		sections: feature.sections.map((section) => shownSection(section, feature.tool?.id)),

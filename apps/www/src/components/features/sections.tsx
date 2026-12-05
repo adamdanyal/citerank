@@ -8,6 +8,7 @@ import {
 	BODY,
 	CARD_LIFT,
 	DISPLAY_S,
+	FOCUS,
 	HEADING,
 	LEAD,
 	LINK,
@@ -37,6 +38,7 @@ import type {
 	FeatureLink,
 	FeatureLook,
 	FeatureSection,
+	FeatureSource,
 } from "@/data/features";
 import {
 	type AiTool,
@@ -48,6 +50,7 @@ import {
 	TOP_PLAN,
 	usd,
 } from "@/data/product";
+import { externalRel } from "@/lib/external-link";
 import type { FaqItem } from "@/lib/faqs";
 import { TRIAL_NOTE } from "@/lib/sign-up";
 import { FeatureFaq } from "./faq";
@@ -115,6 +118,7 @@ export interface ShownPage {
 	second?: FeatureAction;
 	counts?: FeatureCount[];
 	wordsOnly?: boolean;
+	source?: FeatureSource;
 	/** The AI tool a tracker page is about. */
 	tool?: { id: string; label: string };
 	/** What that tool cannot run yet, by name. */
@@ -1220,6 +1224,43 @@ function Opening({ page, hero, back }: OpeningParts) {
 	return <SplitOpening page={page} back={back} />;
 }
 
+const SOURCE_LINK = `rounded-sm underline underline-offset-2 transition-colors duration-200 hover:text-rust ${FOCUS}`;
+
+/* One outside source on the page's subject: our sentence that links it, then a line in the source's own words. */
+function FurtherReading({ source }: { source: FeatureSource }) {
+	const [before, term, after] = source.text.split("|");
+	const rel = externalRel(source.href);
+	return (
+		<section className={`${PANEL} pb-14 sm:pb-18`}>
+			<Page>
+				<aside
+					aria-label="Further reading"
+					className="mx-auto max-w-[50rem] border-l-[3px] border-zinc-300 py-0.5 pl-5"
+				>
+					<p className="text-[0.8125rem] leading-5 font-semibold text-zinc-600">Further reading</p>
+					<p className="mt-2.5 text-[1rem] leading-[1.6] text-pretty text-zinc-700">
+						{before}
+						<a href={source.href} rel={rel} target="_blank" className={SOURCE_LINK}>
+							{term}
+						</a>
+						{after}
+					</p>
+					<blockquote cite={source.href} className="mt-3">
+						<p className="text-[1.0625rem] leading-[1.6] text-pretty text-ink italic">“{source.quote}”</p>
+						<footer className="mt-1.5 text-[0.8125rem] leading-5 text-zinc-600">
+							<cite className="not-italic">
+								<a href={source.href} rel={rel} target="_blank" className={SOURCE_LINK}>
+									{source.cite}
+								</a>
+							</cite>
+						</footer>
+					</blockquote>
+				</aside>
+			</Page>
+		</section>
+	);
+}
+
 /** A whole feature page: the offer, the screen, the page's own sections in their order, the questions, the close. */
 export function FeaturePageView({
 	page,
@@ -1257,6 +1298,7 @@ export function FeaturePageView({
 				<Section key={`${section.kind}:${section.title}`} section={section} look={look} tool={page.tool} />
 			))}
 			<FeatureFaq items={page.faqs} reading={reading} />
+			{page.source && !awaited ? <FurtherReading source={page.source} /> : null}
 			{awaited ? <SoonClosing awaited={awaited} /> : <FeatureClosing />}
 		</PageShell>
 	);

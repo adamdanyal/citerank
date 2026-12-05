@@ -300,6 +300,15 @@ export type FeatureSection = SectionFrame &
 		| { kind: "cta"; title: string; text: string; as?: "card" }
 	);
 
+/** An outside source: a sentence of ours that links it, then a line in the source's own words. */
+export interface FeatureSource {
+	/** The sentence, with the linked words between two bars: "Tone is scored with |sentiment analysis|." */
+	text: string;
+	href: string;
+	quote: string;
+	cite: string;
+}
+
 export interface FeatureAction {
 	href: string;
 	label: string;
@@ -338,6 +347,8 @@ export interface ProductFeature {
 	counts?: FeatureCount[];
 	/** A head of words alone, with no screen or card under or beside them. */
 	wordsOnly?: boolean;
+	/** One outside source on the page's subject, under the questions. */
+	source?: FeatureSource;
 	/** The AI tool a tracker page is about. */
 	tool?: { id: string; label: string };
 	/** What the page's AI tool cannot run yet, by name. The page then offers to say when it is ready, where the others offer the trial. */
@@ -430,6 +441,13 @@ const PAGE_TYPES: FeatureItem[] = [
 const FEATURES: ProductFeature[] = [
 	{
 		slug: "answer-engine-insights",
+		source: {
+			text: "Research on |generative engine optimization| found that how visible a site is in AI answers can be measured, and raised.",
+			href: "https://arxiv.org/abs/2311.09735",
+			quote:
+				"Generative Engines typically satisfy queries by synthesizing information from multiple sources and summarizing them using LLMs.",
+			cite: 'Aggarwal et al., "GEO: Generative Engine Optimization" (arXiv:2311.09735)',
+		},
 		group: "analytics",
 		name: "Answer engine insights",
 		title: "See where AI names your brand, and why",
@@ -662,6 +680,13 @@ const FEATURES: ProductFeature[] = [
 	},
 	{
 		slug: "prompt-generator",
+		source: {
+			text: "Finding questions to track is the AI search form of |keyword research|: learn what people really ask before you choose what to follow.",
+			href: "https://en.wikipedia.org/wiki/Keyword_research",
+			quote:
+				"a practice search engine optimization (SEO) professionals use to find and analyze search terms that users enter into search engines",
+			cite: 'Wikipedia, "Keyword research"',
+		},
 		look: "product",
 		group: "analytics",
 		name: "Prompt generator",
@@ -826,6 +851,13 @@ const FEATURES: ProductFeature[] = [
 	},
 	{
 		slug: "prompt-monitoring-volumes",
+		source: {
+			text: "In the |GEO study|, visibility is measured one query at a time, which is how CiteRank.com scores each question you track.",
+			href: "https://arxiv.org/abs/2311.09735",
+			quote:
+				"a new paradigm of search engines that use generative models to gather and summarize information to answer user queries",
+			cite: 'Aggarwal et al., "GEO: Generative Engine Optimization" (arXiv:2311.09735)',
+		},
 		look: "product",
 		group: "analytics",
 		name: "Prompt tracking and volumes",
@@ -962,6 +994,13 @@ const FEATURES: ProductFeature[] = [
 	},
 	{
 		slug: "query-fan-out",
+		source: {
+			text: "Fan-out is a relative of |query expansion|, an older search method that rewrites one query into several to find more of the right pages.",
+			href: "https://en.wikipedia.org/wiki/Query_expansion",
+			quote:
+				"Query expansion (QE) is the process of reformulating a given query to improve retrieval performance in information retrieval operations",
+			cite: 'Wikipedia, "Query expansion"',
+		},
 		group: "analytics",
 		name: "Query fan-out",
 		title: "Query fan-out: the searches AI runs before it answers",
@@ -1127,6 +1166,13 @@ const FEATURES: ProductFeature[] = [
 	},
 	{
 		slug: "ai-brand-mentions-sentiment",
+		source: {
+			text: "Tone is scored with |sentiment analysis|, the method companies already use to read reviews and survey answers.",
+			href: "https://en.wikipedia.org/wiki/Sentiment_analysis",
+			quote:
+				"Sentiment analysis is widely applied to voice of the customer materials such as reviews and survey responses",
+			cite: 'Wikipedia, "Sentiment analysis"',
+		},
 		group: "analytics",
 		name: "Brand mentions and sentiment",
 		title: "Read what AI says about you, word for word",
@@ -1317,6 +1363,12 @@ const FEATURES: ProductFeature[] = [
 	},
 	{
 		slug: "citations-monitoring",
+		source: {
+			text: "Many AI tools answer through |retrieval-augmented generation|: they fetch web pages first, then write the answer and cite them.",
+			href: "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+			quote: "With RAG, LLMs first refer to a specified set of documents, then respond to user queries.",
+			cite: 'Wikipedia, "Retrieval-augmented generation"',
+		},
 		group: "analytics",
 		name: "Citation monitoring",
 		title: "Know which pages AI quotes, and whose",
@@ -1490,6 +1542,13 @@ const FEATURES: ProductFeature[] = [
 	},
 	{
 		slug: "ai-traffic-analytics",
+		source: {
+			text: "AI traffic adds one thing to ordinary |web analytics|: each visit is tied to the AI tool that sent it.",
+			href: "https://en.wikipedia.org/wiki/Web_analytics",
+			quote:
+				"Web analytics is the measurement, collection, analysis, and reporting of web data to understand and optimize web usage.",
+			cite: 'Wikipedia, "Web analytics"',
+		},
 		group: "analytics",
 		name: "AI traffic analytics",
 		title: "Count the visits AI answers send you",
@@ -1656,6 +1715,13 @@ const FEATURES: ProductFeature[] = [
 	},
 	{
 		slug: "ai-shopping-analytics",
+		source: {
+			text: "AI shopping cards now do part of the work of |comparison shopping sites|: they set products side by side inside the answer.",
+			href: "https://en.wikipedia.org/wiki/Comparison_shopping_website",
+			quote:
+				"a vertical search engine that shoppers use to filter and compare products based on price, features, reviews and other criteria",
+			cite: 'Wikipedia, "Comparison shopping website"',
+		},
 		group: "analytics",
 		name: "AI shopping analytics",
 		title: "See where your products stand in AI shopping answers",
@@ -1735,6 +1801,13 @@ const FEATURES: ProductFeature[] = [
 	},
 	{
 		slug: "ai-search-actions-kpis-action-center",
+		source: {
+			text: "Each goal is a |key performance indicator| with a target and a trend, so you can see whether finished actions moved it.",
+			href: "https://en.wikipedia.org/wiki/Performance_indicator",
+			quote:
+				"KPIs may measure progress toward operational targets such as quality levels, efficiency, or customer satisfaction or toward broader strategic goals.",
+			cite: 'Wikipedia, "Performance indicator"',
+		},
 		look: "product",
 		group: "action",
 		name: "Action Center and KPIs",
@@ -1909,6 +1982,13 @@ const FEATURES: ProductFeature[] = [
 	},
 	{
 		slug: "site-audit",
+		source: {
+			text: "A classic |website audit| checks what search engines see. This one adds the checks that matter to AI answers.",
+			href: "https://en.wikipedia.org/wiki/Website_audit",
+			quote:
+				"A website audit is a comprehensive evaluation of the factors that influence a website's visibility in search engines.",
+			cite: 'Wikipedia, "Website audit"',
+		},
 		group: "action",
 		name: "Site audit",
 		title: "Score any page for AI search",
@@ -2132,6 +2212,13 @@ const FEATURES: ProductFeature[] = [
 	},
 	{
 		slug: "competitor-tracking-benchmarking",
+		source: {
+			text: "CiteRank.com applies plain |benchmarking| to AI answers: every brand is scored on the same questions and the same AI tools.",
+			href: "https://en.wikipedia.org/wiki/Benchmarking",
+			quote:
+				"Benchmarking is the practice of comparing business processes and performance metrics to industry bests and best practices from other companies.",
+			cite: 'Wikipedia, "Benchmarking"',
+		},
 		look: "product",
 		group: "action",
 		name: "Competitor tracking",
@@ -2270,6 +2357,13 @@ const FEATURES: ProductFeature[] = [
 	},
 	{
 		slug: "content-intelligence-optimization",
+		source: {
+			text: "The |GEO study| found that what works differs from one subject to the next, which is why opportunities here are grouped by topic.",
+			href: "https://arxiv.org/abs/2311.09735",
+			quote:
+				"the efficacy of these strategies varies across domains, underscoring the need for domain-specific optimization methods",
+			cite: 'Aggarwal et al., "GEO: Generative Engine Optimization" (arXiv:2311.09735)',
+		},
 		look: "product",
 		group: "action",
 		name: "Content opportunities",
@@ -2520,6 +2614,13 @@ const FEATURES: ProductFeature[] = [
 	},
 	{
 		slug: "agentic-content-editor",
+		source: {
+			text: "The study that named |generative engine optimization| tested how changes to a page change its visibility in AI answers, which is the job of this editor.",
+			href: "https://arxiv.org/abs/2311.09735",
+			quote:
+				"Generative Engine Optimization (GEO), the first novel paradigm to aid content creators in improving their content visibility in generative engine responses",
+			cite: 'Aggarwal et al., "GEO: Generative Engine Optimization" (arXiv:2311.09735)',
+		},
 		look: "product",
 		group: "action",
 		name: "Content editor",
@@ -2752,6 +2853,12 @@ const FEATURES: ProductFeature[] = [
 	},
 	{
 		slug: "content-plan-workflows",
+		source: {
+			text: "The content plan turns your |content strategy| for AI search into one ranked list your whole team can work through.",
+			href: "https://en.wikipedia.org/wiki/Content_strategy",
+			quote: "Content strategy guides the planning, development, and management of content.",
+			cite: 'Wikipedia, "Content strategy"',
+		},
 		look: "product",
 		group: "action",
 		name: "Content plan",
@@ -2998,6 +3105,12 @@ const FEATURES: ProductFeature[] = [
 	},
 	{
 		slug: "ai-agent-chat",
+		source: {
+			text: "Chat runs on a |large language model|, the same kind of model that writes the AI answers you track.",
+			href: "https://en.wikipedia.org/wiki/Large_language_model",
+			quote: "LLMs can typically generate, summarize, translate, and analyze text in many contexts.",
+			cite: 'Wikipedia, "Large language model"',
+		},
 		group: "agents",
 		name: "Chat",
 		title: "Turn your tracking data into answers, reports and finished work",
@@ -3122,6 +3235,13 @@ const FEATURES: ProductFeature[] = [
 	},
 	{
 		slug: "agent-center",
+		source: {
+			text: "These agents fit the usual meaning of an |AI agent|, with one limit: changes to your site wait for your approval.",
+			href: "https://en.wikipedia.org/wiki/AI_agent",
+			quote:
+				"An AI agent is an artificial intelligence system that can autonomously pursue goals, make decisions and take actions.",
+			cite: 'Wikipedia, "AI agent"',
+		},
 		group: "agents",
 		name: "Agents",
 		look: "product",
@@ -3250,6 +3370,13 @@ const FEATURES: ProductFeature[] = [
 	},
 	{
 		slug: "skills",
+		source: {
+			text: "Each skill is a piece of |prompt engineering| for one job, written once and used again by Chat and by agents.",
+			href: "https://en.wikipedia.org/wiki/Prompt_engineering",
+			quote:
+				"Prompt engineering is the process of structuring natural language inputs (known as prompts) to produce specified outputs from a generative AI model.",
+			cite: 'Wikipedia, "Prompt engineering"',
+		},
 		group: "agents",
 		name: "Skills",
 		look: "product",
