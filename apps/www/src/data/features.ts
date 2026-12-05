@@ -1,5 +1,6 @@
 import type { AppScreen } from "@/components/app-shot";
 import { cents, LOWEST_RATE, OUR_RATE } from "@/components/cost-calculator-rates";
+import { SKILL_AREAS, SKILL_PICKS } from "@/components/features/data-agents";
 import { BRAND } from "@/components/features/sample";
 import {
 	type AiTool,
@@ -72,7 +73,45 @@ export type FeatureFigure =
 	| "referrals"
 	| "page-status"
 	| "bots"
-	| "live-visits";
+	| "live-visits"
+	| "chat-tour"
+	| "chat-hub"
+	| "chat-report"
+	| "chat-content"
+	| "chat-questions"
+	| "chat-actions"
+	| "agent-library"
+	| "skill-grid"
+	| "shop-stream"
+	| "shop-screen"
+	| "shop-questions"
+	| "shop-rivals"
+	| "shop-products"
+	| "shop-merchants"
+	| "editor-steps"
+	| "fix-heading"
+	| "fix-evidence"
+	| "fix-schema"
+	| "fix-sources"
+	| "audit-compare"
+	| "audit-trend"
+	| "why-score"
+	| "basket"
+	| "plan-board"
+	| "agent-suggestion"
+	| "agent-log"
+	| "agent-results"
+	| "signal-opportunity"
+	| "signal-drop"
+	| "signal-team"
+	| "write-me"
+	| "write-agent"
+	| "write-team"
+	| "library"
+	| "prompt-ideas"
+	| "fanout-table"
+	| "fanout-frequent"
+	| "fanout-by-prompt";
 
 /** What stands beside a drawn sample in a section of two halves: a card of ticked points, or of tagged rows. */
 export type FeatureAside = {
@@ -132,6 +171,8 @@ export interface FeatureItem {
 	/** Where the card leads, with the words of its link. */
 	href?: string;
 	link?: string;
+	/** A small drawn sample at the foot of the card. */
+	figure?: FeatureFigure;
 }
 
 /** One of the app's figures as a card: its name, a sample value and what it counts. */
@@ -191,7 +232,7 @@ export type FeatureSection = SectionFrame &
 				title: string;
 				intro?: string;
 				items: FeatureItem[];
-				columns?: 2 | 3 | 4;
+				columns?: 2 | 3 | 4 | 5;
 				tint?: boolean;
 				center?: boolean;
 				/** The cards open on 01, 02 and so on. */
@@ -215,6 +256,8 @@ export type FeatureSection = SectionFrame &
 				note?: string;
 				/** Features to go on to, a card each under the steps. */
 				slugs?: string[];
+				/** The bars under the step cards fill in turn, over and over; in a relay each empties as the next fills. */
+				loop?: boolean | "relay";
 		  }
 		| { kind: "table"; title: string; intro?: string; columns: string[]; rows: string[][]; note?: string }
 		| { kind: "split"; title: string; text: string; points?: string[]; graphic: FeatureGraphicKey }
@@ -305,6 +348,65 @@ const WHO_WRITES: FeatureItem[] = [
 	{ name: "You", text: "Write in the editor yourself, with the brief and the sources beside the page." },
 	{ name: "The content agent", text: "It drafts the page from your data, and its changes wait for you." },
 	{ name: "A colleague", text: "A teammate takes the page, and everyone sees who is on it." },
+];
+
+const PAGE_TYPES: FeatureItem[] = [
+	{
+		name: "Step-by-step guides",
+		icon: "list",
+		text: "Clear steps AI can lift whole for questions that ask how something is done.",
+	},
+	{
+		name: "Comparison pages",
+		icon: "scale",
+		text: "The differences between two options, set out so AI can quote them when people weigh up a choice.",
+	},
+	{
+		name: "Alternatives pages",
+		icon: "users",
+		text: "Your product beside the well-known options people look at in its place.",
+	},
+	{
+		name: "Best-of lists",
+		icon: "trophy",
+		text: "Options ranked in a numbered list, with a table of how each one compares.",
+	},
+	{
+		name: "FAQ pages",
+		icon: "chat",
+		text: "Direct answers to common questions, in the form people ask them of AI.",
+	},
+	{
+		name: "Buying guides",
+		icon: "bag",
+		text: "What to choose and why, for shoppers weighing up the products in a category.",
+	},
+	{
+		name: "Product pages",
+		icon: "box",
+		text: "Clear product facts at the top of the page, where AI reads them first.",
+	},
+	{
+		name: "Feature pages",
+		icon: "sparkles",
+		text: "One feature at a time, with what it does and who it is for.",
+	},
+	{ name: "Pricing pages", icon: "tag", text: "Plans and prices set out plainly, so AI quotes the right figure." },
+	{
+		name: "Case studies",
+		icon: "book",
+		text: "What a customer did and what changed, the first-hand proof AI looks for.",
+	},
+	{
+		name: "Landing pages",
+		icon: "target",
+		text: "A page for one need or one audience, built around the prompts behind it.",
+	},
+	{
+		name: "Blog posts",
+		icon: "pencil",
+		text: "Articles that answer a topic in depth, with a heading for each search AI runs.",
+	},
 ];
 
 const FEATURES: ProductFeature[] = [
@@ -546,6 +648,7 @@ const FEATURES: ProductFeature[] = [
 		group: "analytics",
 		name: "Prompt generator",
 		title: "Find the questions worth tracking next",
+		mark: "worth tracking next",
 		metaTitle: "Prompt Generator: Find AI Search Questions to Track · CiteRank.com",
 		metaDescription:
 			"Suggested questions to track in AI search, from your Search Console and Analytics data, your product catalog and AI research on your brand.",
@@ -553,72 +656,102 @@ const FEATURES: ProductFeature[] = [
 		summary: "Suggested questions to track, each with a topic, a reason and the evidence behind it.",
 		graphic: "suggestions",
 		sections: [
+			{ kind: "strip", title: "The AI tools tracked today" },
 			{
-				kind: "split",
-				label: "Suggestions",
-				title: "A list of ideas, each with a reason",
-				text: "Suggestions wait on their own tab of the Prompts page. A refresh writes up to 100 ideas, or 50 on a plan that tracks 50 questions.",
-				points: [
-					"A topic label on every suggestion",
-					"One line on why it matters for your brand",
-					"An estimated AI search volume, or the real impressions behind it",
-					"Add one, edit it first, or add them all at once",
-				],
-				graphic: "prompts",
+				kind: "pair",
+				label: "Prompt suggestions",
+				title: "Which prompts should you track next?",
+				intro:
+					"The ones your buyers already ask. Suggestions are built from your Search Console or Google Analytics data and from AI research on your category, and each one explains itself so you can decide in seconds.",
+				figure: "prompt-ideas",
+				aside: {
+					kind: "points",
+					icon: "sparkles",
+					title: "Every suggestion explains itself",
+					items: [
+						{ name: "A topic.", text: "Where the prompt fits in your list, so related prompts stay together." },
+						{
+							name: "The evidence.",
+							text: "Impressions from Search Console when the query already reaches your site, or an estimated AI volume.",
+						},
+						{ name: "A reason.", text: "One plain line on why the prompt matters for your brand." },
+						{
+							name: "Where it came from.",
+							text: "Search Console, Google Analytics or AI research, shown on every row.",
+						},
+					],
+				},
 			},
 			{
 				kind: "cards",
-				label: "Sources",
-				title: "Four places the ideas come from",
-				columns: 2,
+				label: "Where prompts come from",
+				title: "Real demand, AI research and your own list",
+				intro:
+					"Mix all three. Every prompt ends up in the same tracked list with the same figures, however it arrived.",
 				items: [
 					{
-						name: "AI research on your brand",
-						text: "Written from your brand, your topics and the answers already tracked. Each shows an estimated monthly AI volume as a range.",
+						name: "Search Console or Google Analytics",
+						icon: "search",
+						text: "Queries and pages that already bring visitors to your site, turned into the questions people ask AI.",
 					},
 					{
-						name: "Google Search Console",
-						text: "Queries people already search, with their impressions over the last 28 days.",
+						name: "AI research",
+						icon: "sparkles",
+						text: "AI reads your brand, your topics and the answers already tracked, and suggests the prompts you are missing.",
 					},
 					{
-						name: "Google Analytics",
-						text: "Pages that earn revenue or conversions, or already get AI visits, with that evidence on the row.",
-					},
-					{
-						name: "Your product catalog",
-						text: "For an online shop, shopping questions built from the categories and products you sell.",
+						name: "Your own prompts",
+						icon: "plus",
+						text: "Add one prompt or import up to 1,000 from a file, then pick its topic and the AI tools it runs on.",
 					},
 				],
 			},
 			{
 				kind: "steps",
-				label: "What happens next",
-				title: "After a question joins your list",
+				label: "From suggestion to result",
+				title: "What happens after you add a prompt?",
+				intro:
+					"It joins your tracked prompts and is asked on the AI tools in your plan. From then on it gets visibility, citations, volume and AI searches like every other prompt.",
+				loop: true,
 				items: [
 					{
-						name: "Choose",
-						text: "Add a suggestion as it is, edit its wording first, or write your own question from scratch.",
+						name: "Review and add",
+						text: "Read the reason, check the topic and the evidence, then add one prompt or the whole list.",
 					},
 					{
-						name: "Track",
-						text: "The question is asked on each AI tool in your plan, and its first answers arrive the same day.",
+						name: "Measure it",
+						text: "After its first run the prompt shows visibility, mentions, citations, position and an estimated AI volume.",
 					},
 					{
-						name: "Put it to work",
-						text: "A question you lose can become a content suggestion or an action, without leaving the page.",
+						name: "Act on it",
+						text: "A prompt you lose can become a content opportunity, and the searches behind each answer show what a page must cover.",
 					},
+				],
+				slugs: [
+					"content-intelligence-optimization",
+					"content-plan-workflows",
+					"agentic-content-editor",
+					"answer-engine-insights",
 				],
 			},
 			{
 				kind: "links",
-				label: "Works with",
-				title: "Two features it works with",
+				label: "Prompt intelligence",
+				title: "How does the prompt generator fit with the rest?",
+				intro:
+					"Three views of the same prompts: which to add, how you do on them, and what AI searches while answering them.",
 				slugs: ["prompt-monitoring-volumes", "query-fan-out"],
+				current: {
+					name: "Prompt generator",
+					icon: "sparkles",
+					text: "Suggests prompts from your search data and AI research, each with a reason.",
+				},
 			},
 			{
 				kind: "cta",
-				title: "Start with your own questions",
-				text: "Set up a brand and the first suggestions are written from your website during set-up.",
+				as: "card",
+				title: "Make every prompt you win count",
+				text: "Each prompt you win brings more mentions, more citations and more buyers. CiteRank.com keeps finding the next one.",
 			},
 		],
 		faqs: [
@@ -633,13 +766,43 @@ const FEATURES: ProductFeature[] = [
 					"They come from four places: AI research on your brand, your Search Console queries, your Google Analytics pages and, for a shop, your product catalog. Each row shows its evidence. A filter shows one source at a time.",
 			},
 			{
+				question: "What comes with each suggestion?",
+				answer:
+					"Each one has a topic label and one line on why it matters for your brand. A suggestion from Search Console shows its impressions over 28 days. One from AI research shows an estimated monthly AI volume as a range.",
+			},
+			{
+				question: "How do I add suggested prompts?",
+				answer:
+					"Click the plus sign to add one, edit its wording first, or add the whole list at once. A suggestion you do not want can be dismissed. New prompts get their first answers with the next daily run, on each AI tool in your plan.",
+			},
+			{
 				question: "How many suggestions do I get?",
 				answer:
 					"Each refresh writes up to 100 ideas, or 50 on a plan that tracks 50 questions. The list is kept until you add or dismiss its entries. Questions you already track are left out, so nothing appears on the list twice.",
 			},
 			{
+				question: "Do I need Search Console or Google Analytics?",
+				answer:
+					"No. Without them, suggestions come from AI research on your brand, your topics and the answers already tracked. Once you connect either one, a share of each refresh is drawn from your own search and visit data.",
+			},
+			{
+				question: "Can I add my own prompts?",
+				answer:
+					"Yes. Add one prompt at a time, or import up to 1,000 at once from a file or a pasted list. Each one gets a topic and the AI tools it runs on, and is tracked from then on just like the prompts you add from suggestions.",
+			},
+			{
+				question: "What are topic suggestions?",
+				answer:
+					"They are ideas for new topics to group your prompts under, written by AI from your brand. Add one with a click, then assign prompts to it. Topics you already track and ideas you dismissed are never suggested to you again.",
+			},
+			{
+				question: "How do I know which prompts are worth tracking?",
+				answer:
+					"Start with the questions your buyers really ask: the ones with impressions in Search Console, or the highest estimated volume. Then add the ones where a rival is named and you are not. Each reason tells you why it matters.",
+			},
+			{
 				question: "Do suggestions count toward my plan?",
-				answer: `Only the questions you add to your list are counted, never the suggestions themselves. ${STARTER} tracks ${ENTRY_PLAN.prompts} questions and ${GROWTH} tracks ${TOP_PLAN.prompts}. When your plan is full, the page tells you so before anything is added.`,
+				answer: `Only the questions you add to your list are counted, never the suggestions themselves. ${STARTER} tracks ${ENTRY_PLAN.prompts} questions and ${GROWTH} tracks ${TOP_PLAN.prompts}. When your plan is full, the page tells you so before anything is added to it.`,
 			},
 		],
 	},
@@ -783,84 +946,124 @@ const FEATURES: ProductFeature[] = [
 		slug: "query-fan-out",
 		group: "analytics",
 		name: "Query fan-out",
-		title: "The web searches behind an AI answer",
+		title: "Query fan-out: the searches AI runs before it answers",
+		mark: "Query fan-out",
 		metaTitle: "Query Fan-Out: The Searches Behind AI Answers · CiteRank.com",
 		metaDescription:
 			"See the web searches ChatGPT ran behind your tracked questions, how often each ran and which questions it came from, and turn them into pages.",
-		lede: "Behind one answer, an AI tool can run several web searches of its own. The Fan-outs tab lists the searches ChatGPT ran behind your tracked questions, so you can see what it went looking for.",
+		lede: "Query fan-out is the set of web searches an AI tool runs before it writes an answer. CiteRank.com shows which ones ran for each tracked prompt, so you can cover them, track them and earn the citation.",
 		summary: "The web searches ChatGPT ran behind your tracked questions, by frequency and by question.",
 		graphic: "fan-out",
+		icon: "search",
+		hero: { kind: "figure", figure: "fanout-table" },
 		sections: [
 			{
 				kind: "steps",
-				label: "How AI answers",
-				title: "What happens between a question and its answer",
+				label: "How AI search works",
+				title: "One prompt can start many hidden searches",
+				intro:
+					"**What is query fan-out?** It is how an AI tool turns one question into several narrower web searches before it answers. Those searches decide which pages, brands and sources the answer is built from.",
 				items: [
-					{ name: "A buyer asks", text: "Someone types a question into an AI tool." },
-					{ name: "The tool searches", text: "It breaks the question into narrower web searches of its own." },
-					{ name: "It reads the results", text: "It opens the pages those searches return." },
-					{ name: "It writes one answer", text: "The answer is put together from what it read." },
-					{ name: "It cites its sources", text: "Some of those pages are shown as citations." },
+					{ name: "The prompt", text: "Someone asks a broad question, such as which tool to buy." },
+					{ name: "The searches", text: "AI breaks it into narrower searches of its own." },
+					{ name: "The sources", text: "Pages, forums, videos and reviews come back from those searches." },
+					{ name: "The weighing", text: "AI compares what it found and puts it together." },
+					{ name: "The answer", text: "Brands, products and citations appear in what it writes." },
 				],
 			},
 			{
-				kind: "cards",
+				kind: "showcase",
+				rule: true,
 				label: "Two views",
-				title: "Two ways to read them",
-				columns: 2,
+				title: "Look across all your prompts, or one prompt at a time",
+				intro:
+					"High frequency shows the searches that come back again and again across your prompts. By prompt shows the exact searches behind each tracked prompt.",
 				items: [
 					{
-						name: "High frequency",
-						text: "Every search behind your questions, the most common first, with how often it ran, the questions it came from and its intent, such as how-to, comparison or best-of.",
+						name: "Find the searches AI keeps running",
+						text: "See the searches AI repeats across many answers. They point to the themes, comparisons and questions your pages should cover.",
+						figure: "fanout-frequent",
 					},
 					{
-						name: "By prompt",
-						text: "One tracked question at a time, with the searches behind each of its answers.",
+						name: "See how each answer was researched",
+						text: "Open any tracked prompt to see the searches it started, which engine ran them, their intent and how often each one ran.",
+						figure: "fanout-by-prompt",
 					},
 				],
 			},
 			{
 				kind: "cards",
-				label: "Uses",
-				title: "What to do with them",
+				rule: true,
+				label: "From searches to work",
+				title: "Turn the searches into more AI answers won",
+				intro:
+					"Query fan-out ties your tracked prompts to your content, your citations and your competitors, so the searches turn into work you can measure.",
+				numbered: true,
 				items: [
-					{ name: "Find missing pages", text: "A search with no page of yours behind it is a page to write." },
+					{
+						name: "Find pages to write",
+						tag: "Content opportunities",
+						text: "Turn searches AI keeps running into new guides, comparisons, FAQ pages or supporting pages.",
+					},
 					{
 						name: "Improve the pages you have",
-						text: "Add the exact sub-question to a page that already covers the topic.",
+						tag: "Content editor",
+						text: "Add the missing subtopics, comparisons, facts and direct answers to the page that targets the prompt.",
 					},
-					{ name: "Spot new demand", text: "Searches that start to repeat show where interest is moving." },
-					{ name: "Track a search", text: "Any search can be added to your list as a question of its own." },
-					{ name: "Brief a writer", text: "Hand over the real searches instead of a guess at keywords." },
 					{
-						name: "Hand it to an agent",
-						text: "The Fan-out gaps skill drafts a section for each search where no answer named you.",
+						name: "Track new demand",
+						tag: "Prompt tracking",
+						text: "Add a search to your tracked prompts with + and measure your mentions, citations and rivals on it.",
+					},
+					{
+						name: "Find the sources AI uses",
+						tag: "Citations",
+						text: "Track a search to see which forums, videos, review sites and articles AI cites for it.",
+					},
+					{
+						name: "Spot where rivals lead",
+						tag: "Competitors",
+						text: "See the searches where a rival's brand keeps coming up and yours does not.",
+					},
+					{
+						name: "Read the intent",
+						tag: "Intent",
+						text: "Tell comparison, best-of, how-to and pricing searches apart before you plan a page.",
 					},
 				],
 			},
 			{
 				kind: "steps",
-				label: "From search to page",
-				title: "Five steps from a search to a page",
+				rule: true,
+				label: "The routine",
+				title: "From a search AI ran to a result you can measure",
+				intro:
+					"Query fan-out turns what AI looks up into prompts to track, pages to write and citations to win, and each one can be measured.",
 				items: [
-					{ name: "Read", text: "Read the searches behind your questions for the dates you pick." },
-					{ name: "Rank", text: "Start with the searches that repeat and that no page of yours covers." },
-					{ name: "Add", text: "Add the best ones as tracked questions." },
-					{ name: "Write", text: "Create or improve the page that answers them." },
-					{ name: "Check", text: "Watch the question's visibility in the days after." },
+					{ name: "Observe", text: "Read the searches behind your tracked answers." },
+					{ name: "Prioritize", text: "Start with the most frequent and the most commercial." },
+					{ name: "Track", text: "Add the searches that matter as prompts, with one click." },
+					{ name: "Improve", text: "Write or change the page so it covers them." },
+					{ name: "Measure", text: "Follow mentions, citations and rivals on them." },
 				],
 			},
 			{
 				kind: "cta",
-				title: "See the searches behind your answers",
-				text: "The list fills in as your tracked questions are answered on ChatGPT.",
+				title: "See the searches behind every AI answer",
+				text: "Find the searches AI runs for your prompts, track the ones that matter and turn them into pages AI cites.",
 			},
+			{ kind: "strip", title: "The AI tools tracked today" },
 		],
 		faqs: [
 			{
 				question: "What does query fan-out mean?",
 				answer:
 					"Query fan-out is what an AI tool does before it answers. It turns one question into several narrower web searches and reads the pages they return. The answer and its citations are then built from those pages.",
+			},
+			{
+				question: "How does CiteRank.com see these searches?",
+				answer:
+					"It reads them from the answers to your tracked prompts, so they are searches AI really ran and not guesses. They are listed on the Fan-outs tab of the Prompts page. Each one shows how often it ran over the dates you pick.",
 			},
 			{
 				question: "Which AI tools share their searches?",
@@ -873,9 +1076,34 @@ const FEATURES: ProductFeature[] = [
 					"It lists every search behind your tracked questions, the most common first. Each row shows how often it ran, which questions it came from and its intent. A search box and a date range help you narrow the list.",
 			},
 			{
+				question: "What does the by prompt view show?",
+				answer:
+					"It lists your tracked prompts, each with how many of its answers ran a search and how many searches they ran. Open a prompt to see its searches. Each one shows the engine, how many times it ran and its intent.",
+			},
+			{
 				question: "Can I track a search as a question?",
 				answer:
 					"Any search on the list can be added to your tracked questions in one step. It then gets its own answers, figures and history on every AI tool in your plan. It counts toward your plan like any other question.",
+			},
+			{
+				question: "How does query fan-out help my content?",
+				answer:
+					"The searches show what AI looks up before it names a brand. Give each one a heading or a clear answer on the page that targets the prompt, and your page covers what AI wants to know. Searches it misses show what to add.",
+			},
+			{
+				question: "Can query fan-out help me earn citations?",
+				answer:
+					"Yes. AI cites the pages it finds through these searches, so a page that answers them well has a better chance of being cited. Track a search to see which pages and sites AI cites for it, and whether yours is one.",
+			},
+			{
+				question: "Can I use it to research competitors?",
+				answer:
+					"Yes. Track a search as a prompt, and you see which brands AI names for it and which sites it cites. Where a rival keeps appearing on searches that leave you out, you know which pages and sites to work on first.",
+			},
+			{
+				question: "Why does the tab open on seven days?",
+				answer:
+					"One day of answers holds only a few searches, so a week gives a truer picture of what AI looks up. You can switch to 24 hours, 30 or 90 days, or dates of your own. The range you pick carries over between tabs.",
 			},
 		],
 	},
@@ -1412,72 +1640,58 @@ const FEATURES: ProductFeature[] = [
 		slug: "ai-shopping-analytics",
 		group: "analytics",
 		name: "AI shopping analytics",
-		title: "Which of your products make AI's shortlist",
+		title: "See where your products stand in AI shopping answers",
+		mark: "AI shopping answers",
 		metaTitle: "AI Shopping Analytics: Product Visibility in AI Answers · CiteRank.com",
 		metaDescription:
 			"For online shops: see which of your products turn up when buyers ask AI what to buy, how much of the shelf you hold, and why the rest are missing.",
-		lede: `For brands that sell online, the Products tab shows which of your products AI shopping answers put on their shelf, why some do not make it, and what AI visits sell. It is part of ${GROWTH}.`,
+		lede: `For brands that sell online, the Products tab shows which of your products AI shopping answers put on their shelf, which questions show product cards, and how you compare with rival shops. It is part of ${GROWTH}.`,
 		summary:
 			"See which of your products turn up when buyers ask AI what to buy, how much of the shelf is yours and why the rest are missing.",
 		graphic: "shopping",
+		hero: { kind: "figure", figure: "shop-stream" },
 		sections: [
 			{
-				kind: "cards",
-				label: "Products",
-				title: "What the Products tab gives you",
-				columns: 2,
-				items: [
-					{
-						name: "Shopping questions",
-						text: "The questions whose answers show product cards, each with its latest shelf.",
-					},
-					{
-						name: "Your share of the shelf",
-						text: "How many of the product slots are yours, and which rival holds the rest.",
-					},
-					{
-						name: "Your products",
-						text: "Each product in your catalog with the shelves it appears on and how ready it is.",
-					},
-					{
-						name: "A readiness checklist",
-						text: "What AI shopping needs from your catalog and feed, tool by tool.",
-					},
-				],
+				kind: "figure",
+				label: "Products tab",
+				title: "See which products AI puts forward, and why",
+				intro:
+					"For every shopping question you track, see the products AI shows in order, where you stand among them, and what to fix on the shelves where you are missing.",
+				figure: "shop-screen",
 			},
 			{
-				kind: "split",
-				label: "The shelf",
-				title: "From the shelf to a sale",
-				text: "The Shelf view puts your share of the product slots beside AI revenue and your strongest AI channel. It also shows where AI sends shoppers, and resellers that list your product for less.",
-				points: [
-					"A “Why not you?” link on every shelf where you are missing",
-					"Each category with its shelf share and its rival",
-					"Competitors' products on the same shelves",
-				],
-				graphic: "traffic",
-			},
-			{
-				kind: "cards",
-				label: "Set-up",
-				title: "Start from your catalog",
+				kind: "showcase",
+				label: "What you can see",
+				title: "Everything you need to read AI shopping shelves",
 				items: [
 					{
-						name: "Add a feed",
-						text: "Give your feed's address and it is read daily, or upload the catalog as a file.",
+						name: "Find the questions that show products",
+						text: "See which tracked questions bring up product cards, and the AI tools and regions behind them.",
+						figure: "shop-questions",
 					},
-					{ name: "Or connect your store", text: "A store connection reads your products for you." },
 					{
-						name: "Before a catalog",
-						text: "Until then, the tab lists the products AI already showed for your questions.",
+						name: "Compare your shelf with rival shops",
+						text: "See how many products each rival has on the shelf, and its share of it, beside your own.",
+						figure: "shop-rivals",
+					},
+					{
+						name: "Follow your own products",
+						text: "Each product in your catalog with the shelves it appears on, how often, and how ready it is.",
+						figure: "shop-products",
+					},
+					{
+						name: "See where AI sends shoppers",
+						text: "Which shops AI links each product to, your own or someone else's, and resellers that list it for less.",
+						figure: "shop-merchants",
 					},
 				],
 			},
 			{
 				kind: "cta",
-				title: "See which products AI puts forward",
-				text: `The Products tab is part of ${GROWTH}.`,
+				title: "Turn your place on the shelf into sales",
+				text: `See where your products appear, which rivals are winning and which questions to work on first. The Products tab is part of ${GROWTH}.`,
 			},
+			{ kind: "strip", title: "The AI tools tracked today" },
 		],
 		faqs: [
 			{
@@ -1679,120 +1893,163 @@ const FEATURES: ProductFeature[] = [
 		slug: "site-audit",
 		group: "action",
 		name: "Site audit",
-		title: "Check how ready a page is to be cited",
+		title: "Score any page for AI search",
+		mark: "AI search",
 		metaTitle: "Site Audit for AI Search: 49 Checks, One Score · CiteRank.com",
 		metaDescription:
 			"Audit any page for AI search: 49 checks in five categories, a score out of 100 and written fixes for everything that failed.",
-		lede: "Site audit fetches a page, runs 49 checks in five categories, scores it out of 100 and writes the fixes for what failed.",
+		lede: "Site audit checks any page against 49 signals AI answers rely on, scores it out of 100 and writes a fix for every check it fails.",
 		summary: "A score out of 100 for any page, from 49 checks, with written fixes for what failed.",
 		graphic: "audit",
+		icon: "gauge",
+		hero: {
+			kind: "scan",
+			shot: true,
+			scan: {
+				icon: "gauge",
+				title: "Site audit",
+				status: "Auditing the page",
+				scope: `${BRAND.toLowerCase()}.com/blog/help-desk-for-startups`,
+				range: "Run audit",
+				rows: [
+					{ name: "Fetch the page", note: "Its text, links, markup and robots.txt", value: "Done" },
+					{ name: "Check the structure", note: "Headings, FAQ markup, lists and tables", value: "25%" },
+					{ name: "Read the content", note: "A direct answer, readability and depth", value: "25%" },
+					{ name: "Weigh authority and E-E-A-T", note: "Sources, figures, the author, case studies", value: "40%" },
+					{ name: "Write the fixes", note: "Drafts and code you can copy", value: "AI" },
+				],
+				result: {
+					value: "67",
+					unit: "out of 100",
+					title: "Needs work",
+					chips: ["31 passed", "6 warnings", "12 failed", "49 checks"],
+				},
+			},
+		},
 		sections: [
 			{
+				kind: "cards",
+				label: "Every check",
+				title: "49 checks in five categories",
+				intro:
+					"Find out whether AI tools can fetch, read, understand, trust and cite a page. Each category looks at a different layer of it, and carries its own weight in the score.",
+				columns: 5,
+				numbered: true,
+				items: [
+					{
+						name: "Structure",
+						tag: "25%",
+						text: "Headings, FAQ markup, lists, tables, alt text and main text that is there without JavaScript.",
+					},
+					{
+						name: "Content",
+						tag: "25%",
+						text: "Whether the page answers its question directly, completely and in words that read easily.",
+					},
+					{
+						name: "Authority",
+						tag: "20%",
+						text: "An author byline, citations, statistics, links to trusted sources and how fresh it is.",
+					},
+					{
+						name: "E-E-A-T",
+						tag: "20%",
+						text: "First-person evidence, author credentials, case studies and your brand as a known entity.",
+					},
+					{
+						name: "Trust",
+						tag: "10%",
+						text: "AI bot access, HTTPS, a canonical address and a meta description, checked as the page is fetched.",
+					},
+				],
+			},
+			{
+				kind: "showcase",
+				rule: true,
+				label: "Written fixes",
+				title: "A written fix for every check that fails",
+				items: [
+					{
+						name: "Make the heading name the question",
+						text: "A clearer H1 tells AI tools which question the page answers, so it is matched to the right ones.",
+						figure: "fix-heading",
+					},
+					{
+						name: "Add what you saw yourself",
+						text: "A sentence on what your own team tried or found shows experience. Only you can fill in the result.",
+						figure: "fix-evidence",
+					},
+					{
+						name: "Paste the markup in",
+						text: "Where a check fails on markup, the fix is a code block written for the page, ready to copy.",
+						figure: "fix-schema",
+					},
+					{
+						name: "Back your claims with sources",
+						text: "Link each figure to where it comes from, and add a quote AI tools can lift with its source.",
+						figure: "fix-sources",
+					},
+				],
+			},
+			{
+				kind: "roles",
+				label: "Where it fits",
+				title: "Use it at every stage of a page",
+				intro: "Audit your own pages, your rivals' pages and the pages AI cites, all with the same 49 checks.",
+				items: [
+					{
+						name: "Before you publish",
+						text: "Check a draft's headings, answers, markup, sources and trust basics while it can still change.",
+					},
+					{
+						name: "Pages you already have",
+						text: "Find weak headings, missing answers, markup errors, old figures and thin sections on live pages.",
+					},
+					{
+						name: "Your rivals' pages",
+						text: "Audit a competitor's page to see where its structure, sources or E-E-A-T beat yours.",
+					},
+					{
+						name: "Pages AI cites",
+						text: "Audit the pages AI answers quote for your questions, and find what they have in common.",
+					},
+				],
+			},
+			{
+				kind: "figure",
+				rule: true,
+				label: "Rival pages",
+				title: "Compare pages with the same 49 checks",
+				figure: "audit-compare",
+			},
+			{
 				kind: "steps",
-				label: "How it works",
-				title: "Four steps, one report",
-				items: [
-					{ name: "Fetch the page", text: "Enter an address and the page is fetched and read." },
-					{
-						name: "Run 49 checks",
-						text: "Each check looks at one thing an AI tool needs from a page, in five categories.",
-					},
-					{
-						name: "Score it out of 100",
-						text: "Every category gets its own score and its own weight in the total.",
-					},
-					{
-						name: "Write the fixes",
-						text: "Failed checks come with recommendations, drafts and code you can copy.",
-					},
-				],
-			},
-			{
-				kind: "cards",
-				label: "The checks",
-				title: "Five categories",
-				items: [
-					{
-						name: "Structure, 25%",
-						text: "Whether an AI tool can parse the page: headings, FAQ markup, lists, tables and text that is there without JavaScript.",
-					},
-					{ name: "Content, 25%", text: "Whether the page answers its question directly and completely." },
-					{
-						name: "Authority, 20%",
-						text: "Whether it reads as expert and sourced: an author, citations, statistics and freshness.",
-					},
-					{
-						name: "E-E-A-T, 20%",
-						text: "Experience, expertise and trust, such as case studies and author credentials.",
-					},
-					{
-						name: "Trust, 10%",
-						text: "Crawl basics: AI bot access, HTTPS, a canonical address and a meta description.",
-					},
-				],
-			},
-			{
-				kind: "cards",
-				label: "Fixes",
-				title: "Fixes written for you",
-				items: [
-					{
-						name: "In plain words",
-						text: "Each recommendation says what to change and why, in your brand's language.",
-					},
-					{ name: "Ready to paste", text: "Drafted sentences and code blocks can be copied as they are." },
-					{
-						name: "Your part marked",
-						text: "Details only you know, such as a customer's name, stay in square brackets for you to fill.",
-					},
-				],
-			},
-			{
-				kind: "cards",
-				label: "Ways to run it",
-				title: "Four ways to run it",
-				columns: 4,
-				items: [
-					{ name: "One page", text: "Paste an address and open the report when it is done." },
-					{ name: "Many pages", text: "Run a bulk audit over a list of pages." },
-					{ name: "On its own", text: "Auto-audit works through your site's pages by itself." },
-					{ name: "Again after a fix", text: "Audit the same page again to see the new score." },
-				],
-			},
-			{
-				kind: "steps",
+				rule: true,
 				label: "The routine",
-				title: "From a list of pages to a better score",
+				title: "From an address to a better page",
 				items: [
-					{ name: "Pick", text: "The Issues tab lists the pages most worth auditing or fixing." },
-					{ name: "Audit", text: "Run the audit and open the report." },
-					{ name: "Read", text: "Start with the AI recommendations, then the failing checks." },
-					{ name: "Fix", text: "Change the page, or send it to the Action Center as work." },
-					{ name: "Check", text: "Mark a check as fixed, or audit the page again." },
-					{ name: "Follow", text: "Watch the score over time on the Overview tab." },
+					{ name: "Enter", text: "Paste the address of any public page." },
+					{ name: "Check", text: "49 weighted checks run in about 30 seconds." },
+					{ name: "Sort", text: "Fixes are ordered high, medium or low." },
+					{ name: "Draft", text: "Each fix comes written for the page." },
+					{ name: "Fix", text: "Copy the draft and change the page." },
+					{ name: "Audit again", text: "See the new score and what changed." },
 				],
 			},
 			{
-				kind: "cards",
-				label: "Overview",
-				title: "Keep track of your audits",
-				columns: 2,
-				items: [
-					{
-						name: "An overview of every audit",
-						text: "A status line, four cards, the score over time and a breakdown by category.",
-					},
-					{
-						name: "A monthly allowance",
-						text: `${STARTER} includes ${ENTRY_PLAN.siteAuditsPerMonth} audits a month and ${GROWTH} includes ${TOP_PLAN.siteAuditsPerMonth}.`,
-					},
-				],
+				kind: "figure",
+				label: "Progress",
+				title: "Watch the score rise over time",
+				intro:
+					"Audit a page again after each real change, and follow structure, content, authority, E-E-A-T and trust as they move.",
+				figure: "audit-trend",
 			},
 			{
 				kind: "cta",
-				title: "Audit your first page",
-				text: "Paste a page's address and read its score and fixes.",
+				title: "Build pages AI tools can read, trust and cite",
+				text: "Audit drafts, improve the pages you have, measure your rivals' pages and turn every failed check into a change you can make.",
 			},
+			{ kind: "strip", title: "The AI tools tracked today" },
 			{
 				kind: "reading",
 				title: "Read more",
@@ -1810,13 +2067,43 @@ const FEATURES: ProductFeature[] = [
 					"It runs 49 checks in five categories: structure, content, authority, E-E-A-T and trust. Together they show whether an AI tool can read, understand and rely on the page. The page then gets one score out of 100.",
 			},
 			{
-				question: "How many audits are included?",
-				answer: `${STARTER} includes ${ENTRY_PLAN.siteAuditsPerMonth} site audits a month and ${GROWTH} includes ${TOP_PLAN.siteAuditsPerMonth}. One audit is one page checked once. The count starts again at the start of each month, and the Overview tab shows how many audits you have left.`,
+				question: "How is the audit score worked out?",
+				answer:
+					"Each category scores the average of its checks, and the total weighs structure and content at 25% each, authority and E-E-A-T at 20% and trust at 10%. A check that cannot run is left out. It never lowers the score.",
 			},
 			{
-				question: "Does it tell me how to fix a page?",
+				question: "Does the audit tell me how to fix a page?",
 				answer:
 					"Every failed check comes with a written recommendation in plain words. Many include a drafted sentence or a code block you can copy as it is. Details only you know are left in square brackets for you to complete.",
+			},
+			{
+				question: "Can I audit a competitor's page?",
+				answer:
+					"Yes. Paste the address of any public page, your own or a rival's, and it gets the same 49 checks and the same score. Audits of other sites are listed with your pages but kept out of your own site's overall score.",
+			},
+			{
+				question: "How do I compare my page with a rival's?",
+				answer:
+					"Audit both pages and read their reports side by side, category by category. The gap shows where the rival's page does better, such as authority or E-E-A-T. The fixes on your report then tell you what to change.",
+			},
+			{
+				question: "Can I audit a page before it goes live?",
+				answer:
+					"Yes, as long as the draft has an address the audit can open. Check its headings, answers, markup and sources before you publish, then fix what fails. Audit the live page again once it is out to confirm the score.",
+			},
+			{
+				question: "Can I audit the pages AI already cites?",
+				answer:
+					"Yes. Open a page that AI answers often cite and run it through the same checks as yours. Its report shows how the page is built and sourced, which tells you what your own page may be missing for the same question.",
+			},
+			{
+				question: "Can I see my score improve over time?",
+				answer:
+					"Yes. Audit a page again after you change it, and the report shows its new score with the change since the last audit. The Overview tab charts your site score day by day, with each category scored beside it.",
+			},
+			{
+				question: "How many audits are included?",
+				answer: `${STARTER} includes ${ENTRY_PLAN.siteAuditsPerMonth} site audits a month and ${GROWTH} includes ${TOP_PLAN.siteAuditsPerMonth}. One audit is one page checked once. The count starts again at the start of each month, and the Overview tab shows how many audits you have left.`,
 			},
 			{
 				question: "Can the audit check my whole site?",
@@ -1968,118 +2255,197 @@ const FEATURES: ProductFeature[] = [
 		look: "product",
 		group: "action",
 		name: "Content opportunities",
-		title: "Know what to write so AI names you",
+		title: "Know what to write next for AI search",
+		mark: "what to write next",
 		metaTitle: "Content Opportunities for AI Search · CiteRank.com",
 		metaDescription:
 			"A list of pages to write or improve so AI answers name you, each built from related questions, with the demand behind it and a brief on request.",
-		lede: "Content opportunities lists what to write or change so AI answers name you where they do not yet. Each one is built from a group of related questions that one page can answer.",
+		lede: "Content intelligence groups your tracked prompts and the searches AI runs for them by topic, and shows which pages to create or improve. Each one becomes a brief, a draft or a task in a click.",
 		summary: "A list of pages to write or improve, built from the questions where AI does not name you yet.",
 		graphic: "opportunities",
 		sections: [
+			{ kind: "strip", title: "The AI tools tracked today" },
 			{
 				kind: "steps",
-				label: "How it works",
-				title: "Three steps",
+				label: "Content intelligence",
+				title: "What does content intelligence do?",
+				intro:
+					"It tells you which page to write or improve next so AI answers start naming you. CiteRank.com reads your tracked prompts, the searches AI runs behind them and the pages it cites, then turns each gap into a **content opportunity** with a score and a next step.",
+				loop: true,
 				items: [
-					{ name: "Spot", text: "Opportunities appear on their own as tracking data comes in." },
 					{
-						name: "Weigh",
-						text: "Each one shows the demand behind its questions and who leads them today.",
+						name: "Find",
+						icon: "search",
+						text: "Prompts where a rival is named and you are not, and searches no page of yours answers, become opportunities.",
 					},
-					{ name: "Decide", text: "Write it, send it on, or dismiss it." },
+					{
+						name: "Score",
+						icon: "target",
+						text: "Each one gets a score from 0 to 100 from demand, your visibility gap, the competitor gap and intent, so the list is already in order.",
+					},
+					{
+						name: "Act",
+						icon: "zap",
+						text: "Send it to the Action Center, build a brief or open it in the editor. Its status follows it from New to Done.",
+					},
+				],
+			},
+			{
+				kind: "pair",
+				label: "Opportunity view",
+				title: "What is inside an opportunity?",
+				intro:
+					"One view holds what you need to decide: the pages of yours it touches, what to build, the prompts and searches behind it, and why it scored as it did.",
+				figure: "why-score",
+				aside: {
+					kind: "points",
+					title: "In one panel",
+					items: [
+						{
+							name: "Your site.",
+							text: "The pages that already cover part of the topic, with their AI citations and visits, so you expand before you write anew.",
+						},
+						{
+							name: "Recommended assets.",
+							text: "The main page and any supporting pieces, on your site or on others. Each can be sent on its own.",
+						},
+						{
+							name: "Opportunity basket.",
+							text: "The prompts grouped under the topic and the searches AI ran for them.",
+						},
+						{
+							name: "Source data.",
+							text: "Estimated AI volume, your visibility, the competitor gap, keywords and the rivals AI cites.",
+						},
+						{
+							name: "Content brief.",
+							text: "One click turns the opportunity into a brief with a title, an outline and keywords.",
+						},
+					],
+				},
+			},
+			{
+				kind: "pair",
+				label: "Topics and AI searches",
+				title: "Why are prompts grouped by topic?",
+				intro:
+					"People rarely ask AI one question. They ask several related ones, and AI runs its own searches before it answers. Grouping them by topic lets you build one strong page for the whole need, in place of a thin page for each question.",
+				figure: "basket",
+				aside: {
+					kind: "points",
+					title: "One page for the whole need",
+					items: [
+						{
+							name: "Cover the real need.",
+							text: "The page answers the questions people ask next, not only the first.",
+						},
+						{
+							name: "No pages that compete.",
+							text: "Related prompts land on one page, not on three posts chasing the same answer.",
+						},
+						{ name: "See what AI looks up.", text: "Its searches show the facts AI wants before it cites a source." },
+						{ name: "One source for the work.", text: "The same basket feeds the brief, the plan and the editor." },
+					],
+					note: "Topics and prompts come from [prompt tracking](/features/prompt-monitoring-volumes). Add your own prompts or accept the ones suggested to you.",
+				},
+			},
+			{
+				kind: "pair",
+				label: "Content plan",
+				title: "What happens after you pick an opportunity?",
+				intro:
+					"It moves into your [content plan](/features/content-plan-workflows), the ranked list of pages to create, optimize or protect. Each draft then moves through In review, Ready and Published, and the library keeps everything you and the agent wrote.",
+				figure: "plan-board",
+				aside: {
+					kind: "tags",
+					title: "Three kinds of work",
+					items: [
+						{
+							name: "Create",
+							text: "New pages AI looks for: opportunities with no page behind them yet, ranked beside everything else.",
+						},
+						{
+							name: "Optimize",
+							text: "Pages losing ground. The row says which signal dropped and since when.",
+						},
+						{
+							name: "Protect",
+							text: "Pages AI already quotes. Edit them with care, so a rewrite does not cost the citations you have.",
+						},
+					],
+					note: "**Priority** rows your team marks come first, and the rest follow by score.",
+				},
+			},
+			{
+				kind: "cards",
+				label: "Content editor",
+				title: "Who writes the page once it is in the plan?",
+				intro:
+					"Click **Send to Editor** and the opportunity opens in the [content editor](/features/agentic-content-editor). The content agent drafts or rewrites the page from the same prompts, AI searches and cited pages, and leaves each change as a suggestion you accept or reject.",
+				items: [
+					{
+						name: "Drafts from your data",
+						icon: "bot",
+						text: "The brief ties each heading to a search AI ran, so the page answers what AI looks up.",
+						figure: "agent-suggestion",
+					},
+					{
+						name: "You approve every change",
+						icon: "check",
+						text: "The agent never accepts its own suggestions and never publishes. Passages AI already quotes stay as they are.",
+						figure: "agent-log",
+					},
+					{
+						name: "Results come back",
+						icon: "trend",
+						text: "Once the page is live, the editor shows the citations, AI visits and conversions it brings in.",
+						figure: "agent-results",
+					},
 				],
 			},
 			{
 				kind: "cards",
-				label: "Opportunities",
-				title: "Inside an opportunity",
+				label: "Works with your tools",
+				title: "Where else can an opportunity go?",
+				intro:
+					"Not every team writes inside CiteRank.com. Each opportunity can leave the app the way your team already works.",
+				columns: 4,
 				items: [
 					{
-						name: "What it rests on",
-						text: "The questions it would answer, their estimated volume and the brand that leads them now.",
+						name: "Action Center",
+						icon: "target",
+						text: "Send to Action Center makes it a task with an owner, ranked with your other AI search work.",
 					},
-					{ name: "The sources AI uses", text: "The pages AI already cites for those questions." },
 					{
-						name: "Your next step",
-						text: "Write this, ask for a brief, try another angle or dismiss it.",
+						name: "Webhooks",
+						icon: "zap",
+						text: "Send opportunities to your workflow tool, such as Zapier or n8n, as they appear.",
+					},
+					{
+						name: "MCP and API",
+						icon: "code",
+						text: "Your own agents can read opportunities and briefs through the MCP server and the API.",
+					},
+					{
+						name: "Export",
+						icon: "download",
+						text: "Download opportunities as a CSV file, or one opportunity as a Word file to share.",
 					},
 				],
 			},
 			{
 				kind: "cards",
-				label: "Grouping",
-				title: "One page for several questions",
-				columns: 2,
-				items: [
-					{
-						name: "One page, several questions",
-						text: "Related questions are answered by one page, so you plan pages, not keywords.",
-					},
-					{
-						name: "No repeats",
-						text: "A new suggestion that overlaps an open one is skipped, and all of them stay within what you track.",
-					},
-				],
-			},
-			{
-				kind: "steps",
-				label: "From gap to page",
-				title: "From an opportunity to a page",
-				items: [
-					{
-						name: "Get a brief",
-						text: `AI writes a title, a content type, an outline and keywords from the opportunity's data. ${STARTER} includes ${ENTRY_PLAN.contentBriefsPerMonth} briefs a month and ${GROWTH} includes ${TOP_PLAN.contentBriefsPerMonth}.`,
-					},
-					{
-						name: "Write the page",
-						text: "Open it in the content editor, where an agent can draft it for you.",
-					},
-					{
-						name: "Follow it",
-						text: "The page moves through the content plan until it is published.",
-					},
-				],
-			},
-			{
-				kind: "cards",
-				label: "The agent",
-				title: "An agent can draft it",
-				items: [
-					{
-						name: "Written from your own data",
-						text: "The agent writes from your brand facts, your tracked answers and the sources AI cites.",
-					},
-					{
-						name: "Nothing changes without you",
-						text: "Its suggestions wait for your click, and nothing is published for you.",
-					},
-					{ name: "You see what it did", text: "A published page is watched for citations and AI visits." },
-				],
-			},
-			{
-				kind: "cards",
-				label: "Hand-off",
-				title: "Other places to send it",
-				items: [
-					{ name: "The Action Center", text: "Send it as an action with tasks." },
-					{ name: "Your workflow tool", text: "Send the brief to a webhook, for a tool such as n8n." },
-					{ name: "Your CMS", text: "Send the finished page there as a draft." },
-				],
-			},
-			{
-				kind: "cards",
-				label: "Page types",
-				title: "Kinds of page it plans",
-				items: [
-					{ name: "Step-by-step guides", text: "For questions that ask how something is done." },
-					{ name: "Side-by-side comparisons", text: "For questions that weigh you against an alternative." },
-					{ name: "Plain definitions", text: "For questions that ask what something is." },
-				],
+				title: "Turn opportunities into pages AI can use",
+				intro:
+					"From guides and comparisons to FAQ pages and buying guides, each opportunity gets the page type that fits what people ask.",
+				center: true,
+				items: PAGE_TYPES,
 			},
 			{
 				kind: "cta",
-				title: "Find the pages AI is waiting for",
-				text: "Opportunities start to appear once your tracked questions have answers.",
+				as: "card",
+				title: "Make every prompt you win count",
+				text: "Each prompt you win brings more mentions, more citations and more buyers. CiteRank.com keeps finding the next one.",
 			},
 		],
 		faqs: [
@@ -2089,9 +2455,34 @@ const FEATURES: ProductFeature[] = [
 					"It is a page worth writing or improving, found from your tracking data. Each one groups related questions where AI does not name you yet. It shows the demand behind those questions and who leads them today.",
 			},
 			{
+				question: "Does CiteRank.com write the content for me?",
+				answer:
+					"It can. Write this has the content agent build a brief and draft the page, or suggest changes to a page you already have. Every change waits in the editor for you to accept, and nothing is ever published for you.",
+			},
+			{
 				question: "Where do opportunities come from?",
 				answer:
-					"They are suggested on their own as answers come in. You can also ask for new ones with a focus of your choice. Suggestions stay within the questions you track, and one that overlaps an open opportunity is skipped.",
+					"They are suggested on their own after each day's tracking run. You can also ask for new ones with a focus of your choice. Suggestions stay within the questions you track, and one that overlaps an open opportunity is skipped.",
+			},
+			{
+				question: "How are opportunities ranked?",
+				answer:
+					"Each one gets a score from 0 to 100, measured over the last 30 days of answers. Demand counts for 40%, your visibility gap for 30%, the competitor gap for 20% and search intent for 10%. The list can be sorted highest first.",
+			},
+			{
+				question: "What can I do with an opportunity?",
+				answer:
+					"Send it to the editor, have the agent write it, build a brief or add it to the content plan. You can also send it to the Action Center or your workflow tool. If it misses the mark, ask for another angle or dismiss it.",
+			},
+			{
+				question: "Why are prompts grouped by topic?",
+				answer:
+					"People ask AI several related questions, and AI runs its own searches before it answers. Grouping them lets one strong page answer the whole need. Thin pages for each question would only split the citations between them.",
+			},
+			{
+				question: "What kinds of page does it suggest?",
+				answer:
+					"It picks the page type that fits the need, such as a guide, a comparison, a best-of list, an FAQ page or a buying guide. The types follow your site type. A shop gets product pages, and an app gets feature pages.",
 			},
 			{
 				question: "What does a content brief contain?",
@@ -2101,6 +2492,11 @@ const FEATURES: ProductFeature[] = [
 			{
 				question: "How many briefs can I generate?",
 				answer: `${STARTER} includes ${ENTRY_PLAN.contentBriefsPerMonth} content briefs a month and ${GROWTH} includes ${TOP_PLAN.contentBriefsPerMonth}. A brief is counted at the moment it is generated, not when you open it. Opening an opportunity, reading it or dismissing it does not use one of them.`,
+			},
+			{
+				question: "Can I send opportunities to my own tools?",
+				answer:
+					"Yes. A webhook sends new opportunities to tools such as Zapier or n8n, and the MCP server and API let your own agents read them. You can also export every opportunity that matches your filters as a CSV file.",
 			},
 		],
 	},
@@ -2120,23 +2516,12 @@ const FEATURES: ProductFeature[] = [
 		sections: [
 			{ kind: "strip", title: "The AI tools tracked today" },
 			{
-				kind: "cards",
+				kind: "figure",
 				label: "Agentic content editor",
 				title: "What is an agentic content editor?",
 				intro:
 					"It is an editor where an AI agent drafts from your own data and you make every decision. It plans the page, writes it with you and shows what it did once it is live.",
-				numbered: true,
-				items: [
-					{
-						name: "Plan",
-						text: "A brief sets the outline and the questions the page must answer, from the sources AI already cites.",
-					},
-					{
-						name: "Write",
-						text: "The agent drafts, or you write with its help beside the page, and each change waits for you.",
-					},
-					{ name: "Prove", text: "Once the page is out, see when AI bots read it and what changed in AI answers." },
-				],
+				figure: "editor-steps",
 			},
 			{
 				kind: "pair",
@@ -2352,81 +2737,192 @@ const FEATURES: ProductFeature[] = [
 		look: "product",
 		group: "action",
 		name: "Content plan",
-		title: "One plan for what to create, improve and protect",
+		title: "Content plan and workflows for AI search",
+		mark: "Content plan and workflows",
 		metaTitle: "Content Plan and Workflows for AI Search · CiteRank.com",
 		metaDescription:
-			"A ranked plan of the pages to create, optimise or protect for AI search, with who is on each one and where it stands, from draft to published.",
-		lede: "The content plan ranks what to create, optimise or protect next, shows who is on each page and follows it from a draft to a published page.",
-		summary: "A ranked list of pages to create, optimise or protect, with who is on each one and where it stands.",
+			"A ranked plan of the pages to create, optimize or protect for AI search, with who is on each one and where it stands, from draft to published.",
+		lede: "The content plan ranks the pages to create, optimize or protect for AI answers and gives a reason for each. Assign each page and follow it from a draft to a published page.",
+		summary: "A ranked list of pages to create, optimize or protect, with who is on each one and where it stands.",
 		graphic: "plan",
 		sections: [
+			{ kind: "strip", title: "The AI tools tracked today" },
 			{
-				kind: "cards",
-				label: "The plan",
-				title: "What the plan holds",
-				items: [
-					{ name: "Create", text: "New pages AI needs: open opportunities with no page on your site yet." },
-					{
-						name: "Optimise",
-						text: "Pages losing ground, and opportunities to improve a page you already have.",
-					},
-					{ name: "Protect", text: "Your most cited pages, so you notice before they slip." },
-				],
+				kind: "pair",
+				label: "Content plan",
+				title: "What is a content plan for AI search?",
+				intro:
+					"It is one ranked list of the pages that decide whether AI answers cite you. Each page is sorted into **Create**, **Optimize** or **Protect**, gets a priority score and carries the reason it is there.",
+				figure: "plan-board",
+				aside: {
+					kind: "tags",
+					title: "Four ways to read the plan",
+					items: [
+						{
+							name: "Create",
+							text: "Topics where AI cites your rivals and no page of yours answers. The row says who is cited in your place.",
+						},
+						{
+							name: "Optimize",
+							text: "Pages AI used to quote that are now cited less, with the size of the drop.",
+						},
+						{
+							name: "Protect",
+							text: "Pages AI already relies on. Change them with care, so a rewrite does not cost the citations you have.",
+						},
+						{
+							name: "Priority",
+							text: "Rows your team marks as a priority, so the pages that matter this week stay on top.",
+						},
+					],
+				},
 			},
 			{
 				kind: "cards",
-				label: "Where pages come from",
-				title: "Three ways a page gets on the plan",
+				label: "Signals",
+				title: "Where do the pages in your plan come from?",
+				intro:
+					"From your own AI search data. Each row names the signal behind it and a tag says where it came from, so nobody has to guess why a page is on the list. See [content opportunities](/features/content-intelligence-optimization).",
 				items: [
 					{
-						name: "Open opportunities",
-						text: "Groups of questions where AI does not name you yet.",
+						name: "Content opportunities",
+						icon: "search",
+						text: "When AI cites rivals for a topic and barely cites you, the opportunity lands in the plan as a page to create or protect.",
+						figure: "signal-opportunity",
 					},
 					{
-						name: "Pages losing citations",
-						text: "A page cited at least 20% less per tracked answer than in the period before.",
+						name: "Citation drops",
+						icon: "trend",
+						text: "When a page AI used to quote is cited at least 20% less, it moves to Optimize with the size of the drop.",
+						figure: "signal-drop",
 					},
-					{ name: "Pages your team starts", text: "Any page someone starts themselves." },
+					{
+						name: "Your team",
+						icon: "users",
+						text: "Start a page yourself with New content, or mark a row as a priority so it stays near the top for everyone.",
+						figure: "signal-team",
+					},
+				],
+				groups: [
+					{
+						label: "Beside the plan",
+						items: [
+							{
+								name: "AI visits",
+								icon: "chart",
+								text: "The AI visits and key events of the period sit above the list, beside real traffic.",
+							},
+							{
+								name: "Page types AI cites",
+								icon: "grid",
+								text: "See which page types AI cites in your topics, and the type you are missing.",
+							},
+							{
+								name: "Time range",
+								icon: "history",
+								text: "Switch between 7, 30 and 90 days to see what changed this week or this quarter.",
+							},
+							{
+								name: "Priority score",
+								icon: "gauge",
+								text: "Every row gets a score from 0 to 100, so the top of the list is where to start.",
+							},
+						],
+					},
 				],
 			},
 			{
 				kind: "steps",
-				label: "Statuses",
-				title: "Four statuses",
+				label: "Workflow",
+				title: "How does a page move from draft to published?",
+				intro:
+					"Every row has one next step: Open draft, Create, Optimize or View. Once a draft exists, it moves through the same stages, and the library shows where each page stands.",
+				loop: "relay",
 				items: [
-					{ name: "In progress", text: "The page is being written, by a person or by the agent." },
-					{ name: "In review", text: "A draft the agent wrote waits for a person." },
-					{ name: "Ready", text: "The page is marked ready to go out." },
-					{ name: "Published", text: "Marked published by you, or by your CMS." },
+					{
+						name: "Being written",
+						icon: "pencil",
+						text: "The draft is open in the editor. You, a teammate or the content agent is working on it.",
+					},
+					{
+						name: "In review",
+						icon: "eye",
+						text: "Suggestions are ready to check. Nothing on the page changes until someone accepts them.",
+					},
+					{
+						name: "Ready",
+						icon: "check",
+						text: "The draft is marked ready in the editor and can go to your site.",
+					},
+					{
+						name: "Published",
+						icon: "zap",
+						text: "The page is live on your site, or sent there through your CMS.",
+					},
 				],
+				note: "**Archived** keeps old drafts out of the way without deleting them.",
 			},
-			{ kind: "cards", label: "Who writes", title: "Who is on each page", items: WHO_WRITES },
 			{
 				kind: "cards",
-				label: "Library",
-				title: "One library for every draft",
-				columns: 2,
+				label: "Content editor",
+				title: "Who writes the page: you, the agent or your team?",
+				intro:
+					"You choose for each page. **Open draft** takes the row into the [content editor](/features/agentic-content-editor) with its brief, sources and rules beside the text. The agent leaves every change as a suggestion, and never publishes on its own.",
 				items: [
 					{
-						name: "Everything in one list",
-						text: "Every page you, your teammates and the agent wrote or changed, with filters and an export.",
+						name: "Me",
+						icon: "user",
+						text: "Write in the editor with the brief, sources and rules beside you, and ask Chat about the page without leaving it.",
+						figure: "write-me",
 					},
 					{
-						name: "How it was made",
-						text: "An export can end with the opportunity, questions, brief and rules behind the page.",
+						name: "Content agent",
+						icon: "bot",
+						text: "The agent drafts the page while you do something else. You review it in the library and accept what you want.",
+						figure: "write-agent",
+					},
+					{
+						name: "Team",
+						icon: "users",
+						text: "Send it to the Action Center as a task with an owner. Marking the draft ready moves the task on.",
+						figure: "write-team",
 					},
 				],
+			},
+			{
+				kind: "figure",
+				label: "Library",
+				title: "Where do you see everything you and the agent wrote?",
+				intro:
+					"In the **library**. It lists every page made or changed in CiteRank.com, by you or by the agent, with its type, method, status and dates. Filter it, export it, or open any page in the editor again.",
+				figure: "library",
 			},
 			{
 				kind: "links",
-				label: "Works with",
-				title: "The two features beside it",
+				label: "Content in CiteRank.com",
+				title: "How do the content tools fit together?",
+				intro:
+					"Three parts of one loop: find what AI is missing, decide what to work on, then write and approve the page.",
 				slugs: ["content-intelligence-optimization", "agentic-content-editor"],
+				current: {
+					name: "Content plan and workflows",
+					icon: "list",
+					text: "Ranks every page to create, optimize or protect, assigns it and follows each draft until it is published.",
+				},
+			},
+			{
+				kind: "cards",
+				title: "Plan every page type AI search cites",
+				intro:
+					"From guides and comparisons to FAQ pages and buying guides, your plan covers the kinds of page AI answers cite for each topic.",
+				center: true,
+				items: PAGE_TYPES,
 			},
 			{
 				kind: "cta",
-				title: "Plan the pages AI should quote",
-				text: "The plan fills in from your opportunities and from the pages AI already cites.",
+				as: "card",
+				title: "Make every prompt you win count",
+				text: "Each prompt you win brings more mentions, more citations and more buyers. CiteRank.com keeps finding the next one.",
 			},
 		],
 		faqs: [
@@ -2436,9 +2932,14 @@ const FEATURES: ProductFeature[] = [
 					"It is a ranked list of the pages to create, improve or protect so AI answers name you more often. Each row has a priority score and the reason it is listed. The plan covers the last 7, 30 or 90 days, as you choose.",
 			},
 			{
+				question: "What do Create, Optimize and Protect mean?",
+				answer:
+					"Create is a new page AI needs that your site does not have yet. Optimize is a page losing ground, or one an opportunity says to improve. Protect is a page AI already quotes often, which you should edit with care.",
+			},
+			{
 				question: "How are the rows ranked?",
 				answer:
-					"Each row has a priority score and says why it is listed: an opportunity, a drop in citations or a page worth protecting. The highest scores come first. The plan's score is separate from the Action Center's.",
+					"Each row gets a priority score from 0 to 100. It is built from how urgent the row is, the opportunity behind it, the page's AI visits and how often AI cites it. Rows your team marks as a priority come first.",
 			},
 			{
 				question: "When is a page losing ground?",
@@ -2446,9 +2947,34 @@ const FEATURES: ProductFeature[] = [
 					"A page is losing ground when it is cited at least 20% less per tracked answer than in the period before. It needs at least three citations to count. A week with fewer tracking runs does not move it, since it is counted per answer.",
 			},
 			{
+				question: "What are the draft statuses?",
+				answer:
+					"A draft the agent wrote waits In review until a person checks its suggestions. Ready means it is approved to go out, and Published means it is live on your site. Archived keeps old drafts out of the way without deleting them.",
+			},
+			{
 				question: "Who can work on a page?",
 				answer:
 					"A page can go to you, a colleague or the content agent. The plan shows who is on each one, and the library lists every draft with its status. Drafts the agent wrote wait in review until a person looks at them.",
+			},
+			{
+				question: "Does the content agent publish on its own?",
+				answer:
+					"No. The agent leaves every change as a suggestion in the editor, and it never accepts its own suggestions. A person on your team marks the page ready, and it goes live only when you or your own CMS publishes it.",
+			},
+			{
+				question: "What is the library?",
+				answer:
+					"It lists every page made or changed in CiteRank.com, by you, a teammate or the agent. Each row shows the type, method, status and dates. You can filter it by status or date, export it, or open any page in the editor.",
+			},
+			{
+				question: "How does the plan connect to content opportunities?",
+				answer:
+					"Opportunities with no page behind them land in the plan as pages to create, and the rest as pages to improve or defend. Send to Plan puts an opportunity at the top. A score from the opportunity counts toward its row.",
+			},
+			{
+				question: "Can I see AI traffic next to the plan?",
+				answer:
+					"Yes. A line above the plan shows the AI visits your site had in the period and, with Google Analytics connected, the key events, orders and revenue. It also shows which page types AI cites most in your topics.",
 			},
 		],
 	},
@@ -2456,60 +2982,67 @@ const FEATURES: ProductFeature[] = [
 		slug: "ai-agent-chat",
 		group: "agents",
 		name: "Chat",
-		title: "Ask questions about your brand in AI answers",
+		title: "Turn your tracking data into answers, reports and finished work",
+		mark: "answers, reports and finished work",
 		metaTitle: "Chat: Ask Your AI Visibility Data · CiteRank.com",
 		metaDescription:
-			"Ask questions about your tracked answers, citations, competitors and AI traffic in plain words, and let Chat do the work step by step with your approval.",
-		lede: "Chat answers questions about your brand from your own tracking data, and can do the work step by step when you ask it to.",
+			"Ask questions about your tracked answers, citations, competitors and AI traffic in plain words, and let Chat write reports, draft pages and do the work with your approval.",
+		lede: "Chat reads your AI visibility and competitor data and answers in plain words. Ask it a question, or ask for a report, a page or a list of actions, and it does the work step by step with your approval.",
 		summary: "Ask questions about your data in plain words, and let Chat do the work step by step.",
 		graphic: "chat",
 		sections: [
 			{
-				kind: "cards",
-				label: "Your data",
-				title: "What Chat can read",
-				items: [
-					{ name: "Tracked answers", text: "Every answer your questions got, on every AI tool in your plan." },
-					{ name: "Mentions and tone", text: "Where you were named, and how." },
-					{ name: "Citations", text: "The pages AI cited, yours and other people's." },
-					{ name: "Competitors", text: "Who was named beside you, and how often." },
-					{ name: "AI traffic", text: "Visits from AI assistants, once that is connected." },
-					{ name: "Audits and content", text: "Your site audits, opportunities and drafts." },
-				],
+				kind: "figure",
+				label: "Inside Chat",
+				title: "Chat does the work, you have the last word",
+				intro:
+					"Ask a question, hand over a job or open Chat beside any page. It reads your data, drafts the change and waits for your OK before anything goes live.",
+				figure: "chat-tour",
 			},
 			{
-				kind: "cards",
-				label: "What it does",
-				title: "What you can do with it",
-				columns: 2,
+				kind: "figure",
+				label: "Your data",
+				title: "Ask anything about your AI visibility",
+				intro:
+					"One chat reads every part of your tracking: visibility, citations, mentions, competitors, questions and content. Ask in plain words, with no dashboard to dig through.",
+				figure: "chat-hub",
+			},
+			{
+				kind: "showcase",
+				label: "What you can do",
+				title: "From tracking data to finished work",
 				items: [
 					{
-						name: "Ask about your data",
-						text: "The figures in an answer match the figures on the page beside it.",
+						name: "Make reports from live data",
+						text: "Ask for a report and Chat writes it from your current figures: share of voice, mentions, citations and competitors.",
+						figure: "chat-report",
 					},
 					{
-						name: "Let it do the work",
-						text: "Choose how far it goes alone: ask first, ask before changes, or full auto.",
+						name: "Write and improve pages",
+						text: "Chat reads your questions, your rivals' cited pages and your content opportunities, then drafts a page or rewrites one.",
+						figure: "chat-content",
 					},
 					{
-						name: "Schedule it",
-						text: "Ask for a report every Monday and Chat shows a card. The job is made when you click.",
+						name: "Get quick answers",
+						text: "Ask a plain question and get a straight answer, with figures that match the page beside it.",
+						figure: "chat-questions",
 					},
 					{
-						name: "Teach it your preferences",
-						text: "Short notes it remembers between chats, saved only with your click.",
+						name: "Turn findings into actions",
+						text: "Send what Chat found to the Action Center, where it is ranked with the rest of the week's work.",
+						figure: "chat-actions",
 					},
 				],
 			},
 			{
 				kind: "steps",
 				label: "How it works",
-				title: "How one request runs",
+				title: "How a question turns into finished work",
 				items: [
-					{ name: "You ask", text: "On the Chat page, or in the panel beside any other page." },
-					{ name: "It reads", text: "Chat reads your data for the dates in question and checks its figures." },
-					{ name: "It proposes", text: "A change is shown on a card before anything happens." },
-					{ name: "You decide", text: "Approve it, change it or stop the run." },
+					{ name: "Ask", text: "On the Chat page, or in the panel beside any other page." },
+					{ name: "Read", text: "Chat picks the data and the dates your question needs." },
+					{ name: "Weigh", text: "It compares the figures, finds the gaps and checks its numbers." },
+					{ name: "Deliver", text: "You get an answer, a report, an action or a draft to approve." },
 				],
 			},
 			{
@@ -2518,21 +3051,14 @@ const FEATURES: ProductFeature[] = [
 				title: "Use the same data in Claude or ChatGPT",
 				text: "An MCP server lets the AI apps you already use read your CiteRank.com data. You sign in from the app, so there is no key to paste. API keys are there for your own tools.",
 				code: "MCP server address\nhttps://app.citerank.com/api/mcp",
-				note: "Chat inside CiteRank.com needs no AI key of your own. It runs on a monthly AI allowance that is part of every plan.",
-			},
-			{
-				kind: "split",
-				label: "Agents",
-				title: "Hand a job to an agent",
-				text: "An agent is a saved skill that runs in Chat again and again: on a schedule, when a signal appears or when a KPI changes. It drafts the work and waits for you.",
-				points: ["Ready-to-use agents for common jobs", "A page for each agent with its runs and its AI use"],
-				graphic: "agents",
+				note: `Chat inside CiteRank.com needs no AI key of your own. It runs on a monthly AI allowance that is part of every plan. On ${CUSTOM}, it can run on your own AI provider keys.`,
 			},
 			{
 				kind: "cta",
-				title: "Ask your own data",
-				text: "Chat is ready as soon as your first answers are in.",
+				title: "Ask less, find more, act on it",
+				text: "Turn your tracking data into answers, reports, pages and actions, all from one chat.",
 			},
+			{ kind: "strip", title: "The AI tools tracked today" },
 		],
 		faqs: [
 			{
@@ -2554,97 +3080,134 @@ const FEATURES: ProductFeature[] = [
 				answer:
 					"An MCP server lets those apps read your CiteRank.com data once you sign in from the app. API keys are also available, for your own tools and scripts. Both the MCP server and the API are included in every plan.",
 			},
+			{
+				question: "Can Chat write a report?",
+				answer:
+					"Yes. Ask for a report and Chat writes it from your current figures, such as share of voice, mentions and citations. It is saved with your other reports, and you can undo a report Chat made for 30 days after it was made.",
+			},
+			{
+				question: "Can Chat write and improve pages?",
+				answer:
+					"Chat can draft a new page, change a draft in your library or rewrite a page to its open rules. Each version is saved as a draft with what changed. Sending it to your CMS or publishing it always waits for your click.",
+			},
+			{
+				question: "Which data does Chat read?",
+				answer:
+					"Chat reads the same data as the app's pages: visibility, mentions, citations, competitors, questions and AI traffic. It also reads site audits and content. On a page, it reads the dates, filters and rows on screen.",
+			},
+			{
+				question: "Who on my team can use Chat?",
+				answer:
+					"Chat is in every plan, for everyone on your team. People in read-only roles can ask but not change anything. Admins and managers can also have Chat track new questions, add competitors and send work to the Action Center.",
+			},
 		],
 	},
 	{
 		slug: "agent-center",
 		group: "agents",
 		name: "Agents",
-		title: "Put the repeat work on agents",
+		look: "product",
+		title: "AI agents that keep your AI visibility work moving",
+		mark: "AI agents",
 		metaTitle: "AI Agents for AI Visibility Work · CiteRank.com",
 		metaDescription:
-			"Saved agents that run on a schedule, on a signal or on a KPI change, draft the work for your brand and wait for your approval.",
-		lede: "An agent is a saved skill that runs again and again: on a schedule, when the Action Center finds a signal, or when a KPI changes. It drafts the work and waits for your approval.",
+			"Saved agents that run on a schedule, on a signal or when something happens, draft the work for your brand and wait for your approval.",
+		lede: "An agent is a saved skill that runs again and again: on a schedule, when the Action Center finds a signal, or when a page goes live or a brand is added. It reports what changed, drafts the work and waits for your OK.",
 		summary: "Saved agents that run on a schedule or a signal, draft the work and wait for your approval.",
 		graphic: "agents",
 		sections: [
 			{
 				kind: "cards",
-				label: "The parts",
-				title: "What an agent is made of",
+				label: "How an agent is built",
+				title: "Skill, mode, connections and model",
+				intro: "Every agent is four choices. Start from a ready-to-use agent, or build your own with New agent.",
 				columns: 4,
 				items: [
-					{ name: "A skill", text: "What to read, the steps to take and what the result looks like." },
-					{ name: "A mode", text: "Ask me first, ask before changes, or full auto." },
-					{ name: "Connections", text: "The tools it may use, such as your CMS or Slack." },
-					{ name: "A model", text: "The AI model that does the thinking." },
+					{
+						icon: "book",
+						name: "Skill",
+						text: "What the agent knows how to do, such as /report or /fanout, with up to two follow-on skills.",
+					},
+					{
+						icon: "gauge",
+						name: "Mode",
+						text: `How much it does alone: ask me first, ask before changes, or full auto on ${GROWTH}.`,
+					},
+					{
+						icon: "grid",
+						name: "Connections",
+						text: "The data and tools it may use, such as Search Console, Google Analytics or your CMS.",
+					},
+					{
+						icon: "sparkles",
+						name: "Model",
+						text: `The AI model it runs on, from your plan's AI allowance. ${CUSTOM} can run on your own keys.`,
+					},
 				],
 			},
 			{
-				kind: "cards",
+				kind: "figure",
 				label: "Ready to use",
-				title: "Ready-made agents",
+				title: "Agents for each goal, ready on day one",
 				intro:
-					"Ready-to-use agents open with their skill, trigger and mode filled in. Nothing turns on until you turn it on.",
-				items: [
-					{
-						name: "Fan-out Gap Filler",
-						text: "Each Monday, finds the searches AI ran where no answer named you and drafts a section for each.",
-					},
-					{
-						name: "Prompt Portfolio Manager",
-						text: "Each Monday, proposes questions to track and questions to pause.",
-					},
-					{
-						name: "Content Plan Builder",
-						text: "Each Monday, reads your opportunities and the searches where you are missing, and builds the plan.",
-					},
-					{
-						name: "Crawler & Technical Fixer",
-						text: "Reads each page's latest site audit and lists what keeps AI crawlers out.",
-					},
-					{ name: "Onboarding & Help", text: "Gets a new brand or a new teammate going." },
-					{
-						name: "AEO Operator",
-						text: `Each weekday morning, picks which of your agents to run and asks you once. On ${GROWTH}.`,
-					},
-				],
+					"Filter by goal and turn one on. Each card says what the agent does, its skill, its mode and what starts it. Nothing turns on until you turn it on.",
+				figure: "agent-library",
 			},
 			{
 				kind: "cards",
 				label: "Triggers",
-				title: "Three kinds of trigger",
+				title: "When agents start work",
+				intro:
+					"On a schedule, when the Action Center raises a signal, or when something happens. You can also run any agent by hand with Run now.",
 				items: [
-					{ name: "A set time", text: "At a set time, in your own time zone." },
-					{ name: "A new signal", text: "When the Action Center raises a signal that matches." },
 					{
-						name: "A change",
-						text: "When a KPI moves, a page is published, a brand is added or your catalog syncs.",
+						icon: "history",
+						name: "On a schedule",
+						text: "Every morning, every Monday or on the 1st of the month, in your own time zone.",
+					},
+					{
+						icon: "zap",
+						name: "On a signal",
+						text: "When the Action Center raises a signal that matches, such as lost citations.",
+					},
+					{
+						icon: "plus",
+						name: "On an event",
+						text: "When a page goes live, a brand is added or your product catalog syncs.",
 					},
 				],
 			},
 			{
 				kind: "steps",
-				label: "Approval",
-				title: "You approve, the agent does the rest",
+				label: "You stay in control",
+				title: "The agent works, you decide",
 				items: [
-					{ name: "It reads", text: "It reads your data and spots what needs doing." },
-					{ name: "It prepares", text: "It prepares the change and shows it to you." },
-					{ name: "You decide", text: "Nothing is changed until you say so." },
+					{
+						name: "It finds the work",
+						text: "It reads your visibility, citations and signals, and works out what changed.",
+					},
+					{
+						name: "It drafts the fix",
+						text: "Pages, sections and fixes are written from your brand facts and sources.",
+					},
+					{
+						name: "You give the OK",
+						text: "Nothing goes live without your OK, unless an admin lets that agent publish.",
+					},
 				],
 			},
-			{
-				kind: "links",
-				label: "Works with",
-				title: "What agents work with",
-				slugs: ["skills", "ai-agent-chat", "ai-search-actions-kpis-action-center"],
-			},
+			{ kind: "strip", title: "The AI tools tracked today" },
 		],
 		faqs: [
 			{
 				question: "What is an agent?",
 				answer:
-					"An agent is a saved skill, mode, set of connections and model that runs in Chat again and again. It starts on a schedule, on a signal or when you click Run now. Each agent has a page with its runs and its AI use.",
+					"An agent is a saved skill, mode, set of connections and model that runs in Chat again and again. It starts on a schedule, on a signal, on an event or when you click Run now. Each agent has a page with its runs and its AI use.",
+			},
+			{
+				question: "Can I build my own agent?",
+				answer:
+					"Yes. Admins and managers click New agent and pick a skill, its triggers, its mode, its connections and its model in four short steps. Save it as a draft to keep it off, or turn it on straight away when you are ready.",
 			},
 			{
 				question: "Will an agent do things on its own?",
@@ -2665,68 +3228,55 @@ const FEATURES: ProductFeature[] = [
 		slug: "skills",
 		group: "agents",
 		name: "Skills",
-		title: "Skills that teach Chat how to do the job",
+		look: "product",
+		title: "More than 700 skills for Chat and your agents",
+		mark: "Chat and your agents",
 		metaTitle: "Skills for Chat and Agents · CiteRank.com",
 		metaDescription:
-			"Skills tell Chat what to read, which steps to take and what the result should look like. Thirty-one are built in, and you can add your own.",
-		lede: "A skill tells Chat what to read, which steps to take and what the result should look like. Thirty-one come built in, and you can add your own.",
+			"Skills tell Chat and agents what to read, which steps to take and what the result should look like. Thirty-one are built in, more than 700 are in the library, and you can add your own.",
+		lede: "A skill is a written playbook for one marketing job, such as winning back a citation. Run one in Chat with a slash command, or give it to an agent. Thirty-one come built in, and a library holds more than 700.",
 		summary: "Built-in skills for common AI visibility jobs, a library of shared ones, and your own.",
 		graphic: "skills",
 		sections: [
 			{
-				kind: "cards",
-				label: "Built in",
-				title: "Six of the built-in skills",
-				items: [
-					{
-						name: "Fan-out gaps",
-						text: "Finds the searches AI ran where no answer named you, and drafts a section for each.",
-					},
-					{ name: "Prompt portfolio", text: "Proposes questions to track, and questions to pause." },
-					{
-						name: "30-day plan",
-						text: "Reads your visibility, competitors and open actions, and proposes 8 to 12 actions for four weeks.",
-					},
-					{ name: "Win back lost citations", text: "Works through the pages AI stopped citing." },
-					{ name: "Weekly report", text: "Writes the week's report from your tracked answers." },
-					{ name: "Setup guide", text: "Gets a new brand or a new teammate going." },
-				],
+				kind: "figure",
+				label: "Built-in skills",
+				title: "Skills made for AI answers",
+				intro:
+					"These skills read your CiteRank.com data: visibility, citations, questions, competitors and Action Center signals. The ready-to-use agents run on them.",
+				figure: "skill-grid",
 			},
 			{
 				kind: "cards",
-				label: "Library",
-				title: "A library of shared skills",
-				items: [
-					{
-						name: "A shared library",
-						text: "Skills other people share openly, for SEO, content, brand, analytics, social, email, ads and growth work.",
-					},
-					{
-						name: "Read before you add",
-						text: "Open any skill to read exactly what it does before it joins your list.",
-					},
-					{
-						name: "Your own",
-						text: "Save the steps you repeat as a skill of your own, written with Chat.",
-					},
-				],
+				label: "Skill library",
+				title: "A library of more than 700 marketing skills",
+				intro:
+					"The library lists 701 skills that other people share openly, for every part of marketing. Open any of them to read exactly what it does before you add it.",
+				items: SKILL_AREAS.map((area) => ({ name: `${area.name} skills`, text: area.text })),
+			},
+			{
+				kind: "cards",
+				label: "From the built-in skills",
+				title: "A few skills worth a closer look",
+				items: SKILL_PICKS.map((pick) => ({ name: pick.name, text: pick.text, tag: pick.area })),
 			},
 			{
 				kind: "steps",
-				label: "How to run one",
-				title: "Two ways to run a skill",
+				label: "How skills work",
+				title: "Run it in Chat, or hand it to an agent",
 				items: [
-					{ name: "From Chat", text: "Type / in Chat and pick a skill, such as /faq or /plan." },
-					{ name: "From an agent", text: "The same skills can run on a schedule or on a signal." },
-					{ name: "Then check", text: "The result comes back in Chat for you to accept." },
+					{
+						name: "Start it with a slash",
+						text: "Type / in Chat and pick a skill, such as /faq or /plan. It runs on your data at once.",
+					},
+					{
+						name: "Hand it to an agent",
+						text: "Give an agent the skill, and the same steps run on a schedule or on a signal.",
+					},
+					{ name: "Check the result", text: "Changes wait for your OK, and reports land in your inbox and in Chat." },
 				],
 			},
-			{
-				kind: "links",
-				label: "Works with",
-				title: "Where skills are used",
-				slugs: ["ai-agent-chat", "agent-center"],
-			},
+			{ kind: "strip", title: "The AI tools tracked today" },
 		],
 		faqs: [
 			{
@@ -2748,6 +3298,16 @@ const FEATURES: ProductFeature[] = [
 				question: "Can an agent use a skill?",
 				answer:
 					"Every agent is built around one skill. The agent then adds a mode, connections, a model and a trigger to it. The same skill can then run every Monday, or whenever a matching signal appears in the Action Center.",
+			},
+			{
+				question: "Where do the library skills come from?",
+				answer:
+					"They are skills other people share on GitHub under the MIT license. Each one is checked and cleaned before it is listed, and only its instructions come in. You can read a skill's file, its scan and its license before you add it.",
+			},
+			{
+				question: "Which plans include skills?",
+				answer:
+					"The built-in skills are part of every plan, in Chat and in agents. Adding skills from the library, or bringing in your own, needs a paid plan. Your plan also sets how many of your own skills your workspace can keep.",
 			},
 		],
 	},

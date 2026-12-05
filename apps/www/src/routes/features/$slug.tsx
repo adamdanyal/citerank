@@ -33,7 +33,7 @@ export const Route = createFileRoute("/features/$slug")({
 			scripts: [
 				breadcrumbJsonLd([
 					{ name: "Home", path: "/" },
-					{ name: "Features", path: "/features" },
+					{ name: "Platform", path: "/platform" },
 					{ name: meta.name, path },
 				]),
 				faqJsonLd(page.faqs),

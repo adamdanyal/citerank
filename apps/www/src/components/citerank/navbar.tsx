@@ -140,10 +140,7 @@ function sections(menu: SiteMenu): Section[] {
 		{
 			id: "platform",
 			label: "Platform",
-			index: [
-				{ href: "/platform", label: "Platform overview" },
-				{ href: "/features", label: "All features" },
-			],
+			index: [{ href: "/platform", label: "Platform overview" }],
 			groups: menu.platform,
 		},
 		{
@@ -477,14 +474,7 @@ function PlatformPanel({ menu, pathname }: { menu: SiteMenu; pathname: string })
 						...group.links,
 						...(index === columns.length - 1 ? CONNECT_LINKS : []),
 					]}
-				>
-					{index === 0 ? (
-						<a href="/features" className={`mt-2 ml-2 ${ARROW_LINK}`}>
-							All features
-							<ArrowRight className="size-3.5" aria-hidden="true" />
-						</a>
-					) : null}
-				</Column>
+				/>
 			))}
 			<Trackers trackers={menu.trackers} pathname={pathname} />
 		</div>

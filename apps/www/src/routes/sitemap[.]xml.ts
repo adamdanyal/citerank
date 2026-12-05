@@ -52,7 +52,6 @@ const staticPages: SitemapEntry[] = [
 	{ path: "/actionable-ai-visibility", changefreq: "monthly", priority: 0.7 },
 	{ path: "/ai-visibility-cost-calculator", changefreq: "monthly", priority: 0.7 },
 	{ path: REPORT_PATH, changefreq: "monthly", priority: 0.8 },
-	{ path: "/features", changefreq: "monthly", priority: 0.8 },
 	{ path: "/solutions", changefreq: "monthly", priority: 0.8 },
 	{ path: "/industries", changefreq: "monthly", priority: 0.8 },
 	{ path: "/compare", changefreq: "monthly", priority: 0.7 },

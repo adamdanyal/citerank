@@ -238,7 +238,7 @@ export function GrowthPanel({ from = "marketing-page-cta" }: { from?: ReferralSo
 						{TRIAL_BUTTON}
 						<ArrowRight className="size-4" aria-hidden="true" />
 					</a>
-					<Link to="/features" className={ACTION_QUIET}>
+					<Link to="/platform" className={ACTION_QUIET}>
 						See all features
 					</Link>
 				</div>

@@ -294,7 +294,7 @@ function AboutPage() {
 								One workspace from AI answer to finished work
 							</h2>
 						</div>
-						<Link to="/features" className={`${ACTION_WHITE} w-fit shrink-0`}>
+						<Link to="/platform" className={`${ACTION_WHITE} w-fit shrink-0`}>
 							Explore all features
 						</Link>
 					</div>
@@ -339,7 +339,7 @@ function AboutPage() {
 							<a href={`mailto:${CONTACT_EMAIL}`} className={ACTION_QUIET}>
 								Email {CONTACT_EMAIL}
 							</a>
-							<Link to="/features" className={`${LINK} ${BODY} w-fit font-medium text-ink`}>
+							<Link to="/platform" className={`${LINK} ${BODY} w-fit font-medium text-ink`}>
 								See every feature
 							</Link>
 						</div>

@@ -1,5 +1,6 @@
 import { BOX, BOX_META, BOX_TITLE, CAPS, Sample } from "./figures";
-import { nth } from "./parts";
+import { LiveDot } from "./figures-motion";
+import { Live } from "./parts";
 import { BRAND, QUESTION } from "./sample";
 
 const HEAD = "flex items-start justify-between gap-4 border-b border-zinc-200 px-4 py-4 sm:px-5";
@@ -19,14 +20,14 @@ function Tracked() {
 		<Sample
 			says={`A sample of four tracked questions for ${BRAND}, each with its visibility, citations, position and estimated monthly AI volume.`}
 		>
-			<div className={BOX}>
+			<Live className={BOX}>
 				<div className={HEAD}>
 					<div>
 						<p className={BOX_TITLE}>Tracked questions</p>
 						<p className={`${BOX_META} mt-0.5`}>{BRAND} · Last 30 days</p>
 					</div>
 					<p className={`${BOX_META} flex items-center gap-2`}>
-						<span className="fx-pulse size-1.5 rounded-full bg-good" />
+						<LiveDot />
 						Updated today
 					</p>
 				</div>
@@ -39,16 +40,13 @@ function Tracked() {
 						<span className="text-right">AI volume</span>
 					</p>
 					<ul>
-						{TRACKED.map((row, index) => (
+						{TRACKED.map((row) => (
 							<li key={row.q} className={`${ROW} border-t border-zinc-200 py-3 text-[0.8125rem] leading-5`}>
 								<span className="truncate font-semibold text-ink">{row.q}</span>
 								<span className="flex items-center gap-2">
 									<span className="w-8 tabular-nums text-ink">{row.score}</span>
 									<span className="h-1.5 flex-1 overflow-hidden rounded-full bg-paper-2">
-										<span
-											style={{ ...nth(index), width: `${row.score}%` }}
-											className="fx-grow block h-full rounded-full bg-rust"
-										/>
+										<span style={{ width: `${row.score}%` }} className="block h-full rounded-full bg-rust" />
 									</span>
 								</span>
 								<span className="hidden text-right text-zinc-700 tabular-nums sm:block">{row.cited}</span>
@@ -58,7 +56,7 @@ function Tracked() {
 						))}
 					</ul>
 				</div>
-			</div>
+			</Live>
 		</Sample>
 	);
 }
@@ -86,7 +84,7 @@ function Volumes() {
 					<p className={BOX_META}>Estimate</p>
 				</div>
 				<ul className="space-y-3 px-4 py-4 sm:px-5">
-					{VOLUMES.map((row, index) => (
+					{VOLUMES.map((row) => (
 						<li key={row.q} className="text-[0.8125rem] leading-5">
 							<p className="flex justify-between gap-3">
 								<span className="truncate text-ink">{row.q}</span>
@@ -97,11 +95,10 @@ function Volumes() {
 							<span className="relative mt-1.5 block h-1.5 rounded-full bg-paper-2">
 								<span
 									style={{
-										...nth(index),
 										left: `${(row.low / SCALE) * 100}%`,
 										width: `${((row.high - row.low) / SCALE) * 100}%`,
 									}}
-									className="fx-grow absolute inset-y-0 rounded-full bg-ink"
+									className="absolute inset-y-0 rounded-full bg-ink"
 								/>
 							</span>
 						</li>

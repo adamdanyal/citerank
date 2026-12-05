@@ -5,7 +5,7 @@ import { PageHead, PageShell, PanelSection } from "./citerank/v2/shell";
 
 const suggestedLinks = [
 	{ label: "Documentation", href: "/docs", description: "Get started and learn the API" },
-	{ label: "Features", href: "/features", description: "What CiteRank.com can do for your brand" },
+	{ label: "Platform", href: "/platform", description: "What CiteRank.com can do for your brand" },
 	{
 		label: "Pricing",
 		href: "/pricing",

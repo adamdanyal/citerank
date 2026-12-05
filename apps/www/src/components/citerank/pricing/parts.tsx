@@ -34,7 +34,7 @@ export function TrialOrFeatures({ from, centered = false }: { from: ReferralSour
 				<a href={cloudSignupUrl(from)} onClick={() => trackEvent("signup_click", { from })} className={ACTION}>
 					{TRIAL_BUTTON}
 				</a>
-				<Link to="/features" className={ACTION_QUIET}>
+				<Link to="/platform" className={ACTION_QUIET}>
 					See all features
 				</Link>
 			</div>

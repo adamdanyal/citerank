@@ -36,6 +36,7 @@ export const MOVED_PAGES: Record<string, string> = {
 	"/docs/guides/mcp-server": "/docs/api/mcp",
 	"/docs/guides/prompts": "/docs/prompts/ai-search-volume",
 	"/docs/guides/looker-studio": "/docs/integrations",
+	"/features": "/platform",
 	"/feedback": "/support",
 	"/status": "/",
 	"/v2": "/",

@@ -656,7 +656,7 @@ const SPECS: Record<Exclude<FeatureGraphicKey, "tracker">, MockSpec> = {
 				kind: "tiles",
 				items: [
 					{ label: "Create", value: "7" },
-					{ label: "Optimise", value: "4" },
+					{ label: "Optimize", value: "4" },
 					{ label: "Protect", value: "5" },
 				],
 			},
@@ -665,7 +665,7 @@ const SPECS: Record<Exclude<FeatureGraphicKey, "tracker">, MockSpec> = {
 				heading: "Priority list",
 				rows: [
 					{ title: "New page: shared inbox vs help desk", meta: "Create · priority 81 · the agent", tag: "In review" },
-					{ title: "/pricing", meta: "Optimise · priority 77 · cited 24% less", tag: "In progress" },
+					{ title: "/pricing", meta: "Optimize · priority 77 · cited 24% less", tag: "In progress" },
 					{ title: "/guides/first-response-time", meta: "Protect · priority 58 · you", tag: "Ready" },
 				],
 			},

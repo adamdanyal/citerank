@@ -124,7 +124,7 @@ export function Tools() {
 						</p>
 					</div>
 					<a
-						href="/features"
+						href="/platform"
 						className={`inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-600 px-[21px] text-[15px] font-medium leading-none whitespace-nowrap text-white ${LIFT} hover:bg-blue-700 max-md:w-full ${FOCUS}`}
 					>
 						Explore all features

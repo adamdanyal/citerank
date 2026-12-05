@@ -178,7 +178,7 @@ function ProductBand({ features }: { features: FeatureCard[] }) {
 						<PillLabel>Product</PillLabel>
 						<h2 className={`${SECTION_HEAD} mt-5`}>What you can do in CiteRank.com</h2>
 					</div>
-					<a href="/features" className={`${ACTION_WHITE_SM} shrink-0 rounded-full`}>
+					<a href="/platform" className={`${ACTION_WHITE_SM} shrink-0 rounded-full`}>
 						All features
 						<ArrowRight aria-hidden="true" className="size-4" />
 					</a>

@@ -1,6 +1,7 @@
 import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
 import { BOX, BOX_META, BOX_PAD, BOX_TITLE, CAPS, Sample, tone } from "./figures";
-import { nth } from "./parts";
+import { LiveDot, MotionStyles } from "./figures-motion";
+import { Live, nth } from "./parts";
 import { BRAND, QUESTION, RIVALS, TOOL_ROWS } from "./sample";
 
 const PILL = "rounded-full px-2 py-0.5 text-[0.75rem] leading-5 font-medium ring-1";
@@ -13,7 +14,7 @@ const MOOD: Record<string, string> = {
 function Named({ before, after }: { before: string; after: string }) {
 	return (
 		<>
-			…{before} <mark className="rounded-sm bg-blue-100 px-0.5 font-semibold text-ink">{BRAND}</mark> {after}…
+			…{before} <mark className="sv-mark rounded-sm bg-blue-100 px-0.5 font-semibold text-ink">{BRAND}</mark> {after}…
 		</>
 	);
 }
@@ -57,19 +58,24 @@ const QUOTES = [
 function MentionQuotes() {
 	return (
 		<Sample
+			className="fx-up sv-block"
 			says={`A sample of four answers that name ${BRAND}, each with the sentence, its tone and ${BRAND}'s place among the brands named.`}
 		>
-			<div className={BOX}>
+			<MotionStyles />
+			<Live className={BOX}>
 				<div className="flex items-start justify-between gap-4 border-b border-zinc-200 px-4 py-4 sm:px-5">
 					<p className={BOX_TITLE}>Mentions</p>
-					<p className={BOX_META}>412 answers · updated today</p>
+					<p className={`${BOX_META} flex items-center gap-2`}>
+						<LiveDot />
+						412 answers · updated today
+					</p>
 				</div>
 				<ul className="px-4 pb-2 sm:px-5">
 					{QUOTES.map((row, index) => (
 						<li
 							key={row.q}
 							style={nth(index)}
-							className="fx-up grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-1.5 border-b border-zinc-200 py-3 last:border-b-0 md:grid-cols-[11rem_minmax(0,1fr)_auto]"
+							className={`fx-up sv-row grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-1.5 rounded-sm border-b border-zinc-200 py-3 last:border-b-0 md:grid-cols-[11rem_minmax(0,1fr)_auto] ${index === 0 ? "fx-new" : ""}`}
 						>
 							<span className="flex min-w-0 items-center gap-2 text-[0.8125rem] leading-5 font-semibold text-ink">
 								<AppLogo id={appIconId(row.icon)} className="size-4 shrink-0" />
@@ -85,7 +91,7 @@ function MentionQuotes() {
 						</li>
 					))}
 				</ul>
-			</div>
+			</Live>
 		</Sample>
 	);
 }
@@ -104,7 +110,8 @@ function Sentiment() {
 			says={`How one answer's tone is scored, and a sample net sentiment of +72 for ${BRAND}, with the figure on each AI tool.`}
 			inner="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2"
 		>
-			<div className={`${BOX} ${BOX_PAD}`}>
+			<MotionStyles />
+			<div className={`${BOX} ${BOX_PAD} fx-up sv-block`}>
 				<p className="flex items-center justify-between gap-3">
 					<span className={BOX_TITLE}>Scoring one mention</span>
 					<span className={`${PILL} ${MOOD.Positive}`}>Positive</span>
@@ -124,7 +131,7 @@ function Sentiment() {
 					))}
 				</ul>
 			</div>
-			<div className={`${BOX} ${BOX_PAD}`}>
+			<div className={`${BOX} ${BOX_PAD} fx-up sv-block`}>
 				<p className="flex items-center justify-between gap-3">
 					<span className={BOX_TITLE}>Net sentiment</span>
 					<span className={BOX_META}>Last 30 days</span>
@@ -153,7 +160,7 @@ function Sentiment() {
 								<span className="h-1.5 overflow-hidden rounded-full bg-paper-2">
 									<span
 										style={{ ...nth(index), width: `${score}%` }}
-										className="fx-grow block h-full rounded-full bg-rust"
+										className="fx-grow sv-bar block h-full rounded-full bg-rust"
 									/>
 								</span>
 								<span className={`text-right tabular-nums ${tone("+")}`}>+{score}</span>
@@ -180,8 +187,10 @@ function Perception() {
 		<Sample
 			says={`The words AI uses beside ${BRAND}: easy set-up, affordable, small teams, shared inbox and reporting, where ${RIVALS[0]} leads.`}
 			inner="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+			className="sv-cells"
 		>
-			<div className={`${BOX} ${BOX_PAD}`}>
+			<MotionStyles />
+			<div className={`${BOX} ${BOX_PAD} fx-up sv-block`}>
 				<p className={BOX_TITLE}>What AI says about {BRAND}</p>
 				<p className={`${BOX_META} mt-0.5`}>Words beside your name, by answers</p>
 				<ul className="mt-4 space-y-3">
@@ -194,7 +203,7 @@ function Perception() {
 							<span className="h-1.5 overflow-hidden rounded-full bg-paper-2">
 								<span
 									style={{ ...nth(index), width: `${(row.count / 1500) * 100}%` }}
-									className="fx-grow block h-full rounded-full bg-ink"
+									className="fx-grow sv-bar block h-full rounded-full bg-ink"
 								/>
 							</span>
 							<span className="text-right text-zinc-600 tabular-nums">{row.count.toLocaleString("en-US")}</span>
@@ -202,7 +211,7 @@ function Perception() {
 					))}
 				</ul>
 			</div>
-			<div className={`${BOX} ${BOX_PAD} overflow-x-auto`}>
+			<div className={`${BOX} ${BOX_PAD} fx-up sv-block overflow-x-auto`}>
 				<p className={BOX_TITLE}>Brand by word</p>
 				<p className={`${BOX_META} mt-0.5`}>Share of the answers that name each brand</p>
 				<div className="mt-4 grid min-w-[26rem] grid-cols-[6.5rem_repeat(4,minmax(0,1fr))] gap-1.5 text-center text-[0.75rem] leading-5">
@@ -219,7 +228,8 @@ function Perception() {
 						...[row.you, ...row.rivals].map((value, column) => (
 							<span
 								key={`${row.word}-${column}`}
-								className={`rounded-md py-1 tabular-nums ${value >= 30 ? "bg-ink text-paper" : value >= 15 ? "bg-zinc-200 text-ink" : "bg-paper-2 text-zinc-700"} ${column === 0 ? "ring-1 ring-ink" : ""}`}
+								style={nth(column)}
+								className={`fx-pop sv-pop rounded-md py-1 tabular-nums ${value >= 30 ? "bg-ink text-paper" : value >= 15 ? "bg-zinc-200 text-ink" : "bg-paper-2 text-zinc-700"} ${column === 0 ? "ring-1 ring-ink" : ""}`}
 							>
 								{value}%
 							</span>
@@ -246,7 +256,8 @@ const BESIDE = [
 function NamedBeside() {
 	return (
 		<Sample says={`A sample of the brands named beside ${BRAND}, led by ${RIVALS[0]} in 164 of the same answers.`}>
-			<div className={`${BOX} ${BOX_PAD}`}>
+			<MotionStyles />
+			<div className={`${BOX} ${BOX_PAD} fx-up sv-block`}>
 				<p className={BOX_TITLE}>Named beside you</p>
 				<p className={`${BOX_META} mt-0.5`}>How often AI names each brand, and how often in the same answers as you</p>
 				<p className={`${CAPS} mt-4 grid grid-cols-[minmax(0,1fr)_4rem_4rem_6rem] gap-3`}>
@@ -256,10 +267,11 @@ function NamedBeside() {
 					<span className="text-right">With you</span>
 				</p>
 				<ul>
-					{BESIDE.map((row) => (
+					{BESIDE.map((row, index) => (
 						<li
 							key={row.name}
-							className={`grid grid-cols-[minmax(0,1fr)_4rem_4rem_6rem] gap-3 border-t border-zinc-200 py-2.5 text-[0.8125rem] leading-5 tabular-nums ${row.name === BRAND ? "font-semibold text-ink" : "text-zinc-700"}`}
+							style={nth(index)}
+							className={`fx-up sv-row grid grid-cols-[minmax(0,1fr)_4rem_4rem_6rem] gap-3 border-t border-zinc-200 py-2.5 text-[0.8125rem] leading-5 tabular-nums ${row.name === BRAND ? "font-semibold text-ink" : "text-zinc-700"}`}
 						>
 							<span className="truncate">{row.name}</span>
 							<span className="text-right">{row.answers}</span>

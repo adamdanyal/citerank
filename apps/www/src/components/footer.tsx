@@ -40,10 +40,7 @@ const WHY: FooterLink[] = [
 	{ label: "Cost per AI answer", href: "/ai-visibility-cost-calculator" },
 ];
 
-const OVERVIEW: FooterLink[] = [
-	{ label: "Platform overview", href: "/platform", lead: true },
-	{ label: "All features", href: "/features", lead: true },
-];
+const OVERVIEW: FooterLink[] = [{ label: "Platform overview", href: "/platform", lead: true }];
 
 const LEARN: FooterLink[] = [
 	REPORT_LINK,

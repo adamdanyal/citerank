@@ -66,6 +66,7 @@ import {
 } from "./hero";
 import { Count, Entrances, FeatureStyles, Flow, Head, IconTile, type Look, Looping, nth, Rich } from "./parts";
 import { SCORE, TOOL_ROWS, type ToolRow } from "./sample";
+import { barClass, TakingTurns, type Turns } from "./step-bars";
 import { CheckCard, ShotCards, ShotSteps, ToolCost } from "./tracker";
 
 interface Linked {
@@ -95,6 +96,7 @@ export type ShownSection =
 			items: FeatureItem[];
 			note?: string;
 			links?: Linked[];
+			loop?: boolean | "relay";
 	  });
 
 export interface ShownPage {
@@ -124,6 +126,7 @@ const CARD_COLUMNS: Record<number, string> = {
 	2: "sm:grid-cols-2",
 	3: "sm:grid-cols-2 lg:grid-cols-3",
 	4: "sm:grid-cols-2 lg:grid-cols-4",
+	5: "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5",
 };
 const TABLE_COLUMNS: Record<number, string> = {
 	2: "lg:grid-cols-2",
@@ -240,6 +243,11 @@ function ItemCard({
 			) : (
 				<ItemBody item={item} />
 			)}
+			{item.figure ? (
+				<div className="mt-6">
+					<Figure name={item.figure} />
+				</div>
+			) : null}
 		</>
 	);
 	const box = `${CARD_LIFT} fx-up flex h-full w-full min-w-0 flex-col text-left ${compact ? "p-5 sm:p-6" : "p-6 sm:p-7"}`;
@@ -263,7 +271,7 @@ function CardGrid({ items, columns, numbered }: { items: FeatureItem[]; columns:
 	return (
 		<ul className={`grid grid-cols-[minmax(0,1fr)] gap-4 ${CARD_COLUMNS[columns] ?? ""}`}>
 			{items.map((item, index) => (
-				<ItemCard key={item.name} item={item} index={index} compact={columns === 4} numbered={numbered} />
+				<ItemCard key={item.name} item={item} index={index} compact={columns >= 4} numbered={numbered} />
 			))}
 		</ul>
 	);
@@ -518,8 +526,8 @@ function StepLine({ items }: { items: FeatureItem[] }) {
 }
 
 /* Steps as a card each: the count, the name, the sentence, and a line across the foot. */
-function StepCardRow({ items }: { items: FeatureItem[] }) {
-	return (
+function StepCardRow({ items, loop = false }: { items: FeatureItem[]; loop?: Turns }) {
+	const list = (
 		<ol className={`${BODY_GAP} grid grid-cols-[minmax(0,1fr)] gap-4 ${CARD_COLUMNS[Math.min(items.length, 4)] ?? ""}`}>
 			{items.map((item, index) => (
 				<li key={item.name} style={nth(index)} className={`${CARD_LIFT} fx-up flex min-w-0 flex-col p-6 sm:p-7`}>
@@ -530,12 +538,13 @@ function StepCardRow({ items }: { items: FeatureItem[] }) {
 					<h3 className={`${CARD_HEAD} mt-5`}>{item.name}</h3>
 					<p className={`${CARD_TEXT} mt-2.5 flex-1`}>{item.text}</p>
 					<span aria-hidden="true" className="mt-6 block h-[3px] overflow-hidden rounded-full bg-zinc-200">
-						<span className="fx-grow block h-full rounded-full bg-ink" />
+						<span className={`${barClass(loop)} block h-full rounded-full bg-ink`} />
 					</span>
 				</li>
 			))}
 		</ol>
 	);
+	return loop ? <TakingTurns>{list}</TakingTurns> : list;
 }
 
 function LinkedCards({ items, columns }: { items: Linked[]; columns: number }) {
@@ -569,7 +578,7 @@ function StepsSection({ section, look }: { section: Of<"steps">; look: Look }) {
 			) : section.items.length > 4 ? (
 				<StepRows steps={section.items.map((item) => ({ title: item.name, body: item.text }))} className={BODY_GAP} />
 			) : (
-				<StepCardRow items={section.items} />
+				<StepCardRow items={section.items} loop={section.loop} />
 			)}
 			{section.note ? (
 				<p className={`${LEAD} mt-8 border-l border-zinc-300 pl-6 text-zinc-700 lg:mt-10`}>
@@ -1220,7 +1229,7 @@ export function FeaturePageView({
 					<NotifyButtons awaited={awaited} />
 					<p className={`${SMALL} mt-4 flex flex-wrap gap-x-6 gap-y-2 text-zinc-600`}>
 						<span>{NOTIFY_NOTE}</span>
-						<a href="/features" className={`${LINK} text-zinc-700`}>
+						<a href="/platform" className={`${LINK} text-zinc-700`}>
 							All features
 						</a>
 					</p>

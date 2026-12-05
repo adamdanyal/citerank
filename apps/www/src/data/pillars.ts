@@ -415,7 +415,7 @@ const GEO: Pillar = {
 		},
 		{
 			label: "What CiteRank.com tracks",
-			href: "/features",
+			href: "/platform",
 			description: "Visibility, share of voice, sentiment, and citations, for each AI tool.",
 		},
 		{
