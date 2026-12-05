@@ -1,6 +1,6 @@
 import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals";
 import { ArrowRight, Check } from "lucide-react";
-import { Fragment, type ReactNode, useEffect, useState } from "react";
+import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
 import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
 import { ENTRY_PLAN, toolsOnSale, usd } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
@@ -32,25 +32,46 @@ const HEADLINE = "The AI visibility platform to rank in";
 
 // The names in the headline are tools that run today and that a buyer knows by sight.
 const HEADLINE_TOOLS = toolsOnSale().filter((tool) => tool.icon);
-const TURN_MS = 2200;
+const TURN_MS = 2800;
+const LEAVE_MS = 700;
 const QUIET_START_MS = 8000;
 const FIRST_MOVES = ["pointermove", "pointerdown", "keydown", "scroll", "touchstart"] as const;
 
 /*
- * The last line of the headline: one AI tool's name, changed every few seconds.
- * It keeps one line's height whatever the name, so nothing under it moves, and
- * the first name is in the page as sent, so it is there before any script runs.
- * The names start to change once the visitor moves or a few seconds have passed,
- * so the page finishes drawing before anything on it moves.
+ * The last line of the headline: one AI tool's logo and name, changed every few
+ * seconds. Every tool is in the line from the start, one over the other. The
+ * one on show slides up and out, the next slides up into its place, and the
+ * line's width follows the new name, so the name is uncovered from its first
+ * letter on. The names are drawn by CSS from an attribute, so the heading's own
+ * text stays one sentence. They start to change once the visitor moves or a few
+ * seconds have passed, so the page finishes drawing before anything on it moves.
  */
 function RotatingTool() {
-	const [turn, setTurn] = useState(0);
+	const [{ turn, leaving }, setShown] = useState({ turn: 0, leaving: -1 });
+	const [widths, setWidths] = useState<number[]>([]);
+	const items = useRef<(HTMLSpanElement | null)[]>([]);
+
+	useEffect(() => {
+		const measure = () => setWidths(items.current.map((item) => Math.ceil(item?.getBoundingClientRect().width ?? 0)));
+		measure();
+		document.fonts?.ready.then(measure).catch(() => {});
+		window.addEventListener("resize", measure);
+		return () => window.removeEventListener("resize", measure);
+	}, []);
+
 	useEffect(() => {
 		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 		let timer: number | undefined;
+		let settle: number | undefined;
+		const step = () => {
+			if (document.hidden) return;
+			setShown((shown) => ({ turn: shown.turn + 1, leaving: shown.turn % HEADLINE_TOOLS.length }));
+			window.clearTimeout(settle);
+			settle = window.setTimeout(() => setShown((shown) => ({ ...shown, leaving: -1 })), LEAVE_MS);
+		};
 		const start = () => {
 			if (timer !== undefined) return;
-			timer = window.setInterval(() => setTurn((current) => current + 1), TURN_MS);
+			timer = window.setInterval(step, TURN_MS);
 			window.clearTimeout(wait);
 			for (const move of FIRST_MOVES) window.removeEventListener(move, start);
 		};
@@ -58,19 +79,34 @@ function RotatingTool() {
 		for (const move of FIRST_MOVES) window.addEventListener(move, start, { passive: true });
 		return () => {
 			window.clearTimeout(wait);
+			window.clearTimeout(settle);
 			window.clearInterval(timer);
 			for (const move of FIRST_MOVES) window.removeEventListener(move, start);
 		};
 	}, []);
-	const tool = HEADLINE_TOOLS[turn % HEADLINE_TOOLS.length];
+
+	const index = turn % HEADLINE_TOOLS.length;
+	const width = widths[index];
 
 	return (
-		<span className="block h-[1.2em] whitespace-nowrap">
-			<span key={turn} className={`flex items-center justify-center gap-[0.28em] ${turn > 0 ? "hero-word" : ""}`}>
-				{tool.icon ? <AppLogo id={appIconId(tool.icon)} className="size-[0.82em]" /> : null}
-				{/* The full name of Google's two tools is wider than a phone's line at this size. */}
-				<span className="sm:hidden">{tool.label.replace(/^Google /, "")}</span>
-				<span className="max-sm:hidden">{tool.label}</span>
+		<span className="flex justify-center">
+			<span className="sr-only">AI answers</span>
+			<span aria-hidden="true" className="hero-rot" style={width ? { width } : undefined}>
+				{HEADLINE_TOOLS.map((tool, position) => (
+					<span
+						key={tool.id}
+						ref={(node) => {
+							items.current[position] = node;
+						}}
+						data-state={position === index ? "on" : position === leaving ? "out" : "off"}
+						data-name={tool.label}
+						// The full name of Google's two tools is wider than a phone's line at this size.
+						data-short={tool.label.replace(/^Google /, "")}
+						className="hero-ri"
+					>
+						{tool.icon ? <AppLogo id={appIconId(tool.icon)} className="size-[0.82em]" /> : null}
+					</span>
+				))}
 			</span>
 		</span>
 	);

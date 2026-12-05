@@ -1,9 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { stats } from "@/data/statistics";
+import { seeded, usePhase } from "./moving";
 import { CARD, SectionHeading } from "./ui";
-
-type Phase = "still" | "armed" | "run";
 
 /* Three figures from the site's own sourced list, each linking to the post that examines it. */
 const CARDS: { slug: string; title: string; chart: (percent: number) => ReactNode }[] = [
@@ -47,17 +46,21 @@ function Key({ on, off }: { on: string; off: string }) {
 function Rise() {
 	return (
 		<div aria-hidden="true" className={`${TILE} flex-col !gap-1.5`}>
-			<svg viewBox="0 0 240 64" className="h-16 w-full" preserveAspectRatio="none" role="presentation">
-				<path className="why-area fill-blue-600/10" d="M8 44 C 100 43, 160 37, 232 14 L 232 60 L 8 60 Z" />
-				<path
-					className="why-line fill-none stroke-blue-600"
-					pathLength={1}
-					strokeWidth={2.5}
-					strokeLinecap="round"
-					vectorEffect="non-scaling-stroke"
-					d="M8 44 C 100 43, 160 37, 232 14"
-				/>
-			</svg>
+			<div className="relative h-16 w-full">
+				<svg viewBox="0 0 240 64" className="size-full" preserveAspectRatio="none" role="presentation">
+					<path className="why-area fill-blue-600/10" d="M8 44 C 100 43, 160 37, 232 14 L 232 60 L 8 60 Z" />
+					<path
+						className="why-line fill-none stroke-blue-600"
+						pathLength={1}
+						strokeWidth={2.5}
+						strokeLinecap="round"
+						vectorEffect="non-scaling-stroke"
+						d="M8 44 C 100 43, 160 37, 232 14"
+					/>
+				</svg>
+				{/* The line's end. It is drawn outside the stretched chart, which would flatten a circle. */}
+				<span className="why-end absolute top-[21.9%] left-[96.7%] -mt-1 -ml-1 size-2 rounded-full bg-blue-600" />
+			</div>
 			<p className="flex w-full justify-between text-[11px] leading-none text-zinc-600">
 				<span>A year ago, 15%</span>
 				<span>Now, 40%+</span>
@@ -89,6 +92,12 @@ function Ring({ percent, on, off }: { percent: number; on: string; off: string }
 
 const DOTS = Array.from({ length: 100 }, (_, dot) => dot);
 
+/* Each dot lights at its own moment after the loop begins. The moments come out the same on the server and in the browser. */
+const LIGHTS_AFTER_MS = (() => {
+	const random = seeded(76);
+	return DOTS.map(() => Math.round(random() * 1180));
+})();
+
 function Dots({ percent, on, off }: { percent: number; on: string; off: string }) {
 	const filled = Math.round(percent);
 	return (
@@ -99,7 +108,7 @@ function Dots({ percent, on, off }: { percent: number; on: string; off: string }
 						<span
 							key={dot}
 							className="why-dot aspect-square rounded-full bg-blue-600"
-							style={{ "--i": dot } as CSSProperties}
+							style={{ "--d": `${LIGHTS_AFTER_MS[dot]}ms` } as CSSProperties}
 						/>
 					) : (
 						<span key={dot} className="aspect-square rounded-full bg-zinc-300" />
@@ -120,59 +129,9 @@ function Dots({ percent, on, off }: { percent: number; on: string; off: string }
 	);
 }
 
-const COUNT_MS = 1200;
-
-/* The figure counts up from zero as its card comes into view. Before that, and with motion turned down, it stands at its value. */
-function Count({ value, phase }: { value: string; phase: Phase }) {
-	const target = Number.parseFloat(value);
-	const digits = (value.match(/\.(\d+)/)?.[1] ?? "").length;
-	const suffix = value.replace(/^[\d.]+/, "");
-	const [shown, setShown] = useState(target);
-
-	useEffect(() => {
-		if (phase === "armed") setShown(0);
-		if (phase !== "run") return;
-		const from = performance.now();
-		let frame = requestAnimationFrame(function step(now) {
-			const part = Math.min((now - from) / COUNT_MS, 1);
-			setShown(target * (1 - (1 - part) ** 3));
-			if (part < 1) frame = requestAnimationFrame(step);
-		});
-		return () => cancelAnimationFrame(frame);
-	}, [phase, target]);
-
-	if (!Number.isFinite(target)) return value;
-	return `${shown.toFixed(digits)}${suffix}`;
-}
-
-/* The charts wait in their starting state while the cards are below the screen, and draw once when they scroll into it. */
-function useDrawOnce() {
-	const ref = useRef<HTMLUListElement>(null);
-	const [phase, setPhase] = useState<Phase>("still");
-
-	useEffect(() => {
-		const node = ref.current;
-		if (!node || !("IntersectionObserver" in window)) return;
-		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-		if (node.getBoundingClientRect().top < window.innerHeight) return;
-		setPhase("armed");
-		const observer = new IntersectionObserver(
-			([entry]) => {
-				if (!entry?.isIntersecting) return;
-				setPhase("run");
-				observer.disconnect();
-			},
-			{ threshold: 0.3 },
-		);
-		observer.observe(node);
-		return () => observer.disconnect();
-	}, []);
-
-	return { ref, phase };
-}
-
+/* The three charts draw, hold and start again for as long as the cards are on the screen. */
 export function WhyNow() {
-	const { ref, phase } = useDrawOnce();
+	const { ref, phase } = usePhase<HTMLUListElement>();
 	return (
 		<section className="border-t border-zinc-200/80 bg-zinc-50/70">
 			<div className="mx-auto max-w-6xl px-4 py-16 md:px-6 lg:py-20">
@@ -186,7 +145,7 @@ export function WhyNow() {
 						<li key={stat.slug} className={`flex flex-col p-6 ${CARD}`}>
 							{chart(Number.parseFloat(stat.value))}
 							<p className="mt-6 text-[2.75rem] font-semibold leading-none tracking-[-0.04em] text-zinc-950 tabular-nums">
-								<Count value={stat.value} phase={phase} />
+								{stat.value}
 							</p>
 							<h3 className="mt-4 text-[17px] font-semibold tracking-[-0.01em] text-zinc-950">{title}</h3>
 							<p className="mt-2 flex-1 text-pretty text-[15px]/6 text-zinc-700">
