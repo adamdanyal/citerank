@@ -55,6 +55,9 @@ const FX_CSS = `
 @keyframes fx-float{0%,100%{margin-top:0}50%{margin-top:-8px}}
 @keyframes fx-flow{from{top:94%;opacity:0}25%{opacity:1}to{top:2%;opacity:0}}
 @keyframes fx-spin{to{rotate:360deg}}
+@keyframes fx-new{0%,12%{background-color:var(--color-blue-50)}40%,100%{background-color:transparent}}
+@keyframes fx-act{0%,70%,100%{box-shadow:0 0 0 0 rgb(26 25 23/0)}80%{box-shadow:0 0 0 4px rgb(26 25 23/.12)}}
+@keyframes fx-ping{0%{box-shadow:0 0 0 0 rgb(22 163 74/.5)}70%{box-shadow:0 0 0 7px rgb(22 163 74/0)}100%{box-shadow:0 0 0 0 rgb(22 163 74/0)}}
 @keyframes fx-breathe{from{transform:scaleX(.72)}to{transform:none}}
 @media (prefers-reduced-motion: no-preference){
 .fx-up[data-fx="run"]{animation:fx-up 620ms cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(min(var(--i,0),8)*60ms)}
@@ -67,6 +70,9 @@ const FX_CSS = `
 [data-fx="loop"] .fx-twinkle{animation:fx-twinkle 3.8s ease-in-out infinite;animation-delay:calc(var(--i,0)*-470ms)}
 @media (min-width:64rem){[data-fx="loop"] .fx-float{animation:fx-float 5s ease-in-out infinite;animation-delay:calc(var(--i,0)*700ms)}}
 [data-fx="loop"] .fx-flow{animation:fx-flow 2.8s linear infinite}
+[data-fx="loop"] .fx-new{animation:fx-new 6s ease-in-out infinite}
+[data-fx="loop"] .fx-act{animation:fx-act 3.2s ease-in-out infinite}
+[data-fx="loop"] .fx-ping{animation:fx-ping 2s infinite}
 [data-fx="loop"] .fx-spin{animation:fx-spin 18s linear infinite}
 [data-fx="loop"] .fx-breathe{animation:fx-breathe 3s ease-in-out infinite alternate;animation-delay:calc(var(--i,0)*-400ms)}
 }

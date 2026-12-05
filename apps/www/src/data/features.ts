@@ -68,7 +68,11 @@ export type FeatureFigure =
 	| "perception"
 	| "beside"
 	| "tracked"
-	| "volumes";
+	| "volumes"
+	| "referrals"
+	| "page-status"
+	| "bots"
+	| "live-visits";
 
 /** What stands beside a drawn sample in a section of two halves: a card of ticked points, or of tagged rows. */
 export type FeatureAside = {
@@ -1276,17 +1280,12 @@ const FEATURES: ProductFeature[] = [
 				],
 			},
 			{
-				kind: "cards",
+				kind: "figure",
 				label: "AI visits",
-				title: "Visits by AI assistant",
-				items: [
-					{
-						name: "By assistant",
-						text: "A visit counts when it comes from an AI assistant's site, or from a link tagged with its name.",
-					},
-					{ name: "Engaged visits", text: "How many AI visitors stayed and did something, beside all visits." },
-					{ name: "As they happen", text: "A list of recent AI visits, with the page each one landed on." },
-				],
+				title: "AI visits by assistant",
+				intro:
+					"A visit counts when it comes from an AI assistant's site, or from a link tagged with its name. See which assistants send visitors, how that changes, and how many of those visitors stay and do something, beside your Google visitors.",
+				figure: "referrals",
 			},
 			{
 				kind: "cards",
@@ -1308,20 +1307,12 @@ const FEATURES: ProductFeature[] = [
 				],
 			},
 			{
-				kind: "cards",
+				kind: "figure",
 				label: "Pages",
-				title: "Cited pages that get no visits",
-				columns: 2,
-				items: [
-					{
-						name: "Pages by status",
-						text: "Which pages get AI visits, which are cited without visits, and which get neither.",
-					},
-					{
-						name: "A next step on each",
-						text: "Add questions for a page, or fix a broken link that AI sends people to.",
-					},
-				],
+				title: "Find pages AI cites but nobody visits",
+				intro:
+					"Every page is sorted by status: AI visits, cited without visits, or neither. Each one carries a next step, such as adding questions for the page or fixing a broken link that AI sends people to.",
+				figure: "page-status",
 			},
 			{
 				kind: "cards",
@@ -1340,20 +1331,11 @@ const FEATURES: ProductFeature[] = [
 				],
 			},
 			{
-				kind: "cards",
+				kind: "figure",
 				label: "AI bots",
-				title: "The AI bots that fetch your pages",
-				columns: 2,
-				items: [
-					{
-						name: "Verified bots only",
-						text: "A bot counts when its name and its operator's published addresses both match.",
-					},
-					{
-						name: "From your own logs",
-						text: `Connect a log source, send logs from any server or upload a file. On ${GROWTH}.`,
-					},
-				],
+				title: "See which AI bots read your site",
+				intro: `A visit is a person clicking a link in an answer. A bot counts when its name and its operator's published addresses both match. Connect a log source, send logs from any server or upload a file, on ${GROWTH}.`,
+				figure: "bots",
 			},
 			{
 				kind: "table",
@@ -1372,10 +1354,18 @@ const FEATURES: ProductFeature[] = [
 				],
 			},
 			{
+				kind: "figure",
+				label: "Live",
+				title: "Recent AI visits, as they happen",
+				intro: "Every AI visit is listed with its time, the assistant and the page it landed on, newest first.",
+				figure: "live-visits",
+			},
+			{
 				kind: "cta",
 				title: "Count your AI visits from today",
 				text: "Paste one line into your site and AI visits are counted from then on.",
 			},
+			{ kind: "strip", title: "The AI tools tracked today" },
 		],
 		faqs: [
 			{
@@ -1396,6 +1386,25 @@ const FEATURES: ProductFeature[] = [
 			{
 				question: "Can I see revenue from AI visits?",
 				answer: `When Google Analytics sends purchase revenue, it is shown beside the AI visits that earned it. Conversions can also be credited to the pages an AI visitor read. Pipeline from a connected HubSpot account is part of ${GROWTH}.`,
+			},
+			{
+				question: "Which AI assistants have their own row?",
+				answer:
+					"A visit counts when it comes from an AI assistant's own site, such as ChatGPT, Gemini, Perplexity, Copilot or Claude. A link tagged with an assistant's name counts too. Each assistant gets its own row, with its visits and change.",
+			},
+			{
+				question: "What is an engaged AI visit?",
+				answer:
+					"It is an AI visit where the visitor stayed and did something, as Google Analytics counts it. The share of engaged AI visits is set beside your Google visitors. That shows whether AI sends people who are ready to act.",
+			},
+			{
+				question: "What is a page cited but not visited?",
+				answer:
+					"It is a page that AI answers cite, which gets no AI visits. It may be cited for questions nobody clicks on, or behind a broken link. Each one is listed with a next step, such as adding questions or fixing the link.",
+			},
+			{
+				question: "Can I see which AI bots read my site?",
+				answer: `Yes, on ${GROWTH}. Connect Cloudflare, Vercel, Fastly or Netlify, send logs from any server, or upload a file. A bot counts only when its name and its operator's published addresses both match, so fake bots are left out.`,
 			},
 		],
 	},
