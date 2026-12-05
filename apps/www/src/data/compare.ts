@@ -1,0 +1,1050 @@
+import {
+	type AiTool,
+	ENTRY_PLAN,
+	FIRST_MONTH_OFFER,
+	planTools,
+	TOOL_COUNT,
+	TOP_PLAN,
+	TRIAL,
+	toolsOnSale,
+	usd,
+} from "@/data/product";
+import type { Point } from "@/data/solutions";
+import type { FaqItem } from "@/lib/faqs";
+
+/*
+ * The comparison pages. Our side is read from data/product.ts. A rival's side
+ * is what its own website showed on `checkedAt`: its entry price, its trial,
+ * the AI tools it lists and the features it names. None of it was tested. A
+ * feature missing from `lists` is one we found no mention of, which the pages
+ * print as "Not seen".
+ */
+
+export type Capability =
+	| "promptVolumes"
+	| "sentiment"
+	| "shopping"
+	| "botAnalytics"
+	| "siteAudit"
+	| "content"
+	| "mcp"
+	| "api"
+	| "whiteLabel"
+	| "dataStudio";
+
+export interface Rival {
+	/** The page's address ends in "citerank-vs-" and this. */
+	slug: string;
+	/** Its entry in lib/competitors, which the older comparison address is built from. */
+	directorySlug: string;
+	name: string;
+	/** The product compared, where it has a name of its own. */
+	product?: string;
+	url: string;
+	domain: string;
+	kind: string;
+	/** One sentence on what it is. */
+	about: string;
+	price: { cell: string; sentence: string; byQuote?: true };
+	trial: { cell: string; sentence: string };
+	tools: { cell: string; sentence: string };
+	/** Each feature its site names, with the plan it is on or the name it goes by where that matters. */
+	lists: Partial<Record<Capability, string>>;
+	/** Whole sentences, each a fact from its own site. */
+	strengths: string[];
+	checkedAt: string;
+}
+
+const CHECKED_AT = "2026-12-04";
+
+const TRACKING = "AI visibility tracking";
+const SEO_SUITE = "Traditional SEO";
+
+export const rivals: Rival[] = [
+	{
+		slug: "ahrefs",
+		directorySlug: "ahrefs-brand-radar",
+		name: "Ahrefs",
+		product: "Ahrefs Brand Radar",
+		url: "https://ahrefs.com/brand-radar",
+		domain: "ahrefs.com",
+		kind: SEO_SUITE,
+		about: "Brand Radar is the AI visibility product of Ahrefs, an SEO toolset.",
+		price: {
+			cell: "From $50 a month for custom prompts, on top of an Ahrefs plan",
+			sentence: "Ahrefs shows Brand Radar from $50 a month for custom prompts, on top of an Ahrefs plan.",
+		},
+		trial: {
+			cell: "No trial seen; a free AI visibility checker",
+			sentence: "We saw no free trial of Brand Radar, though Ahrefs has a free AI visibility checker.",
+		},
+		tools: {
+			cell: "Google AI Overviews, Google AI Mode, ChatGPT, Gemini, Perplexity and Claude",
+			sentence: "Brand Radar lists Google AI Overviews, Google AI Mode, ChatGPT, Gemini, Perplexity and Claude.",
+		},
+		lists: {
+			promptVolumes: "as estimated impressions",
+			sentiment: "",
+			botAnalytics: "in beta",
+			siteAudit: "",
+			content: "AI Content Helper",
+			mcp: "",
+			api: "",
+			dataStudio: "as “Data Studio”",
+		},
+		strengths: [
+			"Brand Radar sits inside Ahrefs, so AI visibility and SEO data share one account.",
+			"It lists Perplexity and Claude, which our Starter and Growth plans do not track.",
+			"Ahrefs has a free AI visibility checker to try first.",
+		],
+		checkedAt: CHECKED_AT,
+	},
+	{
+		slug: "semrush",
+		directorySlug: "semrush-ai-toolkit",
+		name: "Semrush",
+		product: "Semrush AI Visibility",
+		url: "https://www.semrush.com/ai-seo/brand-performance/",
+		domain: "semrush.com",
+		kind: SEO_SUITE,
+		about: "Semrush is an SEO suite that sells AI visibility tracking under the name AI Visibility.",
+		price: {
+			cell: "£113 a month for its SEO plan, as shown to us in pounds",
+			sentence: "Semrush showed us £113 a month for its SEO plan, which includes AI search tracking.",
+		},
+		trial: {
+			cell: "A free plan with no card; a 7-day free trial on paid plans",
+			sentence: "Semrush has a free plan that needs no card, and a 7-day free trial on paid plans.",
+		},
+		tools: {
+			cell: "Google Search, ChatGPT, Perplexity and Gemini, “and more”",
+			sentence: "Semrush names Google Search, ChatGPT, Perplexity and Gemini, and says there are more.",
+		},
+		lists: {
+			sentiment: "",
+			siteAudit: "",
+			content: "content optimization",
+			mcp: "",
+			api: "",
+			whiteLabel: "Pro Report add-on",
+		},
+		strengths: [
+			"It has a free plan with some AI Visibility features, and it needs no card.",
+			"AI visibility sits inside a full SEO suite, on one account.",
+			"It names Perplexity, which CiteRank.com does not track.",
+		],
+		checkedAt: CHECKED_AT,
+	},
+	{
+		slug: "profound",
+		directorySlug: "profound",
+		name: "Profound",
+		url: "https://www.tryprofound.com/",
+		domain: "tryprofound.com",
+		kind: TRACKING,
+		about: "Profound is an AI visibility platform that now sells by quote only.",
+		price: {
+			cell: "By quote only",
+			sentence:
+				"Profound shows no price: its pricing page says its Starter and Growth plans were retired in September 2026.",
+			byQuote: true,
+		},
+		trial: {
+			cell: "None seen",
+			sentence: "We saw no free plan and no free trial on the Profound site.",
+		},
+		tools: {
+			cell: "Up to ten engines, among them ChatGPT, Perplexity, Google AI Mode, Gemini, DeepSeek, Claude and Google AI Overviews",
+			sentence: "Profound lists up to ten engines, among them ChatGPT, Perplexity, Gemini, DeepSeek and Claude.",
+		},
+		lists: {
+			promptVolumes: "",
+			sentiment: "",
+			shopping: "ChatGPT Shopping",
+			botAnalytics: "Agent Analytics",
+			content: "",
+			mcp: "",
+			api: "",
+		},
+		strengths: [
+			"It lists up to ten AI engines, among them Perplexity, Claude and DeepSeek.",
+			"Its site names Agent Analytics for AI bot traffic, and tracking for ChatGPT Shopping.",
+			"It sells by quote, so the terms are set for each buyer.",
+		],
+		checkedAt: CHECKED_AT,
+	},
+	{
+		slug: "airops",
+		directorySlug: "airops",
+		name: "AirOps",
+		url: "https://www.airops.com/",
+		domain: "airops.com",
+		kind: "Content generation",
+		about: "AirOps is a content platform that also measures how AI answers treat a brand.",
+		price: {
+			cell: "No price shown; charged by task volume",
+			sentence: "AirOps shows no price: it charges by task volume, and its Enterprise plan is by quote.",
+			byQuote: true,
+		},
+		trial: {
+			cell: "“Start for free” on its Pro plan",
+			sentence: "AirOps has a Start for free button on its Pro plan.",
+		},
+		tools: {
+			cell: "“10+ answer engines”, not named in text",
+			sentence: "AirOps says it covers more than ten answer engines and does not name them in text.",
+		},
+		lists: {
+			promptVolumes: "",
+			sentiment: "",
+			botAnalytics: "named “Agent Analytics”",
+			content: "content production",
+			mcp: "",
+			api: "",
+		},
+		strengths: [
+			"It is built around producing content, and charges by task volume.",
+			"It says it covers more than ten answer engines.",
+			"Its Pro plan can be started for free.",
+		],
+		checkedAt: CHECKED_AT,
+	},
+	{
+		slug: "searchable",
+		directorySlug: "searchable",
+		name: "Searchable",
+		url: "https://www.searchable.com/",
+		domain: "searchable.com",
+		kind: TRACKING,
+		about: "Searchable is an AI visibility tracker with site audits and a content studio.",
+		price: {
+			cell: "$125 a month (Pro)",
+			sentence: "The Searchable Pro plan is shown at $125 a month, or $100 a month paid yearly.",
+		},
+		trial: {
+			cell: "14-day free trial",
+			sentence: "Searchable has a 14-day free trial, and its site does not say if a card is needed.",
+		},
+		tools: {
+			cell: "ChatGPT, Google AI Overviews and Perplexity; eight more as paid add-ons",
+			sentence:
+				"Searchable includes ChatGPT, Google AI Overviews and Perplexity, and sells eight more AI tools as add-ons.",
+		},
+		lists: {
+			sentiment: "",
+			shopping: "shopping data",
+			botAnalytics: "named “Agent Analytics”",
+			siteAudit: "",
+			content: "Content Studio",
+			mcp: "",
+			api: "Pro plan and up",
+			whiteLabel: "Scale plan and up",
+			dataStudio: "Looker Studio, Scale plan and up",
+		},
+		strengths: [
+			"Its free trial runs 14 days, twice the length of ours.",
+			"Perplexity is in its plans, and Claude, Copilot and Grok are sold as add-ons.",
+			"It has a Looker Studio connector on its Scale plan and up.",
+		],
+		checkedAt: CHECKED_AT,
+	},
+	{
+		slug: "peec-ai",
+		directorySlug: "peec-ai",
+		name: "Peec AI",
+		url: "https://peec.ai/",
+		domain: "peec.ai",
+		kind: TRACKING,
+		about: "Peec AI is an AI visibility tracker whose plans each pick their own AI tools.",
+		price: {
+			cell: "$95 a month (Starter)",
+			sentence: "The Peec AI Starter plan is shown at $95 a month, with 15% off when paid yearly.",
+		},
+		trial: {
+			cell: "A free trial, length not stated",
+			sentence: "Peec AI has a free trial, and its site does not state how long it runs.",
+		},
+		tools: {
+			cell: "Three chosen from nine, among them ChatGPT, Perplexity, Gemini, Google AI Overviews and Google AI Mode",
+			sentence: "Each Peec AI plan picks three AI tools from a list of nine that has ChatGPT, Perplexity and Gemini.",
+		},
+		lists: {
+			promptVolumes: "",
+			sentiment: "",
+			shopping: "AI Shopping",
+			botAnalytics: "crawl analytics",
+			siteAudit: "crawlability audit",
+			content: "content briefs",
+			mcp: "",
+			api: "Pro plan and up",
+			dataStudio: "Looker Studio, Advanced and Enterprise plans",
+		},
+		strengths: [
+			"Perplexity can be one of the three AI tools a plan picks.",
+			"Its Enterprise plan adds Claude, DeepSeek, Grok and Mistral.",
+			"It has a Looker Studio connector on its Advanced and Enterprise plans.",
+		],
+		checkedAt: CHECKED_AT,
+	},
+	{
+		slug: "promptwatch",
+		directorySlug: "promptwatch",
+		name: "Promptwatch",
+		url: "https://promptwatch.com/",
+		domain: "promptwatch.com",
+		kind: TRACKING,
+		about: "Promptwatch is an AI visibility tracker that lists a wide set of AI models.",
+		price: {
+			cell: "$95 a month (Essential)",
+			sentence: "The Promptwatch Essential plan is shown at $95 a month.",
+		},
+		trial: {
+			cell: "A free trial, length not stated",
+			sentence: "Promptwatch has a free trial, and its site does not state how long it runs.",
+		},
+		tools: {
+			cell: "ChatGPT, Google AI Overviews, Google AI Mode, Microsoft Copilot, Perplexity, Claude, Gemini, Meta AI, DeepSeek, Mistral and others",
+			sentence:
+				"Promptwatch lists ChatGPT, Google AI Overviews, Google AI Mode, Microsoft Copilot, Perplexity, Claude and more.",
+		},
+		lists: {
+			sentiment: "",
+			shopping: "Business plan and up",
+			botAnalytics: "crawler logs",
+			siteAudit: "named “agent health check”",
+			content: "Professional plan and up",
+			mcp: "",
+			api: "",
+			whiteLabel: "Enterprise plan",
+			dataStudio: "as “Data Studio”",
+		},
+		strengths: [
+			"It lists Perplexity, Claude and Microsoft Copilot, which our Starter and Growth plans do not track.",
+			"Its list of AI models also has DeepSeek and Mistral.",
+		],
+		checkedAt: CHECKED_AT,
+	},
+	{
+		slug: "otterly-ai",
+		directorySlug: "otterly-ai",
+		name: "OtterlyAI",
+		url: "https://otterly.ai/",
+		domain: "otterly.ai",
+		kind: TRACKING,
+		about: "OtterlyAI is an AI visibility tracker with a Lite plan and a trial that needs no card.",
+		price: {
+			cell: "€29 a month (Lite)",
+			sentence: "The OtterlyAI Lite plan is shown at €29 a month on its pricing page, and at $29 on its home page.",
+		},
+		trial: {
+			cell: "7-day free trial, no credit card",
+			sentence: "OtterlyAI has a 7-day free trial that needs no credit card.",
+		},
+		tools: {
+			cell: "“4 of 7 AI engines” on Lite; its site lists ChatGPT, Google AI Overviews, Perplexity, Bing AI Mode, Google AI Mode, Gemini, Claude, Grok, Meta AI, Naver and DeepSeek",
+			sentence:
+				"The OtterlyAI Lite plan covers four AI engines, and its site lists eleven, with Perplexity, Claude and Grok.",
+		},
+		lists: {
+			sentiment: "",
+			botAnalytics: "Standard plan and up",
+			siteAudit: "GEO audit",
+			mcp: "Standard plan and up",
+			api: "Standard plan and up",
+			whiteLabel: "branded reports",
+			dataStudio: "Looker Studio, Standard and Premium plans",
+		},
+		strengths: [
+			"Its 7-day free trial needs no credit card, where ours asks for one.",
+			"Its Lite plan is shown at €29 a month.",
+			"It has a Looker Studio connector on its Standard and Premium plans.",
+		],
+		checkedAt: CHECKED_AT,
+	},
+	{
+		slug: "athenahq",
+		directorySlug: "athenahq",
+		name: "AthenaHQ",
+		url: "https://www.athenahq.ai/",
+		domain: "athenahq.ai",
+		kind: TRACKING,
+		about: "AthenaHQ is an AI visibility platform, and its site says it is now part of Bloomreach.",
+		price: {
+			cell: "$295 a month (Starter); its Essential plan is free",
+			sentence: "The AthenaHQ Starter plan is shown at $295 a month, and its Essential plan is free.",
+		},
+		trial: {
+			cell: "A free Essential plan with 300 credits",
+			sentence: "AthenaHQ has a free Essential plan with 300 credits.",
+		},
+		tools: {
+			cell: "ChatGPT, Perplexity, AI Overviews, Gemini and Copilot on Essential; eleven models on Starter",
+			sentence:
+				"The free AthenaHQ plan lists ChatGPT, Perplexity, AI Overviews, Gemini and Copilot, and Starter lists eleven models.",
+		},
+		lists: {
+			promptVolumes: "",
+			sentiment: "",
+			siteAudit: "a free audit",
+			content: "content optimization agent",
+			api: "paid add-on on Starter",
+		},
+		strengths: [
+			"It has a free Essential plan with 300 credits.",
+			"Its Starter plan lists eleven models, among them Perplexity, Claude, Copilot and Grok.",
+			"Its Enterprise plan lists Tableau, Power BI and Looker.",
+		],
+		checkedAt: CHECKED_AT,
+	},
+	{
+		slug: "scrunch",
+		directorySlug: "scrunch",
+		name: "Scrunch",
+		url: "https://scrunch.com/",
+		domain: "scrunch.com",
+		kind: TRACKING,
+		about: "Scrunch is an AI visibility platform, and its site says Sitecore acquired it in 2026.",
+		price: {
+			cell: "$250 a month (Core)",
+			sentence: "The Scrunch Core plan is shown at $250 a month.",
+		},
+		trial: {
+			cell: "7-day free trial",
+			sentence: "Scrunch has a 7-day free trial, and its site does not say if a card is needed.",
+		},
+		tools: {
+			cell: "ChatGPT, Perplexity, Gemini, Google AI Overviews, Google AI Mode, Microsoft Copilot, Grok and Meta AI on Core",
+			sentence:
+				"The Scrunch Core plan lists eight AI tools, among them ChatGPT, Perplexity, Gemini, Microsoft Copilot and Grok.",
+		},
+		lists: {
+			promptVolumes: "",
+			sentiment: "",
+			shopping: "",
+			botAnalytics: "AI agent traffic",
+			siteAudit: "AI site audit",
+			content: "10 generated pages a month on Core",
+			mcp: "",
+			api: "",
+			dataStudio: "as “Data Studio”, Enterprise plan",
+		},
+		strengths: [
+			"Its Core plan lists eight AI tools, among them Perplexity, Microsoft Copilot and Grok.",
+			"Claude is an add-on on its Enterprise plan.",
+			"Its site says it is part of Sitecore and still runs as its own platform.",
+		],
+		checkedAt: CHECKED_AT,
+	},
+	{
+		slug: "getcito",
+		directorySlug: "getcito",
+		name: "GetCito",
+		url: "https://getcito.com/",
+		domain: "getcito.com",
+		kind: "Open source",
+		about: "GetCito is an open-source AI visibility tool with a paid cloud and a free self-hosted plan.",
+		price: {
+			cell: "$599 a month (Growth); hosting it yourself is free",
+			sentence: "The GetCito Growth plan is shown at $599 a month, and hosting it yourself is free.",
+		},
+		trial: {
+			cell: "A free self-hosted plan",
+			sentence: "GetCito has a free plan for those who host it themselves.",
+		},
+		tools: {
+			cell: "ChatGPT, Perplexity, Gemini and Google AI Overviews on Growth; five more on Enterprise",
+			sentence:
+				"The GetCito Growth plan lists ChatGPT, Perplexity, Gemini and Google AI Overviews, and Enterprise adds five more.",
+		},
+		lists: {
+			promptVolumes: "AI search volume data",
+			sentiment: "",
+			botAnalytics: "AI crawler monitoring",
+			siteAudit: "technical GEO audit",
+			content: "content pieces written by people",
+		},
+		strengths: [
+			"It is open source under the MIT licence, with a free plan you host yourself.",
+			"Its site offers content pieces written by people.",
+			"Perplexity is on its Growth plan.",
+		],
+		checkedAt: CHECKED_AT,
+	},
+	{
+		slug: "cognizo",
+		directorySlug: "cognizo",
+		name: "Cognizo",
+		url: "https://www.cognizo.ai/",
+		domain: "cognizo.ai",
+		kind: TRACKING,
+		about: "Cognizo is an AI visibility platform with content generation and technical site audits.",
+		price: {
+			cell: "$499 a month (Growth)",
+			sentence: "The Cognizo Growth plan is shown at $499 a month.",
+		},
+		trial: {
+			cell: "No trial seen; a free audit report",
+			sentence: "We saw no free plan or trial on the Cognizo site, which offers a free audit report.",
+		},
+		tools: {
+			cell: "ChatGPT, Gemini, Google AI Overviews, Google AI Mode and Perplexity on Growth; Claude, Copilot, Meta AI, Grok and DeepSeek on Managed",
+			sentence: "The Cognizo Growth plan lists ChatGPT, Gemini, Google AI Overviews, Google AI Mode and Perplexity.",
+		},
+		lists: {
+			promptVolumes: "",
+			sentiment: "",
+			shopping: "ChatGPT Shopping",
+			botAnalytics: "crawler analytics",
+			siteAudit: "technical site audits",
+			content: "content generation",
+			mcp: "",
+			api: "",
+			whiteLabel: "",
+		},
+		strengths: [
+			"Perplexity is on its Growth plan.",
+			"Its Managed plan also lists Claude, Copilot, Meta AI, Grok and DeepSeek.",
+			"It offers a free audit report before you buy.",
+		],
+		checkedAt: CHECKED_AT,
+	},
+	{
+		slug: "gauge",
+		directorySlug: "gauge",
+		name: "Gauge",
+		url: "https://www.withgauge.com/",
+		domain: "withgauge.com",
+		kind: TRACKING,
+		about: "Gauge is an AI visibility platform with a content engine.",
+		price: {
+			cell: "$599 a month (Growth)",
+			sentence: "The Gauge Growth plan is shown at $599 a month.",
+		},
+		trial: {
+			cell: "None seen",
+			sentence: "We saw no free plan and no free trial on the Gauge site.",
+		},
+		tools: {
+			cell: "ChatGPT, Google AI Mode and Bing Search on Growth; Google AI Overviews, Gemini and Perplexity on Enterprise",
+			sentence: "The Gauge Growth plan lists ChatGPT, Google AI Mode and Bing Search, and Enterprise adds three more.",
+		},
+		lists: {
+			sentiment: "Enterprise plan",
+			botAnalytics: "AI crawler monitoring",
+			content: "content engine",
+			mcp: "",
+		},
+		strengths: [
+			"A content engine that writes articles is part of the product.",
+			"Claude and Grok can be tracked with your own API key.",
+			"Its site names an agency mode.",
+		],
+		checkedAt: CHECKED_AT,
+	},
+	{
+		slug: "llm-pulse",
+		directorySlug: "llm-pulse",
+		name: "LLM Pulse",
+		url: "https://llmpulse.ai/",
+		domain: "llmpulse.ai",
+		kind: TRACKING,
+		about: "LLM Pulse is an AI visibility tracker priced in euros.",
+		price: {
+			cell: "€49 a month before VAT (Starter)",
+			sentence: "The LLM Pulse Starter plan is shown at €49 a month before VAT, or €40.83 a month paid yearly.",
+		},
+		trial: {
+			cell: "14-day free trial, payment method needed",
+			sentence: "LLM Pulse has a 14-day free trial that needs a payment method.",
+		},
+		tools: {
+			cell: "ChatGPT, Gemini, Google AI Mode, Google AI Overviews and Perplexity on every plan; more as paid add-ons",
+			sentence: "Every LLM Pulse plan lists ChatGPT, Gemini, Google AI Mode, Google AI Overviews and Perplexity.",
+		},
+		lists: {
+			sentiment: "Growth plan and up",
+			shopping: "ChatGPT Shopping, Scale plan and up",
+			botAnalytics: "AI traffic analytics",
+			content: "GEO Writer",
+			mcp: "",
+			api: "Scale plan and up",
+			whiteLabel: "white-label portals",
+			dataStudio: "as “Data Studio”, Scale plan and up",
+		},
+		strengths: [
+			"Its free trial runs 14 days, twice the length of ours.",
+			"Every plan lists five AI tools, Perplexity among them.",
+			"Claude, Copilot and Grok are sold as add-ons.",
+		],
+		checkedAt: CHECKED_AT,
+	},
+	{
+		slug: "brantial",
+		directorySlug: "brantial",
+		name: "Brantial",
+		url: "https://brantial.ai/",
+		domain: "brantial.ai",
+		kind: TRACKING,
+		about: "Brantial is an AI visibility tracker that lists eight AI models, measured daily.",
+		price: {
+			cell: "$139 a month (Starter)",
+			sentence: "The Brantial Starter plan is shown at $139 a month, or $119 a month paid yearly.",
+		},
+		trial: {
+			cell: "7-day free trial",
+			sentence: "Brantial has a 7-day free trial, and its site does not say if a card is needed.",
+		},
+		tools: {
+			cell: "Eight models listed: ChatGPT, Gemini, Claude, Perplexity, Grok, Mistral, Meta AI and DeepSeek; Starter picks two of three",
+			sentence:
+				"Brantial lists eight AI models, among them Claude, Perplexity and Grok, and Starter picks two of three.",
+		},
+		lists: {
+			sentiment: "",
+			shopping: "AI Shopping",
+			siteAudit: "site health and URL audit",
+			content: "AI page optimizer",
+			mcp: "",
+			api: "Growth plan and up",
+			whiteLabel: "Growth plan and up",
+			dataStudio: "Looker Studio, Growth plan and up",
+		},
+		strengths: [
+			"Its list of eight models has Claude, Perplexity, Grok, Mistral and DeepSeek.",
+			"It has a Looker Studio connector on its Growth plan and up.",
+		],
+		checkedAt: CHECKED_AT,
+	},
+	{
+		slug: "opttab",
+		directorySlug: "opttab",
+		name: "Opttab",
+		url: "https://opttab.com/",
+		domain: "opttab.com",
+		kind: TRACKING,
+		about: "Opttab is an AI visibility tracker priced in euros, with a content studio.",
+		price: {
+			cell: "€49 a month before VAT (Lite)",
+			sentence: "The Opttab Lite plan is shown at €49 a month before VAT, or €33 a month paid yearly.",
+		},
+		trial: {
+			cell: "7-day free trial on Lite and Starter, card needed",
+			sentence: "Opttab has a 7-day free trial on its Lite and Starter plans, and it needs a card.",
+		},
+		tools: {
+			cell: "Google AI Mode and Google AI Overviews on Lite; ChatGPT and Gemini from Starter; Perplexity and Bing AI Mode from Growth",
+			sentence:
+				"The Opttab Lite plan lists Google AI Mode and Google AI Overviews, and Starter adds ChatGPT and Gemini.",
+		},
+		lists: {
+			promptVolumes: "prompt volume checks",
+			sentiment: "",
+			shopping: "Shopping Insights",
+			botAnalytics: "visitor and crawl analytics",
+			siteAudit: "agent readiness checklist",
+			content: "Content Studio",
+			mcp: "",
+			api: "from the Starter plan",
+		},
+		strengths: [
+			"Perplexity is on its Growth plan, and Enterprise adds Grok, Claude, Mistral and DeepSeek.",
+			"Its Lite plan works out at €33 a month when paid yearly.",
+		],
+		checkedAt: CHECKED_AT,
+	},
+];
+
+const PAGE_PREFIX = "citerank-vs-";
+
+export function comparePath(rival: Rival): string {
+	return `/compare/${PAGE_PREFIX}${rival.slug}`;
+}
+
+/** Each comparison's older address, under the tool directory, with the page that replaces it. */
+export function olderComparePaths(): Record<string, string> {
+	return Object.fromEntries(
+		rivals.map((rival) => [`/ai-visibility-tools/${PAGE_PREFIX}${rival.directorySlug}`, comparePath(rival)]),
+	);
+}
+
+const LONG_DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+/** The day a rival's site was read, as "4 December 2026". */
+export function checkedOn(rival: Rival): string {
+	return LONG_DATE.format(new Date(`${rival.checkedAt}T00:00:00Z`));
+}
+
+/* British lists, with no comma before "and", to match the sentences written by hand here. */
+const LIST = new Intl.ListFormat("en-GB", { style: "long", type: "conjunction" });
+const EITHER = new Intl.ListFormat("en-GB", { style: "long", type: "disjunction" });
+const named = (tools: AiTool[]) => LIST.format(tools.map((tool) => tool.label));
+
+const AUDIT_CHECKS = 49;
+const STARTER_TOOLS = named(planTools(ENTRY_PLAN));
+const GROWTH_ONLY_TOOLS = named(planTools(TOP_PLAN).filter((tool) => tool.tier === "growth"));
+const GROWTH_TOOL_COUNT = planTools(TOP_PLAN).length;
+const ADD_ON_TOOLS = named(toolsOnSale().filter((tool) => tool.tier === "extra"));
+const ENTRY_PRICE = `${usd(ENTRY_PLAN.monthlyUsd)} a month`;
+
+export interface CompareRow {
+	label: string;
+	ours: string;
+	theirs: string;
+	/** Its answers run to a sentence, so on a phone they sit one under the other. */
+	long?: true;
+}
+
+export interface CompareGroup {
+	label: string;
+	rows: CompareRow[];
+}
+
+const CAPABILITIES: Record<Capability, { label: string; ours: string; phrase: string }> = {
+	promptVolumes: { label: "Prompt volume estimates", ours: "Yes", phrase: "prompt volumes" },
+	sentiment: { label: "Sentiment", ours: "Yes", phrase: "sentiment" },
+	shopping: { label: "Shopping tracking", ours: `Yes, on ${TOP_PLAN.name}`, phrase: "shopping tracking" },
+	botAnalytics: { label: "AI bot analytics", ours: `Yes, on ${TOP_PLAN.name}`, phrase: "AI bot analytics" },
+	siteAudit: { label: "Site audit", ours: `Yes, ${AUDIT_CHECKS} checks a page`, phrase: "a site audit" },
+	content: { label: "Content writing", ours: "Yes, an editor with an agent that drafts", phrase: "content writing" },
+	mcp: { label: "MCP server", ours: "Yes, on every plan", phrase: "an MCP server" },
+	api: { label: "API", ours: "Yes, on every plan", phrase: "an API" },
+	whiteLabel: { label: "White-label reports", ours: `Yes, on ${TOP_PLAN.name}`, phrase: "white-label reports" },
+	dataStudio: { label: "Looker Studio or Data Studio connector", ours: "No", phrase: "a Looker Studio connector" },
+};
+
+function capabilityRow(rival: Rival, key: Capability): CompareRow {
+	const note = rival.lists[key];
+	const theirs = note === undefined ? "Not seen" : note ? `Listed: ${note}` : "Listed";
+	return { label: CAPABILITIES[key].label, ours: CAPABILITIES[key].ours, theirs };
+}
+
+function compareGroups(rival: Rival): CompareGroup[] {
+	const rows = (...keys: Capability[]) => keys.map((key) => capabilityRow(rival, key));
+	return [
+		{
+			label: "Price",
+			rows: [
+				{ label: "Entry plan", ours: `${ENTRY_PRICE} (${ENTRY_PLAN.name})`, theirs: rival.price.cell, long: true },
+				{
+					label: "Free plan or trial",
+					ours: `${TRIAL.days}-day free trial, card required`,
+					theirs: rival.trial.cell,
+					long: true,
+				},
+			],
+		},
+		{
+			label: "Tracking",
+			rows: [
+				{
+					label: "AI tools tracked",
+					ours: `${STARTER_TOOLS} on ${ENTRY_PLAN.name}; ${GROWTH_ONLY_TOOLS} added on ${TOP_PLAN.name}; ${ADD_ON_TOOLS} as add-ons on ${TOP_PLAN.name}`,
+					theirs: rival.tools.cell,
+					long: true,
+				},
+				...rows("promptVolumes", "sentiment", "shopping", "botAnalytics"),
+			],
+		},
+		{ label: "Work", rows: rows("siteAudit", "content") },
+		{ label: "Platform", rows: rows("mcp", "api", "whiteLabel", "dataStudio") },
+	];
+}
+
+const BUILT_IN: Capability[] = ["siteAudit", "content", "mcp", "api"];
+
+function builtIn(rival: Rival): string {
+	const listed = BUILT_IN.filter((key) => rival.lists[key] !== undefined).map((key) => CAPABILITIES[key].phrase);
+	const missing = BUILT_IN.filter((key) => rival.lists[key] === undefined).map((key) => CAPABILITIES[key].phrase);
+	const seen = listed.length > 0 ? `The ${rival.name} site lists ${LIST.format(listed)}.` : "";
+	const unseen = missing.length > 0 ? `We saw no mention of ${EITHER.format(missing)} there.` : "";
+	return [seen, unseen].filter(Boolean).join(" ");
+}
+
+function differences(rival: Rival): Point[] {
+	return [
+		{ title: "Entry price", text: `CiteRank.com starts at ${ENTRY_PRICE}. ${rival.price.sentence}` },
+		{
+			title: "AI tools",
+			text: `${ENTRY_PLAN.name} follows ${STARTER_TOOLS}, and ${TOP_PLAN.name} follows ${GROWTH_TOOL_COUNT} AI tools. ${rival.tools.sentence}`,
+		},
+		{
+			title: "Trial",
+			text: `CiteRank.com has a ${TRIAL.days}-day free trial that needs a card. ${rival.trial.sentence}`,
+		},
+		{
+			title: "What is built in",
+			text: `Every CiteRank.com plan has a site audit, a content editor, Chat and AI agents. ${builtIn(rival)}`,
+		},
+	];
+}
+
+/*
+ * Every FAQ answer on the site is three sentences of 205 to 232 characters
+ * (lib/faqs.ts). A rival's facts differ in length, so each answer is written
+ * with several last sentences, and the one that lands nearest the middle of
+ * that range is kept.
+ */
+const ANSWER_MIDDLE = (205 + 232) / 2;
+
+function fit(candidates: string[]): string {
+	return candidates.reduce((best, candidate) =>
+		Math.abs(candidate.length - ANSWER_MIDDLE) < Math.abs(best.length - ANSWER_MIDDLE) ? candidate : best,
+	);
+}
+
+function closedWith(opening: string, endings: string[]): string {
+	return fit(endings.map((ending) => `${opening} ${ending}`));
+}
+
+function compareFaqs(rival: Rival): FaqItem[] {
+	const { name } = rival;
+	const date = checkedOn(rival);
+	const offer = `${FIRST_MONTH_OFFER.percentOff}% off`;
+	return [
+		{
+			question: `What is the main difference between CiteRank.com and ${name}?`,
+			answer: closedWith(
+				`${rival.about} CiteRank.com asks your questions once a day and adds a site audit, a content editor and AI agents on every plan.`,
+				[
+					"The table shows both.",
+					"The table sets them side by side.",
+					"The table on this page sets them side by side.",
+					"The table on this page sets the two side by side, row by row.",
+					"The table on this page sets the two side by side, one row for each feature.",
+				],
+			),
+		},
+		{
+			question: `How do the prices of CiteRank.com and ${name} compare?`,
+			answer: closedWith(
+				`CiteRank.com starts at ${ENTRY_PRICE} for ${ENTRY_PLAN.name}, and ${TOP_PLAN.name} is ${usd(TOP_PLAN.monthlyUsd)}. ${rival.price.sentence}`,
+				rival.price.byQuote
+					? [
+							`That was so on ${date}.`,
+							`That was the case on ${date}.`,
+							`That was the case when we read its site on ${date}.`,
+							`That was the case when we read its pricing page on ${date}.`,
+						]
+					: [
+							`Both were read on ${date}.`,
+							`Both are list prices, read on ${date}.`,
+							`Both are monthly list prices, read on ${date}.`,
+							`Both are monthly list prices before any discount, read on ${date}.`,
+							`Both are monthly list prices before any discount or add-on, read on ${date}.`,
+							`Both are monthly list prices before any yearly discount or add-on, as read on ${date}.`,
+							`Both are monthly list prices before any yearly discount or paid add-on, as we read them on ${date}.`,
+							`Both are monthly list prices before any yearly discount or paid add-on, exactly as we read them on ${date}.`,
+						],
+			),
+		},
+		{
+			question: `Which AI tools do CiteRank.com and ${name} track?`,
+			answer: closedWith(
+				`CiteRank.com follows ${STARTER_TOOLS} on ${ENTRY_PLAN.name}, and ${GROWTH_TOOL_COUNT} AI tools on ${TOP_PLAN.name}. ${rival.tools.sentence}`,
+				[
+					"Lists change often.",
+					"Both lists change often.",
+					"Check each site before you buy.",
+					"Both lists change, so check each site.",
+					"Both lists change often, so check each site before you buy.",
+					"Both lists come from each product's own site and change often, so check them.",
+				],
+			),
+		},
+		{
+			question: `Do CiteRank.com and ${name} have a free trial?`,
+			answer: closedWith(
+				`CiteRank.com has a ${TRIAL.days}-day free trial, and a card is needed to start it. ${rival.trial.sentence}`,
+				[
+					`Or buy now and take ${offer} your first month.`,
+					`You can also skip our trial and take ${offer} your first month.`,
+					`You can also skip our trial, buy now and take ${offer} your first month.`,
+					`You can also skip our trial and buy now, which takes ${offer} your first month.`,
+					`You can also skip our trial and buy now, which takes ${offer} the price of your first month.`,
+					`You can also skip our trial and buy now, which takes ${offer} the price of your first month with us.`,
+				],
+			),
+		},
+		{
+			question: `When does ${name} fit better than CiteRank.com?`,
+			answer: fit(
+				[
+					"It depends on what you need.",
+					`${name} can be the better fit for some teams.`,
+					`${name} can fit better where it has something we do not.`,
+					`${name} can be the better fit when one of these two things matters most to you.`,
+					`${name} can be the better fit when one of the things it does matters more to you than what our plans include.`,
+				].map((opening) => `${opening} ${rival.strengths[0]} ${rival.strengths[1]}`),
+			),
+		},
+		{
+			question: `Can I use CiteRank.com and ${name} at the same time?`,
+			answer: fit([
+				`Yes. CiteRank.com reads AI answers and your own website, so it needs nothing from ${name}. You can run both on the same brand and compare what each one reports. Our ${TRIAL.days}-day trial covers a first week of daily answers.`,
+				`Yes. CiteRank.com reads AI answers and your own website, so it needs nothing from ${name}. You can run both on the same brand and compare the reports. Our ${TRIAL.days}-day trial covers a first week of answers.`,
+			]),
+		},
+		{
+			question: `How current are the facts about ${name} on this page?`,
+			answer: fit([
+				`We read the ${name} website on ${date} and noted its prices, trial and AI tools as shown. Where we found no mention of a feature, the table says not seen. We did not test ${name}, so check its site before you decide.`,
+				`We read the ${name} website on ${date} and noted its prices, trial and AI tools. Where we found no mention of a feature, the table says not seen. We did not test ${name}, so check its site first.`,
+			]),
+		},
+	];
+}
+
+export interface PageLink {
+	href: string;
+	title: string;
+}
+
+export interface ComparePageData {
+	rival: Rival;
+	path: string;
+	checked: string;
+	lede: string;
+	shortAnswer: string;
+	differences: Point[];
+	groups: CompareGroup[];
+	faqs: FaqItem[];
+	others: PageLink[];
+}
+
+function pageTitle(rival: Rival): string {
+	return `CiteRank.com vs ${rival.name}`;
+}
+
+/** Everything a rival's page shows, or nothing when the address names no rival. */
+export function comparePage(pageSlug: string): ComparePageData | undefined {
+	const rival = rivals.find((entry) => `${PAGE_PREFIX}${entry.slug}` === pageSlug);
+	if (!rival) return undefined;
+	return {
+		rival,
+		path: comparePath(rival),
+		checked: checkedOn(rival),
+		lede: `${rival.about} Here is how it sits beside CiteRank.com on price, trial, AI tools and features.`,
+		shortAnswer: `CiteRank.com asks your questions on each AI tool once a day, keeps every answer, and adds a site audit, a content editor and AI agents on every plan. ${rival.price.sentence} ${rival.trial.sentence}`,
+		differences: differences(rival),
+		groups: compareGroups(rival),
+		faqs: compareFaqs(rival),
+		others: rivals
+			.filter((entry) => entry.slug !== rival.slug)
+			.map((entry) => ({ href: comparePath(entry), title: pageTitle(entry) })),
+	};
+}
+
+/** A page on an index: what kind of thing it is, its name, one sentence, and a last line. */
+export interface IndexCard {
+	href: string;
+	tag: string;
+	title: string;
+	body: string;
+	note?: string;
+}
+
+export function rivalCards(): IndexCard[] {
+	return rivals.map((rival) => ({
+		href: comparePath(rival),
+		tag: rival.kind,
+		title: pageTitle(rival),
+		body: rival.about,
+		note: rival.price.cell,
+	}));
+}
+
+/** Our own figures, shown as tiles under the answer in short. */
+export const OUR_FIGURES: { value: string; label: string }[] = [
+	{ value: String(TOOL_COUNT), label: "AI tools you can track" },
+	{ value: String(AUDIT_CHECKS), label: "checks in the site audit" },
+	{ value: usd(ENTRY_PLAN.monthlyUsd), label: "a month to start" },
+	{ value: `${TRIAL.days} days`, label: "free trial, card required" },
+];
+
+export const WHY_US: Point[] = [
+	{
+		title: "Every answer kept",
+		text: "Each question is asked once a day on every AI tool in your plan, and the full answer is stored.",
+	},
+	{
+		title: `A site audit with ${AUDIT_CHECKS} checks`,
+		text: "Any page is scored for AI search, and each failed check comes with its fix.",
+	},
+	{
+		title: "Work, not only numbers",
+		text: "A ranked list of actions each day, and AI agents that draft pages for your approval.",
+	},
+	{
+		title: "No seat limits",
+		text: "Every plan has unlimited team members, an API and an MCP server.",
+	},
+];
+
+export const EVERY_PLAN: string[] = [
+	`Answers checked once a day, and ${ENTRY_PLAN.onDemandRunsPerDay} extra runs a day when you ask`,
+	`${ENTRY_PLAN.siteAuditsPerMonth} site audits a month`,
+	`${ENTRY_PLAN.contentBriefsPerMonth} content briefs a month, and an editor with an agent that drafts`,
+	"Chat, AI agents and a ranked list of actions",
+	"Unlimited team members, an API and an MCP server",
+];
+
+export const EVERY_PLAN_LEDE = `${ENTRY_PLAN.name} is ${ENTRY_PRICE} for ${ENTRY_PLAN.brands} brand and ${ENTRY_PLAN.prompts} questions. ${TOP_PLAN.name} is ${usd(TOP_PLAN.monthlyUsd)} for ${TOP_PLAN.brands} brands, ${TOP_PLAN.prompts} questions and ${GROWTH_TOOL_COUNT} AI tools.`;
+
+export const CRITERIA: Point[] = [
+	{
+		title: "The AI tools it tracks",
+		text: "Check which AI tools are in the plan you would buy, and which cost extra.",
+	},
+	{
+		title: "How often it asks",
+		text: "Daily answers show a change the week it happens. Ask how often each question is run.",
+	},
+	{
+		title: "What you can read",
+		text: "A score is not enough. Look for the full answer and the pages it cited.",
+	},
+	{
+		title: "What it helps you fix",
+		text: "A site audit, a list of work and a way to draft pages turn numbers into changes.",
+	},
+	{
+		title: "What it connects to",
+		text: "Your CMS, Google Search Console, Slack and the AI assistants your team already uses.",
+	},
+	{
+		title: "The whole price",
+		text: "Add up seats, brands, extra AI tools and the trial terms, not only the entry price.",
+	},
+];
+
+export const COMPARE_INDEX_FAQS: FaqItem[] = [
+	{
+		question: "How do I choose an AI visibility tool?",
+		answer:
+			"Start with the AI tools your buyers use and check they are in the plan you would buy. Then look at what the product helps you change, not only what it measures. Last, add up the whole price with seats and add-ons.",
+	},
+	{
+		question: "Is one AI visibility tool right for every team?",
+		answer:
+			"No single tool suits every team. A company that lives in an SEO suite may want tracking inside it, and a small team may want one product that also drafts pages. These pages set out the facts so you can judge.",
+	},
+	{
+		question: "How were these comparisons made?",
+		answer:
+			"We read each rival's own website and noted its entry price, its trial and the AI tools it lists. Every page shows the day that was done. We did not test the other products, so a feature we found no mention of reads as not seen.",
+	},
+	{
+		question: "What should an AI visibility tool do?",
+		answer:
+			"It should ask your buyers' questions often, keep the full answers and show which pages were cited. It should also help you act, with an audit and a ranked list of work. Numbers alone leave the hard part to you.",
+	},
+	{
+		question: "What is the difference between AI visibility and AEO?",
+		answer:
+			"AI visibility is the measure: how often AI answers name and cite your brand. Answer engine optimization is the work that moves it, on your pages and on the sources AI reads. A useful tool covers both sides.",
+	},
+	{
+		question: "What does CiteRank.com cost?",
+		answer: `${ENTRY_PLAN.name} is ${ENTRY_PRICE} for ${ENTRY_PLAN.brands} brand and ${ENTRY_PLAN.prompts} questions, and ${TOP_PLAN.name} is ${usd(TOP_PLAN.monthlyUsd)} a month. Every plan starts with a ${TRIAL.days}-day free trial, and a card is needed to start it. You can also buy now and take ${FIRST_MONTH_OFFER.percentOff}% off your first month instead.`,
+	},
+];

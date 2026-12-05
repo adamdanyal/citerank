@@ -18,6 +18,7 @@ import { initCrisp } from "@/lib/crisp";
 import { initGoogleAnalytics } from "@/lib/google-analytics";
 import { initAnalytics } from "@/lib/posthog";
 import { organizationJsonLd, SITE_DESCRIPTION, SITE_NAME, SITE_URL, websiteJsonLd } from "@/lib/seo";
+import { getSiteMenu } from "@/lib/site-menu";
 import appCss from "../styles.css?url";
 
 const ROOT_TITLE = `${SITE_NAME} · AI Visibility Tracker`;
@@ -79,9 +80,12 @@ export const Route = createRootRoute({
 		scripts: [websiteJsonLd(), organizationJsonLd()],
 	}),
 	loader: async () => {
-		const consentRegion = await getConsentRegion();
-		return { consentRegion };
+		// A page still works without the menu's lists, so a failed read of them must not take the page down.
+		const [consentRegion, menu] = await Promise.all([getConsentRegion(), getSiteMenu().catch(() => undefined)]);
+		return { consentRegion, menu };
 	},
+	// Neither answer changes while a visitor stays, so they are not asked for again on every navigation.
+	staleTime: Number.POSITIVE_INFINITY,
 	component: RootComponent,
 });
 

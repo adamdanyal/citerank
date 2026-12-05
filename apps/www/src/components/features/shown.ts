@@ -32,6 +32,7 @@ export function shownPage(feature: ProductFeature): ShownPage {
 		lede: feature.lede,
 		graphic: feature.graphic,
 		tool: feature.tool,
+		byContract: feature.byContract,
 		sections: feature.sections.map((section) => shownSection(section, feature.tool?.id)),
 		faqs: feature.faqs,
 	};

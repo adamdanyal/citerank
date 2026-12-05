@@ -11,7 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as ActionableAiVisibilityRouteImport } from './routes/actionable-ai-visibility'
 import { Route as AgencyRouteImport } from './routes/agency'
+import { Route as AiVisibilityCostCalculatorRouteImport } from './routes/ai-visibility-cost-calculator'
+import { Route as AiVisibilityMethodologyRouteImport } from './routes/ai-visibility-methodology'
 import { Route as AnswerEngineOptimizationRouteImport } from './routes/answer-engine-optimization'
 import { Route as GenerativeEngineOptimizationRouteImport } from './routes/generative-engine-optimization'
 import { Route as LlmsFullDottxtRouteImport } from './routes/llms-full[.]txt'
@@ -27,6 +30,7 @@ import { Route as StatusRouteImport } from './routes/status'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as V2RouteImport } from './routes/v2'
 import { Route as V3RouteImport } from './routes/v3'
+import { Route as WhyCiterankRouteImport } from './routes/why-citerank'
 import { Route as DotwellKnownAiCatalogDotjsonRouteImport } from './routes/[.]well-known/ai-catalog[.]json'
 import { Route as DotwellKnownApiCatalogRouteImport } from './routes/[.]well-known/api-catalog'
 import { Route as DotwellKnownArdDotjsonRouteImport } from './routes/[.]well-known/ard[.]json'
@@ -43,6 +47,8 @@ import { Route as ApiSearchRouteImport } from './routes/api/search'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSplatRouteImport } from './routes/blog/$'
 import { Route as BlogRssDotxmlRouteImport } from './routes/blog/rss[.]xml'
+import { Route as CompareIndexRouteImport } from './routes/compare/index'
+import { Route as CompareSlugRouteImport } from './routes/compare/$slug'
 import { Route as DocsIndexRouteImport } from './routes/docs/index'
 import { Route as DocsSplatRouteImport } from './routes/docs/$'
 import { Route as FeaturesIndexRouteImport } from './routes/features/index'
@@ -51,6 +57,8 @@ import { Route as GlossaryIndexRouteImport } from './routes/glossary/index'
 import { Route as GlossarySlugRouteImport } from './routes/glossary/$slug'
 import { Route as IndustriesIndexRouteImport } from './routes/industries/index'
 import { Route as IndustriesSlugRouteImport } from './routes/industries/$slug'
+import { Route as IntegrationIndexRouteImport } from './routes/integration/index'
+import { Route as IntegrationSlugRouteImport } from './routes/integration/$slug'
 import { Route as LegalIndexRouteImport } from './routes/legal/index'
 import { Route as LegalSplatRouteImport } from './routes/legal/$'
 import { Route as OffSiteAeoBookRouteImport } from './routes/off-site-aeo_.book'
@@ -80,9 +88,25 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ActionableAiVisibilityRoute = ActionableAiVisibilityRouteImport.update({
+  id: '/actionable-ai-visibility',
+  path: '/actionable-ai-visibility',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AgencyRoute = AgencyRouteImport.update({
   id: '/agency',
   path: '/agency',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AiVisibilityCostCalculatorRoute =
+  AiVisibilityCostCalculatorRouteImport.update({
+    id: '/ai-visibility-cost-calculator',
+    path: '/ai-visibility-cost-calculator',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AiVisibilityMethodologyRoute = AiVisibilityMethodologyRouteImport.update({
+  id: '/ai-visibility-methodology',
+  path: '/ai-visibility-methodology',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AnswerEngineOptimizationRoute =
@@ -160,6 +184,11 @@ const V2Route = V2RouteImport.update({
 const V3Route = V3RouteImport.update({
   id: '/v3',
   path: '/v3',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WhyCiterankRoute = WhyCiterankRouteImport.update({
+  id: '/why-citerank',
+  path: '/why-citerank',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DotwellKnownAiCatalogDotjsonRoute =
@@ -244,6 +273,16 @@ const BlogRssDotxmlRoute = BlogRssDotxmlRouteImport.update({
   path: '/blog/rss.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CompareIndexRoute = CompareIndexRouteImport.update({
+  id: '/compare/',
+  path: '/compare/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompareSlugRoute = CompareSlugRouteImport.update({
+  id: '/compare/$slug',
+  path: '/compare/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DocsIndexRoute = DocsIndexRouteImport.update({
   id: '/docs/',
   path: '/docs/',
@@ -282,6 +321,16 @@ const IndustriesIndexRoute = IndustriesIndexRouteImport.update({
 const IndustriesSlugRoute = IndustriesSlugRouteImport.update({
   id: '/industries/$slug',
   path: '/industries/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IntegrationIndexRoute = IntegrationIndexRouteImport.update({
+  id: '/integration/',
+  path: '/integration/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IntegrationSlugRoute = IntegrationSlugRouteImport.update({
+  id: '/integration/$slug',
+  path: '/integration/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LegalIndexRoute = LegalIndexRouteImport.update({
@@ -387,7 +436,10 @@ const ApiPlausibleJsScriptIndexRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/actionable-ai-visibility': typeof ActionableAiVisibilityRoute
   '/agency': typeof AgencyRoute
+  '/ai-visibility-cost-calculator': typeof AiVisibilityCostCalculatorRoute
+  '/ai-visibility-methodology': typeof AiVisibilityMethodologyRoute
   '/answer-engine-optimization': typeof AnswerEngineOptimizationRoute
   '/generative-engine-optimization': typeof GenerativeEngineOptimizationRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
@@ -403,6 +455,7 @@ export interface FileRoutesByFullPath {
   '/support': typeof SupportRoute
   '/v2': typeof V2Route
   '/v3': typeof V3Route
+  '/why-citerank': typeof WhyCiterankRoute
   '/.well-known/ai-catalog.json': typeof DotwellKnownAiCatalogDotjsonRoute
   '/.well-known/api-catalog': typeof DotwellKnownApiCatalogRoute
   '/.well-known/ard.json': typeof DotwellKnownArdDotjsonRoute
@@ -415,10 +468,12 @@ export interface FileRoutesByFullPath {
   '/api/search': typeof ApiSearchRoute
   '/blog/$': typeof BlogSplatRoute
   '/blog/rss.xml': typeof BlogRssDotxmlRoute
+  '/compare/$slug': typeof CompareSlugRoute
   '/docs/$': typeof DocsSplatRoute
   '/features/$slug': typeof FeaturesSlugRoute
   '/glossary/$slug': typeof GlossarySlugRoute
   '/industries/$slug': typeof IndustriesSlugRoute
+  '/integration/$slug': typeof IntegrationSlugRoute
   '/legal/$': typeof LegalSplatRoute
   '/off-site-aeo/book': typeof OffSiteAeoBookRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
@@ -426,10 +481,12 @@ export interface FileRoutesByFullPath {
   '/ai-search/': typeof AiSearchIndexRoute
   '/ai-visibility-tools/': typeof AiVisibilityToolsIndexRoute
   '/blog/': typeof BlogIndexRoute
+  '/compare/': typeof CompareIndexRoute
   '/docs/': typeof DocsIndexRoute
   '/features/': typeof FeaturesIndexRoute
   '/glossary/': typeof GlossaryIndexRoute
   '/industries/': typeof IndustriesIndexRoute
+  '/integration/': typeof IntegrationIndexRoute
   '/legal/': typeof LegalIndexRoute
   '/solutions/': typeof SolutionsIndexRoute
   '/ai-visibility-tools/alternatives/$slug': typeof AiVisibilityToolsAlternativesSlugRoute
@@ -449,7 +506,10 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/actionable-ai-visibility': typeof ActionableAiVisibilityRoute
   '/agency': typeof AgencyRoute
+  '/ai-visibility-cost-calculator': typeof AiVisibilityCostCalculatorRoute
+  '/ai-visibility-methodology': typeof AiVisibilityMethodologyRoute
   '/answer-engine-optimization': typeof AnswerEngineOptimizationRoute
   '/generative-engine-optimization': typeof GenerativeEngineOptimizationRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
@@ -465,6 +525,7 @@ export interface FileRoutesByTo {
   '/support': typeof SupportRoute
   '/v2': typeof V2Route
   '/v3': typeof V3Route
+  '/why-citerank': typeof WhyCiterankRoute
   '/.well-known/ai-catalog.json': typeof DotwellKnownAiCatalogDotjsonRoute
   '/.well-known/api-catalog': typeof DotwellKnownApiCatalogRoute
   '/.well-known/ard.json': typeof DotwellKnownArdDotjsonRoute
@@ -477,10 +538,12 @@ export interface FileRoutesByTo {
   '/api/search': typeof ApiSearchRoute
   '/blog/$': typeof BlogSplatRoute
   '/blog/rss.xml': typeof BlogRssDotxmlRoute
+  '/compare/$slug': typeof CompareSlugRoute
   '/docs/$': typeof DocsSplatRoute
   '/features/$slug': typeof FeaturesSlugRoute
   '/glossary/$slug': typeof GlossarySlugRoute
   '/industries/$slug': typeof IndustriesSlugRoute
+  '/integration/$slug': typeof IntegrationSlugRoute
   '/legal/$': typeof LegalSplatRoute
   '/off-site-aeo/book': typeof OffSiteAeoBookRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
@@ -488,10 +551,12 @@ export interface FileRoutesByTo {
   '/ai-search': typeof AiSearchIndexRoute
   '/ai-visibility-tools': typeof AiVisibilityToolsIndexRoute
   '/blog': typeof BlogIndexRoute
+  '/compare': typeof CompareIndexRoute
   '/docs': typeof DocsIndexRoute
   '/features': typeof FeaturesIndexRoute
   '/glossary': typeof GlossaryIndexRoute
   '/industries': typeof IndustriesIndexRoute
+  '/integration': typeof IntegrationIndexRoute
   '/legal': typeof LegalIndexRoute
   '/solutions': typeof SolutionsIndexRoute
   '/ai-visibility-tools/alternatives/$slug': typeof AiVisibilityToolsAlternativesSlugRoute
@@ -512,7 +577,10 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/actionable-ai-visibility': typeof ActionableAiVisibilityRoute
   '/agency': typeof AgencyRoute
+  '/ai-visibility-cost-calculator': typeof AiVisibilityCostCalculatorRoute
+  '/ai-visibility-methodology': typeof AiVisibilityMethodologyRoute
   '/answer-engine-optimization': typeof AnswerEngineOptimizationRoute
   '/generative-engine-optimization': typeof GenerativeEngineOptimizationRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
@@ -528,6 +596,7 @@ export interface FileRoutesById {
   '/support': typeof SupportRoute
   '/v2': typeof V2Route
   '/v3': typeof V3Route
+  '/why-citerank': typeof WhyCiterankRoute
   '/.well-known/ai-catalog.json': typeof DotwellKnownAiCatalogDotjsonRoute
   '/.well-known/api-catalog': typeof DotwellKnownApiCatalogRoute
   '/.well-known/ard.json': typeof DotwellKnownArdDotjsonRoute
@@ -540,10 +609,12 @@ export interface FileRoutesById {
   '/api/search': typeof ApiSearchRoute
   '/blog/$': typeof BlogSplatRoute
   '/blog/rss.xml': typeof BlogRssDotxmlRoute
+  '/compare/$slug': typeof CompareSlugRoute
   '/docs/$': typeof DocsSplatRoute
   '/features/$slug': typeof FeaturesSlugRoute
   '/glossary/$slug': typeof GlossarySlugRoute
   '/industries/$slug': typeof IndustriesSlugRoute
+  '/integration/$slug': typeof IntegrationSlugRoute
   '/legal/$': typeof LegalSplatRoute
   '/off-site-aeo_/book': typeof OffSiteAeoBookRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
@@ -551,10 +622,12 @@ export interface FileRoutesById {
   '/ai-search/': typeof AiSearchIndexRoute
   '/ai-visibility-tools/': typeof AiVisibilityToolsIndexRoute
   '/blog/': typeof BlogIndexRoute
+  '/compare/': typeof CompareIndexRoute
   '/docs/': typeof DocsIndexRoute
   '/features/': typeof FeaturesIndexRoute
   '/glossary/': typeof GlossaryIndexRoute
   '/industries/': typeof IndustriesIndexRoute
+  '/integration/': typeof IntegrationIndexRoute
   '/legal/': typeof LegalIndexRoute
   '/solutions/': typeof SolutionsIndexRoute
   '/ai-visibility-tools/alternatives/$slug': typeof AiVisibilityToolsAlternativesSlugRoute
@@ -576,7 +649,10 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/actionable-ai-visibility'
     | '/agency'
+    | '/ai-visibility-cost-calculator'
+    | '/ai-visibility-methodology'
     | '/answer-engine-optimization'
     | '/generative-engine-optimization'
     | '/llms-full.txt'
@@ -592,6 +668,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/v2'
     | '/v3'
+    | '/why-citerank'
     | '/.well-known/ai-catalog.json'
     | '/.well-known/api-catalog'
     | '/.well-known/ard.json'
@@ -604,10 +681,12 @@ export interface FileRouteTypes {
     | '/api/search'
     | '/blog/$'
     | '/blog/rss.xml'
+    | '/compare/$slug'
     | '/docs/$'
     | '/features/$slug'
     | '/glossary/$slug'
     | '/industries/$slug'
+    | '/integration/$slug'
     | '/legal/$'
     | '/off-site-aeo/book'
     | '/solutions/$slug'
@@ -615,10 +694,12 @@ export interface FileRouteTypes {
     | '/ai-search/'
     | '/ai-visibility-tools/'
     | '/blog/'
+    | '/compare/'
     | '/docs/'
     | '/features/'
     | '/glossary/'
     | '/industries/'
+    | '/integration/'
     | '/legal/'
     | '/solutions/'
     | '/ai-visibility-tools/alternatives/$slug'
@@ -638,7 +719,10 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/actionable-ai-visibility'
     | '/agency'
+    | '/ai-visibility-cost-calculator'
+    | '/ai-visibility-methodology'
     | '/answer-engine-optimization'
     | '/generative-engine-optimization'
     | '/llms-full.txt'
@@ -654,6 +738,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/v2'
     | '/v3'
+    | '/why-citerank'
     | '/.well-known/ai-catalog.json'
     | '/.well-known/api-catalog'
     | '/.well-known/ard.json'
@@ -666,10 +751,12 @@ export interface FileRouteTypes {
     | '/api/search'
     | '/blog/$'
     | '/blog/rss.xml'
+    | '/compare/$slug'
     | '/docs/$'
     | '/features/$slug'
     | '/glossary/$slug'
     | '/industries/$slug'
+    | '/integration/$slug'
     | '/legal/$'
     | '/off-site-aeo/book'
     | '/solutions/$slug'
@@ -677,10 +764,12 @@ export interface FileRouteTypes {
     | '/ai-search'
     | '/ai-visibility-tools'
     | '/blog'
+    | '/compare'
     | '/docs'
     | '/features'
     | '/glossary'
     | '/industries'
+    | '/integration'
     | '/legal'
     | '/solutions'
     | '/ai-visibility-tools/alternatives/$slug'
@@ -700,7 +789,10 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
+    | '/actionable-ai-visibility'
     | '/agency'
+    | '/ai-visibility-cost-calculator'
+    | '/ai-visibility-methodology'
     | '/answer-engine-optimization'
     | '/generative-engine-optimization'
     | '/llms-full.txt'
@@ -716,6 +808,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/v2'
     | '/v3'
+    | '/why-citerank'
     | '/.well-known/ai-catalog.json'
     | '/.well-known/api-catalog'
     | '/.well-known/ard.json'
@@ -728,10 +821,12 @@ export interface FileRouteTypes {
     | '/api/search'
     | '/blog/$'
     | '/blog/rss.xml'
+    | '/compare/$slug'
     | '/docs/$'
     | '/features/$slug'
     | '/glossary/$slug'
     | '/industries/$slug'
+    | '/integration/$slug'
     | '/legal/$'
     | '/off-site-aeo_/book'
     | '/solutions/$slug'
@@ -739,10 +834,12 @@ export interface FileRouteTypes {
     | '/ai-search/'
     | '/ai-visibility-tools/'
     | '/blog/'
+    | '/compare/'
     | '/docs/'
     | '/features/'
     | '/glossary/'
     | '/industries/'
+    | '/integration/'
     | '/legal/'
     | '/solutions/'
     | '/ai-visibility-tools/alternatives/$slug'
@@ -763,7 +860,10 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  ActionableAiVisibilityRoute: typeof ActionableAiVisibilityRoute
   AgencyRoute: typeof AgencyRoute
+  AiVisibilityCostCalculatorRoute: typeof AiVisibilityCostCalculatorRoute
+  AiVisibilityMethodologyRoute: typeof AiVisibilityMethodologyRoute
   AnswerEngineOptimizationRoute: typeof AnswerEngineOptimizationRoute
   GenerativeEngineOptimizationRoute: typeof GenerativeEngineOptimizationRoute
   LlmsFullDottxtRoute: typeof LlmsFullDottxtRoute
@@ -779,6 +879,7 @@ export interface RootRouteChildren {
   SupportRoute: typeof SupportRoute
   V2Route: typeof V2Route
   V3Route: typeof V3Route
+  WhyCiterankRoute: typeof WhyCiterankRoute
   DotwellKnownAiCatalogDotjsonRoute: typeof DotwellKnownAiCatalogDotjsonRoute
   DotwellKnownApiCatalogRoute: typeof DotwellKnownApiCatalogRoute
   DotwellKnownArdDotjsonRoute: typeof DotwellKnownArdDotjsonRoute
@@ -791,10 +892,12 @@ export interface RootRouteChildren {
   ApiSearchRoute: typeof ApiSearchRoute
   BlogSplatRoute: typeof BlogSplatRoute
   BlogRssDotxmlRoute: typeof BlogRssDotxmlRoute
+  CompareSlugRoute: typeof CompareSlugRoute
   DocsSplatRoute: typeof DocsSplatRoute
   FeaturesSlugRoute: typeof FeaturesSlugRoute
   GlossarySlugRoute: typeof GlossarySlugRoute
   IndustriesSlugRoute: typeof IndustriesSlugRoute
+  IntegrationSlugRoute: typeof IntegrationSlugRoute
   LegalSplatRoute: typeof LegalSplatRoute
   OffSiteAeoBookRoute: typeof OffSiteAeoBookRoute
   SolutionsSlugRoute: typeof SolutionsSlugRoute
@@ -802,10 +905,12 @@ export interface RootRouteChildren {
   AiSearchIndexRoute: typeof AiSearchIndexRoute
   AiVisibilityToolsIndexRoute: typeof AiVisibilityToolsIndexRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  CompareIndexRoute: typeof CompareIndexRoute
   DocsIndexRoute: typeof DocsIndexRoute
   FeaturesIndexRoute: typeof FeaturesIndexRoute
   GlossaryIndexRoute: typeof GlossaryIndexRoute
   IndustriesIndexRoute: typeof IndustriesIndexRoute
+  IntegrationIndexRoute: typeof IntegrationIndexRoute
   LegalIndexRoute: typeof LegalIndexRoute
   SolutionsIndexRoute: typeof SolutionsIndexRoute
   AiVisibilityToolsAlternativesSlugRoute: typeof AiVisibilityToolsAlternativesSlugRoute
@@ -839,11 +944,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/actionable-ai-visibility': {
+      id: '/actionable-ai-visibility'
+      path: '/actionable-ai-visibility'
+      fullPath: '/actionable-ai-visibility'
+      preLoaderRoute: typeof ActionableAiVisibilityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/agency': {
       id: '/agency'
       path: '/agency'
       fullPath: '/agency'
       preLoaderRoute: typeof AgencyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai-visibility-cost-calculator': {
+      id: '/ai-visibility-cost-calculator'
+      path: '/ai-visibility-cost-calculator'
+      fullPath: '/ai-visibility-cost-calculator'
+      preLoaderRoute: typeof AiVisibilityCostCalculatorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai-visibility-methodology': {
+      id: '/ai-visibility-methodology'
+      path: '/ai-visibility-methodology'
+      fullPath: '/ai-visibility-methodology'
+      preLoaderRoute: typeof AiVisibilityMethodologyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/answer-engine-optimization': {
@@ -949,6 +1075,13 @@ declare module '@tanstack/react-router' {
       path: '/v3'
       fullPath: '/v3'
       preLoaderRoute: typeof V3RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/why-citerank': {
+      id: '/why-citerank'
+      path: '/why-citerank'
+      fullPath: '/why-citerank'
+      preLoaderRoute: typeof WhyCiterankRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.well-known/ai-catalog.json': {
@@ -1063,6 +1196,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogRssDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/compare/': {
+      id: '/compare/'
+      path: '/compare'
+      fullPath: '/compare/'
+      preLoaderRoute: typeof CompareIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compare/$slug': {
+      id: '/compare/$slug'
+      path: '/compare/$slug'
+      fullPath: '/compare/$slug'
+      preLoaderRoute: typeof CompareSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/docs/': {
       id: '/docs/'
       path: '/docs'
@@ -1117,6 +1264,20 @@ declare module '@tanstack/react-router' {
       path: '/industries/$slug'
       fullPath: '/industries/$slug'
       preLoaderRoute: typeof IndustriesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/integration/': {
+      id: '/integration/'
+      path: '/integration'
+      fullPath: '/integration/'
+      preLoaderRoute: typeof IntegrationIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/integration/$slug': {
+      id: '/integration/$slug'
+      path: '/integration/$slug'
+      fullPath: '/integration/$slug'
+      preLoaderRoute: typeof IntegrationSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/legal/': {
@@ -1251,7 +1412,10 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  ActionableAiVisibilityRoute: ActionableAiVisibilityRoute,
   AgencyRoute: AgencyRoute,
+  AiVisibilityCostCalculatorRoute: AiVisibilityCostCalculatorRoute,
+  AiVisibilityMethodologyRoute: AiVisibilityMethodologyRoute,
   AnswerEngineOptimizationRoute: AnswerEngineOptimizationRoute,
   GenerativeEngineOptimizationRoute: GenerativeEngineOptimizationRoute,
   LlmsFullDottxtRoute: LlmsFullDottxtRoute,
@@ -1267,6 +1431,7 @@ const rootRouteChildren: RootRouteChildren = {
   SupportRoute: SupportRoute,
   V2Route: V2Route,
   V3Route: V3Route,
+  WhyCiterankRoute: WhyCiterankRoute,
   DotwellKnownAiCatalogDotjsonRoute: DotwellKnownAiCatalogDotjsonRoute,
   DotwellKnownApiCatalogRoute: DotwellKnownApiCatalogRoute,
   DotwellKnownArdDotjsonRoute: DotwellKnownArdDotjsonRoute,
@@ -1279,10 +1444,12 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSearchRoute: ApiSearchRoute,
   BlogSplatRoute: BlogSplatRoute,
   BlogRssDotxmlRoute: BlogRssDotxmlRoute,
+  CompareSlugRoute: CompareSlugRoute,
   DocsSplatRoute: DocsSplatRoute,
   FeaturesSlugRoute: FeaturesSlugRoute,
   GlossarySlugRoute: GlossarySlugRoute,
   IndustriesSlugRoute: IndustriesSlugRoute,
+  IntegrationSlugRoute: IntegrationSlugRoute,
   LegalSplatRoute: LegalSplatRoute,
   OffSiteAeoBookRoute: OffSiteAeoBookRoute,
   SolutionsSlugRoute: SolutionsSlugRoute,
@@ -1290,10 +1457,12 @@ const rootRouteChildren: RootRouteChildren = {
   AiSearchIndexRoute: AiSearchIndexRoute,
   AiVisibilityToolsIndexRoute: AiVisibilityToolsIndexRoute,
   BlogIndexRoute: BlogIndexRoute,
+  CompareIndexRoute: CompareIndexRoute,
   DocsIndexRoute: DocsIndexRoute,
   FeaturesIndexRoute: FeaturesIndexRoute,
   GlossaryIndexRoute: GlossaryIndexRoute,
   IndustriesIndexRoute: IndustriesIndexRoute,
+  IntegrationIndexRoute: IntegrationIndexRoute,
   LegalIndexRoute: LegalIndexRoute,
   SolutionsIndexRoute: SolutionsIndexRoute,
   AiVisibilityToolsAlternativesSlugRoute:

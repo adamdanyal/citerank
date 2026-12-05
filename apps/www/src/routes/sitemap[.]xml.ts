@@ -1,9 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { aeoVerticals } from "@/data/aeo-verticals";
 import { aiSearchEngines } from "@/data/ai-search-engines";
+import { comparePath, rivals } from "@/data/compare";
 import { productFeatures } from "@/data/features";
 import { glossaryTerms } from "@/data/glossary";
 import { industries } from "@/data/industries";
+import { integrationPath, integrations } from "@/data/integrations";
 import { solutions } from "@/data/solutions";
 import { blogSource } from "@/lib/blog";
 import {
@@ -43,9 +45,15 @@ const staticPages: SitemapEntry[] = [
 	{ path: "/answer-engine-optimization", changefreq: "monthly", priority: 0.9 },
 	{ path: "/generative-engine-optimization", changefreq: "monthly", priority: 0.9 },
 	{ path: "/platform", changefreq: "monthly", priority: 0.9 },
+	{ path: "/why-citerank", changefreq: "monthly", priority: 0.7 },
+	{ path: "/ai-visibility-methodology", changefreq: "monthly", priority: 0.7 },
+	{ path: "/actionable-ai-visibility", changefreq: "monthly", priority: 0.7 },
+	{ path: "/ai-visibility-cost-calculator", changefreq: "monthly", priority: 0.7 },
 	{ path: "/features", changefreq: "monthly", priority: 0.8 },
 	{ path: "/solutions", changefreq: "monthly", priority: 0.8 },
 	{ path: "/industries", changefreq: "monthly", priority: 0.8 },
+	{ path: "/compare", changefreq: "monthly", priority: 0.7 },
+	{ path: "/integration", changefreq: "monthly", priority: 0.7 },
 	{ path: "/pricing", changefreq: "monthly", priority: 0.8 },
 	{ path: "/docs", changefreq: "weekly", priority: 0.9 },
 	{ path: "/blog", changefreq: "weekly", priority: 0.7 },
@@ -158,6 +166,8 @@ export const Route = createFileRoute("/sitemap.xml")({
 				const audiencePages: SitemapEntry[] = [
 					...solutions.map((s) => ({ path: `/solutions/${s.slug}`, changefreq: "monthly", priority: 0.7 })),
 					...industries.map((i) => ({ path: `/industries/${i.slug}`, changefreq: "monthly", priority: 0.7 })),
+					...rivals.map((rival) => ({ path: comparePath(rival), changefreq: "monthly", priority: 0.6 })),
+					...integrations.map((item) => ({ path: integrationPath(item), changefreq: "monthly", priority: 0.6 })),
 				];
 
 				const allPages: SitemapEntry[] = [
@@ -166,7 +176,7 @@ export const Route = createFileRoute("/sitemap.xml")({
 					...docsPages,
 					...legalPages,
 					...blogPages,
-					...comparisonPages,
+					...comparisonPages.filter((page) => !(page.path in MOVED_PAGES)),
 					...directorySubPages,
 					...glossaryPages,
 					...aiSearchPages,

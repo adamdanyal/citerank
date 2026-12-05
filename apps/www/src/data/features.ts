@@ -1,8 +1,10 @@
 import {
+	AI_TOOLS,
 	type AiTool,
 	addOnsOnSale,
 	CUSTOM_PLAN,
 	ENTRY_PLAN,
+	PRODUCT_PLANS,
 	planTools,
 	SLOTS_PER_PACK,
 	TOP_PLAN,
@@ -83,6 +85,8 @@ export interface ProductFeature {
 	graphic: FeatureGraphicKey;
 	/** The AI tool a tracker page is about. */
 	tool?: { id: string; label: string };
+	/** Sold by contract only: the page offers a conversation where the others offer the trial. */
+	byContract?: true;
 	sections: FeatureSection[];
 	faqs: FaqItem[];
 }
@@ -91,6 +95,8 @@ const STARTER = ENTRY_PLAN.name;
 const GROWTH = TOP_PLAN.name;
 const STARTER_PRICE = usd(ENTRY_PLAN.monthlyUsd);
 const GROWTH_PRICE = usd(TOP_PLAN.monthlyUsd);
+const CUSTOM = CUSTOM_PLAN.name;
+const CUSTOM_PRICE = usd(CUSTOM_PLAN.fromMonthlyUsd);
 const STARTER_TOOLS = toolNames(planTools(ENTRY_PLAN));
 const GROWTH_TOOL_COUNT = planTools(TOP_PLAN).length;
 const GROWTH_ONLY_TOOLS = toolNames(planTools(TOP_PLAN).filter((tool) => tool.tier === "growth"));
@@ -2114,6 +2120,10 @@ const TRACKER_NOTES: Record<string, { asks: string; note: string }> = {
 		asks: "CiteRank.com asks Wenxin, Baidu's ERNIE assistant, your buyers' questions once a day.",
 		note: "Wenxin is used mostly in China, and it has no country setting.",
 	},
+	claude: {
+		asks: "CiteRank.com asks Claude your buyers' questions once a day, through Anthropic's own API with web search on.",
+		note: `Claude is not in ${STARTER} or ${GROWTH}, and it is not sold as an add-on. It comes with the ${CUSTOM} plan alone.`,
+	},
 };
 
 const TRACKER_SLUGS: Record<string, string> = {
@@ -2224,7 +2234,74 @@ function tracker(tool: AiTool): ProductFeature {
 	};
 }
 
-export const productFeatures: ProductFeature[] = [...FEATURES, ...toolsOnSale().map(tracker)];
+/** AI tools tracked on the Custom plan only: no other plan includes them, and no add-on sells them. */
+const CUSTOM_PLAN_TOOL_IDS = ["claude"];
+
+/* The page of such a tool says where the others show a plan or a price that it comes with the Custom plan alone. */
+function customPlanTracker(tool: AiTool): ProductFeature {
+	const { label } = tool;
+	const page = tracker(tool);
+	const brands = (count: number) => (count === 1 ? "1 brand" : `${count} brands`);
+	return {
+		...page,
+		lede: `${page.lede} ${label} tracking is part of the ${CUSTOM} plan, from ${CUSTOM_PRICE} a month.`,
+		metaDescription: `See whether ${label} names your brand, what it says about you and which pages it cites. ${label} tracking is part of the ${CUSTOM} plan, from ${CUSTOM_PRICE} a month.`,
+		summary: `Whether ${label} names your brand and which pages it cites, on the ${CUSTOM} plan.`,
+		byContract: true,
+		sections: page.sections.map(
+			(section): FeatureSection =>
+				section.kind === "plans"
+					? {
+							kind: "table",
+							title: section.title,
+							intro: `${label} tracking is part of the ${CUSTOM} plan. It is not in ${STARTER} or ${GROWTH}, and it is not sold as an add-on.`,
+							columns: ["Plan", "Price", label, "Tracking", "Brands"],
+							rows: [
+								...PRODUCT_PLANS.map((plan) => [
+									plan.name,
+									`${usd(plan.monthlyUsd)} a month`,
+									"Not included",
+									`${plan.prompts} questions, asked once a day`,
+									brands(plan.brands),
+								]),
+								[
+									CUSTOM,
+									`From ${CUSTOM_PRICE} a month, by contract`,
+									"Included",
+									`From ${CUSTOM_PLAN.prompts.toLocaleString("en-US")} questions, asked once a day`,
+									`From ${brands(CUSTOM_PLAN.brands)}`,
+								],
+							],
+							note: `The ${CUSTOM} plan is sold by contract. Write to team@citerank.com to ask about it.`,
+						}
+					: section,
+		),
+		faqs: [
+			{
+				question: `What happens when I track ${label}?`,
+				answer: `CiteRank.com asks ${label} each of your questions once a day, through Anthropic's own API with web search on. Every answer is checked for your brand, your competitors and the pages it cites. The full answer is kept to read later.`,
+			},
+			{
+				question: `Which plan includes ${label}?`,
+				answer: `${label} tracking is part of the ${CUSTOM} plan, which starts at ${CUSTOM_PRICE} a month and is sold by contract. It is not included in ${STARTER} or ${GROWTH}. It is not sold as an add-on either, so those two plans cannot add it.`,
+			},
+			{
+				question: `Why is ${label} asked through the API?`,
+				answer: `Anthropic offers ${label} with web search through its own API, so that is the route CiteRank.com uses. ${label} searches the web for each question and names the pages it used. Those pages are recorded as its citations.`,
+			},
+			{
+				question: `How do I get ${label} tracking?`,
+				answer: `Write to team@citerank.com and say which brand and how many questions you want to track. We will reply about a ${CUSTOM} plan that includes ${label}. Until then, ${STARTER} and ${GROWTH} track the other AI tools from your first day.`,
+			},
+		],
+	};
+}
+
+export const productFeatures: ProductFeature[] = [
+	...FEATURES,
+	...toolsOnSale().map(tracker),
+	...AI_TOOLS.filter((tool) => CUSTOM_PLAN_TOOL_IDS.includes(tool.id)).map(customPlanTracker),
+];
 
 export function getProductFeature(slug: string): ProductFeature | undefined {
 	return productFeatures.find((feature) => feature.slug === slug);

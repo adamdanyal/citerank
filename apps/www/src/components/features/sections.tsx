@@ -61,6 +61,7 @@ export interface ShownPage {
 	graphic: FeatureGraphicKey;
 	/** The AI tool a tracker page is about. */
 	tool?: { id: string; label: string };
+	byContract?: true;
 	sections: ShownSection[];
 	faqs: FaqItem[];
 }
@@ -85,6 +86,19 @@ function TrialButtons({ from }: { from: ReferralSource }) {
 		<div className="flex flex-col gap-3 sm:flex-row">
 			<a href={cloudSignupUrl(from)} onClick={() => trackEvent("signup_click", { from })} className={ACTION}>
 				{TRIAL_BUTTON}
+			</a>
+			<Link to="/pricing" className={ACTION_QUIET}>
+				See pricing
+			</Link>
+		</div>
+	);
+}
+
+function ContractButtons() {
+	return (
+		<div className="flex flex-col gap-3 sm:flex-row">
+			<a href="mailto:team@citerank.com?subject=Custom%20plan" className={ACTION}>
+				Talk to us
 			</a>
 			<Link to="/pricing" className={ACTION_QUIET}>
 				See pricing
@@ -423,13 +437,22 @@ export function FeatureClosing() {
 }
 
 /** A whole feature page: the offer, the screen, the page's own sections in their order, the questions, the close. */
-export function FeaturePageView({ page, back }: { page: ShownPage; back?: { href: string; label: string } }) {
+export function FeaturePageView({
+	page,
+	back,
+	hero,
+}: {
+	page: ShownPage;
+	back?: { href: string; label: string };
+	/** What stands under the head in place of the page's screen. */
+	hero?: ReactNode;
+}) {
 	return (
 		<PageShell>
 			<PageHead title={page.title} lede={page.lede}>
-				<TrialButtons from={HERO} />
+				{page.byContract ? <ContractButtons /> : <TrialButtons from={HERO} />}
 				<p className={`${SMALL} mt-4 flex flex-wrap gap-x-6 gap-y-2 text-zinc-600`}>
-					<span>{TRIAL_NOTE}</span>
+					<span>{page.byContract ? "Sold by contract. We reply by email." : TRIAL_NOTE}</span>
 					{back ? (
 						<a href={back.href} className={`${LINK} text-zinc-700`}>
 							{back.label}
@@ -438,9 +461,7 @@ export function FeaturePageView({ page, back }: { page: ShownPage; back?: { href
 				</p>
 			</PageHead>
 			<section className={`${PANEL} ${PANEL_PAD}`}>
-				<Page>
-					<FeatureGraphic graphic={page.graphic} tool={page.tool?.label} />
-				</Page>
+				<Page>{hero ?? <FeatureGraphic graphic={page.graphic} tool={page.tool?.label} />}</Page>
 			</section>
 			{page.sections.map((section) => (
 				<Section

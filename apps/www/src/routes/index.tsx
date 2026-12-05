@@ -3,10 +3,14 @@ import type { ComponentProps } from "react";
 import { SKIP_LINK } from "@/components/citerank/v2/shell";
 import { Community } from "@/components/community";
 import { Footer } from "@/components/footer";
+import { Allowances } from "@/components/home/allowances";
+import { Announcement } from "@/components/home/announcement";
 import { Closing } from "@/components/home/closing";
+import { CtaStrip } from "@/components/home/cta-strip";
 import { Faq } from "@/components/home/faq";
 import { Hero } from "@/components/home/hero";
 import { Modules } from "@/components/home/modules";
+import { OneQuestion } from "@/components/home/one-question";
 import { Plans } from "@/components/home/plans";
 import { Reviews } from "@/components/home/reviews";
 import { Roles } from "@/components/home/roles";
@@ -85,8 +89,9 @@ function aiReferralHero(assistant: string): ComponentProps<typeof Hero> {
 /*
  * In order: the offer and the product, what AI tools say about it, why it
  * matters now, the three steps, the AI tools it covers, the screens, the ways
- * to get the work done, who uses it, the price, the remaining objections, a
- * way to ask, and the offer again.
+ * to get the work done, the offer again, one question across the AI tools, who
+ * uses it, what a plan allows, the price, the remaining objections, a way to
+ * ask, and the offer a last time.
  */
 function HomePage() {
 	const explicit = getHeroVariant(Route.useSearch().v);
@@ -98,6 +103,7 @@ function HomePage() {
 			<a href="#content" className={SKIP_LINK}>
 				Skip to content
 			</a>
+			<Announcement />
 			<Navbar />
 			<main id="content">
 				<Hero {...variant} />
@@ -107,7 +113,10 @@ function HomePage() {
 				<Tools />
 				<Modules />
 				<Work />
+				<CtaStrip />
+				<OneQuestion />
 				<Roles />
+				<Allowances />
 				<Plans />
 				<Faq items={HOME_FAQS} />
 				<Community />

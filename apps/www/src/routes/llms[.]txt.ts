@@ -20,6 +20,10 @@ CiteRank.com is answer engine optimization (AEO), also called generative engine 
 
 - [CiteRank.com](${SITE_URL}/): Know how AI talks about your brand: track visibility across ${TOOL_COUNT} AI tools, monitor mentions, analyze citations, and benchmark competitors.
 - [Platform](${SITE_URL}/platform): The whole product in one page: tracking, analytics, a ranked list of work, and AI agents.
+- [Why CiteRank.com](${SITE_URL}/why-citerank): What the product measures, what it does about it, and how to check both yourself.
+- [How we collect AI answers](${SITE_URL}/ai-visibility-methodology): Where the answers come from, how often they are asked, and how the visibility score is built.
+- [From data to done](${SITE_URL}/actionable-ai-visibility): How a change in the answers becomes a ranked task, a draft and an approved fix.
+- [Cost calculator](${SITE_URL}/ai-visibility-cost-calculator): What one AI answer costs for your number of questions and AI tools.
 - [Features](${SITE_URL}/features): Visibility dashboard, per-prompt and per-model tracking, share of voice, sentiment analysis, query fan-out, citation analysis, ranked opportunities, prompt management, full responses, and long-term trends.
 ${featureLinks}
 - [Pricing](${SITE_URL}/pricing): Two self-serve plans from ${usd(ENTRY_PLAN.monthlyUsd)}/month with a ${TRIAL.days}-day free trial, add-ons, and custom plans from ${usd(CUSTOM_PLAN.fromMonthlyUsd)}/month.
@@ -42,6 +46,8 @@ ${featureLinks}
 - [Answer Engine Optimization](${SITE_URL}/answer-engine-optimization): What AEO is, how it differs from SEO, how AI answer engines decide what to cite, and what to measure.
 - [Generative Engine Optimization](${SITE_URL}/generative-engine-optimization): What GEO means, how it differs from SEO and AEO, what the research says works, and how to measure it.
 - [AI Search Guides](${SITE_URL}/ai-search): How ChatGPT, Perplexity, Google AI Overviews, and other AI tools choose what to cite.
+- [Comparisons](${SITE_URL}/compare): CiteRank.com beside other AI visibility tools, from facts read on each tool's own site with the date they were checked.
+- [Integrations](${SITE_URL}/integration): What CiteRank.com connects to: CMS, analytics, stores, Slack, HubSpot, webhooks and the MCP server.
 - [Solutions](${SITE_URL}/solutions): How each team uses CiteRank.com, and the jobs it is used for.
 - [Industries](${SITE_URL}/industries): What buyers ask AI in 12 industries, and how to be named in the answers.
 - [Blog](${SITE_URL}/blog): Research on how AI answer engines choose and cite sources.
