@@ -792,22 +792,24 @@ html {
 	}
 }
 
-/* A line that takes the place of another: the headline's changing name, and the bar of news above the menu. */
-@keyframes hero-word {
-	from {
-		opacity: 0;
-		transform: translateY(0.2em);
+/* The mark before the line of news above the menu: two rings that widen and fade around its dot. */
+@keyframes bar-pulse {
+	0% {
+		opacity: 0.9;
+		transform: scale(0.6);
 	}
-	to {
-		opacity: 1;
-		transform: none;
+	80%,
+	100% {
+		opacity: 0;
+		transform: scale(1.25);
 	}
 }
-.hero-word {
-	animation: hero-word 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+.bar-pulse {
+	animation: bar-pulse 2s ease-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-	.hero-word {
+	.bar-pulse {
 		animation: none;
+		opacity: 0;
 	}
 }

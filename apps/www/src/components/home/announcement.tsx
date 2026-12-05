@@ -45,28 +45,40 @@ const MESSAGES = [
 	{ id: "tools", text: "Track ChatGPT, Gemini and Google’s AI every day.", action: TRIAL_BUTTON, href: SIGN_UP },
 ];
 
-const TURN_MS = 5000;
+const TURN_MS = 4000;
+const HIDE_MS = 300;
 const QUIET_START_MS = 8000;
 const FIRST_MOVES = ["pointermove", "pointerdown", "keydown", "scroll", "touchstart"] as const;
 
 /*
- * One line above the bar that changes every few seconds. The bar keeps its
- * height whatever the line, the first line is in the page as sent, and the
- * lines start to change once the visitor moves or a few seconds have passed.
+ * One line above the bar that changes every few seconds: it lifts and fades,
+ * and the next one settles in its place. The whole bar is the line's link.
+ * The bar keeps its height whatever the line, the first line is in the page as
+ * sent, and nothing moves until the visitor does or a few seconds have passed.
  * A pointer or the keyboard on the bar holds the line that is showing.
  */
 export function Announcement() {
 	const [turn, setTurn] = useState(0);
+	const [hiding, setHiding] = useState(false);
+	const [moving, setMoving] = useState(false);
 	const held = useRef(false);
 
 	useEffect(() => {
 		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 		let timer: number | undefined;
+		let swap: number | undefined;
+		const step = () => {
+			if (held.current || document.hidden) return;
+			setHiding(true);
+			swap = window.setTimeout(() => {
+				setTurn((current) => current + 1);
+				setHiding(false);
+			}, HIDE_MS);
+		};
 		const start = () => {
 			if (timer !== undefined) return;
-			timer = window.setInterval(() => {
-				if (!held.current) setTurn((current) => current + 1);
-			}, TURN_MS);
+			setMoving(true);
+			timer = window.setInterval(step, TURN_MS);
 			window.clearTimeout(wait);
 			for (const move of FIRST_MOVES) window.removeEventListener(move, start);
 		};
@@ -74,6 +86,7 @@ export function Announcement() {
 		for (const move of FIRST_MOVES) window.addEventListener(move, start, { passive: true });
 		return () => {
 			window.clearTimeout(wait);
+			window.clearTimeout(swap);
 			window.clearInterval(timer);
 			for (const move of FIRST_MOVES) window.removeEventListener(move, start);
 		};
@@ -83,33 +96,39 @@ export function Announcement() {
 	const hold = (value: boolean) => () => {
 		held.current = value;
 	};
+	const ring = `absolute rounded-full border border-blue-600/70 ${moving ? "bar-pulse" : "opacity-0"}`;
 
 	return (
-		<aside
-			aria-label="Announcements"
-			onPointerEnter={hold(true)}
-			onPointerLeave={hold(false)}
-			onFocus={hold(true)}
-			onBlur={hold(false)}
-			className="border-b border-blue-600/15 bg-blue-50"
-		>
-			<div className="mx-auto flex min-h-[3.75rem] max-w-6xl items-center justify-center px-4 py-2.5 md:min-h-[2.5625rem] md:px-6">
-				<p
-					key={turn}
-					className={`text-center text-[13px]/5 font-medium text-balance text-zinc-900 ${turn > 0 ? "hero-word" : ""}`}
-				>
-					<span aria-hidden="true" className="mr-2 inline-block size-1.5 rounded-full bg-blue-600 align-middle" />
-					{message.text}{" "}
-					<a
-						href={message.href}
-						onClick={() => trackEvent("announcement_click", { message: message.id })}
-						className="inline-flex items-center gap-1 rounded-sm font-medium whitespace-nowrap text-blue-700 underline decoration-dotted underline-offset-4 hover:text-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+		<aside aria-label="Announcements" className="border-b border-blue-600/15 bg-blue-50">
+			<a
+				href={message.href}
+				onClick={() => trackEvent("announcement_click", { message: message.id })}
+				onPointerEnter={hold(true)}
+				onPointerLeave={hold(false)}
+				onFocus={hold(true)}
+				onBlur={hold(false)}
+				className="group block transition-colors duration-200 hover:bg-blue-100/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600"
+			>
+				<span className="mx-auto flex min-h-[3.75rem] max-w-6xl items-center justify-center gap-2.5 px-4 py-2.5 text-[13px]/5 font-medium text-zinc-900 md:min-h-[2.5625rem] md:px-6">
+					<span aria-hidden="true" className="relative grid size-4 shrink-0 place-items-center">
+						<span className={`size-2.5 ${ring}`} />
+						<span className={`size-4 [animation-delay:500ms] ${ring}`} />
+						<span className="size-[5px] rounded-full bg-blue-600" />
+					</span>
+					<span
+						className={`text-center text-balance transition-[opacity,transform] duration-300 motion-reduce:transition-none ${hiding ? "-translate-y-1.5 opacity-0" : ""}`}
 					>
-						{message.action}
-						<ArrowRight className="size-3.5" aria-hidden="true" />
-					</a>
-				</p>
-			</div>
+						{message.text}{" "}
+						<span className="font-semibold whitespace-nowrap text-blue-700 group-hover:text-blue-800">
+							{message.action}
+						</span>
+					</span>
+					<ArrowRight
+						className="size-3.5 shrink-0 text-blue-700 transition-transform duration-200 group-hover:translate-x-1"
+						aria-hidden="true"
+					/>
+				</span>
+			</a>
 		</aside>
 	);
 }
