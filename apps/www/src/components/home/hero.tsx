@@ -102,7 +102,8 @@ export function Hero({
 
 			<div className="relative mx-auto max-w-6xl px-4 pb-20 pt-14 md:px-6 md:pt-20 lg:pb-28">
 				<div className="mx-auto flex max-w-5xl flex-col items-center text-center">
-					<p className="mb-6 rounded-full bg-white px-3.5 py-1.5 text-sm text-zinc-700 ring-1 ring-zinc-200">
+					<p className="mb-6 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-sm text-zinc-700 ring-1 ring-zinc-200">
+						<span aria-hidden="true" className="size-1.5 rounded-full bg-blue-600" />
 						Tracking, actions and AI agents
 					</p>
 					{title === undefined ? (

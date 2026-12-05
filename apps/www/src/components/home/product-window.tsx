@@ -27,7 +27,12 @@ const AREAS: { id: string; label: string; short?: string; screens: { id: AppScre
 	},
 	{ id: "chat", label: "Chat", screens: [{ id: "chat", label: "Chat" }] },
 	{ id: "mcp", label: "MCP", screens: [{ id: "mcp", label: "MCP" }] },
-	{ id: "integrations", label: "Integrations", screens: [{ id: "settings", label: "Integrations" }] },
+	{
+		id: "settings",
+		label: "Advanced settings",
+		short: "Settings",
+		screens: [{ id: "settings", label: "Advanced settings" }],
+	},
 ];
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
