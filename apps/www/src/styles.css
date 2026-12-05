@@ -791,3 +791,23 @@ html {
 		transition: none;
 	}
 }
+
+/* A line that takes the place of another: the headline's changing name, and the bar of news above the menu. */
+@keyframes hero-word {
+	from {
+		opacity: 0;
+		transform: translateY(0.2em);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+.hero-word {
+	animation: hero-word 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+	.hero-word {
+		animation: none;
+	}
+}

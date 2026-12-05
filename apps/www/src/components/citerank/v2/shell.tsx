@@ -1,17 +1,19 @@
 import type { ReactNode } from "react";
 import { Footer } from "@/components/footer";
+import { Announcement } from "@/components/home/announcement";
 import { Navbar } from "@/components/navbar";
 import { ACTION_SM, DISPLAY, LEAD, PANEL, PANEL_PAD, Page } from "./kit";
 
 export const SKIP_LINK = `${ACTION_SM} sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50`;
 
-/* The shell every marketing page shares: the white bar, full-width sections on warm paper, the footer. */
+/* The shell every marketing page shares: the line of news, the white bar, full-width sections on warm paper, the footer. */
 export function PageShell({ children }: { children: ReactNode }) {
 	return (
 		<div className="cr-v2 min-h-screen bg-paper antialiased">
 			<a href="#content" className={SKIP_LINK}>
 				Skip to content
 			</a>
+			<Announcement />
 			<Navbar wide />
 			<main id="content">{children}</main>
 			<Footer wide />
