@@ -77,6 +77,18 @@
 			"file": "src/lib/chat/engine-model.ts",
 			"find": "    ...(model.boundThinking ? { boundThinking: true as const } : {}),\n",
 			"replace": "    boundThinking: true as const,\n"
+		},
+		{
+			"why": "behind the web server in front of it the app reads its own address as localhost:3000, so this route sent a person who had just used an emailed sign-in link to an address that does not exist; the app's public address is the right one",
+			"file": "src/app/auth/callback/route.ts",
+			"find": "  const { searchParams, origin } = new URL(request.url);\n",
+			"replace": "  const { searchParams } = new URL(request.url);\n  const origin = process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin;\n"
+		},
+		{
+			"why": "behind the web server in front of it the app reads its own address as localhost:3000, so this route sent a person who had just used an emailed sign-in link to an address that does not exist; the app's public address is the right one",
+			"file": "src/app/auth/confirm/route.ts",
+			"find": "  const { searchParams, origin } = new URL(request.url);\n",
+			"replace": "  const { searchParams } = new URL(request.url);\n  const origin = process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin;\n"
 		}
 	],
 	"server": [
