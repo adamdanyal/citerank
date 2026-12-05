@@ -254,7 +254,6 @@ export function PlanTable({
 						tracked
 					</PlanLine>
 					<PlanLine>More brands, by contract</PlanLine>
-					<PlanLine>Claude tracking can be added</PlanLine>
 					<PlanLine>Single sign-on</PlanLine>
 					<PlanLine>Every add-on</PlanLine>
 				</PlanCard>

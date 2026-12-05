@@ -268,11 +268,11 @@ export function SoonBanner({ tools }: { tools: string }) {
 				</span>
 				<p className="min-w-0 text-[1rem] leading-[1.55] text-zinc-700">
 					<strong className="block text-[1.125rem] leading-snug font-semibold text-ink">Tracking for {tools}</strong>
-					None of them can be tracked yet. Email{" "}
+					This is not tracked yet. Email{" "}
 					<a href="mailto:team@citerank.com" className={`${LINK} text-ink`}>
 						team@citerank.com
 					</a>{" "}
-					and we will tell you when one is ready.
+					and we will write when that changes.
 				</p>
 			</div>
 		</Block>

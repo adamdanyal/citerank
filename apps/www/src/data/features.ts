@@ -2414,6 +2414,26 @@ const TRACKER_NOTES: Record<string, { asks: string; note: string }> = {
 		asks: "CiteRank.com asks Wenxin, Baidu's ERNIE assistant, your buyers' questions once a day.",
 		note: "Wenxin is used mostly in China, and it has no country setting.",
 	},
+	claude: {
+		asks: "CiteRank.com asks Claude, Anthropic's assistant, your buyers' questions once a day.",
+		note: "Claude answers from its own web search, so the pages it cites can differ from the other tools'.",
+	},
+	perplexity: {
+		asks: "CiteRank.com asks Perplexity your buyers' questions once a day and keeps the pages it cites.",
+		note: "Perplexity lists its sources under every answer, so its citations are among the easiest to act on.",
+	},
+	copilot: {
+		asks: "CiteRank.com asks the Microsoft Copilot app your buyers' questions once a day.",
+		note: "The Copilot app is tracked apart from Bing AI Mode, which is the answer Copilot gives on Bing.",
+	},
+	grok: {
+		asks: "CiteRank.com asks Grok, xAI's assistant, your buyers' questions once a day.",
+		note: "Grok draws on posts from X as well as the web, so its sources can differ from the other tools'.",
+	},
+	"chatgpt-ads": {
+		asks: "CiteRank.com asks the version of ChatGPT that carries ads your buyers' questions once a day.",
+		note: "It is tracked apart from ChatGPT, so you can see whether the two answer a question differently.",
+	},
 };
 
 const TRACKER_SLUGS: Record<string, string> = {
@@ -2458,8 +2478,11 @@ const OTHER_TOOLS: FeatureSection = {
 	intro: "Each AI tool has a page of its own. A tool marked Soon is not tracked yet.",
 };
 
+/* What a tool is called inside a sentence, where its short name on a list would read oddly. */
+const TRACKER_PROSE_NAMES: Record<string, string> = { "chatgpt-ads": "ChatGPT with ads" };
+
 function tracker(tool: AiTool): ProductFeature {
-	const { label } = tool;
+	const label = TRACKER_PROSE_NAMES[tool.id] ?? tool.label;
 	const facts = TRACKER_NOTES[tool.id] ?? {
 		asks: `CiteRank.com asks ${label} your buyers' questions once a day.`,
 		note: `${label} is tracked like every other AI tool, once a day.`,
@@ -2467,14 +2490,14 @@ function tracker(tool: AiTool): ProductFeature {
 	return {
 		slug: trackerSlug(tool.id),
 		group: "trackers",
-		name: `${label} tracker`,
+		name: `${tool.label} tracker`,
 		title: `What ${label} says about your brand`,
-		metaTitle: `${label} Visibility Tracker · CiteRank.com`,
+		metaTitle: `${tool.label} Visibility Tracker · CiteRank.com`,
 		metaDescription: `See whether ${label} names your brand, what it says about you and which pages it cites, for the questions your buyers ask, every day.`,
 		lede: `${facts.asks} It shows whether the answers name your brand, what they say and which pages they cite.`,
 		summary: `Whether ${label} names your brand, what it says and which pages it cites.`,
 		graphic: "tracker",
-		tool: { id: tool.id, label },
+		tool: { id: tool.id, label: tool.label },
 		sections: [
 			{ kind: "cards", label: "What you learn", title: "Three things you learn", items: learned(label) },
 			{
@@ -2615,107 +2638,8 @@ function soonTracker(tool: AiTool): ProductFeature {
 	};
 }
 
-/** AI tools the Custom plan tracks through the maker's own API while tracking of the app itself is not running yet. */
-const CUSTOM_PLAN_TOOL_IDS = ["claude"];
-
-/* The page of such a tool says both things: the app is coming soon, and the Custom plan tracks the tool by API today. */
-function customPlanTracker(tool: AiTool): ProductFeature {
-	const { label } = tool;
-	const page = soonTracker(tool);
-	const brands = (count: number) => (count === 1 ? "1 brand" : `${count} brands`);
-	return {
-		...page,
-		title: `${label} app tracking is coming soon`,
-		metaDescription: `Tracking for the ${label} app is coming to CiteRank.com and is not available today. Until then, the ${CUSTOM} plan tracks ${label} by API, from ${CUSTOM_PRICE} a month.`,
-		lede: `CiteRank.com does not track the ${label} app yet. Tracking is coming, and it is not available today. Until then, the ${CUSTOM} plan tracks ${label} through Anthropic's own API, from ${CUSTOM_PRICE} a month.`,
-		summary: `The ${label} app is coming soon. Today ${label} is tracked by API, on the ${CUSTOM} plan.`,
-		soon: `${label} app`,
-		sections: [
-			{
-				kind: "metrics",
-				label: "Status",
-				title: "What you need to know",
-				items: [
-					{
-						name: "Not available today",
-						text: `You cannot track the ${label} app yet. It is not in ${STARTER} or ${GROWTH}, and it is not sold as an add-on.`,
-					},
-					{
-						name: "Coming soon",
-						text: `Tracking for the ${label} app is on the way. It keeps its Soon tag on this site until it works.`,
-					},
-					{
-						name: "By API today",
-						text: `The ${CUSTOM} plan tracks ${label} now. Each question is asked once a day through Anthropic's own API, with web search on.`,
-					},
-					HOW_YOU_HEAR,
-				],
-			},
-			{
-				kind: "table",
-				label: "By API today",
-				title: `${label} on the ${CUSTOM} plan today`,
-				intro: `Until the app is ready, ${label} tracking by API is part of the ${CUSTOM} plan. It is not in ${STARTER} or ${GROWTH}, and it is not sold as an add-on.`,
-				columns: ["Plan", "Price", `${label}, by API`, "Tracking", "Brands"],
-				rows: [
-					...PRODUCT_PLANS.map((plan) => [
-						plan.name,
-						`${usd(plan.monthlyUsd)} a month`,
-						"Not included",
-						`${plan.prompts} questions, asked once a day`,
-						brands(plan.brands),
-					]),
-					[
-						CUSTOM,
-						`From ${CUSTOM_PRICE} a month, by contract`,
-						"Included",
-						`From ${CUSTOM_PLAN.prompts.toLocaleString("en-US")} questions, asked once a day`,
-						`From ${brands(CUSTOM_PLAN.brands)}`,
-					],
-				],
-				note: `The ${CUSTOM} plan is sold by contract. Write to team@citerank.com to ask about it.`,
-			},
-			{
-				kind: "cards",
-				label: "When it is ready",
-				title: `What ${label} app tracking will show`,
-				intro: "When it is ready, it will work like our other trackers.",
-				items: learned(label),
-			},
-			OTHER_TOOLS,
-		],
-		faqs: [
-			{
-				question: `Can I track the ${label} app today?`,
-				answer: `No, the ${label} app cannot be tracked today on ${STARTER}, on ${GROWTH} or as an add-on. The ${CUSTOM} plan tracks ${label} now through Anthropic's own API, with web search on. Tracking for the app itself is coming soon.`,
-			},
-			{
-				question: `What happens when ${label} is tracked by API?`,
-				answer: `CiteRank.com asks ${label} each of your questions once a day, through Anthropic's own API with web search on. Every answer is checked for your brand, your competitors and the pages it cites. The full answer is kept to read later.`,
-			},
-			{
-				question: `Which plan includes ${label}?`,
-				answer: `${label} tracking is part of the ${CUSTOM} plan, which starts at ${CUSTOM_PRICE} a month and is sold by contract. It is not included in ${STARTER} or ${GROWTH}. It is not sold as an add-on either, so those two plans cannot add it.`,
-			},
-			{
-				question: `Why is ${label} asked through the API?`,
-				answer: `Anthropic offers ${label} with web search through its own API, so that is the route CiteRank.com uses. ${label} searches the web for each question and names the pages it used. Those pages are recorded as its citations.`,
-			},
-			{
-				question: `How do I get ${label} tracking?`,
-				answer: `Write to team@citerank.com and say which brand and how many questions you want to track. We will reply about a ${CUSTOM} plan that includes ${label}. Until then, ${STARTER} and ${GROWTH} track the other AI tools from your first day.`,
-			},
-			{
-				question: `How will I know when the ${label} app is ready?`,
-				answer: `Press “${NOTIFY_BUTTON}” on this page and send the email it opens. It goes to team@citerank.com, and we write back when tracking for the ${label} app works. Until then ${label} keeps its Soon tag across this site.`,
-			},
-		],
-	};
-}
-
 function trackerPage(tool: AiTool): ProductFeature {
-	if (!tool.soon) return tracker(tool);
-	return CUSTOM_PLAN_TOOL_IDS.includes(tool.id) ? customPlanTracker(tool) : soonTracker(tool);
+	return tool.soon ? soonTracker(tool) : tracker(tool);
 }
 
 export const productFeatures: ProductFeature[] = [...FEATURES, ...allTools().map(trackerPage)];
@@ -2765,8 +2689,8 @@ const PLATFORM_TOOLS: FeatureItem[] = [
 	{
 		name: "Claude",
 		logo: "claude",
-		tag: `${CUSTOM} · by API`,
-		text: `The Claude app is coming soon. Today the ${CUSTOM} plan tracks Claude through Anthropic's own API.`,
+		tag: "Add-on",
+		text: PLATFORM_TOOL_NOTES.claude ?? "Whether Claude names you, what it says and which pages it cites.",
 		href: `/features/${trackerSlug("claude")}`,
 		link: "See the tracker",
 	},

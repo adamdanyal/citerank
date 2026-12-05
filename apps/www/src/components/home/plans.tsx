@@ -97,8 +97,8 @@ export function Plans() {
 							{CUSTOM_PLAN.name}, from {usd(CUSTOM_PLAN.fromMonthlyUsd)} a month
 						</h3>
 						<p className="mt-2 text-pretty text-sm/6 text-zinc-600">
-							By contract, from {CUSTOM_PLAN.prompts.toLocaleString("en-US")} questions. Claude tracking and single
-							sign-on can be added.
+							By contract, from {CUSTOM_PLAN.prompts.toLocaleString("en-US")} questions. More brands and single sign-on
+							can be added.
 						</p>
 					</div>
 					<a href="mailto:team@citerank.com?subject=Custom%20plan" className={`shrink-0 ${LINK}`}>

@@ -30,8 +30,18 @@ const PROMISES = [
 
 const HEADLINE = "The AI visibility platform to rank in";
 
-// The names in the headline are tools that run today and that a buyer knows by sight.
-const HEADLINE_TOOLS = toolsOnSale().filter((tool) => tool.icon);
+// The names in the headline are the AI tools a buyer knows by sight. ChatGPT with ads would only repeat ChatGPT's mark.
+const HEADLINE_TOOLS = toolsOnSale().filter((tool) => tool.icon && tool.id !== "chatgpt-ads");
+/* A tool's logo on a small white disc, as it is drawn in the tool's own app. ChatGPT's mark stands without one. */
+function ToolDisc({ icon }: { icon: string }) {
+	if (icon === "chatgpt") return <AppLogo id={appIconId(icon)} className="size-[0.92em]" />;
+	return (
+		<span className="grid size-[0.98em] shrink-0 place-items-center rounded-full bg-white shadow-[0_0_0_1px_rgb(26_25_23/0.08),0_1px_2px_rgb(26_25_23/0.08)]">
+			<AppLogo id={appIconId(icon)} className="size-[0.58em]" />
+		</span>
+	);
+}
+
 const TURN_MS = 2800;
 const LEAVE_MS = 700;
 const QUIET_START_MS = 8000;
@@ -100,11 +110,11 @@ function RotatingTool() {
 						}}
 						data-state={position === index ? "on" : position === leaving ? "out" : "off"}
 						data-name={tool.label}
-						// The full name of Google's two tools is wider than a phone's line at this size.
-						data-short={tool.label.replace(/^Google /, "")}
+						// The full name of Google's two tools and of Copilot is wider than a phone's line at this size.
+						data-short={tool.label.replace(/^(Google|Microsoft) /, "")}
 						className="hero-ri"
 					>
-						{tool.icon ? <AppLogo id={appIconId(tool.icon)} className="size-[0.82em]" /> : null}
+						{tool.icon ? <ToolDisc icon={tool.icon} /> : null}
 					</span>
 				))}
 			</span>

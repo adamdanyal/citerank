@@ -12,12 +12,14 @@ import { BsBing } from "react-icons/bs";
 import { RiOpenaiFill } from "react-icons/ri";
 import {
 	SiAnthropic,
+	SiBaidu,
 	SiDeepseek,
 	SiGithubcopilot,
 	SiGoogle,
 	SiMeta,
 	SiMistralai,
 	SiMoonshotai,
+	SiNaver,
 	SiPerplexity,
 	SiQwen,
 	SiX,
@@ -42,6 +44,8 @@ const ICONS: Record<string, IconType> = {
 	moonshotai: SiMoonshotai,
 	qwen: SiQwen,
 	meta: SiMeta,
+	naver: SiNaver,
+	baidu: SiBaidu,
 };
 
 export function ModelIcon({ iconId, className = "size-3.5" }: { iconId: string; className?: string }) {

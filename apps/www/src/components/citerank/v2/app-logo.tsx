@@ -2,8 +2,13 @@ import { getModelMeta } from "@workspace/config/models";
 import { useId } from "react";
 import { EngineIcon, GEMINI_PATH } from "@/components/home/engines";
 
-/** Gemini shares Google's mark in the catalog, which would make it indistinguishable from AI Overviews, and Bing shares Copilot's. */
-const ICON_OVERRIDES: Record<string, string> = { gemini: "gemini", "bing-ai-mode": "bing" };
+/** Gemini shares Google's mark in the catalog, which would make it indistinguishable from AI Overviews, and Bing shares Copilot's. Naver and Wenxin are not in the catalog; Wenxin carries its maker Baidu's mark. */
+const ICON_OVERRIDES: Record<string, string> = {
+	gemini: "gemini",
+	"bing-ai-mode": "bing",
+	naver: "naver",
+	wenxin: "baidu",
+};
 
 /* An app is known by its colour as much as its shape, so each logo is drawn in its own. The ones not listed are black in life too. */
 const LOGO_COLOUR: Record<string, string> = {
@@ -14,6 +19,8 @@ const LOGO_COLOUR: Record<string, string> = {
 	qwen: "text-logo-qwen",
 	meta: "text-logo-meta",
 	bing: "text-logo-bing",
+	naver: "text-logo-naver",
+	baidu: "text-logo-baidu",
 };
 
 export const appLabel = (model: string) => getModelMeta(model).label;

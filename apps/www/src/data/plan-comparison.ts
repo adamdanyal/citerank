@@ -39,7 +39,7 @@ export const PLAN_COMPARISON: CompareGroup[] = [
 				cells: [
 					`${planTools(ENTRY_PLAN).length} tools`,
 					`${planTools(TOP_PLAN).length} tools`,
-					`All ${toolsOnSale().length} that run today`,
+					`All ${toolsOnSale().length}`,
 				],
 			},
 			{ label: "Questions tracked", cells: scaled((plan) => count(plan.prompts)) },

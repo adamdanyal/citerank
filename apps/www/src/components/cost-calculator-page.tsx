@@ -32,6 +32,7 @@ import {
 	planTools,
 	SLOT_DISCOUNT_STEPS,
 	SLOTS_PER_PACK,
+	TOOL_COUNT,
 	TOP_PLAN,
 	TRIAL,
 	toolNames,
@@ -266,14 +267,14 @@ function Plans() {
 								</>
 							),
 						},
-						{ id: "add-ons", body: "Add-ons for every other AI tool that runs today" },
+						{ id: "add-ons", body: "Add-ons for every other AI tool" },
 					]}
 				/>
 				<PlanCard
 					name={CUSTOM_PLAN.name}
 					price="Talk to us"
 					lines={[
-						{ id: "tools", body: "Every AI tool that runs today" },
+						{ id: "tools", body: `All ${TOOL_COUNT} AI tools` },
 						{ id: "size", body: "Sized to your questions and countries" },
 						{ id: "quote", body: `Email us for a quote, from ${usd(CUSTOM_PLAN.fromMonthlyUsd)} a month` },
 					]}
@@ -305,8 +306,8 @@ function AddOns() {
 	return (
 		<Section id="add-ons">
 			<Head label="Add-ons" title="What do extra AI tools cost?">
-				On {GROWTH} and {CUSTOM_PLAN.name} you can add tracking on any AI tool that runs today. One pack adds{" "}
-				{SLOTS_PER_PACK} tracked questions on that tool, asked every day.
+				On {GROWTH} and {CUSTOM_PLAN.name} you can add tracking on any AI tool. One pack adds {SLOTS_PER_PACK} tracked
+				questions on that tool, asked every day.
 			</Head>
 			<div className={`${CARD_LIFT} mt-10 overflow-hidden`}>
 				<table className="w-full table-fixed border-collapse">

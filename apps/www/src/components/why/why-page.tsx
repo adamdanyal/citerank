@@ -175,7 +175,7 @@ export function WhyPage({ title, lede, faqs }: { title: string; lede: string; fa
 							<CheckList
 								items={[
 									{ lead: "The whole answer is kept.", text: "The text, the brands it names and the pages it cites." },
-									{ lead: `${TOOL_COUNT} AI tools running today:`, text: `${toolNames(toolsOnSale())}.` },
+									{ lead: `${TOOL_COUNT} AI tools tracked:`, text: `${toolNames(toolsOnSale())}.` },
 									{
 										lead: "Formulas you can open.",
 										text: "Each score says how it is worked out and how many answers it used.",

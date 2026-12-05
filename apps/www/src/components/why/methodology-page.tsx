@@ -206,7 +206,7 @@ export function MethodologyView({ title, lede, faqs }: { title: string; lede: st
 				lede={lede}
 				facts={[
 					{ figure: "Once a day", text: "for each question and AI tool" },
-					{ figure: String(RUNNING.length), text: "AI tools running today" },
+					{ figure: String(RUNNING.length), text: "AI tools tracked" },
 					{ figure: "0 to 100", text: "visibility score" },
 					{ figure: "Formulas", text: "open on every score" },
 				]}

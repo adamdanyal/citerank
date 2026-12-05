@@ -15,7 +15,7 @@ export interface AiTool {
 	/** The model whose mark the site already draws; none for a tool it has no mark for. */
 	icon?: string;
 	tier: ToolTier;
-	/** True while the tool cannot be run yet. The site lists it with a "Soon" tag, and sells and counts nothing for it. */
+	/** True while the product does not sell the tool yet. The site lists it with a "Soon" tag, and sells and counts nothing for it. */
 	soon: boolean;
 }
 
@@ -26,14 +26,15 @@ const AI_TOOLS: AiTool[] = [
 	{ id: "google-ai-mode", label: "Google AI Mode", icon: "google-ai-mode", tier: "growth", soon: false },
 	{ id: "bing-ai-mode", label: "Bing AI Mode", icon: "bing-ai-mode", tier: "growth", soon: false },
 	{ id: "gemini", label: "Gemini", icon: "gemini", tier: "starter", soon: false },
-	{ id: "claude", label: "Claude", icon: "claude", tier: "extra", soon: true },
-	{ id: "perplexity", label: "Perplexity", icon: "perplexity", tier: "extra", soon: true },
-	{ id: "copilot", label: "Microsoft Copilot", icon: "copilot", tier: "extra", soon: true },
-	{ id: "grok", label: "Grok", icon: "grok", tier: "extra", soon: true },
+	{ id: "claude", label: "Claude", icon: "claude", tier: "extra", soon: false },
+	{ id: "perplexity", label: "Perplexity", icon: "perplexity", tier: "extra", soon: false },
+	{ id: "copilot", label: "Microsoft Copilot", icon: "copilot", tier: "extra", soon: false },
+	{ id: "grok", label: "Grok", icon: "grok", tier: "extra", soon: false },
 	{ id: "deepseek", label: "DeepSeek", icon: "deepseek", tier: "extra", soon: true },
 	{ id: "meta-ai", label: "Meta AI", icon: "meta", tier: "extra", soon: false },
-	{ id: "naver", label: "Naver", tier: "extra", soon: false },
-	{ id: "wenxin", label: "Wenxin (ERNIE)", tier: "extra", soon: false },
+	{ id: "naver", label: "Naver", icon: "naver", tier: "extra", soon: false },
+	{ id: "wenxin", label: "Wenxin (ERNIE)", icon: "wenxin", tier: "extra", soon: false },
+	{ id: "chatgpt-ads", label: "ChatGPT Ads", icon: "chatgpt", tier: "extra", soon: false },
 ];
 
 const TIER_ORDER: ToolTier[] = ["starter", "growth", "extra"];
@@ -185,6 +186,7 @@ export const ADD_ONS: AddOn[] = [
 	slots("naver", 15),
 	slots("wenxin", 15),
 	slots("meta-ai", 45),
+	slots("chatgpt-ads", 45),
 	slots("grok", 60),
 	slots("claude", 60),
 	slots("copilot", 60),

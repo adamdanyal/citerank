@@ -119,7 +119,7 @@ export const PRICING_FAQS: FaqItem[] = [
 	},
 	{
 		question: `Do you offer custom plans beyond ${TOP_PLAN.name}?`,
-		answer: `Yes. Custom plans start at ${usd(CUSTOM_PLAN.fromMonthlyUsd)} a month and are sold by contract. They begin at ${CUSTOM_PLAN.brands} brand and ${CUSTOM_PLAN.prompts.toLocaleString("en-US")} tracked questions, and Claude tracking and single sign-on can be added. Email team@citerank.com to talk it through.`,
+		answer: `Yes. Custom plans start at ${usd(CUSTOM_PLAN.fromMonthlyUsd)} a month and are sold by contract. They begin at ${CUSTOM_PLAN.brands} brand and ${CUSTOM_PLAN.prompts.toLocaleString("en-US")} tracked questions, and more brands and single sign-on can be added. Email team@citerank.com to talk it through.`,
 		links: [{ text: "team@citerank.com", href: "mailto:team@citerank.com" }],
 	},
 	{

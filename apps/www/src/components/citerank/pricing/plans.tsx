@@ -76,7 +76,7 @@ function lines(plan: ProductPlan): string[] {
 
 const CUSTOM_LINES = [
 	`${CUSTOM_PLAN.brands} brand and ${count(CUSTOM_PLAN.prompts)} questions to start, more by contract`,
-	"Every AI tool that runs today, Claude by contract",
+	`All ${toolsOnSale().length} AI tools`,
 	"Unlimited content briefs, opportunities and site audits",
 	"10x AI usage or more",
 	"Your own AI keys",
