@@ -20,6 +20,14 @@
 
 # The app people sign in to.
 {$APP_HOST} {
+	# The earlier app's addresses, still in bookmarks, old emails and search results.
+	@earlierSignUp path /auth/register
+	redir @earlierSignUp /sign-up permanent
+	@earlierSignIn path /auth/login /auth/forgot-password
+	redir @earlierSignIn /sign-in permanent
+	@earlierApp path /app /app/* /choose-plan
+	redir @earlierApp /dashboard permanent
+
 	encode zstd gzip
 	reverse_proxy web:3000
 	import requests
