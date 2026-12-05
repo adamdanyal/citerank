@@ -50,6 +50,7 @@ const staticPages: SitemapEntry[] = [
 	{ path: "/why-citerank", changefreq: "monthly", priority: 0.7 },
 	{ path: "/ai-visibility-methodology", changefreq: "monthly", priority: 0.7 },
 	{ path: "/actionable-ai-visibility", changefreq: "monthly", priority: 0.7 },
+	{ path: "/ai-visibility-results", changefreq: "monthly", priority: 0.7 },
 	{ path: "/ai-visibility-cost-calculator", changefreq: "monthly", priority: 0.7 },
 	{ path: REPORT_PATH, changefreq: "monthly", priority: 0.8 },
 	{ path: "/solutions", changefreq: "monthly", priority: 0.8 },

@@ -211,4 +211,53 @@ export const costPage: SitePage = {
 	},
 };
 
-export const sitePages = [whyPage, methodologyPage, actionablePage, costPage];
+export const resultsPage: SitePage = {
+	path: "/ai-visibility-results",
+	name: "Proven results",
+	metaTitle: "AI Visibility Results: From AI Visits to Revenue · CiteRank.com",
+	metaDescription:
+		"How CiteRank.com links AI answers to visits, key events, revenue and deals, sets goals for eight KPIs and measures your changes against prompts you left alone.",
+	page: {
+		title: "Measure what AI visibility brings in",
+		lede: "CiteRank.com follows people from an AI answer to your site, and on to sign-ups, sales and deals. When you change something, it checks the result against prompts you left alone, so you can show what your work did.",
+		graphic: "traffic",
+		sections: [],
+		faqs: [
+			{
+				question: "How do I measure traffic from ChatGPT and other AI tools?",
+				answer:
+					"Add the tracking snippet to your site, connect Google Analytics, or both. AI Traffic then counts the visits that come from AI tools and what those visitors do next. It also ranks the pages that bring the most key events or revenue.",
+			},
+			{
+				question: "Can CiteRank.com show revenue from AI search?",
+				answer: `Yes, when Google Analytics records purchases, or your shop sends orders through the conversion tag or Shopify pixel. That revenue then shows beside AI visits. On ${GROWTH} and up, HubSpot adds the deals that began with an AI answer.`,
+			},
+			{
+				question: "What is the “What CiteRank.com did for you” report?",
+				answer:
+					"It lists the changes you shipped in a month and what each one did in AI answers. Each change is set against the 14 days before it went live and read again at 7, 14, 30 and 90 days. You can download the whole month as a CSV file.",
+			},
+			{
+				question: "Why does CiteRank.com use control prompts?",
+				answer:
+					"AI answers move for many reasons, such as a new model, even when you change nothing. Control prompts are similar questions that your work did not touch. The gap between the two groups is the part of the change your work can claim.",
+			},
+			{
+				question: "Which KPIs can I track in the Action Center?",
+				answer:
+					"Eight: AI visibility, citations, mentions, share of voice, AI referral traffic, AI conversions, AI revenue and positive sentiment. You give each one a goal. A status then says if it is on track, at risk or off track.",
+			},
+			{
+				question: "Can I white-label reports for clients?",
+				answer: `Yes, on the ${GROWTH} and ${CUSTOM} plans. Add your logo, colour, company name and footer once in Settings. Every report and its PDF then carry your look in place of ours, with a cover page that names your client.`,
+			},
+			{
+				question: "Can I get results by email every week?",
+				answer:
+					"Yes. The Daily Pulse can come every day, every Monday or only when something changed, and you can add a client's email address. An agent or a scheduled chat can also send a full report to your team by email.",
+			},
+		],
+	},
+};
+
+export const sitePages = [whyPage, methodologyPage, actionablePage, costPage, resultsPage];

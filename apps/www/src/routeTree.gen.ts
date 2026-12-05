@@ -15,6 +15,7 @@ import { Route as ActionableAiVisibilityRouteImport } from './routes/actionable-
 import { Route as AgencyRouteImport } from './routes/agency'
 import { Route as AiVisibilityCostCalculatorRouteImport } from './routes/ai-visibility-cost-calculator'
 import { Route as AiVisibilityMethodologyRouteImport } from './routes/ai-visibility-methodology'
+import { Route as AiVisibilityResultsRouteImport } from './routes/ai-visibility-results'
 import { Route as AnswerEngineOptimizationRouteImport } from './routes/answer-engine-optimization'
 import { Route as FreeAiVisibilityReportRouteImport } from './routes/free-ai-visibility-report'
 import { Route as GenerativeEngineOptimizationRouteImport } from './routes/generative-engine-optimization'
@@ -108,6 +109,11 @@ const AiVisibilityCostCalculatorRoute =
 const AiVisibilityMethodologyRoute = AiVisibilityMethodologyRouteImport.update({
   id: '/ai-visibility-methodology',
   path: '/ai-visibility-methodology',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AiVisibilityResultsRoute = AiVisibilityResultsRouteImport.update({
+  id: '/ai-visibility-results',
+  path: '/ai-visibility-results',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AnswerEngineOptimizationRoute =
@@ -448,6 +454,7 @@ export interface FileRoutesByFullPath {
   '/agency': typeof AgencyRoute
   '/ai-visibility-cost-calculator': typeof AiVisibilityCostCalculatorRoute
   '/ai-visibility-methodology': typeof AiVisibilityMethodologyRoute
+  '/ai-visibility-results': typeof AiVisibilityResultsRoute
   '/answer-engine-optimization': typeof AnswerEngineOptimizationRoute
   '/free-ai-visibility-report': typeof FreeAiVisibilityReportRoute
   '/generative-engine-optimization': typeof GenerativeEngineOptimizationRoute
@@ -519,6 +526,7 @@ export interface FileRoutesByTo {
   '/agency': typeof AgencyRoute
   '/ai-visibility-cost-calculator': typeof AiVisibilityCostCalculatorRoute
   '/ai-visibility-methodology': typeof AiVisibilityMethodologyRoute
+  '/ai-visibility-results': typeof AiVisibilityResultsRoute
   '/answer-engine-optimization': typeof AnswerEngineOptimizationRoute
   '/free-ai-visibility-report': typeof FreeAiVisibilityReportRoute
   '/generative-engine-optimization': typeof GenerativeEngineOptimizationRoute
@@ -591,6 +599,7 @@ export interface FileRoutesById {
   '/agency': typeof AgencyRoute
   '/ai-visibility-cost-calculator': typeof AiVisibilityCostCalculatorRoute
   '/ai-visibility-methodology': typeof AiVisibilityMethodologyRoute
+  '/ai-visibility-results': typeof AiVisibilityResultsRoute
   '/answer-engine-optimization': typeof AnswerEngineOptimizationRoute
   '/free-ai-visibility-report': typeof FreeAiVisibilityReportRoute
   '/generative-engine-optimization': typeof GenerativeEngineOptimizationRoute
@@ -664,6 +673,7 @@ export interface FileRouteTypes {
     | '/agency'
     | '/ai-visibility-cost-calculator'
     | '/ai-visibility-methodology'
+    | '/ai-visibility-results'
     | '/answer-engine-optimization'
     | '/free-ai-visibility-report'
     | '/generative-engine-optimization'
@@ -735,6 +745,7 @@ export interface FileRouteTypes {
     | '/agency'
     | '/ai-visibility-cost-calculator'
     | '/ai-visibility-methodology'
+    | '/ai-visibility-results'
     | '/answer-engine-optimization'
     | '/free-ai-visibility-report'
     | '/generative-engine-optimization'
@@ -806,6 +817,7 @@ export interface FileRouteTypes {
     | '/agency'
     | '/ai-visibility-cost-calculator'
     | '/ai-visibility-methodology'
+    | '/ai-visibility-results'
     | '/answer-engine-optimization'
     | '/free-ai-visibility-report'
     | '/generative-engine-optimization'
@@ -878,6 +890,7 @@ export interface RootRouteChildren {
   AgencyRoute: typeof AgencyRoute
   AiVisibilityCostCalculatorRoute: typeof AiVisibilityCostCalculatorRoute
   AiVisibilityMethodologyRoute: typeof AiVisibilityMethodologyRoute
+  AiVisibilityResultsRoute: typeof AiVisibilityResultsRoute
   AnswerEngineOptimizationRoute: typeof AnswerEngineOptimizationRoute
   FreeAiVisibilityReportRoute: typeof FreeAiVisibilityReportRoute
   GenerativeEngineOptimizationRoute: typeof GenerativeEngineOptimizationRoute
@@ -985,6 +998,13 @@ declare module '@tanstack/react-router' {
       path: '/ai-visibility-methodology'
       fullPath: '/ai-visibility-methodology'
       preLoaderRoute: typeof AiVisibilityMethodologyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai-visibility-results': {
+      id: '/ai-visibility-results'
+      path: '/ai-visibility-results'
+      fullPath: '/ai-visibility-results'
+      preLoaderRoute: typeof AiVisibilityResultsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/answer-engine-optimization': {
@@ -1438,6 +1458,7 @@ const rootRouteChildren: RootRouteChildren = {
   AgencyRoute: AgencyRoute,
   AiVisibilityCostCalculatorRoute: AiVisibilityCostCalculatorRoute,
   AiVisibilityMethodologyRoute: AiVisibilityMethodologyRoute,
+  AiVisibilityResultsRoute: AiVisibilityResultsRoute,
   AnswerEngineOptimizationRoute: AnswerEngineOptimizationRoute,
   FreeAiVisibilityReportRoute: FreeAiVisibilityReportRoute,
   GenerativeEngineOptimizationRoute: GenerativeEngineOptimizationRoute,

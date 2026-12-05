@@ -37,6 +37,7 @@ const WHY: FooterLink[] = [
 	{ label: "Why CiteRank.com", href: "/why-citerank", lead: true },
 	{ label: "How we collect AI answers", href: "/ai-visibility-methodology" },
 	{ label: "From data to done", href: "/actionable-ai-visibility" },
+	{ label: "Measured results", href: "/ai-visibility-results" },
 	{ label: "Cost per AI answer", href: "/ai-visibility-cost-calculator" },
 ];
 

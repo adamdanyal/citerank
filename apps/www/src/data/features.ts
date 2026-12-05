@@ -3890,6 +3890,7 @@ function tracker(tool: AiTool): ProductFeature {
 				links: [
 					{ href: "/actionable-ai-visibility", label: "How actions work" },
 					{ href: "/ai-visibility-methodology", label: "How answers are collected" },
+					{ href: "/ai-visibility-results", label: "See measured results" },
 				],
 				note: facts.note,
 			},

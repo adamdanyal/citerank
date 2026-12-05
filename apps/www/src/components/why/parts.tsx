@@ -394,6 +394,7 @@ const MORE = [
 	{ to: "/why-citerank", label: "Overview", title: "Why CiteRank.com" },
 	{ to: "/ai-visibility-methodology", label: "Data you can check", title: "How we collect AI answers" },
 	{ to: "/actionable-ai-visibility", label: "Built for action", title: "How answers turn into actions" },
+	{ to: "/ai-visibility-results", label: "Proven results", title: "How results are measured" },
 	{ to: "/ai-visibility-cost-calculator", label: "Best value", title: "AI visibility cost calculator" },
 ] as const;
 
@@ -419,17 +420,6 @@ export function MorePages({ current }: { current: (typeof MORE)[number]["to"] })
 							</Link>
 						</li>
 					))}
-					<li className="flex min-w-0">
-						<Link
-							to="/about"
-							className={`${CARD_LIFT} group block w-full px-5 py-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rust`}
-						>
-							<span className={`${CAPTION} block`}>Company</span>
-							<span className="mt-1 block text-[1rem] leading-[1.4] font-semibold text-ink transition-colors duration-200 group-hover:text-rust">
-								About CiteRank.com
-							</span>
-						</Link>
-					</li>
 				</ul>
 			</nav>
 		</Section>

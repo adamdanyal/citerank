@@ -560,7 +560,7 @@ const MORE = [
 	{ to: "/why-citerank", label: "Overview", title: "Why CiteRank.com" },
 	{ to: "/ai-visibility-methodology", label: "Numbers you can check", title: "How we collect AI answers" },
 	{ to: "/actionable-ai-visibility", label: "From data to done", title: "How answers turn into actions" },
-	{ to: "/about", label: "Company", title: "About CiteRank.com" },
+	{ to: "/ai-visibility-results", label: "Proven results", title: "How results are measured" },
 ] as const;
 
 function More() {

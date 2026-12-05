@@ -72,7 +72,7 @@ const REASONS: IconCard[] = [
 		label: "04 · Measured results",
 		title: "Results read after the work is done",
 		text: "A finished action is read again after 7, 14 and 30 days, beside the questions it did not touch.",
-		link: { href: "#results", label: "See how results are measured" },
+		link: { href: "/ai-visibility-results", label: "See how results are measured" },
 	},
 ];
 

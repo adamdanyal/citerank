@@ -45,9 +45,9 @@ const WHY_POINTS: MenuLink[] = [
 		about: "Ranked actions, drafted by agents for you.",
 	},
 	{
-		href: "/features/ai-traffic-analytics",
+		href: "/ai-visibility-results",
 		label: "Results you can see",
-		about: "Visits from AI tools, measured over time.",
+		about: "AI visits, revenue and the effect of your work.",
 	},
 	{ href: "/pricing", label: "Best value", about: `${COST} for every 1,000 AI answers on ${TOP_PLAN.name}.` },
 ];
@@ -135,7 +135,7 @@ function sections(menu: SiteMenu): Section[] {
 			short: "Why us",
 			index: [{ href: "/why-citerank", label: "Why CiteRank.com" }],
 			groups: [{ heading: "What you get", links: WHY_POINTS }],
-			own: ["/why-citerank", "/ai-visibility-methodology", "/actionable-ai-visibility"],
+			own: ["/why-citerank", "/ai-visibility-methodology", "/actionable-ai-visibility", "/ai-visibility-results"],
 		},
 		{
 			id: "platform",

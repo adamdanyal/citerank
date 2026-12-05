@@ -25,6 +25,7 @@ CiteRank.com is answer engine optimization (AEO), also called generative engine 
 - [Why CiteRank.com](${SITE_URL}/why-citerank): What the product measures, what it does about it, and how to check both yourself.
 - [How we collect AI answers](${SITE_URL}/ai-visibility-methodology): Where the answers come from, how often they are asked, and how the visibility score is built.
 - [From data to done](${SITE_URL}/actionable-ai-visibility): How a change in the answers becomes a ranked task, a draft and an approved fix.
+- [Measured results](${SITE_URL}/ai-visibility-results): How AI answers link to visits, revenue and deals, the KPIs you can set goals for, and how a change is measured against prompts left alone.
 - [Cost calculator](${SITE_URL}/ai-visibility-cost-calculator): What one AI answer costs for your number of questions and AI tools.
 - [Platform](${SITE_URL}/platform): Visibility dashboard, per-prompt and per-model tracking, share of voice, sentiment analysis, query fan-out, citation analysis, ranked opportunities, prompt management, full responses, and long-term trends.
 ${featureLinks}

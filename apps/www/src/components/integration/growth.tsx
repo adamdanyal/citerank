@@ -12,7 +12,7 @@ const css = `
 @keyframes ig-turn { to { transform: rotate(360deg); } }
 @keyframes ig-back { to { transform: rotate(-360deg); } }
 @keyframes ig-glow { 0%, 100% { opacity: 0.35; transform: scale(0.94); } 50% { opacity: 0.8; transform: scale(1); } }
-@keyframes ig-name { 0%, 100% { opacity: 0.45; } 12%, 60% { opacity: 1; } }
+@keyframes ig-name { 0%, 100% { opacity: 0.7; } 12%, 60% { opacity: 1; } }
 .ig-ring { animation: ig-turn var(--lap) linear infinite; }
 .ig-ring .ig-upright { animation: ig-back var(--lap) linear infinite; }
 .ig-glow { animation: ig-glow 4s ease-in-out infinite; }
