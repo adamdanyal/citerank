@@ -32,18 +32,34 @@ const HEADLINE = "The AI visibility platform to rank in";
 // The names in the headline are tools that run today and that a buyer knows by sight.
 const HEADLINE_TOOLS = toolsOnSale().filter((tool) => tool.icon);
 const TURN_MS = 2200;
+const QUIET_START_MS = 8000;
+const FIRST_MOVES = ["pointermove", "pointerdown", "keydown", "scroll", "touchstart"] as const;
 
 /*
  * The last line of the headline: one AI tool's name, changed every few seconds.
  * It keeps one line's height whatever the name, so nothing under it moves, and
  * the first name is in the page as sent, so it is there before any script runs.
+ * The names start to change once the visitor moves or a few seconds have passed,
+ * so the page finishes drawing before anything on it moves.
  */
 function RotatingTool() {
 	const [turn, setTurn] = useState(0);
 	useEffect(() => {
 		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-		const timer = window.setInterval(() => setTurn((current) => current + 1), TURN_MS);
-		return () => window.clearInterval(timer);
+		let timer: number | undefined;
+		const start = () => {
+			if (timer !== undefined) return;
+			timer = window.setInterval(() => setTurn((current) => current + 1), TURN_MS);
+			window.clearTimeout(wait);
+			for (const move of FIRST_MOVES) window.removeEventListener(move, start);
+		};
+		const wait = window.setTimeout(start, QUIET_START_MS);
+		for (const move of FIRST_MOVES) window.addEventListener(move, start, { passive: true });
+		return () => {
+			window.clearTimeout(wait);
+			window.clearInterval(timer);
+			for (const move of FIRST_MOVES) window.removeEventListener(move, start);
+		};
 	}, []);
 	const tool = HEADLINE_TOOLS[turn % HEADLINE_TOOLS.length];
 
