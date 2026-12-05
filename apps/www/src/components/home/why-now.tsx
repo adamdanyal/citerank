@@ -6,6 +6,27 @@ import { CARD, SectionHeading } from "./ui";
 const SLUGS = ["ai-overviews-share-of-searches", "where-ai-citations-come-from", "ghost-citations"];
 const FIGURES = SLUGS.map((slug) => stats.find((stat) => stat.slug === slug)).filter((stat) => stat !== undefined);
 
+const SQUARES = Array.from({ length: 100 }, (_, square) => square);
+
+/* The figure as a filled share of a hundred squares, so its size is seen before it is read. */
+function Share({ percent }: { percent: number }) {
+	if (!Number.isFinite(percent)) return null;
+	const filled = Math.round(Math.min(Math.max(percent, 0), 100));
+	return (
+		<div
+			aria-hidden="true"
+			className="grid grid-cols-[repeat(25,minmax(0,1fr))] gap-[3px] rounded-lg bg-zinc-50 p-3 ring-1 ring-zinc-200/70"
+		>
+			{SQUARES.map((square) => (
+				<span
+					key={square}
+					className={`aspect-square rounded-[2px] ${square < filled ? "bg-blue-600" : "bg-zinc-200"}`}
+				/>
+			))}
+		</div>
+	);
+}
+
 export function WhyNow() {
 	return (
 		<section className="border-t border-zinc-200/80 bg-zinc-50/70">
@@ -18,7 +39,8 @@ export function WhyNow() {
 				<ul className="mt-10 grid gap-4 md:grid-cols-3">
 					{FIGURES.map((stat) => (
 						<li key={stat.slug} className={`flex flex-col p-6 ${CARD}`}>
-							<p className="text-[2.75rem] font-semibold leading-none tracking-[-0.04em] text-zinc-950 tabular-nums">
+							<Share percent={Number.parseFloat(stat.value)} />
+							<p className="mt-5 text-[2.75rem] font-semibold leading-none tracking-[-0.04em] text-zinc-950 tabular-nums">
 								{stat.value}
 							</p>
 							<p className="mt-3 flex-1 text-pretty text-[15px]/6 text-zinc-700">{stat.claim}</p>
