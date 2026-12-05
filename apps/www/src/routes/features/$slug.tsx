@@ -45,5 +45,5 @@ export const Route = createFileRoute("/features/$slug")({
 
 function FeaturePage() {
 	const { page } = Route.useLoaderData();
-	return <FeaturePageView page={page} back={{ href: "/features", label: "All features" }} />;
+	return <FeaturePageView page={page} />;
 }

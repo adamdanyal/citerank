@@ -37,5 +37,5 @@ export const Route = createFileRoute("/platform")({
 
 function PlatformPage() {
 	const { page } = Route.useLoaderData();
-	return <FeaturePageView page={page} back={{ href: "/features", label: "All features" }} hero={<ProductWindow />} />;
+	return <FeaturePageView page={page} hero={<ProductWindow />} />;
 }

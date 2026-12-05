@@ -1,3 +1,4 @@
+import { BRAND } from "@/components/features/sample";
 import {
 	type AiTool,
 	addOnsOnSale,
@@ -41,10 +42,65 @@ export type FeatureGraphicKey =
 	| "skills"
 	| "tracker";
 
+/** A drawn sample of one of the app's cards; each is built in components/features. */
+export type FeatureFigure = "status-line" | "rivals" | "by-tool" | "changes" | "topics" | "missing";
+
+/** The mark a card opens on, named by what it stands for. */
+export type FeatureIcon =
+	| "target"
+	| "trend"
+	| "gauge"
+	| "list"
+	| "pencil"
+	| "lock"
+	| "history"
+	| "user"
+	| "users"
+	| "bot"
+	| "chat"
+	| "code"
+	| "download"
+	| "eye"
+	| "zap"
+	| "tag"
+	| "plus"
+	| "scale"
+	| "book"
+	| "trophy"
+	| "quote"
+	| "search"
+	| "bag"
+	| "box"
+	| "ruler"
+	| "grid"
+	| "sparkles"
+	| "clipboard"
+	| "chart"
+	| "check";
+
 export type FeatureGroup = "analytics" | "action" | "agents" | "trackers";
+
+/** The family of pages a page follows: how its small labels, its section heads and its steps are set. */
+export type FeatureLook = "editorial" | "product" | "tracker" | "platform";
 
 export interface FeatureItem {
 	name: string;
+	text: string;
+	icon?: FeatureIcon;
+	/** The AI tool whose own mark opens the card, by its model's name. */
+	logo?: string;
+	/** One or two words on a small pill beside the name. */
+	tag?: string;
+	/** Where the card leads, with the words of its link. */
+	href?: string;
+	link?: string;
+}
+
+/** One of the app's figures as a card: its name, a sample value and what it counts. */
+export interface FeatureStat {
+	name: string;
+	value: string;
+	change?: string;
 	text: string;
 }
 
@@ -54,22 +110,81 @@ export interface FeatureLink {
 	kind: "Glossary" | "Guide";
 }
 
+/** The card beside a page's headline: one of the app's lists, read out row by row and summed up at its foot. */
+export interface FeatureScan {
+	icon: FeatureIcon;
+	title: string;
+	status: string;
+	scope: string;
+	range: string;
+	rows: { name: string; note: string; value: string }[];
+	result: { value: string; unit: string; title: string; chips: string[] };
+}
+
+/** How a page opens. */
+export type FeatureHero =
+	/** The words beside a drawn card; `shot` sets the app's own screen under them. */
+	| { kind: "scan"; scan: FeatureScan; shot?: boolean }
+	| { kind: "figure"; figure: FeatureFigure; shot?: boolean }
+	/** The platform page: the words in the middle, then the app's window with its tabs. */
+	| { kind: "window" };
+
+interface SectionFrame {
+	/** The few words over the heading. */
+	label?: string;
+	/** A hairline over the section, where a new part of the page starts. */
+	rule?: boolean;
+	/** The name a link on the page jumps to. */
+	id?: string;
+}
+
 /** A page is a list of sections in the order a reader meets them. */
-export type FeatureSection =
-	| { kind: "summary"; text: string }
-	| { kind: "metrics"; title: string; intro?: string; items: FeatureItem[] }
-	| { kind: "cards"; title: string; intro?: string; items: FeatureItem[]; columns?: 2 | 3 | 4; tint?: boolean }
-	| { kind: "steps"; title: string; intro?: string; items: FeatureItem[] }
-	| { kind: "table"; title: string; intro?: string; columns: string[]; rows: string[][]; note?: string }
-	| { kind: "split"; title: string; text: string; points?: string[]; graphic: FeatureGraphicKey }
-	| { kind: "code"; title: string; text: string; code: string; note?: string }
-	| { kind: "links"; title: string; intro?: string; slugs: string[] }
-	/** What the page's AI tool costs: the plans that include it, or its add-on. */
-	| { kind: "plans"; title: string; intro?: string }
-	/** Every AI tool the site lists, each linked to its tracker page. */
-	| { kind: "tools"; title: string; intro?: string }
-	| { kind: "reading"; title: string; links: FeatureLink[] }
-	| { kind: "cta"; title: string; text: string };
+export type FeatureSection = SectionFrame &
+	(
+		| { kind: "metrics"; title: string; intro?: string; items: FeatureItem[] }
+		| { kind: "stats"; title: string; intro?: string; items: FeatureStat[] }
+		| {
+				kind: "cards";
+				title: string;
+				intro?: string;
+				items: FeatureItem[];
+				columns?: 2 | 3 | 4;
+				tint?: boolean;
+				center?: boolean;
+				/** The cards open on 01, 02 and so on. */
+				numbered?: boolean;
+				/** The cards stand with no head over them; the title is then read out only. */
+				quiet?: boolean;
+				/** A link beside the head, to the feature's own page. */
+				more?: { href: string; label: string };
+				/** Further rows of cards under the first, each under its own small label. */
+				groups?: { label: string; items: FeatureItem[] }[];
+				/** A chain of steps under the cards. */
+				flow?: string[];
+				note?: string;
+		  }
+		| { kind: "roles"; title: string; intro?: string; items: FeatureItem[] }
+		| {
+				kind: "steps";
+				title: string;
+				intro?: string;
+				items: FeatureItem[];
+				note?: string;
+				/** Features to go on to, a card each under the steps. */
+				slugs?: string[];
+		  }
+		| { kind: "table"; title: string; intro?: string; columns: string[]; rows: string[][]; note?: string }
+		| { kind: "split"; title: string; text: string; points?: string[]; graphic: FeatureGraphicKey }
+		| { kind: "figure"; title: string; intro?: string; figure: FeatureFigure; note?: string }
+		| { kind: "code"; title: string; text: string; code: string; note?: string }
+		| { kind: "links"; title: string; intro?: string; slugs: string[]; current?: FeatureItem }
+		/** What the page's AI tool costs: the plans that include it, or its add-on. */
+		| { kind: "plans"; title: string; intro?: string }
+		/** Every AI tool the site lists, each linked to its tracker page. */
+		| { kind: "tools"; title: string; intro?: string; note?: string }
+		| { kind: "reading"; title: string; links: FeatureLink[] }
+		| { kind: "cta"; title: string; text: string; as?: "card" }
+	);
 
 export interface ProductFeature {
 	slug: string;
@@ -78,6 +193,8 @@ export interface ProductFeature {
 	name: string;
 	/** H1. */
 	title: string;
+	/** The words of the title that stand on a band of tint. */
+	mark?: string;
 	metaTitle: string;
 	metaDescription: string;
 	/** Hero sentence: a self-contained answer to "what does this do". */
@@ -85,6 +202,11 @@ export interface ProductFeature {
 	/** One sentence for the index card. */
 	summary: string;
 	graphic: FeatureGraphicKey;
+	look?: FeatureLook;
+	hero?: FeatureHero;
+	icon?: FeatureIcon;
+	/** One word on a small pill before the label over the title. */
+	flag?: string;
 	/** The AI tool a tracker page is about. */
 	tool?: { id: string; label: string };
 	/** What the page's AI tool cannot run yet, by name. The page then offers to say when it is ready, where the others offer the trial. */
@@ -119,138 +241,176 @@ const FEATURES: ProductFeature[] = [
 		group: "analytics",
 		name: "Answer engine insights",
 		title: "See where AI names your brand, and why",
+		mark: "names your brand",
 		metaTitle: "Answer Engine Insights: AI Visibility Analytics · CiteRank.com",
 		metaDescription:
 			"One overview of how AI answers treat your brand: a visibility score, mentions, citations, tone and share of voice, with the reasons each one moved.",
 		lede: "The Visibility overview reads every answer your tracked questions got. It shows your score, who is named beside you, which AI tool is weakest and what moved since the last period.",
 		summary: "Your daily view of how AI answers treat your brand, with the reasons behind every change.",
 		graphic: "workspace",
+		icon: "chart",
+		hero: {
+			kind: "scan",
+			shot: true,
+			scan: {
+				icon: "chart",
+				title: "AI visibility",
+				status: "Next run in 13h",
+				scope: `${BRAND} · 50 questions`,
+				range: "Last 30 days",
+				rows: [
+					{ name: "ChatGPT · 68.4", note: "Coverage 96% · share of voice 23.9% · avg. #1.4", value: "+5.1" },
+					{ name: "Gemini · 63.0", note: "Coverage 94% · share of voice 21.2% · avg. #1.5", value: "+2.4" },
+					{
+						name: "Google AI Overviews · 57.8",
+						note: "Coverage 90% · share of voice 18.6% · avg. #1.7",
+						value: "+0.9",
+					},
+					{ name: "Google AI Mode · 55.1", note: "Coverage 88% · share of voice 17.4% · avg. #1.6", value: "−1.3" },
+					{ name: "Why it changed", note: "Pricing +7.8 · ChatGPT +5.1 · Data residency −1.4", value: "3 gains" },
+				],
+				result: {
+					value: "61.7",
+					unit: "visibility",
+					title: "#1 of 5 brands",
+					chips: ["+4.2 in 30 days", "95% coverage", "20.7% share of voice", "4.5 pts ahead"],
+				},
+			},
+		},
 		sections: [
-			{ kind: "summary", text: "Every figure is counted from real answers, and you can open the answers behind it." },
 			{
-				kind: "metrics",
+				kind: "figure",
+				label: "After every run",
+				title: "Know where you stand in one line",
+				intro:
+					"Every tracked question is asked once a day, and each answer is read for your brand. The top of the overview then says it in one line you can read in five seconds: your score, your place, the gap to the next brand and what moved most.",
+				figure: "status-line",
+			},
+			{
+				kind: "stats",
+				label: "The figures",
 				title: "Nine figures on one page",
+				intro:
+					"No more adding numbers up from different tools. Every figure sits on one page, set against the period before, and a Formulas panel shows how each one is counted.",
 				items: [
 					{
-						name: "Visibility score",
-						text: "A score from 0 to 100. It blends how many answers name you, how many cite your pages and how early you are named.",
+						name: "Visibility",
+						value: "61.7",
+						change: "+4.2",
+						text: "One score from 0 to 100 for how often and how early answers name you, with your place among the brands you track.",
 					},
 					{
-						name: "Mentions",
-						text: "Each time an answer names your brand or your domain. One answer can add several.",
-					},
-					{ name: "Citations", text: "How often answers showed one of your pages as a source." },
-					{
-						name: "Net sentiment",
-						text: "How much of what AI says about you is positive, less how much is negative.",
+						name: "Coverage",
+						value: "95%",
+						change: "+5",
+						text: "The share of your tracked questions where at least one answer names you.",
 					},
 					{
-						name: "Tracked prompts",
-						text: "The questions answered in the period, with a bar for how much of your plan they use.",
+						name: "Share of voice",
+						value: "20.7%",
+						change: "+0.2",
+						text: "Your mentions out of all mentions of the brands you track.",
 					},
-					{ name: "Coverage", text: "The share of answered questions where you appear at least once." },
-					{ name: "Share of voice", text: "Your mentions out of all mentions of the brands you track." },
 					{
-						name: "Average position",
-						text: "Where you are named in the answers that name you. Lower is better.",
+						name: "Mentions · Citations",
+						value: "412 · 96",
+						text: "How often answers name your brand, and how often they show one of your pages as a source.",
 					},
-					{ name: "Citation rate", text: "How often an answer links to your site." },
+					{
+						name: "Citation rate",
+						value: "32%",
+						change: "+3",
+						text: "The share of answers that cite one of your pages.",
+					},
+					{
+						name: "Avg. position · Net sentiment",
+						value: "#1.5 · +72",
+						text: "Where you are named when an answer lists brands, and how much of what AI says about you is positive.",
+					},
 				],
 			},
 			{
-				kind: "split",
-				title: "Know who is named ahead of you",
-				text: "The leaderboard ranks you against the competitors you track, by score and by share of voice. Open a head-to-head view from any name on it.",
-				points: [
-					"Your place on the list of tracked brands",
-					"A next goal, such as passing the brand above you",
-					"Competitors suggested for you when you start",
-				],
-				graphic: "competitors",
+				kind: "figure",
+				label: "Competitors",
+				title: "See who is named ahead of you",
+				intro:
+					"Pin up to five competitors and follow their lines beside yours. The leaderboard gives each brand its score, change, coverage and share of voice, and names the AI tool where the brand above leads you most. For a question-by-question view, open [competitor tracking](/features/competitor-tracking-benchmarking).",
+				figure: "rivals",
 			},
 			{
-				kind: "split",
+				kind: "figure",
+				label: "AI tools",
 				title: "Compare the AI tools side by side",
-				text: "One table gives each AI tool its own visibility, change, coverage, share of voice and average position. The row with the biggest drop is marked, so you know where to work first.",
-				points: ["A tool with too few answers says so instead of showing a number"],
-				graphic: "platforms",
+				intro: `ChatGPT, Gemini and Google's AI often disagree about who to recommend. One table gives each AI tool its own visibility, coverage, share of voice and position, so you know where to work first. ${STARTER} tracks ${STARTER_TOOLS}, and ${GROWTH} tracks ${GROWTH_TOOL_COUNT} AI tools.`,
+				figure: "by-tool",
 			},
 			{
-				kind: "cards",
-				title: "See why the score moved",
-				items: [
-					{
-						name: "Gains and drops",
-						text: "The AI tools, topics and questions that moved your score most, each with its score before and after.",
-					},
-					{
-						name: "The full breakdown",
-						text: "A panel that splits the change by tool, topic and question, with the answers themselves on its last tab.",
-					},
-					{
-						name: "Like for like",
-						text: "The period you pick is compared with the one of the same length just before it. Questions added in between are counted apart.",
-					},
-				],
+				kind: "figure",
+				label: "What changed",
+				title: "See why your score moved",
+				intro:
+					"A score that goes up or down says little alone. The overview splits every change into the AI tools, topics and questions behind it, each with its score before and after, so you can explain the number and act on it.",
+				figure: "changes",
 			},
 			{
-				kind: "cards",
-				title: "Topics and what to follow next",
-				columns: 2,
-				items: [
-					{
-						name: "One row per topic",
-						text: "Your score beside each competitor's, shaded from low to high, with the gap to the topic's leader.",
-					},
-					{
-						name: "A topic's own page",
-						text: "Open a topic to see its questions and which of them hold the score down.",
-					},
-					{
-						name: "Topics you are missing",
-						text: "Suggested topics with their questions and estimated volumes. Tick the ones you want and track them in one step.",
-					},
-					{
-						name: "Questions worth a page",
-						text: "Any suggested question can become a content suggestion, or an action in the Action Center.",
-					},
-				],
+				kind: "figure",
+				label: "Topics",
+				title: "Find the topics where competitors lead",
+				intro:
+					"One table sets your score in each topic beside each competitor's and shows the gap to the leader. Keep the topics you lead, and take the widest gap as the next page to write.",
+				figure: "topics",
+			},
+			{
+				kind: "figure",
+				label: "Opportunities",
+				title: "Track the questions you are missing",
+				intro:
+					"Suggested topics and questions you do not follow yet, each with an estimated monthly volume and the brand that leads it today. Track them in one click, send them to the [Action Center](/features/ai-search-actions-kpis-action-center) or ask for a content suggestion.",
+				figure: "missing",
 			},
 			{
 				kind: "steps",
-				title: "How the score is built",
+				rule: true,
+				label: "How it is counted",
+				title: "How CiteRank.com measures your visibility",
+				items: [
+					{ name: "Choose questions", text: "The questions your buyers ask, by topic and country." },
+					{ name: "Ask", text: "Each one is asked once a day on every AI tool in your plan." },
+					{ name: "Read", text: "Each answer is checked for brands, links and position." },
+					{ name: "Score", text: "Figures add up by AI tool, topic and brand." },
+					{ name: "Explain", text: "Every change is traced to what caused it." },
+					{ name: "Act", text: "Track new questions, or send the work to your team." },
+				],
+				note: "The score is 60% mention rate, 25% citation rate and 15% position, and the Formulas panel shows how every figure is counted.",
+			},
+			{
+				kind: "roles",
+				label: "Who uses it",
+				title: "Made for owners and marketing teams",
+				intro: "One page, read differently by each team.",
 				items: [
 					{
-						name: "Your questions are asked",
-						text: "Every tracked question is asked once a day on each AI tool in your plan.",
+						name: "Owners and growth leads",
+						text: "See in one line whether AI names you more than last month, and which AI tool made the difference.",
 					},
 					{
-						name: "Each answer is read",
-						text: "The answer is checked for your brand, your competitors and the pages it cites.",
-					},
-					{ name: "Mention rate, 60%", text: "The share of answers that name your brand carries most of the score." },
-					{ name: "Citation rate, 25%", text: "Next comes how often an answer links to one of your pages." },
-					{
-						name: "Position, 15%",
-						text: "Being named first counts 1, second a half, third a third, averaged over the answers that name you.",
+						name: "SEO and AEO teams",
+						text: "Follow coverage and position for each question, and find the AI tool that lags behind the rest.",
 					},
 					{
-						name: "Periods are compared",
-						text: "The score is shown with its change against the period before, never as a number alone.",
+						name: "Writers and editors",
+						text: "Take the topics where a competitor leads as a ready list of pages to write next.",
+					},
+					{
+						name: "Brand and press teams",
+						text: "Report share of voice and tone against competitors, with an export or a ready report.",
 					},
 				],
 			},
 			{
-				kind: "cards",
-				title: "Who uses it",
-				columns: 4,
-				tint: true,
-				items: [
-					{ name: "SEO leads", text: "Check the score each morning and see which tool or topic needs work." },
-					{ name: "Writers and editors", text: "Find the topics where a competitor leads and plan pages for them." },
-					{ name: "Brand and press teams", text: "Watch tone and the words AI uses beside your name." },
-					{ name: "Owners", text: "One number for a weekly review, with the reasons under it." },
-				],
+				kind: "cta",
+				title: "See where AI recommends you, and where it does not",
+				text: "Add your brand, your competitors and the questions your buyers ask. CiteRank.com shows your visibility after every run, and what to do next.",
 			},
 			{
 				kind: "reading",
@@ -264,14 +424,39 @@ const FEATURES: ProductFeature[] = [
 		],
 		faqs: [
 			{
+				question: "What is AI search analytics?",
+				answer:
+					"AI search analytics measures how AI answers treat your brand. It counts how often answers name you, cite your pages and place you ahead of competitors. CiteRank.com asks your tracked questions every day and reads each answer.",
+			},
+			{
 				question: "What does answer engine insights show?",
 				answer:
 					"It is the overview of how AI answers treat your brand. It shows a visibility score, mentions, citations, tone and share of voice for the period you pick. Each figure opens the real answers it was counted from.",
 			},
 			{
+				question: "What should an answer engine insights tool show?",
+				answer:
+					"It should show a score, the answers behind it and the reason for each change. Look for a leaderboard of competitors, a table for each AI tool and a view by topic. You should be able to open any figure and read the answers.",
+			},
+			{
 				question: "How is the visibility score calculated?",
 				answer:
 					"The score runs from 0 to 100. Sixty percent comes from how many answers name you, a quarter from how many cite your pages, and the rest from how early you are named. A score of 0 means no answer named or cited you.",
+			},
+			{
+				question: "Which figures belong on an AI visibility dashboard?",
+				answer:
+					"Nine figures cover it: visibility, mentions, citations, net sentiment, tracked questions, coverage, share of voice, average position and citation rate. Each is set against the period before. A rate built on few answers says so.",
+			},
+			{
+				question: "How do I track share of voice against competitors?",
+				answer:
+					"Add your competitors, and each answer is checked for their names as well as yours. Share of voice is your mentions out of all mentions of the brands you track. The leaderboard and the table of AI tools show it for each period.",
+			},
+			{
+				question: "How is AI visibility different from website traffic?",
+				answer:
+					"AI visibility counts how often you appear inside AI answers, often with no click at all. Website traffic counts the visits that follow. AI traffic analytics shows those visits, so the two together give the whole picture.",
 			},
 			{
 				question: "Which AI tools does the overview cover?",
@@ -285,6 +470,7 @@ const FEATURES: ProductFeature[] = [
 	},
 	{
 		slug: "prompt-generator",
+		look: "product",
 		group: "analytics",
 		name: "Prompt generator",
 		title: "Find the questions worth tracking next",
@@ -297,6 +483,7 @@ const FEATURES: ProductFeature[] = [
 		sections: [
 			{
 				kind: "split",
+				label: "Suggestions",
 				title: "A list of ideas, each with a reason",
 				text: "Suggestions wait on their own tab of the Prompts page. A refresh writes up to 100 ideas, or 50 on a plan that tracks 50 questions.",
 				points: [
@@ -309,6 +496,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Sources",
 				title: "Four places the ideas come from",
 				columns: 2,
 				items: [
@@ -332,6 +520,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "steps",
+				label: "What happens next",
 				title: "After a question joins your list",
 				items: [
 					{
@@ -350,6 +539,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "links",
+				label: "Works with",
 				title: "Two features it works with",
 				slugs: ["prompt-monitoring-volumes", "query-fan-out"],
 			},
@@ -383,6 +573,7 @@ const FEATURES: ProductFeature[] = [
 	},
 	{
 		slug: "prompt-monitoring-volumes",
+		look: "product",
 		group: "analytics",
 		name: "Prompt tracking and volumes",
 		title: "Track every question, and how many people ask it",
@@ -395,6 +586,7 @@ const FEATURES: ProductFeature[] = [
 		sections: [
 			{
 				kind: "split",
+				label: "Tracked questions",
 				title: "Results for every question",
 				text: "Each row is one question with its results over the range you pick: 24 hours, 7, 30 or 90 days, or your own dates. Open a question to read the answer each AI tool gave.",
 				points: [
@@ -407,6 +599,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "split",
+				label: "Volumes",
 				title: "An estimate of demand",
 				text: "No AI tool publishes how often a question is asked, so every volume here is an estimate, shown as a range and marked as one. It starts from the monthly Google searches for the question's keywords and the share of searches that now get an AI answer.",
 				points: [
@@ -418,6 +611,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Topics",
 				title: "Results by topic",
 				items: [
 					{
@@ -433,6 +627,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "links",
+				label: "Works with",
 				title: "The two features beside it",
 				slugs: ["prompt-generator", "query-fan-out"],
 			},
@@ -477,11 +672,8 @@ const FEATURES: ProductFeature[] = [
 		graphic: "fan-out",
 		sections: [
 			{
-				kind: "summary",
-				text: "New searches come from ChatGPT, which shares a sample of them. The other AI tools do not share theirs.",
-			},
-			{
 				kind: "steps",
+				label: "How AI answers",
 				title: "What happens between a question and its answer",
 				items: [
 					{ name: "A buyer asks", text: "Someone types a question into an AI tool." },
@@ -493,6 +685,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Two views",
 				title: "Two ways to read them",
 				columns: 2,
 				items: [
@@ -508,6 +701,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Uses",
 				title: "What to do with them",
 				items: [
 					{ name: "Find missing pages", text: "A search with no page of yours behind it is a page to write." },
@@ -526,6 +720,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "steps",
+				label: "From search to page",
 				title: "Five steps from a search to a page",
 				items: [
 					{ name: "Read", text: "Read the searches behind your questions for the dates you pick." },
@@ -578,6 +773,7 @@ const FEATURES: ProductFeature[] = [
 		sections: [
 			{
 				kind: "metrics",
+				label: "The figures",
 				title: "The figures for mentions",
 				items: [
 					{ name: "Total mentions", text: "Each time an answer names your brand or your domain." },
@@ -594,6 +790,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Answers",
 				title: "The sentence, not a summary",
 				items: [
 					{
@@ -609,6 +806,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "table",
+				label: "Mentions and citations",
 				title: "A mention is not a citation",
 				columns: ["Question", "Mention", "Citation"],
 				rows: [
@@ -623,6 +821,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Sentiment",
 				title: "How tone is scored",
 				columns: 2,
 				items: [
@@ -638,6 +837,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Perception",
 				title: "The words AI puts beside your name",
 				items: [
 					{
@@ -656,6 +856,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Named beside you",
 				title: "The company you keep in answers",
 				columns: 2,
 				items: [
@@ -670,10 +871,9 @@ const FEATURES: ProductFeature[] = [
 				],
 			},
 			{
-				kind: "cards",
+				kind: "roles",
+				label: "Who uses it",
 				title: "Who uses it",
-				columns: 4,
-				tint: true,
 				items: [
 					{ name: "Brand and press", text: "Catch a wrong or negative description before buyers read it." },
 					{ name: "SEO", text: "See which questions name you and which leave you out." },
@@ -683,6 +883,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "steps",
+				label: "How it works",
 				title: "Six steps, every day",
 				items: [
 					{ name: "Add questions", text: "Start with what your buyers type into AI." },
@@ -736,6 +937,7 @@ const FEATURES: ProductFeature[] = [
 		sections: [
 			{
 				kind: "metrics",
+				label: "Citation discovery",
 				title: "Three ways to read the sources",
 				items: [
 					{ name: "By domain", text: "Every site AI cited for your questions, with how often." },
@@ -748,6 +950,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Citation intelligence",
 				title: "Four uses for the list",
 				columns: 2,
 				items: [
@@ -768,6 +971,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "steps",
+				label: "From tracking to action",
 				title: "A routine for citations",
 				items: [
 					{ name: "Follow", text: "Follow the questions your buyers ask on every AI tool in your plan." },
@@ -783,6 +987,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "What is tracked",
 				title: "Citations, tool by tool",
 				items: [
 					{ name: "By AI tool", text: "Filter the tab to one tool to see only what it cites." },
@@ -841,6 +1046,7 @@ const FEATURES: ProductFeature[] = [
 		sections: [
 			{
 				kind: "cards",
+				label: "Data sources",
 				title: "Four sources, one page",
 				columns: 2,
 				items: [
@@ -864,6 +1070,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "AI visits",
 				title: "Visits by AI assistant",
 				items: [
 					{
@@ -876,6 +1083,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Conversions",
 				title: "From a visit to a sale",
 				items: [
 					{
@@ -894,6 +1102,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Pages",
 				title: "Cited pages that get no visits",
 				columns: 2,
 				items: [
@@ -909,6 +1118,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Google Search",
 				title: "What AI is doing to your Google traffic",
 				columns: 2,
 				items: [
@@ -924,6 +1134,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "AI bots",
 				title: "The AI bots that fetch your pages",
 				columns: 2,
 				items: [
@@ -939,6 +1150,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "table",
+				label: "Compared",
 				title: "Questions your analytics tool cannot answer",
 				columns: ["Question", "Analytics alone", "With CiteRank.com"],
 				rows: [
@@ -995,6 +1207,7 @@ const FEATURES: ProductFeature[] = [
 		sections: [
 			{
 				kind: "cards",
+				label: "Products",
 				title: "What the Products tab gives you",
 				columns: 2,
 				items: [
@@ -1018,6 +1231,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "split",
+				label: "The shelf",
 				title: "From the shelf to a sale",
 				text: "The Shelf view puts your share of the product slots beside AI revenue and your strongest AI channel. It also shows where AI sends shoppers, and resellers that list your product for less.",
 				points: [
@@ -1029,6 +1243,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Set-up",
 				title: "Start from your catalog",
 				items: [
 					{
@@ -1072,6 +1287,7 @@ const FEATURES: ProductFeature[] = [
 	},
 	{
 		slug: "ai-search-actions-kpis-action-center",
+		look: "product",
 		group: "action",
 		name: "Action Center and KPIs",
 		title: "Turn what changed into a short list of work",
@@ -1084,6 +1300,7 @@ const FEATURES: ProductFeature[] = [
 		sections: [
 			{
 				kind: "table",
+				label: "Actions",
 				title: "Five kinds of action",
 				intro: "New actions are added after each day's tracking run, highest priority first.",
 				columns: ["Kind", "What it means"],
@@ -1097,6 +1314,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Inside an action",
 				title: "What you see inside an action",
 				columns: 2,
 				items: [
@@ -1117,6 +1335,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "table",
+				label: "KPIs",
 				title: "KPIs you can set",
 				intro: "Each KPI shows its value, its goal and whether it is on track, over 7, 30 or 90 days.",
 				columns: ["KPI", "What it counts"],
@@ -1133,6 +1352,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Signals",
 				title: "Six things that raise a signal",
 				items: [
 					{ name: "Visibility", text: "Your score dropped or rose on a tool, a topic or a question." },
@@ -1145,17 +1365,40 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "steps",
+				label: "From signal to result",
 				title: "The daily loop",
+				intro:
+					"The Action Center runs the same loop every day: find what changed, turn it into work, then check that the work paid off.",
 				items: [
 					{ name: "Find", text: "Signals are found after each day's tracking run." },
 					{ name: "Rank", text: "Signals are grouped into actions, ranked and given tasks." },
 					{ name: "Look back", text: "The History tab shows what was measured after each action." },
 				],
+				slugs: [
+					"answer-engine-insights",
+					"prompt-monitoring-volumes",
+					"content-plan-workflows",
+					"agentic-content-editor",
+				],
 			},
 			{
 				kind: "links",
-				title: "Where the work goes next",
-				slugs: ["site-audit", "content-intelligence-optimization", "agent-center", "answer-engine-insights"],
+				label: "Where signals come from",
+				title: "Where the signals come from",
+				intro:
+					"The Action Center sits on top of the rest of CiteRank.com. Its signals come from your AI answers, your AI traffic and your site audits.",
+				current: {
+					name: "Action Center",
+					icon: "target",
+					text: "KPIs, signals, ranked actions with tasks, and a history of what each action changed.",
+				},
+				slugs: ["ai-traffic-analytics", "site-audit"],
+			},
+			{
+				kind: "cta",
+				as: "card",
+				title: "Turn what changed into your next step",
+				text: "New actions are added after each day's tracking run, highest priority first.",
 			},
 			{
 				kind: "reading",
@@ -1204,6 +1447,7 @@ const FEATURES: ProductFeature[] = [
 		sections: [
 			{
 				kind: "steps",
+				label: "How it works",
 				title: "Four steps, one report",
 				items: [
 					{ name: "Fetch the page", text: "Enter an address and the page is fetched and read." },
@@ -1223,6 +1467,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "The checks",
 				title: "Five categories",
 				items: [
 					{
@@ -1246,6 +1491,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Fixes",
 				title: "Fixes written for you",
 				items: [
 					{
@@ -1261,6 +1507,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Ways to run it",
 				title: "Four ways to run it",
 				columns: 4,
 				items: [
@@ -1272,6 +1519,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "steps",
+				label: "The routine",
 				title: "From a list of pages to a better score",
 				items: [
 					{ name: "Pick", text: "The Issues tab lists the pages most worth auditing or fixing." },
@@ -1284,6 +1532,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Overview",
 				title: "Keep track of your audits",
 				columns: 2,
 				items: [
@@ -1336,6 +1585,7 @@ const FEATURES: ProductFeature[] = [
 	},
 	{
 		slug: "competitor-tracking-benchmarking",
+		look: "product",
 		group: "action",
 		name: "Competitor tracking",
 		title: "Measure yourself against the brands AI names instead",
@@ -1348,6 +1598,7 @@ const FEATURES: ProductFeature[] = [
 		sections: [
 			{
 				kind: "cards",
+				label: "Your list",
 				title: "Start with the right competitors",
 				columns: 2,
 				items: [
@@ -1363,6 +1614,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "split",
+				label: "Head to head",
 				title: "Compare question by question",
 				text: "A head-to-head view puts your score beside one competitor's for every tracked question and AI tool. Search it to find a single question.",
 				points: [
@@ -1374,6 +1626,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Detail",
 				title: "Three levels of detail",
 				items: [
 					{
@@ -1389,11 +1642,13 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "links",
+				label: "Works with",
 				title: "The analytics it draws on",
 				slugs: ["answer-engine-insights", "ai-brand-mentions-sentiment", "citations-monitoring"],
 			},
 			{
 				kind: "cards",
+				label: "Benchmarks",
 				title: "What you can benchmark",
 				items: [
 					{ name: "Visibility", text: "Each brand's score across your tracked questions." },
@@ -1438,6 +1693,7 @@ const FEATURES: ProductFeature[] = [
 	},
 	{
 		slug: "content-intelligence-optimization",
+		look: "product",
 		group: "action",
 		name: "Content opportunities",
 		title: "Know what to write so AI names you",
@@ -1450,6 +1706,7 @@ const FEATURES: ProductFeature[] = [
 		sections: [
 			{
 				kind: "steps",
+				label: "How it works",
 				title: "Three steps",
 				items: [
 					{ name: "Spot", text: "Opportunities appear on their own as tracking data comes in." },
@@ -1462,6 +1719,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Opportunities",
 				title: "Inside an opportunity",
 				items: [
 					{
@@ -1477,6 +1735,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Grouping",
 				title: "One page for several questions",
 				columns: 2,
 				items: [
@@ -1492,6 +1751,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "steps",
+				label: "From gap to page",
 				title: "From an opportunity to a page",
 				items: [
 					{
@@ -1510,6 +1770,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "The agent",
 				title: "An agent can draft it",
 				items: [
 					{
@@ -1525,6 +1786,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Hand-off",
 				title: "Other places to send it",
 				items: [
 					{ name: "The Action Center", text: "Send it as an action with tasks." },
@@ -1534,6 +1796,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Page types",
 				title: "Kinds of page it plans",
 				items: [
 					{ name: "Step-by-step guides", text: "For questions that ask how something is done." },
@@ -1571,6 +1834,7 @@ const FEATURES: ProductFeature[] = [
 	},
 	{
 		slug: "agentic-content-editor",
+		look: "product",
 		group: "action",
 		name: "Content editor",
 		title: "Write the page with an agent, and stay in charge",
@@ -1583,6 +1847,7 @@ const FEATURES: ProductFeature[] = [
 		sections: [
 			{
 				kind: "steps",
+				label: "How it works",
 				title: "Brief, draft, check",
 				items: [
 					{ name: "Brief", text: "A brief sets the outline and the questions the page must answer." },
@@ -1592,6 +1857,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Beside the page",
 				title: "What the editor puts beside the page",
 				items: [
 					{
@@ -1607,6 +1873,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Sources",
 				title: "Where the agent gets its facts",
 				items: [
 					{ name: "Your brand facts", text: "Facts you keep about your brand are used as you wrote them." },
@@ -1619,6 +1886,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "You stay in charge",
 				title: "Nothing changes without your say",
 				items: [
 					{
@@ -1634,6 +1902,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Rules",
 				title: "Rules the agent must keep to",
 				columns: 2,
 				items: [
@@ -1643,6 +1912,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Quality",
 				title: "A quality check for every draft",
 				items: [
 					{
@@ -1658,6 +1928,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "After publishing",
 				title: "Once the page is out",
 				items: [
 					{
@@ -1674,7 +1945,7 @@ const FEATURES: ProductFeature[] = [
 					},
 				],
 			},
-			{ kind: "cards", title: "Three ways to get a page written", items: WHO_WRITES },
+			{ kind: "cards", label: "Who writes", title: "Three ways to get a page written", items: WHO_WRITES },
 			{
 				kind: "cta",
 				title: "Draft your next page with an agent",
@@ -1705,6 +1976,7 @@ const FEATURES: ProductFeature[] = [
 	},
 	{
 		slug: "content-plan-workflows",
+		look: "product",
 		group: "action",
 		name: "Content plan",
 		title: "One plan for what to create, improve and protect",
@@ -1717,6 +1989,7 @@ const FEATURES: ProductFeature[] = [
 		sections: [
 			{
 				kind: "cards",
+				label: "The plan",
 				title: "What the plan holds",
 				items: [
 					{ name: "Create", text: "New pages AI needs: open opportunities with no page on your site yet." },
@@ -1729,6 +2002,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Where pages come from",
 				title: "Three ways a page gets on the plan",
 				items: [
 					{
@@ -1744,6 +2018,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "steps",
+				label: "Statuses",
 				title: "Four statuses",
 				items: [
 					{ name: "In progress", text: "The page is being written, by a person or by the agent." },
@@ -1752,9 +2027,10 @@ const FEATURES: ProductFeature[] = [
 					{ name: "Published", text: "Marked published by you, or by your CMS." },
 				],
 			},
-			{ kind: "cards", title: "Who is on each page", items: WHO_WRITES },
+			{ kind: "cards", label: "Who writes", title: "Who is on each page", items: WHO_WRITES },
 			{
 				kind: "cards",
+				label: "Library",
 				title: "One library for every draft",
 				columns: 2,
 				items: [
@@ -1770,6 +2046,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "links",
+				label: "Works with",
 				title: "The two features beside it",
 				slugs: ["content-intelligence-optimization", "agentic-content-editor"],
 			},
@@ -1816,6 +2093,7 @@ const FEATURES: ProductFeature[] = [
 		sections: [
 			{
 				kind: "cards",
+				label: "Your data",
 				title: "What Chat can read",
 				items: [
 					{ name: "Tracked answers", text: "Every answer your questions got, on every AI tool in your plan." },
@@ -1828,6 +2106,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "What it does",
 				title: "What you can do with it",
 				columns: 2,
 				items: [
@@ -1851,6 +2130,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "steps",
+				label: "How it works",
 				title: "How one request runs",
 				items: [
 					{ name: "You ask", text: "On the Chat page, or in the panel beside any other page." },
@@ -1861,6 +2141,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "code",
+				label: "MCP and API",
 				title: "Use the same data in Claude or ChatGPT",
 				text: "An MCP server lets the AI apps you already use read your CiteRank.com data. You sign in from the app, so there is no key to paste. API keys are there for your own tools.",
 				code: "MCP server address\nhttps://app.citerank.com/api/mcp",
@@ -1868,6 +2149,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "split",
+				label: "Agents",
 				title: "Hand a job to an agent",
 				text: "An agent is a saved skill that runs in Chat again and again: on a schedule, when a signal appears or when a KPI changes. It drafts the work and waits for you.",
 				points: ["Ready-to-use agents for common jobs", "A page for each agent with its runs and its AI use"],
@@ -1915,6 +2197,7 @@ const FEATURES: ProductFeature[] = [
 		sections: [
 			{
 				kind: "cards",
+				label: "The parts",
 				title: "What an agent is made of",
 				columns: 4,
 				items: [
@@ -1926,6 +2209,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Ready to use",
 				title: "Ready-made agents",
 				intro:
 					"Ready-to-use agents open with their skill, trigger and mode filled in. Nothing turns on until you turn it on.",
@@ -1955,6 +2239,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Triggers",
 				title: "Three kinds of trigger",
 				items: [
 					{ name: "A set time", text: "At a set time, in your own time zone." },
@@ -1967,6 +2252,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "steps",
+				label: "Approval",
 				title: "You approve, the agent does the rest",
 				items: [
 					{ name: "It reads", text: "It reads your data and spots what needs doing." },
@@ -1976,6 +2262,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "links",
+				label: "Works with",
 				title: "What agents work with",
 				slugs: ["skills", "ai-agent-chat", "ai-search-actions-kpis-action-center"],
 			},
@@ -2015,6 +2302,7 @@ const FEATURES: ProductFeature[] = [
 		sections: [
 			{
 				kind: "cards",
+				label: "Built in",
 				title: "Six of the built-in skills",
 				items: [
 					{
@@ -2033,6 +2321,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "cards",
+				label: "Library",
 				title: "A library of shared skills",
 				items: [
 					{
@@ -2051,6 +2340,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "steps",
+				label: "How to run one",
 				title: "Two ways to run a skill",
 				items: [
 					{ name: "From Chat", text: "Type / in Chat and pick a skill, such as /faq or /plan." },
@@ -2060,6 +2350,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				kind: "links",
+				label: "Works with",
 				title: "Where skills are used",
 				slugs: ["ai-agent-chat", "agent-center"],
 			},
@@ -2162,6 +2453,7 @@ function learned(label: string): FeatureItem[] {
 
 const OTHER_TOOLS: FeatureSection = {
 	kind: "tools",
+	label: "AI tools",
 	title: "The other AI tools",
 	intro: "Each AI tool has a page of its own. A tool marked Soon is not tracked yet.",
 };
@@ -2184,10 +2476,10 @@ function tracker(tool: AiTool): ProductFeature {
 		graphic: "tracker",
 		tool: { id: tool.id, label },
 		sections: [
-			{ kind: "summary", text: facts.note },
-			{ kind: "cards", title: "Three things you learn", items: learned(label) },
+			{ kind: "cards", label: "What you learn", title: "Three things you learn", items: learned(label) },
 			{
 				kind: "cards",
+				label: "What is tracked",
 				title: `What is tracked on ${label}`,
 				items: [
 					{ name: "Questions", text: "The questions your buyers ask, with the answer each one got." },
@@ -2203,6 +2495,7 @@ function tracker(tool: AiTool): ProductFeature {
 			},
 			{
 				kind: "steps",
+				label: "Set-up",
 				title: "Set it up in four steps",
 				items: [
 					{ name: "Add your brand", text: "Enter your website and choose your market." },
@@ -2213,6 +2506,7 @@ function tracker(tool: AiTool): ProductFeature {
 			},
 			{
 				kind: "plans",
+				label: "Cost",
 				title: `What ${label} tracking costs`,
 				intro: `You get ${TRIAL.days} days free on any plan, and you enter a card to start.`,
 			},
@@ -2275,6 +2569,7 @@ function soonTracker(tool: AiTool): ProductFeature {
 		sections: [
 			{
 				kind: "metrics",
+				label: "Status",
 				title: "What you need to know",
 				items: [
 					{
@@ -2291,6 +2586,7 @@ function soonTracker(tool: AiTool): ProductFeature {
 			},
 			{
 				kind: "cards",
+				label: "When it is ready",
 				title: `What ${label} tracking will show`,
 				intro: "When it is ready, it will work like our other trackers.",
 				items: learned(label),
@@ -2337,6 +2633,7 @@ function customPlanTracker(tool: AiTool): ProductFeature {
 		sections: [
 			{
 				kind: "metrics",
+				label: "Status",
 				title: "What you need to know",
 				items: [
 					{
@@ -2356,6 +2653,7 @@ function customPlanTracker(tool: AiTool): ProductFeature {
 			},
 			{
 				kind: "table",
+				label: "By API today",
 				title: `${label} on the ${CUSTOM} plan today`,
 				intro: `Until the app is ready, ${label} tracking by API is part of the ${CUSTOM} plan. It is not in ${STARTER} or ${GROWTH}, and it is not sold as an add-on.`,
 				columns: ["Plan", "Price", `${label}, by API`, "Tracking", "Brands"],
@@ -2379,6 +2677,7 @@ function customPlanTracker(tool: AiTool): ProductFeature {
 			},
 			{
 				kind: "cards",
+				label: "When it is ready",
 				title: `What ${label} app tracking will show`,
 				intro: "When it is ready, it will work like our other trackers.",
 				items: learned(label),
@@ -2445,11 +2744,39 @@ export const FEATURE_GROUPS: { key: FeatureGroup; heading: string; lede: string 
 	},
 ];
 
+/* The AI tools the platform page names, each with what its tracker follows and the plan that includes it. */
+const PLATFORM_TOOL_NOTES: Record<string, string> = {
+	chatgpt: "Mentions, citations and the web searches ChatGPT ran behind each answer.",
+	gemini: "How Google's assistant describes your brand, and which sources it trusts.",
+	"google-ai-overviews": "Where you are named and cited in the AI Overview at the top of Google.",
+	"google-ai-mode": "Your place and your sources in Google's AI Mode, tracked apart from AI Overviews.",
+	"bing-ai-mode": "How the Copilot answer on Bing names and cites you and your competitors.",
+};
+
+const PLATFORM_TOOLS: FeatureItem[] = [
+	...planTools(TOP_PLAN).map((tool) => ({
+		name: tool.label,
+		logo: tool.icon,
+		tag: tool.tier === "starter" ? "All plans" : GROWTH,
+		text: PLATFORM_TOOL_NOTES[tool.id] ?? `Whether ${tool.label} names you, what it says and which pages it cites.`,
+		href: `/features/${trackerSlug(tool.id)}`,
+		link: "See the tracker",
+	})),
+	{
+		name: "Claude",
+		logo: "claude",
+		tag: `${CUSTOM} · by API`,
+		text: `The Claude app is coming soon. Today the ${CUSTOM} plan tracks Claude through Anthropic's own API.`,
+		href: `/features/${trackerSlug("claude")}`,
+		link: "See the tracker",
+	},
+];
+
 /** The overview of the whole product, at /platform. It is not one of the features, so it is kept out of their list. */
 export const platformPage: ProductFeature = {
 	slug: "platform",
 	group: "analytics",
-	name: "Platform",
+	name: "AI visibility platform",
 	title: "One place for your brand in AI answers",
 	metaTitle: "The AI Visibility Platform · CiteRank.com",
 	metaDescription:
@@ -2457,87 +2784,250 @@ export const platformPage: ProductFeature = {
 	lede: "CiteRank.com asks the AI tools your buyers use the questions they ask. It shows where you are named and cited, turns each change into ranked work, and gives you agents that draft the pages.",
 	summary: "Tracking, analytics, ranked work and agents for your brand in AI answers.",
 	graphic: "workspace",
+	look: "platform",
+	hero: { kind: "window" },
 	sections: [
 		{
-			kind: "split",
-			title: "Ask a question, get the figures",
-			text: "Chat reads your tracked answers, citations, competitors and AI traffic, and answers in plain words with the figures behind it.",
-			points: [
-				"It works beside any page",
-				"It schedules a report when you ask",
-				"It does the work step by step, with your approval",
+			kind: "cards",
+			title: "The four parts of the platform",
+			quiet: true,
+			numbered: true,
+			columns: 4,
+			items: [
+				{
+					name: "Chat",
+					text: "Ask about your own data in plain words, and get answers with the figures behind them.",
+					href: "#chat",
+					link: "How chat works",
+				},
+				{
+					name: "Analytics",
+					text: "Questions, visibility, mentions, citations, products, visits and competitors.",
+					href: "#analytics",
+					link: "What you can measure",
+				},
+				{
+					name: "Actions",
+					text: "The Action Center ranks what to do next. Agents draft it. You approve it.",
+					href: "#actions",
+					link: "How actions work",
+				},
+				{
+					name: "Agent skills",
+					text: "Thirty-one built-in skills you can run, schedule or turn into an agent.",
+					href: "/features/skills",
+					link: "Explore skills",
+				},
 			],
-			graphic: "chat",
 		},
 		{
 			kind: "cards",
-			title: "Find out where AI names you",
+			id: "chat",
+			label: "01 · Chat",
+			title: "Ask your AI visibility data anything",
+			intro:
+				"Chat reads your tracked answers, citations, competitors and AI traffic. Ask why a figure moved or what to write next, and get an answer in plain words with the figures behind it.",
+			more: { href: "/features/ai-agent-chat", label: "Explore chat" },
+			columns: 4,
 			items: [
 				{
-					name: "Prompts",
-					text: "The questions you track, suggestions for new ones, the searches behind them and their estimated volume.",
+					name: "Beside any page",
+					text: "Open Chat in a panel beside the page you are on. Its figures match the ones on that page.",
 				},
 				{
-					name: "Visibility",
-					text: "Your score, mentions, citations and tone, for each AI tool and each topic.",
+					name: "Built-in skills",
+					text: "Thirty-one skills for common jobs, such as a weekly report or winning back lost citations.",
+					href: "/features/skills",
+					link: "Explore skills",
 				},
 				{
-					name: "Visits and rivals",
-					text: "Visits from AI assistants, and your results beside each competitor's.",
+					name: "Agents at work",
+					text: "A change is shown on a card before anything happens. Approve it, change it or stop the run.",
+				},
+				{
+					name: "Scheduled reports",
+					text: "Ask for a report every Monday and Chat shows a card. The job is made when you click.",
 				},
 			],
-		},
-		{
-			kind: "split",
-			title: "A ranked list of what to do",
-			text: "The Action Center groups each day's changes into ranked actions with tasks, and tracks KPIs to show whether they worked.",
-			points: [
-				"Five kinds of action: growth, protect, recover, fix and compete",
-				"A site audit with 49 checks and written fixes",
-				"Agents that run the repeat work",
-			],
-			graphic: "actions",
-		},
-		{
-			kind: "split",
-			title: "Pages written for the questions you lose",
-			text: "Content opportunities name the pages to write. An agent drafts them in the editor from your brand facts and the sources AI cites, and a quality score says when a page is ready.",
-			points: [
-				"A brief for every opportunity",
-				"You accept each change yourself",
-				"The page goes to your CMS as a draft",
-			],
-			graphic: "editor",
-		},
-		{
-			kind: "tools",
-			title: "The AI tools your buyers use",
-			intro: `On ${STARTER} you track ${STARTER_TOOLS}. ${GROWTH} raises that to ${GROWTH_TOOL_COUNT} AI tools, and more can be added to it. A tool marked Soon is not tracked yet.`,
 		},
 		{
 			kind: "cards",
-			title: "Works with the tools you run",
-			items: [
-				{ name: "Google data", text: "Google Search Console and Google Analytics." },
-				{ name: "Publishing", text: "WordPress, Webflow, Wix and Framer." },
-				{ name: "Products", text: "A product feed, or your store's catalog." },
-				{ name: "Alerts", text: "Slack, for alerts and the daily digest." },
-				{ name: "CRM", text: `HubSpot, on ${GROWTH}.` },
-				{ name: "AI apps and code", text: "An MCP server, API keys and webhooks." },
+			id: "analytics",
+			label: "02 · Analytics",
+			title: "See where you appear in AI answers, and why",
+			intro:
+				"Track the questions your buyers ask, then measure visibility, mentions, citations, products and AI visits on every AI tool in your plan, beside your competitors.",
+			items: [],
+			groups: [
+				{
+					label: "Questions",
+					items: [
+						{
+							name: "Tracked questions and volumes",
+							text: "Visibility, mentions, citations and position for every question, with an estimate of how many people ask it.",
+							href: "/features/prompt-monitoring-volumes",
+						},
+						{
+							name: "Question suggestions",
+							text: "New questions to follow, from your search data, your catalog and AI research on your brand.",
+							href: "/features/prompt-generator",
+						},
+						{
+							name: "Topics",
+							text: "Related questions grouped into topics, with your score in each beside your competitors'.",
+						},
+						{
+							name: "Query fan-outs",
+							text: "The web searches ChatGPT ran behind your questions, so you can cover them too.",
+							href: "/features/query-fan-out",
+						},
+					],
+				},
+				{
+					label: "Visibility",
+					items: [
+						{
+							name: "Visibility overview",
+							text: "Your score, your place among competitors and what changed since the last period.",
+							href: "/features/answer-engine-insights",
+						},
+						{
+							name: "Mentions and sentiment",
+							text: "Every answer that names you, with the sentence, its tone and the brands named beside you.",
+							href: "/features/ai-brand-mentions-sentiment",
+						},
+						{
+							name: "Citations",
+							text: "The sites and pages AI cites, and the sources that cite a competitor and not you.",
+							href: "/features/citations-monitoring",
+						},
+						{
+							name: "Products",
+							text: `Which of your products AI shopping answers show, and why the rest are missing. On ${GROWTH}.`,
+							href: "/features/ai-shopping-analytics",
+						},
+					],
+				},
+				{
+					label: "Visits and competitors",
+					items: [
+						{
+							name: "AI traffic",
+							text: "Visits from AI assistants, the pages they land on and what they convert to.",
+							href: "/features/ai-traffic-analytics",
+						},
+						{
+							name: "Competitors",
+							text: "Head-to-head comparisons by AI tool and by question, with the widest gap first.",
+							href: "/features/competitor-tracking-benchmarking",
+						},
+						{
+							name: "Site audit",
+							text: "Score any page with 49 checks and get written fixes you can copy.",
+							href: "/features/site-audit",
+						},
+					],
+				},
 			],
 		},
 		{
-			kind: "links",
-			title: "Start with one part",
-			slugs: [
-				"answer-engine-insights",
-				"ai-search-actions-kpis-action-center",
-				"agentic-content-editor",
-				"ai-agent-chat",
+			kind: "cards",
+			id: "actions",
+			tint: true,
+			label: "03 · Actions · Action Center",
+			title: "Know what to do next, and get it done",
+			intro:
+				"The Action Center turns each day's changes into ranked actions with tasks. Agents draft the work, you approve what goes out, and History shows what each action moved.",
+			more: { href: "/features/ai-search-actions-kpis-action-center", label: "Explore the Action Center" },
+			items: [
+				{ name: "Today", text: "What changed since your last visit, today's focus and what waits for you." },
+				{ name: "Actions", text: "Every action ranked by a priority score from 0 to 100, with the tasks to do." },
+				{
+					name: "Signals",
+					text: "What changed in your AI answers, your traffic and your site: the evidence behind each action.",
+				},
+				{
+					name: "Agents",
+					text: "Ready-to-use agents for the repeat work. Each one drafts the work and waits for your approval.",
+					href: "/features/agent-center",
+					link: "Explore agents",
+				},
+				{ name: "History and KPIs", text: "What was done and what it moved, beside the goals you set for the brand." },
+				{ name: "Reports", text: "Weekly and monthly reports, ready to share." },
+			],
+			flow: ["Signal", "Action", "Agent draft", "Your approval", "Measured result"],
+		},
+		{
+			kind: "cards",
+			id: "content",
+			label: "04 · Content",
+			title: "Create the pages AI cites",
+			intro:
+				"CiteRank.com turns the gaps it finds into a content plan, drafts the pages with an agent and sends the ones you approve to your CMS as drafts.",
+			columns: 4,
+			items: [
+				{
+					name: "Content opportunities",
+					text: "Pages worth writing, found from the questions where AI does not name you yet.",
+					href: "/features/content-intelligence-optimization",
+				},
+				{
+					name: "Content plan",
+					text: "What to create, improve or protect next, with the reason behind each page.",
+					href: "/features/content-plan-workflows",
+				},
+				{
+					name: "Content editor",
+					text: "An agent drafts from your brand facts and the sources AI cites, and you accept each change.",
+					href: "/features/agentic-content-editor",
+				},
+				{
+					name: "Library and CMS",
+					text: "Every draft in one list. A finished page goes to WordPress, Webflow, Wix or Framer as a draft.",
+				},
+			],
+		},
+		{
+			kind: "cards",
+			center: true,
+			label: "AI tools",
+			title: "Track the AI tools your buyers use",
+			intro:
+				"Follow the same questions on every AI tool in your plan, and compare where you appear, who is cited and which tool moves first.",
+			items: PLATFORM_TOOLS,
+			note: `${STARTER} tracks ${planTools(ENTRY_PLAN).length} AI tools and ${GROWTH} tracks ${GROWTH_TOOL_COUNT}. More can be added on ${GROWTH}, in packs of ${SLOTS_PER_PACK} tracked questions. [Compare plans](/pricing)`,
+		},
+		{
+			kind: "cards",
+			center: true,
+			label: "Integrations",
+			title: "Connect the data you already have",
+			intro: "Bring in search, traffic, product and revenue data, then send finished pages to your CMS.",
+			more: { href: "/integration", label: "See every integration" },
+			items: [
+				{
+					name: "Search and analytics",
+					text: "Google Search Console and Google Analytics: your Google clicks and your AI visitors, read beside your AI answers.",
+				},
+				{
+					name: "Publishing",
+					text: "WordPress, Webflow, Wix and Framer. Pages from the content editor arrive as drafts, and you publish them there.",
+				},
+				{
+					name: "Products",
+					text: "A product feed read every day, a file, or your store's catalog.",
+				},
+				{ name: "Alerts", text: "Slack, for the daily digest, drop alerts and agent approvals." },
+				{ name: "CRM", text: `HubSpot, for the contacts and deals that began with an AI answer. On ${GROWTH}.` },
+				{
+					name: "AI apps and code",
+					text: "An MCP server for Claude, ChatGPT and other AI apps, with API keys and webhooks for your own tools.",
+				},
 			],
 		},
 		{
 			kind: "cta",
+			as: "card",
 			title: "Start with your own brand",
 			text: "Add your website, and your first answers arrive the same day.",
 		},
@@ -2553,9 +3043,24 @@ export const platformPage: ProductFeature = {
 			answer: `${STARTER} tracks ${STARTER_TOOLS}, each asked once a day. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. More AI tools can be added on ${GROWTH} as paid add-ons, in packs of ${SLOTS_PER_PACK} tracked questions each.`,
 		},
 		{
+			question: "Does it track mentions and citations separately?",
+			answer:
+				"Yes, each has its own tab and its own figures. A mention is an answer that names your brand, and a citation is an answer that shows one of your pages as a source. You can have either without the other, so both are counted.",
+		},
+		{
 			question: "How is it different from an SEO tool?",
 			answer:
 				"An SEO tool measures where your pages rank in a list of links. CiteRank.com measures what AI assistants say in their answers and which sources they use. It then turns the gaps it finds into pages, fixes and tasks.",
+		},
+		{
+			question: "How does it help with AEO and GEO?",
+			answer:
+				"AEO and GEO are two names for one job: getting AI answers to name and cite your brand. CiteRank.com shows where that happens and where it does not. It then ranks the work, audits your pages and drafts the content.",
+		},
+		{
+			question: "Can I compare my visibility with competitors?",
+			answer:
+				"Add your competitors, and every tracked answer is checked for their names as well as yours. A leaderboard ranks the brands by score and share of voice. A head-to-head view compares two brands for every question and AI tool.",
 		},
 		{
 			question: "How long does set-up take?",

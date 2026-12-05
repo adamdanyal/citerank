@@ -1,45 +1,42 @@
-import { Link } from "@tanstack/react-router";
 import type { ReferralSource } from "@workspace/config/referrals";
-import { cloudSignupUrl } from "@workspace/config/referrals";
+import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
-import { appIconId } from "@/components/citerank/v2/app-logo";
-import { Faq } from "@/components/citerank/v2/faq";
+import type { AppScreen } from "@/components/app-shot";
+import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
 import {
-	ACTION,
-	ACTION_QUIET,
 	BAND_PAD,
 	BODY,
-	CARD,
 	CARD_LIFT,
 	DISPLAY_S,
-	HEADING,
 	LEAD,
 	LINK,
 	LIST_CARD,
-	LinkCards,
 	PANEL,
-	PANEL_PAD,
-	PANEL_PAD_TIGHT,
+	PANEL_PAD_WIDE,
 	PANEL_TINT,
 	Page,
-	PanelHead,
 	RuledRow,
 	SMALL,
 	SoonTag,
-	StepCards,
 	StepRows,
 	SUBHEAD,
 	Tick,
 } from "@/components/citerank/v2/kit";
 import { PageHead, PageShell } from "@/components/citerank/v2/shell";
 import { FeatureGraphic, FeatureScreen } from "@/components/features";
-import { EngineIcon } from "@/components/home/engines";
-import type { FeatureGraphicKey, FeatureItem, FeatureSection } from "@/data/features";
+import type {
+	FeatureGraphicKey,
+	FeatureHero,
+	FeatureIcon,
+	FeatureItem,
+	FeatureLink,
+	FeatureLook,
+	FeatureSection,
+} from "@/data/features";
 import {
 	type AiTool,
 	addOnsOnSale,
 	allTools,
-	ENTRY_PLAN,
 	PRODUCT_PLANS,
 	planTools,
 	SLOTS_PER_PACK,
@@ -47,19 +44,56 @@ import {
 	usd,
 } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
-import { trackEvent } from "@/lib/posthog";
-import { NOTIFY_BUTTON, TRIAL_BUTTON, TRIAL_NOTE } from "@/lib/sign-up";
+import { TRIAL_NOTE } from "@/lib/sign-up";
+import { FeatureFaq } from "./faq";
+import { Figure } from "./figure";
+import {
+	HeroLabel,
+	Marked,
+	NOTIFY_NOTE,
+	NotifyButtons,
+	ScanCard,
+	ShotHero,
+	SplitHero,
+	TrialButtons,
+	TrialNote,
+	WideShot,
+} from "./hero";
+import { Count, Entrances, FeatureStyles, Flow, Head, IconTile, type Look, Looping, nth, Rich } from "./parts";
+
+interface Linked {
+	href: string;
+	title: string;
+	body: string;
+}
+
+type Frame = Pick<FeatureSection, "label" | "rule" | "id">;
 
 /** A page as the loader hands it over: its links to other features already carry their names. */
 export type ShownSection =
-	| Exclude<FeatureSection, { kind: "links" | "tools" }>
-	| { kind: "links"; title: string; intro?: string; items: { href: string; title: string; body: string }[] }
-	| { kind: "tools"; title: string; intro?: string; hrefs: Record<string, string> };
+	| Exclude<FeatureSection, { kind: "links" | "tools" | "steps" }>
+	| (Frame & { kind: "links"; title: string; intro?: string; items: Linked[]; current?: FeatureItem })
+	| (Frame & { kind: "tools"; title: string; intro?: string; note?: string; hrefs: Record<string, string> })
+	| (Frame & {
+			kind: "steps";
+			title: string;
+			intro?: string;
+			items: FeatureItem[];
+			note?: string;
+			links?: Linked[];
+	  });
 
 export interface ShownPage {
+	/** The page's short name, which stands over its headline. */
+	name?: string;
 	title: string;
+	mark?: string;
 	lede: string;
 	graphic: FeatureGraphicKey;
+	look?: FeatureLook;
+	hero?: FeatureHero;
+	icon?: FeatureIcon;
+	flag?: string;
 	/** The AI tool a tracker page is about. */
 	tool?: { id: string; label: string };
 	/** What that tool cannot run yet, by name. */
@@ -69,6 +103,7 @@ export interface ShownPage {
 }
 
 const HERO: ReferralSource = "marketing-features-hero";
+const MIDDLE: ReferralSource = "marketing-page-cta";
 const CLOSING: ReferralSource = "marketing-features-closing";
 
 const CARD_COLUMNS: Record<number, string> = {
@@ -82,55 +117,139 @@ const TABLE_COLUMNS: Record<number, string> = {
 	4: "lg:grid-cols-4",
 	5: "lg:grid-cols-5",
 };
+const BODY_GAP = "mt-10 lg:mt-14";
+const CARD_HEAD = "font-heading text-[1.1875rem] leading-[1.3] text-ink";
+const CARD_TEXT = "text-[0.9375rem] leading-[1.6] text-pretty text-zinc-600";
 
-function TrialButtons({ from }: { from: ReferralSource }) {
+/** A section's band: its paper, its share of the gap to its neighbours, and the hairline where a new part starts. */
+function Band({
+	frame,
+	tint = false,
+	close = false,
+	children,
+}: {
+	frame: Frame;
+	tint?: boolean;
+	/** For cards that belong to the head above them: the band then brings no gap of its own at the top. */
+	close?: boolean;
+	children: ReactNode;
+}) {
 	return (
-		<div className="flex flex-col gap-3 sm:flex-row">
-			<a href={cloudSignupUrl(from)} onClick={() => trackEvent("signup_click", { from })} className={ACTION}>
-				{TRIAL_BUTTON}
-			</a>
-			<Link to="/pricing" className={ACTION_QUIET}>
-				See pricing
-			</Link>
+		<section
+			id={frame.id}
+			className={`${tint ? PANEL_TINT : PANEL} ${PANEL_PAD_WIDE} ${close ? "pt-0 sm:pt-0 lg:pt-0" : ""} ${frame.rule ? "border-t border-zinc-200" : ""} ${frame.id ? "scroll-mt-20" : ""}`}
+		>
+			<Page>{children}</Page>
+		</section>
+	);
+}
+
+function Note({ text, className }: { text?: string; className: string }) {
+	return text ? (
+		<p className={`${SMALL} ${className} text-zinc-600`}>
+			<Rich text={text} />
+		</p>
+	) : null;
+}
+
+/** The small pill a card's link ends on. The card is the link; the pill only says so. */
+function Onward({ children }: { children: ReactNode }) {
+	return (
+		<span className="mt-5 inline-flex w-fit items-center gap-1.5 rounded-full bg-paper-2 px-3.5 py-1.5 text-[0.875rem] leading-5 font-medium text-ink ring-1 ring-zinc-200 transition-colors duration-200 group-hover:bg-white group-hover:text-rust">
+			{children}
+			<ArrowRight aria-hidden="true" className="size-3.5" />
+		</span>
+	);
+}
+
+function ItemLink({ item }: { item: FeatureItem }) {
+	const down = item.href?.startsWith("#");
+	return (
+		<span className="mt-4 inline-flex items-center gap-1.5 text-[0.9375rem] leading-5 font-medium text-ink transition-colors duration-200 group-hover:text-rust">
+			{item.link ?? "Explore"}
+			<ArrowRight aria-hidden="true" className={`size-4 ${down ? "rotate-90" : ""}`} />
+		</span>
+	);
+}
+
+function ItemBody({ item }: { item: FeatureItem }) {
+	return (
+		<div className="flex min-w-0 flex-1 flex-col">
+			<h3 className={`${CARD_HEAD} flex flex-wrap items-center gap-x-2.5 gap-y-1`}>
+				{item.name}
+				{item.tag ? (
+					<span className="rounded-full bg-paper-2 px-2.5 py-0.5 font-sans text-[0.75rem] leading-5 font-medium tracking-normal text-zinc-700 ring-1 ring-zinc-200">
+						{item.tag}
+					</span>
+				) : null}
+			</h3>
+			<p className={`${CARD_TEXT} mt-2.5 flex-1`}>{item.text}</p>
+			{item.href ? <ItemLink item={item} /> : null}
 		</div>
 	);
 }
 
-const NOTIFY_NOTE = "Not available today. The button opens an email to our team.";
-
-/* For a tool that is not running yet. The email's subject names it, so the team knows what to write back about. */
-function NotifyButtons({ awaited }: { awaited: string }) {
-	const subject = encodeURIComponent(`Tell me when ${awaited} tracking is ready`);
+/* A card of the page's own words. With a mark it sets the mark beside the words; with an address the whole card is the link. */
+function ItemCard({
+	item,
+	index,
+	compact = false,
+	numbered = false,
+}: {
+	item: FeatureItem;
+	index: number;
+	compact?: boolean;
+	numbered?: boolean;
+}) {
+	const inner = (
+		<>
+			{numbered ? (
+				<div className="mb-4">
+					<Count index={index} />
+				</div>
+			) : null}
+			{item.icon ? (
+				<div className="mb-5">
+					<IconTile name={item.icon} />
+				</div>
+			) : null}
+			{item.logo ? (
+				<div className="flex flex-1 items-start gap-4">
+					<span
+						aria-hidden="true"
+						className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-white ring-1 ring-zinc-200"
+					>
+						<AppLogo id={appIconId(item.logo)} className="size-5" />
+					</span>
+					<ItemBody item={item} />
+				</div>
+			) : (
+				<ItemBody item={item} />
+			)}
+		</>
+	);
+	const box = `${CARD_LIFT} fx-up flex h-full w-full min-w-0 flex-col text-left ${compact ? "p-5 sm:p-6" : "p-6 sm:p-7"}`;
 	return (
-		<div className="flex flex-col gap-3 sm:flex-row">
-			<a href={`mailto:team@citerank.com?subject=${subject}`} className={ACTION}>
-				{NOTIFY_BUTTON}
-			</a>
-			<Link to="/pricing" className={ACTION_QUIET}>
-				See pricing
-			</Link>
-		</div>
+		<li style={nth(index)} className="flex min-w-0">
+			{item.href ? (
+				<a
+					href={item.href}
+					className={`${box} group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rust`}
+				>
+					{inner}
+				</a>
+			) : (
+				<div className={box}>{inner}</div>
+			)}
+		</li>
 	);
 }
 
-/* A section's head: on a wide screen the heading stands on the left and its one line on the right, level with the heading's foot. */
-function Head({ title, intro }: { title: string; intro?: string }) {
+function CardGrid({ items, columns, numbered }: { items: FeatureItem[]; columns: number; numbered?: boolean }) {
 	return (
-		<div className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-5 lg:grid-cols-2 lg:items-end">
-			<h2 className={`${HEADING} max-w-[22ch] text-ink`}>{title}</h2>
-			{intro ? <p className="max-w-[52ch] text-lead text-zinc-600 lg:pb-1">{intro}</p> : null}
-		</div>
-	);
-}
-
-function Cards({ items, columns }: { items: FeatureItem[]; columns: number }) {
-	return (
-		<ul className={`mt-10 grid grid-cols-[minmax(0,1fr)] gap-5 lg:mt-16 lg:gap-8 ${CARD_COLUMNS[columns] ?? ""}`}>
-			{items.map((item) => (
-				<li key={item.name} className={`${CARD} min-w-0`}>
-					<h3 className={`${SUBHEAD} text-ink`}>{item.name}</h3>
-					<p className={`${BODY} mt-3 text-zinc-600`}>{item.text}</p>
-				</li>
+		<ul className={`grid grid-cols-[minmax(0,1fr)] gap-4 ${CARD_COLUMNS[columns] ?? ""}`}>
+			{items.map((item, index) => (
+				<ItemCard key={item.name} item={item} index={index} compact={columns === 4} numbered={numbered} />
 			))}
 		</ul>
 	);
@@ -144,7 +263,7 @@ function Cards({ items, columns }: { items: FeatureItem[]; columns: number }) {
 function Table({ columns, rows }: { columns: string[]; rows: string[][] }) {
 	const grid = `lg:grid ${TABLE_COLUMNS[columns.length] ?? "lg:grid-cols-3"} lg:gap-x-8`;
 	return (
-		<div className={`${CARD_LIFT} mt-10 px-6 sm:px-8 lg:mt-16`}>
+		<div className={`${CARD_LIFT} px-6 sm:px-8`}>
 			<div aria-hidden="true" className={`hidden py-4 ${SMALL} font-medium text-zinc-600 ${grid}`}>
 				{columns.map((column) => (
 					<span key={column}>{column}</span>
@@ -169,40 +288,62 @@ function Table({ columns, rows }: { columns: string[]; rows: string[][] }) {
 
 function ToolMark({ tool }: { tool: AiTool }) {
 	return (
-		<span className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-paper-2 text-[13px] font-semibold text-zinc-600 ring-1 ring-zinc-200">
-			{tool.icon ? <EngineIcon iconId={appIconId(tool.icon)} className="size-[18px]" /> : tool.label.charAt(0)}
+		<span className="inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-white text-[13px] font-semibold text-zinc-600 ring-1 ring-zinc-200">
+			{tool.icon ? <AppLogo id={appIconId(tool.icon)} className="size-5" /> : tool.label.charAt(0)}
 		</span>
 	);
 }
 
-const TIER_NOTE: Record<AiTool["tier"], string> = {
-	starter: `In ${ENTRY_PLAN.name} and ${TOP_PLAN.name}`,
-	growth: `In ${TOP_PLAN.name}`,
-	extra: `Add-on for ${TOP_PLAN.name}`,
-};
+/* What a tool's tile says under its name: the plans that include it, or what a pack of its tracking costs. */
+function toolTag(tool: AiTool): string {
+	if (tool.tier === "starter") return "All plans";
+	if (tool.tier === "growth") return TOP_PLAN.name;
+	const addOn = addOnsOnSale("slots").find((entry) => entry.toolId === tool.id);
+	return addOn?.monthlyUsd ? `+${usd(addOn.monthlyUsd)}` : "Add-on";
+}
 
 /* Every AI tool the site lists, each a link to its own tracker page. One that is not running yet says so in place of its plan. */
-function ToolGrid({ hrefs }: { hrefs: Record<string, string> }) {
+function ToolGrid({ hrefs, own }: { hrefs: Record<string, string>; own?: string }) {
+	const tile = `${CARD_LIFT} fx-up flex h-full w-full flex-col items-center gap-2 px-3 py-5 text-center`;
 	return (
-		<ul className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+		<ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-7">
 			{allTools()
-				.filter((tool) => hrefs[tool.id])
-				.map((tool) => (
-					<li key={tool.id} className="flex min-w-0">
-						<a
-							href={hrefs[tool.id]}
-							className={`${CARD_LIFT} group flex w-full items-center gap-3 p-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rust`}
-						>
+				.filter((tool) => hrefs[tool.id] || tool.id === own)
+				.map((tool, index) => {
+					const inner = (
+						<>
 							<ToolMark tool={tool} />
-							<span className="min-w-0">
-								<span className="block font-medium text-ink transition-colors duration-200 group-hover:text-rust">
-									{tool.label}
-								</span>
-								<span className={`${SMALL} block text-zinc-600`}>{tool.soon ? <SoonTag /> : TIER_NOTE[tool.tier]}</span>
+							<span className="text-[0.9375rem] leading-5 font-medium text-ink transition-colors duration-200 group-hover:text-rust">
+								{tool.label}
 							</span>
-						</a>
-					</li>
-				))}
+							<span className="mt-auto">
+								{tool.soon ? (
+									<SoonTag />
+								) : (
+									<span className="rounded-full bg-paper-2 px-2.5 py-0.5 text-[0.75rem] leading-5 font-medium text-zinc-700 ring-1 ring-zinc-200">
+										{toolTag(tool)}
+									</span>
+								)}
+							</span>
+						</>
+					);
+					return (
+						<li key={tool.id} style={nth(index)} className="flex min-w-0">
+							{tool.id === own ? (
+								<div aria-current="page" className={`${tile} ring-2 ring-rust`}>
+									{inner}
+								</div>
+							) : (
+								<a
+									href={hrefs[tool.id]}
+									className={`${tile} group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rust`}
+								>
+									{inner}
+								</a>
+							)}
+						</li>
+					);
+				})}
 		</ul>
 	);
 }
@@ -231,18 +372,6 @@ function ToolPlans({ toolId, label }: { toolId: string; label: string }) {
 type Tool = { id: string; label: string };
 type Of<K extends ShownSection["kind"]> = Extract<ShownSection, { kind: K }>;
 
-function Panel({ tint = false, children }: { tint?: boolean; children: ReactNode }) {
-	return (
-		<section className={tint ? `${PANEL_TINT} ${BAND_PAD}` : `${PANEL} ${PANEL_PAD}`}>
-			<Page>{children}</Page>
-		</section>
-	);
-}
-
-function Note({ text, className }: { text?: string; className: string }) {
-	return text ? <p className={`${SMALL} ${className} text-zinc-600`}>{text}</p> : null;
-}
-
 function Points({ points }: { points?: string[] }) {
 	if (!points?.length) return null;
 	return (
@@ -257,168 +386,414 @@ function Points({ points }: { points?: string[] }) {
 	);
 }
 
-function StepsSection({ section }: { section: Of<"steps"> }) {
-	const steps = section.items.map((item) => ({ title: item.name, body: item.text }));
+function StatsSection({ section, look }: { section: Of<"stats">; look: Look }) {
 	return (
-		<Panel>
-			<Head title={section.title} intro={section.intro} />
-			{steps.length > 4 ? (
-				<StepRows steps={steps} className="mt-10 lg:mt-16" />
-			) : (
-				<StepCards steps={steps} className={`mt-10 lg:mt-16 ${CARD_COLUMNS[steps.length] ?? ""}`} />
-			)}
-		</Panel>
+		<Band frame={section}>
+			<Head look={look} label={section.label} title={section.title} intro={section.intro} />
+			<ul className={`${BODY_GAP} grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3`}>
+				{section.items.map((item, index) => (
+					<li key={item.name} style={nth(index)} className={`${CARD_LIFT} fx-up min-w-0 p-5 sm:p-6`}>
+						<h3 className="font-sans text-[0.8125rem] leading-5 font-medium tracking-normal text-zinc-600">
+							{item.name}
+						</h3>
+						<p aria-hidden="true" className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
+							<span className="text-[1.625rem] leading-8 font-semibold tracking-[-0.02em] text-ink tabular-nums">
+								{item.value}
+							</span>
+							{item.change ? (
+								<span className="text-[0.8125rem] font-medium text-good tabular-nums">{item.change}</span>
+							) : null}
+						</p>
+						<p className="mt-2 text-[0.875rem] leading-[1.55] text-pretty text-zinc-600">{item.text}</p>
+					</li>
+				))}
+			</ul>
+		</Band>
 	);
 }
 
-function SplitSection({ section, tool }: { section: Of<"split">; tool?: Tool }) {
+function RolesSection({ section, look }: { section: Of<"roles">; look: Look }) {
 	return (
-		<section className={`${PANEL} ${PANEL_PAD}`}>
-			<Page className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-x-16">
+		<Band frame={section}>
+			<Head look={look} label={section.label} title={section.title} intro={section.intro} />
+			<ul className={`${BODY_GAP} grid grid-cols-[minmax(0,1fr)] border-t border-l border-zinc-200 sm:grid-cols-2`}>
+				{section.items.map((item, index) => (
+					<li
+						key={item.name}
+						className="min-w-0 border-r border-b border-zinc-200 bg-white p-6 sm:p-8 lg:min-h-[17rem]"
+					>
+						<div style={nth(index)} className="fx-up">
+							<Count index={index} round />
+							<h3 className="mt-8 font-heading text-[1.375rem] leading-[1.25] text-ink lg:mt-10">{item.name}</h3>
+							<p className={`${CARD_TEXT} mt-2 max-w-[52ch]`}>{item.text}</p>
+						</div>
+					</li>
+				))}
+			</ul>
+		</Band>
+	);
+}
+
+/* Steps on one line, each under its numbered disc, with a hairline running from disc to disc. Narrow, they stand in a column. */
+function StepLine({ items }: { items: FeatureItem[] }) {
+	return (
+		<ol
+			className={`${BODY_GAP} grid grid-cols-[minmax(0,1fr)] gap-y-7 sm:grid-cols-2 sm:gap-x-8 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none lg:gap-x-0`}
+		>
+			{items.map((item, index) => (
+				<li key={item.name} style={nth(index)} className="fx-up relative flex gap-4 lg:block lg:px-3 lg:text-center">
+					{index < items.length - 1 ? (
+						<span aria-hidden="true" className="absolute top-6 left-1/2 hidden h-px w-full bg-zinc-300 lg:block" />
+					) : null}
+					<span
+						aria-hidden="true"
+						className="relative grid size-12 shrink-0 place-items-center rounded-full bg-white font-mono text-[0.875rem] font-medium text-ink ring-1 ring-zinc-200 lg:mx-auto"
+					>
+						{index + 1}
+					</span>
+					<div className="min-w-0 lg:mt-5">
+						<h3 className={`${CARD_HEAD}`}>{item.name}</h3>
+						<p className="mt-1.5 text-[0.875rem] leading-[1.55] text-pretty text-zinc-600 lg:mx-auto lg:max-w-[24ch]">
+							{item.text}
+						</p>
+					</div>
+				</li>
+			))}
+		</ol>
+	);
+}
+
+/* Steps as a card each: the count, the name, the sentence, and a line across the foot. */
+function StepCardRow({ items }: { items: FeatureItem[] }) {
+	return (
+		<ol className={`${BODY_GAP} grid grid-cols-[minmax(0,1fr)] gap-4 ${CARD_COLUMNS[Math.min(items.length, 4)] ?? ""}`}>
+			{items.map((item, index) => (
+				<li key={item.name} style={nth(index)} className={`${CARD_LIFT} fx-up flex min-w-0 flex-col p-6 sm:p-7`}>
+					<div className="flex items-center justify-between gap-4">
+						{item.icon ? <IconTile name={item.icon} /> : null}
+						<Count index={index} />
+					</div>
+					<h3 className={`${CARD_HEAD} mt-5`}>{item.name}</h3>
+					<p className={`${CARD_TEXT} mt-2.5 flex-1`}>{item.text}</p>
+					<span aria-hidden="true" className="mt-6 block h-[3px] overflow-hidden rounded-full bg-zinc-200">
+						<span className="fx-grow block h-full rounded-full bg-ink" />
+					</span>
+				</li>
+			))}
+		</ol>
+	);
+}
+
+function LinkedCards({ items, columns }: { items: Linked[]; columns: number }) {
+	return (
+		<ul className={`grid grid-cols-[minmax(0,1fr)] gap-4 ${CARD_COLUMNS[columns] ?? ""}`}>
+			{items.map((item, index) => (
+				<li key={item.href} style={nth(index)} className="flex min-w-0">
+					<a
+						href={item.href}
+						className={`${CARD_LIFT} fx-up group flex w-full flex-col p-5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rust sm:p-6`}
+					>
+						<h3 className="font-heading text-[1.0625rem] leading-[1.3] text-ink transition-colors duration-200 group-hover:text-rust">
+							{item.title}
+						</h3>
+						<p className="mt-2 flex-1 text-[0.875rem] leading-[1.55] text-pretty text-zinc-600">{item.body}</p>
+						<Onward>Explore</Onward>
+					</a>
+				</li>
+			))}
+		</ul>
+	);
+}
+
+function StepsSection({ section, look }: { section: Of<"steps">; look: Look }) {
+	const line = look === "editorial";
+	return (
+		<Band frame={section}>
+			<Head look={look} label={section.label} title={section.title} intro={section.intro} wide />
+			{line ? (
+				<StepLine items={section.items} />
+			) : section.items.length > 4 ? (
+				<StepRows steps={section.items.map((item) => ({ title: item.name, body: item.text }))} className={BODY_GAP} />
+			) : (
+				<StepCardRow items={section.items} />
+			)}
+			{section.note ? (
+				<p className={`${LEAD} mt-8 border-l border-zinc-300 pl-6 text-zinc-700 lg:mt-10`}>
+					<Rich text={section.note} />
+				</p>
+			) : null}
+			{section.links?.length ? (
+				<div className="mt-4">
+					<LinkedCards items={section.links} columns={Math.min(section.links.length, 4)} />
+				</div>
+			) : null}
+		</Band>
+	);
+}
+
+function FigureSection({ section, look }: { section: Of<"figure">; look: Look }) {
+	return (
+		<Band frame={section}>
+			<Head look={look} label={section.label} title={section.title} intro={section.intro} />
+			<div className={BODY_GAP}>
+				<Figure name={section.figure} />
+			</div>
+			<Note text={section.note} className="mt-5 max-w-[80ch]" />
+		</Band>
+	);
+}
+
+function SplitSection({ section, look, tool }: { section: Of<"split">; look: Look; tool?: Tool }) {
+	return (
+		<Band frame={section}>
+			<div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-x-16">
 				<div className="min-w-0">
-					<PanelHead title={section.title} />
+					<Head look={look === "editorial" ? "product" : look} label={section.label} title={section.title} />
 					<p className={`${BODY} mt-5 max-w-[56ch] text-zinc-600`}>{section.text}</p>
 					<Points points={section.points} />
 				</div>
 				<FeatureGraphic graphic={section.graphic} tool={tool?.label} />
-			</Page>
-		</section>
+			</div>
+		</Band>
 	);
 }
 
-function CodeSection({ section }: { section: Of<"code"> }) {
+function CodeSection({ section, look }: { section: Of<"code">; look: Look }) {
 	return (
-		<section className={`${PANEL} ${PANEL_PAD}`}>
-			<Page className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-2 lg:items-center lg:gap-x-16">
+		<Band frame={section}>
+			<div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-2 lg:items-center lg:gap-x-16">
 				<div className="min-w-0">
-					<PanelHead title={section.title} />
+					<Head look={look === "editorial" ? "product" : look} label={section.label} title={section.title} />
 					<p className={`${BODY} mt-5 max-w-[56ch] text-zinc-600`}>{section.text}</p>
 					<Note text={section.note} className="mt-4 max-w-[56ch]" />
 				</div>
 				<pre className="min-w-0 overflow-x-auto rounded-card bg-paper-2 p-5 font-mono text-[0.875rem] leading-[1.6] text-ink ring-1 ring-zinc-200 sm:p-6">
 					<code>{section.code}</code>
 				</pre>
-			</Page>
-		</section>
+			</div>
+		</Band>
 	);
 }
 
-function ReadingSection({ section }: { section: Of<"reading"> }) {
+function LinksSection({ section, look }: { section: Of<"links">; look: Look }) {
+	const count = section.items.length + (section.current ? 1 : 0);
 	return (
-		<section className={`${PANEL} ${PANEL_PAD}`}>
-			<Page className="grid gap-10 lg:grid-cols-12 lg:gap-8">
-				<div className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
-					<PanelHead title={section.title} />
-				</div>
-				<ul className={`${LIST_CARD} lg:col-span-8`}>
-					{section.links.map((link) => (
-						<li key={link.href} className="border-t border-zinc-200">
-							<a
-								href={link.href}
-								className="group flex items-baseline justify-between gap-6 rounded-sm py-5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rust"
-							>
-								<span className="text-[1.125rem] leading-[1.4] font-medium text-ink transition-colors duration-200 group-hover:text-rust">
-									{link.title}
-								</span>
-								<span className={`${SMALL} shrink-0 text-zinc-600`}>{link.kind}</span>
-							</a>
-						</li>
-					))}
-				</ul>
-			</Page>
-		</section>
+		<Band frame={section}>
+			<Head look={look} label={section.label} title={section.title} intro={section.intro} />
+			<ul className={`${BODY_GAP} grid grid-cols-[minmax(0,1fr)] gap-4 ${CARD_COLUMNS[Math.min(count, 4)] ?? ""}`}>
+				{section.current ? (
+					<li
+						className={`${CARD_LIFT} fx-up flex min-w-0 flex-col p-6 shadow-[0_18px_40px_-24px_rgb(26_25_23/0.3)] sm:p-7`}
+					>
+						{section.current.icon ? (
+							<span className="mb-5 block">
+								<IconTile name={section.current.icon} />
+							</span>
+						) : null}
+						<h3 className={CARD_HEAD}>{section.current.name}</h3>
+						<p className={`${CARD_TEXT} mt-2.5 flex-1`}>{section.current.text}</p>
+						<p className="mt-5 w-fit rounded-full bg-ink px-3 py-1 text-[0.75rem] leading-5 font-medium text-paper">
+							You are here
+						</p>
+					</li>
+				) : null}
+				{section.items.map((item, index) => (
+					<li key={item.href} style={nth(index + 1)} className="flex min-w-0">
+						<a
+							href={item.href}
+							className={`${CARD_LIFT} fx-up group flex w-full flex-col p-6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rust sm:p-7`}
+						>
+							<h3 className={`${CARD_HEAD} transition-colors duration-200 group-hover:text-rust`}>{item.title}</h3>
+							<p className={`${CARD_TEXT} mt-2.5 flex-1`}>{item.body}</p>
+							<Onward>Explore</Onward>
+						</a>
+					</li>
+				))}
+			</ul>
+		</Band>
 	);
 }
 
-function CtaSection({ section }: { section: Of<"cta"> }) {
+function CardsSection({ section, look }: { section: Of<"cards">; look: Look }) {
+	const columns = section.columns ?? 3;
 	return (
-		<Panel>
-			<div className="rounded-[1.5rem] bg-paper-2 px-6 py-10 ring-1 ring-zinc-200 sm:px-10 sm:py-12 lg:flex lg:items-center lg:justify-between lg:gap-12">
+		<Band frame={section} tint={section.tint} close={section.quiet}>
+			{section.quiet ? (
+				<h2 className="sr-only">{section.title}</h2>
+			) : (
+				<Head
+					look={look}
+					label={section.label}
+					title={section.title}
+					intro={section.intro}
+					more={section.more}
+					center={section.center}
+				/>
+			)}
+			<div className={section.quiet ? "" : BODY_GAP}>
+				{section.items.length > 0 ? (
+					<CardGrid items={section.items} columns={columns} numbered={section.numbered} />
+				) : null}
+				{section.groups?.map((group, index) => (
+					<div key={group.label} className={index > 0 || section.items.length > 0 ? "mt-8" : ""}>
+						<p className="mb-4 text-[0.8125rem] leading-5 font-medium text-zinc-600">{group.label}</p>
+						<CardGrid items={group.items} columns={Math.min(group.items.length, 4)} />
+					</div>
+				))}
+			</div>
+			{section.flow ? <Flow steps={section.flow} className="mt-6" /> : null}
+			<Note text={section.note} className={`mt-6 max-w-[80ch] ${section.center ? "mx-auto text-center" : ""}`} />
+		</Band>
+	);
+}
+
+/* The offer again, where a reader has seen enough: a tinted band with the headline on the left and the two buttons on the right. */
+function CtaBand({ section }: { section: Of<"cta"> }) {
+	return (
+		<section className={`${PANEL_TINT} border-y border-zinc-200 ${BAND_PAD}`}>
+			<Page className="lg:flex lg:items-end lg:justify-between lg:gap-12">
 				<div className="min-w-0">
-					<h2 className={`${HEADING} max-w-[24ch] text-ink`}>{section.title}</h2>
-					<p className={`${LEAD} mt-4 max-w-[48ch] text-zinc-600`}>{section.text}</p>
+					<h2 className={`${DISPLAY_S} max-w-[18ch] text-ink`}>{section.title}</h2>
+					<p className={`${LEAD} mt-5 max-w-[52ch] text-zinc-700`}>{section.text}</p>
 				</div>
 				<div className="mt-8 shrink-0 lg:mt-0">
-					<TrialButtons from={CLOSING} />
+					<TrialButtons from={MIDDLE} second={{ href: "/support", label: "Contact us" }} />
 					<p className={`${SMALL} mt-4 text-zinc-600`}>{TRIAL_NOTE}</p>
 				</div>
-			</div>
-		</Panel>
+			</Page>
+		</section>
 	);
 }
 
-function Section({ section, tool }: { section: ShownSection; tool?: Tool }) {
+/* Small marks scattered over a card, as a sky of answers. Their places are fixed, so the card is drawn the same each time. */
+const SPECKS = Array.from({ length: 46 }, (_, index) => ({
+	x: (index * 37 + 11) % 100,
+	y: (index * 53 + 7) % 100,
+	warm: index % 3 === 0,
+}));
+
+function Specks() {
+	return (
+		<span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
+			{SPECKS.map((speck, index) => (
+				<span
+					key={`${speck.x}:${speck.y}`}
+					style={{ ...nth(index % 9), left: `${speck.x}%`, top: `${speck.y}%` }}
+					className={`fx-twinkle absolute size-1 rounded-full ${speck.warm ? "bg-blue-300" : "bg-zinc-300"}`}
+				/>
+			))}
+		</span>
+	);
+}
+
+/* The same offer as a white card in the middle of the page, with the AI tools it tracks around the button. */
+function CtaCard({ section }: { section: Of<"cta"> }) {
+	const marks = planTools(TOP_PLAN).filter((tool) => tool.icon);
+	return (
+		<section className={`${PANEL} ${PANEL_PAD_WIDE}`}>
+			<Page>
+				<Looping
+					className={`${CARD_LIFT} relative rounded-[1.75rem] px-6 pt-14 pb-12 text-center sm:px-10 sm:pt-20 sm:pb-16`}
+				>
+					<Specks />
+					<div className="relative">
+						<h2 className={`${DISPLAY_S} mx-auto max-w-[18ch] text-ink`}>{section.title}</h2>
+						<p className={`${LEAD} mx-auto mt-5 max-w-[46ch] text-zinc-600`}>{section.text}</p>
+						<div className="mt-8 flex justify-center">
+							<TrialButtons from={MIDDLE} second={{ href: "/pricing", label: "See pricing" }} arrow center />
+						</div>
+						<TrialNote center>{TRIAL_NOTE} Cancel any time.</TrialNote>
+						<ul aria-hidden="true" className="mt-8 flex flex-wrap justify-center gap-3">
+							{marks.map((tool) => (
+								<li
+									key={tool.id}
+									className="grid size-11 place-items-center rounded-full bg-white shadow-lift ring-1 ring-zinc-200"
+								>
+									<AppLogo id={appIconId(tool.icon ?? "")} className="size-5" />
+								</li>
+							))}
+						</ul>
+						<p className="mt-10 flex flex-wrap justify-between gap-x-6 gap-y-2 text-[0.8125rem] leading-5 text-zinc-600">
+							<span className="flex items-center gap-2">
+								<span aria-hidden="true" className="size-1.5 rounded-full bg-rust" />
+								Be named in AI answers
+							</span>
+							<span className="flex items-center gap-2">
+								<span aria-hidden="true" className="size-1.5 rounded-full bg-zinc-400" />
+								Win new customers
+							</span>
+						</p>
+					</div>
+				</Looping>
+			</Page>
+		</section>
+	);
+}
+
+function Section({ section, look, tool }: { section: ShownSection; look: Look; tool?: Tool }) {
 	switch (section.kind) {
-		case "summary":
-			return (
-				<section className={`${PANEL} ${PANEL_PAD_TIGHT}`}>
-					<Page>
-						<p className={`${HEADING} max-w-[30ch] text-ink`}>{section.text}</p>
-					</Page>
-				</section>
-			);
 		case "metrics":
 			return (
-				<Panel>
-					<Head title={section.title} intro={section.intro} />
-					<ul className={`${LIST_CARD} mt-10 lg:mt-16`}>
+				<Band frame={section}>
+					<Head look={look} label={section.label} title={section.title} intro={section.intro} />
+					<ul className={`${LIST_CARD} ${BODY_GAP}`}>
 						{section.items.map((item) => (
 							<RuledRow key={item.name} title={item.name}>
 								{item.text}
 							</RuledRow>
 						))}
 					</ul>
-				</Panel>
+				</Band>
 			);
+		case "stats":
+			return <StatsSection section={section} look={look} />;
 		case "cards":
-			return (
-				<Panel tint={section.tint}>
-					<Head title={section.title} intro={section.intro} />
-					<Cards items={section.items} columns={section.columns ?? 3} />
-				</Panel>
-			);
+			return <CardsSection section={section} look={look} />;
+		case "roles":
+			return <RolesSection section={section} look={look} />;
 		case "steps":
-			return <StepsSection section={section} />;
+			return <StepsSection section={section} look={look} />;
 		case "table":
 			return (
-				<Panel>
-					<Head title={section.title} intro={section.intro} />
-					<Table columns={section.columns} rows={section.rows} />
+				<Band frame={section}>
+					<Head look={look} label={section.label} title={section.title} intro={section.intro} />
+					<div className={BODY_GAP}>
+						<Table columns={section.columns} rows={section.rows} />
+					</div>
 					<Note text={section.note} className="mt-5 max-w-[70ch]" />
-				</Panel>
+				</Band>
 			);
 		case "split":
-			return <SplitSection section={section} tool={tool} />;
+			return <SplitSection section={section} look={look} tool={tool} />;
+		case "figure":
+			return <FigureSection section={section} look={look} />;
 		case "code":
-			return <CodeSection section={section} />;
+			return <CodeSection section={section} look={look} />;
 		case "links":
-			return (
-				<Panel>
-					<Head title={section.title} intro={section.intro} />
-					<LinkCards
-						className={`mt-10 lg:mt-16 ${CARD_COLUMNS[Math.min(section.items.length, 4)] ?? ""}`}
-						items={section.items}
-					/>
-				</Panel>
-			);
+			return <LinksSection section={section} look={look} />;
 		case "plans":
 			return (
-				<Panel>
-					<Head title={section.title} intro={section.intro} />
-					<ToolPlans toolId={tool?.id ?? ""} label={tool?.label ?? ""} />
-				</Panel>
+				<Band frame={section}>
+					<Head look={look} label={section.label} title={section.title} intro={section.intro} />
+					<div className={BODY_GAP}>
+						<ToolPlans toolId={tool?.id ?? ""} label={tool?.label ?? ""} />
+					</div>
+				</Band>
 			);
 		case "tools":
 			return (
-				<Panel tint>
-					<Head title={section.title} intro={section.intro} />
-					<ToolGrid hrefs={section.hrefs} />
-				</Panel>
+				<Band frame={section} tint>
+					<Head look={look} label={section.label} title={section.title} intro={section.intro} />
+					<div className={BODY_GAP}>
+						<ToolGrid hrefs={section.hrefs} own={tool?.id} />
+					</div>
+					<Note text={section.note} className="mt-6 max-w-[80ch]" />
+				</Band>
 			);
 		case "reading":
-			return <ReadingSection section={section} />;
+			return null;
 		case "cta":
-			return <CtaSection section={section} />;
+			return section.as === "card" ? <CtaCard section={section} /> : <CtaBand section={section} />;
 	}
 }
 
@@ -463,7 +838,7 @@ export function FeatureClosing() {
 				</>
 			}
 		>
-			<TrialButtons from={CLOSING} />
+			<TrialButtons from={CLOSING} second={{ href: "/pricing", label: "See all plans" }} center />
 		</ClosingBand>
 	);
 }
@@ -475,9 +850,123 @@ function SoonClosing({ awaited }: { awaited: string }) {
 			text={`Send us one email, and we write back when ${awaited} tracking works.`}
 			note={NOTIFY_NOTE}
 		>
-			<NotifyButtons awaited={awaited} />
+			<NotifyButtons awaited={awaited} center />
 		</ClosingBand>
 	);
+}
+
+/* Which of the app's screens a page's wide photo shows. */
+const WIDE_SCREEN: Partial<Record<FeatureGraphicKey, AppScreen>> = {
+	workspace: "overview",
+	prompts: "prompts",
+	suggestions: "suggestions",
+	"fan-out": "fanout",
+	mentions: "mentions",
+	citations: "citations",
+	traffic: "traffic",
+	shopping: "shopping",
+	actions: "actions",
+	audit: "audit",
+	competitors: "competitors",
+	opportunities: "content",
+	editor: "editor",
+	plan: "plan",
+	chat: "chat",
+	agents: "agents",
+	skills: "skills",
+};
+
+interface OpeningParts {
+	page: ShownPage;
+	hero?: ReactNode;
+	back?: { href: string; label: string };
+}
+
+function pageLabel(page: ShownPage, how: { dot?: boolean; center?: boolean; plain?: boolean }) {
+	if (!page.name) return null;
+	return (
+		<HeroLabel {...how} icon={how.plain || how.dot ? undefined : page.icon} flag={page.flag}>
+			{page.name}
+		</HeroLabel>
+	);
+}
+
+function PageActions({ page, back }: OpeningParts) {
+	return (
+		<>
+			<TrialButtons from={HERO} arrow={page.look === "product"} />
+			<TrialNote />
+			{back ? (
+				<p className={`${SMALL} mt-3`}>
+					<a href={back.href} className={`${LINK} text-zinc-700`}>
+						{back.label}
+					</a>
+				</p>
+			) : null}
+		</>
+	);
+}
+
+/* The platform page: the words in the middle, then the app's window with its tabs. */
+function WindowOpening({ page, hero }: OpeningParts) {
+	return (
+		<ShotHero
+			center
+			label={pageLabel(page, { dot: true, center: true })}
+			title={<Marked title={page.title} mark={page.mark} />}
+			lede={page.lede}
+			actions={
+				<>
+					<TrialButtons from={HERO} second={{ href: "/pricing", label: "See plans and pricing" }} center />
+					<TrialNote center />
+					<p className={`${SMALL} mt-3 text-center text-zinc-600`}>
+						Chat · Analytics · Actions · Agent skills, in one place
+					</p>
+				</>
+			}
+			under={hero}
+		/>
+	);
+}
+
+/* The words beside a drawn card, or beside the app's screen where a page has no card of its own. */
+function SplitOpening({ page, back }: OpeningParts) {
+	const screen = WIDE_SCREEN[page.graphic];
+	const drawn =
+		page.hero?.kind === "scan" ? (
+			<ScanCard scan={page.hero.scan} />
+		) : page.hero?.kind === "figure" ? (
+			<Figure name={page.hero.figure} />
+		) : null;
+	const shown = drawn && page.hero && "shot" in page.hero && page.hero.shot ? screen : undefined;
+	return (
+		<SplitHero
+			label={pageLabel(page, {})}
+			title={<Marked title={page.title} mark={page.mark} />}
+			lede={page.lede}
+			actions={<PageActions page={page} back={back} />}
+			card={drawn ?? <FeatureScreen graphic={page.graphic} tool={page.tool?.label} />}
+			under={shown ? <WideShot screen={shown} priority /> : null}
+		/>
+	);
+}
+
+function Opening({ page, hero, back }: OpeningParts) {
+	if (page.hero?.kind === "window") return <WindowOpening page={page} hero={hero} />;
+	const screen = WIDE_SCREEN[page.graphic];
+	const across = hero ?? (page.look === "product" && screen ? <WideShot screen={screen} priority /> : null);
+	if (!page.hero && across) {
+		return (
+			<ShotHero
+				label={pageLabel(page, { plain: true })}
+				title={<Marked title={page.title} mark={page.mark} />}
+				lede={page.lede}
+				actions={<PageActions page={page} back={back} />}
+				under={across}
+			/>
+		);
+	}
+	return <SplitOpening page={page} back={back} />;
 }
 
 /** A whole feature page: the offer, the screen, the page's own sections in their order, the questions, the close. */
@@ -487,65 +976,36 @@ export function FeaturePageView({
 	hero,
 }: {
 	page: ShownPage;
+	/** A small link under the head's buttons, to the page this one belongs under. */
 	back?: { href: string; label: string };
 	/** What stands under the head in place of the page's screen. */
 	hero?: ReactNode;
 }) {
 	/* A tool that is not running yet has no screen to show and no trial to start: its page offers to say when it is ready. */
 	const awaited = page.soon;
-	const actions = (
-		<>
-			{awaited ? <NotifyButtons awaited={awaited} /> : <TrialButtons from={HERO} />}
-			<p className={`${SMALL} mt-4 flex flex-wrap gap-x-6 gap-y-2 text-zinc-600`}>
-				<span>{awaited ? NOTIFY_NOTE : TRIAL_NOTE}</span>
-				{back ? (
-					<a href={back.href} className={`${LINK} text-zinc-700`}>
-						{back.label}
-					</a>
-				) : null}
-			</p>
-		</>
-	);
-	/* A page with its own picture keeps the head above it; the others set the screen beside the head. */
-	const beside = !hero && !awaited;
+	const look: Look = page.look ?? "editorial";
+	const reading: FeatureLink[] = page.sections.flatMap((section) => (section.kind === "reading" ? section.links : []));
 	return (
 		<PageShell>
-			{beside ? (
-				<section className={`${PANEL} pt-12 pb-9 sm:pt-16 sm:pb-12 lg:pt-20 lg:pb-18`}>
-					<Page className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-12 lg:items-center lg:gap-12">
-						{/* On a phone the words take the whole first screen, so they paint first and the picture loads under them. */}
-						<div className="min-w-0 max-sm:flex max-sm:min-h-[calc(100svh-6.5625rem)] max-sm:flex-col max-sm:justify-center lg:col-span-5">
-							<h1 className={`${DISPLAY_S} max-w-[18ch] text-ink`}>{page.title}</h1>
-							<p data-speakable className={`${LEAD} mt-6 max-w-[56ch] text-zinc-600`}>
-								{page.lede}
-							</p>
-							<div className="mt-9">{actions}</div>
-						</div>
-						<div className="min-w-0 lg:col-span-7">
-							<FeatureScreen graphic={page.graphic} tool={page.tool?.label} />
-						</div>
-					</Page>
-				</section>
+			<FeatureStyles />
+			<Entrances key={page.title} />
+			{awaited ? (
+				<PageHead title={page.title} lede={page.lede}>
+					<NotifyButtons awaited={awaited} />
+					<p className={`${SMALL} mt-4 flex flex-wrap gap-x-6 gap-y-2 text-zinc-600`}>
+						<span>{NOTIFY_NOTE}</span>
+						<a href="/features" className={`${LINK} text-zinc-700`}>
+							All features
+						</a>
+					</p>
+				</PageHead>
 			) : (
-				<>
-					<PageHead title={page.title} lede={page.lede} fillPhone={!awaited}>
-						{actions}
-					</PageHead>
-					{awaited ? null : (
-						<section className={`${PANEL} ${PANEL_PAD}`}>
-							<Page>{hero}</Page>
-						</section>
-					)}
-				</>
+				<Opening page={page} hero={hero} back={back} />
 			)}
 			{page.sections.map((section) => (
-				<Section
-					key={`${section.kind}:${"title" in section ? section.title : section.text}`}
-					section={section}
-					tool={page.tool}
-				/>
+				<Section key={`${section.kind}:${section.title}`} section={section} look={look} tool={page.tool} />
 			))}
-			<Faq items={page.faqs} />
+			<FeatureFaq items={page.faqs} reading={reading} />
 			{awaited ? <SoonClosing awaited={awaited} /> : <FeatureClosing />}
 		</PageShell>
 	);
