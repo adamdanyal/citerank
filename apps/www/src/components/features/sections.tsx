@@ -27,7 +27,9 @@ import { PageHead, PageShell } from "@/components/citerank/v2/shell";
 import { FeatureGraphic, FeatureScreen } from "@/components/features";
 import { ToolStrip } from "@/components/site-page-kit";
 import type {
+	FeatureAction,
 	FeatureAside,
+	FeatureCount,
 	FeatureGraphicKey,
 	FeatureHero,
 	FeatureIcon,
@@ -110,6 +112,9 @@ export interface ShownPage {
 	hero?: FeatureHero;
 	icon?: FeatureIcon;
 	flag?: string;
+	second?: FeatureAction;
+	counts?: FeatureCount[];
+	wordsOnly?: boolean;
 	/** The AI tool a tracker page is about. */
 	tool?: { id: string; label: string };
 	/** What that tool cannot run yet, by name. */
@@ -1107,8 +1112,18 @@ function pageLabel(page: ShownPage, how: { dot?: boolean; center?: boolean; plai
 function PageActions({ page, back }: OpeningParts) {
 	return (
 		<>
-			<TrialButtons from={HERO} arrow={page.look === "product"} />
+			<TrialButtons from={HERO} arrow={page.look === "product"} second={page.second} />
 			<TrialNote />
+			{page.counts ? (
+				<ul className="mt-7 flex flex-wrap gap-x-7 gap-y-3 text-[0.9375rem] leading-6 text-zinc-600">
+					{page.counts.map((count) => (
+						<li key={count.label}>
+							{count.value ? <b className="font-semibold text-ink">{count.value} </b> : null}
+							{count.label}
+						</li>
+					))}
+				</ul>
+			) : null}
 			{back ? (
 				<p className={`${SMALL} mt-3`}>
 					<a href={back.href} className={`${LINK} text-zinc-700`}>
@@ -1189,8 +1204,9 @@ function Opening({ page, hero, back }: OpeningParts) {
 	if (page.hero?.kind === "window") return <WindowOpening page={page} hero={hero} />;
 	if (page.hero?.kind === "tool") return <ToolOpening page={page} hero={page.hero} />;
 	const screen = WIDE_SCREEN[page.graphic];
-	const across = hero ?? (page.look === "product" && screen ? <WideShot screen={screen} priority /> : null);
-	if (!page.hero && across) {
+	const across =
+		hero ?? (page.look === "product" && screen && !page.wordsOnly ? <WideShot screen={screen} priority /> : null);
+	if (!page.hero && (across || page.wordsOnly)) {
 		return (
 			<ShotHero
 				label={pageLabel(page, { plain: true })}

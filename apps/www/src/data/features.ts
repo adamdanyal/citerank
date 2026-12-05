@@ -1,6 +1,6 @@
 import type { AppScreen } from "@/components/app-shot";
 import { cents, LOWEST_RATE, OUR_RATE } from "@/components/cost-calculator-rates";
-import { SKILL_AREAS, SKILL_PICKS } from "@/components/features/data-agents";
+import { SKILL_PICKS } from "@/components/features/data-agents";
 import { BRAND } from "@/components/features/sample";
 import {
 	type AiTool,
@@ -82,6 +82,7 @@ export type FeatureFigure =
 	| "chat-actions"
 	| "agent-library"
 	| "skill-grid"
+	| "skill-areas"
 	| "shop-stream"
 	| "shop-screen"
 	| "shop-questions"
@@ -299,6 +300,17 @@ export type FeatureSection = SectionFrame &
 		| { kind: "cta"; title: string; text: string; as?: "card" }
 	);
 
+export interface FeatureAction {
+	href: string;
+	label: string;
+}
+
+/** A figure under a page's head. One without a value is a plain note. */
+export interface FeatureCount {
+	value?: string;
+	label: string;
+}
+
 export interface ProductFeature {
 	slug: string;
 	group: FeatureGroup;
@@ -320,6 +332,12 @@ export interface ProductFeature {
 	icon?: FeatureIcon;
 	/** One word on a small pill before the label over the title. */
 	flag?: string;
+	/** The head's second button, where it leads somewhere other than the platform overview. */
+	second?: FeatureAction;
+	/** Short figures in a row under the head's buttons. */
+	counts?: FeatureCount[];
+	/** A head of words alone, with no screen or card under or beside them. */
+	wordsOnly?: boolean;
 	/** The AI tool a tracker page is about. */
 	tool?: { id: string; label: string };
 	/** What the page's AI tool cannot run yet, by name. The page then offers to say when it is ready, where the others offer the trial. */
@@ -3115,6 +3133,12 @@ const FEATURES: ProductFeature[] = [
 		lede: "An agent is a saved skill that runs again and again: on a schedule, when the Action Center finds a signal, or when a page goes live or a brand is added. It reports what changed, drafts the work and waits for your OK.",
 		summary: "Saved agents that run on a schedule or a signal, draft the work and wait for your approval.",
 		graphic: "agents",
+		second: { href: "/features/skills", label: "Explore 700+ skills" },
+		counts: [
+			{ value: "20+", label: "ready-to-use agents" },
+			{ value: "700+", label: "skills" },
+			{ value: "3", label: "modes, from ask first to full auto" },
+		],
 		sections: [
 			{
 				kind: "cards",
@@ -3237,6 +3261,13 @@ const FEATURES: ProductFeature[] = [
 		lede: "A skill is a written playbook for one marketing job, such as winning back a citation. Run one in Chat with a slash command, or give it to an agent. Thirty-one come built in, and a library holds more than 700.",
 		summary: "Built-in skills for common AI visibility jobs, a library of shared ones, and your own.",
 		graphic: "skills",
+		second: { href: "/features/agent-center", label: "See agents" },
+		wordsOnly: true,
+		counts: [
+			{ value: "700+", label: "skills" },
+			{ value: "10", label: "kinds of marketing work" },
+			{ label: "On every plan" },
+		],
 		sections: [
 			{
 				kind: "figure",
@@ -3247,17 +3278,17 @@ const FEATURES: ProductFeature[] = [
 				figure: "skill-grid",
 			},
 			{
-				kind: "cards",
+				kind: "figure",
 				label: "Skill library",
 				title: "A library of more than 700 marketing skills",
 				intro:
-					"The library lists 701 skills that other people share openly, for every part of marketing. Open any of them to read exactly what it does before you add it.",
-				items: SKILL_AREAS.map((area) => ({ name: `${area.name} skills`, text: area.text })),
+					"The library lists 701 skills that other people share openly, for every part of marketing. Some sit in more than one group. Open any of them to read exactly what it does before you add it.",
+				figure: "skill-areas",
 			},
 			{
 				kind: "cards",
-				label: "From the built-in skills",
-				title: "A few skills worth a closer look",
+				label: "From the library",
+				title: "A few library skills worth a closer look",
 				items: SKILL_PICKS.map((pick) => ({ name: pick.name, text: pick.text, tag: pick.area })),
 			},
 			{
@@ -3267,7 +3298,7 @@ const FEATURES: ProductFeature[] = [
 				items: [
 					{
 						name: "Start it with a slash",
-						text: "Type / in Chat and pick a skill, such as /faq or /plan. It runs on your data at once.",
+						text: "Type / in Chat and pick a skill, such as /faq or /compare. It runs on your data at once.",
 					},
 					{
 						name: "Hand it to an agent",

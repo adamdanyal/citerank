@@ -318,7 +318,7 @@ export function ShotHero({
 	title: ReactNode;
 	lede: string;
 	actions: ReactNode;
-	under: ReactNode;
+	under?: ReactNode;
 	center?: boolean;
 }) {
 	return (
@@ -336,7 +336,7 @@ export function ShotHero({
 					</p>
 					<div className={`mt-9 ${center ? "w-full" : ""}`}>{actions}</div>
 				</div>
-				<div className="mt-12 lg:mt-14">{under}</div>
+				{under ? <div className="mt-12 lg:mt-14">{under}</div> : null}
 			</Page>
 		</Looping>
 	);

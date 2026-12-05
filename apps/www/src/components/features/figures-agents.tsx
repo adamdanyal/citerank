@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AGENT_GOALS, type AgentGoal, BUILT_IN_SKILLS, READY_AGENTS } from "./data-agents";
+import { AGENT_GOALS, type AgentGoal, BUILT_IN_SKILLS, READY_AGENTS, SKILL_AREAS } from "./data-agents";
 
 const CARD = "flex min-w-0 flex-col rounded-card bg-white p-5 shadow-lift ring-1 ring-zinc-200 sm:p-6";
 const AREA = "text-[0.6875rem] leading-4 font-medium tracking-[0.06em] text-zinc-600 uppercase";
@@ -74,7 +74,33 @@ function SkillGrid() {
 	);
 }
 
+/* The library's groups: how many skills each holds, what they are for and three of them by name. */
+function SkillAreas() {
+	return (
+		<ul className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3">
+			{SKILL_AREAS.map((area) => (
+				<li key={area.name} className={CARD}>
+					<p className="font-heading text-[1.75rem] leading-none text-ink tabular-nums">{area.count}</p>
+					<h3 className="mt-3 font-heading text-[1.125rem] leading-[1.3] text-ink">{area.name} skills</h3>
+					<p className="mt-2 text-[0.875rem] leading-[1.55] text-pretty text-zinc-600">{area.text}</p>
+					<ul className="mt-auto flex flex-wrap gap-1.5 pt-4">
+						{area.examples.map((example) => (
+							<li
+								key={example}
+								className="rounded-full bg-paper-2 px-2.5 py-1 text-[0.8125rem] leading-5 text-ink ring-1 ring-zinc-200"
+							>
+								{example}
+							</li>
+						))}
+					</ul>
+				</li>
+			))}
+		</ul>
+	);
+}
+
 export const AGENT_FIGURES = {
 	"agent-library": AgentLibrary,
 	"skill-grid": SkillGrid,
+	"skill-areas": SkillAreas,
 };
