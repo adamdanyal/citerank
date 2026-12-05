@@ -35,5 +35,15 @@
 	import requests
 }
 
+# The marketing site. Its spare addresses send visitors on to the main one.
+{$SITE_HOSTS} {
+	@moved host {$REDIRECT_HOSTS}
+	redir @moved {$SITE_URL}{uri} permanent
+
+	encode zstd gzip
+	reverse_proxy www:3001
+	import requests
+}
+
 # Further addresses, when a set-up adds any: the self-hosted database's gateway.
 import sites/*.caddy

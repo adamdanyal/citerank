@@ -1,4 +1,5 @@
-# The product from platform/: its app, its API server and the web server in front.
+# The product from platform/: its app, its API server and the web server in front,
+# with the marketing site (apps/www) beside them.
 # The database, sign-in and file storage are a Supabase project. When that is
 # Supabase's self-hosted stack on this server, docker-compose.selfrun.yml joins this file.
 
@@ -35,6 +36,17 @@ services:
     env_file:
       - ./.env.server
 
+  www:
+    build:
+      context: ../..
+      dockerfile: deploy/www.Dockerfile
+      args:
+        VITE_MARKETING_SITE_URL: ${SITE_URL:?Set SITE_URL in deploy/platform/.env}
+        VITE_CLOUD_APP_URL: https://${APP_HOST}
+    restart: unless-stopped
+    environment:
+      SITE_NOINDEX: ${SITE_NOINDEX:-1}
+
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
@@ -45,6 +57,9 @@ services:
     environment:
       APP_HOST: ${APP_HOST}
       API_HOST: ${API_HOST}
+      SITE_URL: ${SITE_URL}
+      SITE_HOSTS: ${SITE_HOSTS:?Set SITE_HOSTS in deploy/platform/.env}
+      REDIRECT_HOSTS: ${REDIRECT_HOSTS:-none.invalid}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -59,6 +74,7 @@ services:
     depends_on:
       - web
       - server
+      - www
 
 secrets:
   web_env:

@@ -1,7 +1,7 @@
 ---
 title: Subprocessors
 description: The third parties that process data on CiteRank.com's behalf, what each one does, and where it operates.
-updated: 2026-11-27
+updated: 2026-12-05
 order: 4
 ---
 
@@ -13,40 +13,46 @@ This page lists them.
 
 | Subprocessor | Purpose | Location |
 | --- | --- | --- |
-| [Google Cloud](https://cloud.google.com/privacy) | Hosting for the application, background workers, database, backups, and websites | United States |
-| [Cloudflare](https://www.cloudflare.com/privacypolicy/) | Network in front of our websites and the product: shields them from attacks and serves files from near each visitor. Also our DNS, and the bot check (Turnstile) on email sign-up, sign-in, and password reset | United States |
+| [Google Cloud](https://cloud.google.com/privacy) | Hosting for the application, its API server, and our websites | United States |
+| [Supabase](https://supabase.com/privacy) | The database, account sign-in, and file storage | United States |
+| [Cloudflare](https://www.cloudflare.com/privacypolicy/) | Network in front of our websites and the product: shields them from attacks and serves files from near each visitor. Also our DNS, and the bot check (Turnstile) on forms | United States |
 
 ## Running the business
 
 | Subprocessor | Purpose | Location |
 | --- | --- | --- |
 | [Stripe](https://stripe.com/privacy) | Payment processing, subscriptions, and invoicing | United States |
-| [Resend](https://resend.com/legal/privacy-policy) | Transactional email — verification, invitations, billing notices | United States |
-| [Google](https://policies.google.com/privacy) | "Sign in with Google" authentication, website analytics (Google Analytics), and icons for the domains shown in the product | United States |
-| [Crisp](https://crisp.chat/en/privacy/) | Live chat support on our website and in the product | European Union |
+| [Resend](https://resend.com/legal/privacy-policy) | Transactional email — verification, invitations, billing notices, and the summaries you ask for | United States |
+| [Google](https://policies.google.com/privacy) | "Sign in with Google" authentication and website analytics (Google Analytics) | United States |
+| [Crisp](https://crisp.chat/en/privacy/) | Live chat support on our website | European Union |
 
 ## AI and search data providers
 
-This is the part that makes CiteRank.com work: to measure how answer engines describe a brand, CiteRank.com has to ask them. Prompts you configure are sent to these providers, either directly through their APIs or through a scraping provider that queries the consumer product on our behalf. The answers come back to us, are stored in your account, and are analyzed to see how they describe the brands you track.
+This is the part that makes CiteRank.com work: to measure how answer engines describe a brand, CiteRank.com has to ask them. Prompts you configure are sent to these providers, either directly through their APIs or through a provider that queries the consumer product on our behalf. The answers come back to us, are stored in your account, and are analyzed to see how they describe the brands you track.
 
-**What they receive is what you've configured in CiteRank.com** — your prompts, which are market-research queries like "best project management software for agencies", and for some features your brands, competitors, tracked domains, and text from your website — rather than your name, email address, or billing details. Do not put personal data into a prompt.
+**What they receive is what you've configured in CiteRank.com** — your prompts, which are market-research queries like "best project management software for agencies", and for some features your brands, competitors, tracked domains, text from your website, and the questions you ask in Chat — rather than your name, email address, or billing details. Do not put personal data into a prompt.
 
-Which of these is used depends on the platforms your plan tracks and how CiteRank.com is configured at the time.
+Which of these is used depends on the platforms your plan tracks and the features you use.
 
 | Provider | Role | Location |
 | --- | --- | --- |
+| [Cloro](https://cloro.dev/) | Collects answers from AI tools and search results | Malta |
+| [Anakin](https://anakin.io/privacy) | Collects answers from AI tools | United States |
 | [OpenAI](https://openai.com/policies/privacy-policy/) | Model API, and analysis of collected answers | United States |
-| [Anthropic](https://www.anthropic.com/legal/privacy) | Model API, and analysis of collected answers | United States |
-| [Mistral](https://mistral.ai/terms#privacy-policy) | Model API | France |
-| [TypeSafe](https://typesafe.ai/legal/privacy-policy) | Analysis of collected answers: which brands they mention, and the sentiment toward each | United States |
+| [Anthropic](https://www.anthropic.com/legal/privacy) | Model API: Chat, drafting and checking content, and answers from Claude | United States |
+| [Google](https://policies.google.com/privacy) | Model API (Gemini): suggestions and the analysis in a site audit | United States |
 | [OpenRouter](https://openrouter.ai/privacy) | Model API gateway | United States |
-| [Bright Data](https://brightdata.com/privacy) | Answer-engine and search result collection | Israel |
-| [Olostep](https://www.olostep.com/privacy) | Answer-engine and search result collection | United States |
-| [Oxylabs](https://oxylabs.io/legal/oxylabs-privacy-policy) | Answer-engine and search result collection | Lithuania |
-| [Cloro](https://cloro.dev/) | Answer-engine and search result collection | Malta |
-| [DataForSEO](https://dataforseo.com/privacy-policy) | Search engine result data | Estonia |
-| [SearchApi](https://www.searchapi.io/legal/privacy) | Answer-engine and search result collection | United States |
-| [Jina AI](https://jina.ai/legal/#privacy-policy) | Web page content extraction | Germany |
+| [TypeSafe](https://typesafe.ai/legal/privacy-policy) | Analysis of collected answers: the sentiment toward each brand | United States |
+| [Scrape.do](https://scrape.do/privacy-policy/) | Fetches the pages of a website you ask us to audit | United States |
+| [DataForSEO](https://dataforseo.com/privacy-policy) | Search volume and search demand data | Estonia |
+
+## Accounts you connect
+
+These apply only if you connect an outside account in **Settings › Integrations**.
+
+| Provider | Role | Location |
+| --- | --- | --- |
+| [Composio](https://composio.dev/privacy) | Holds the connection to an account you link, such as Google Search Console, Google Analytics, a content management system, or HubSpot, and passes our requests to it | United States |
 
 ## Getting notified when this changes
 

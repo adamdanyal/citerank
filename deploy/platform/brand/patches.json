@@ -89,6 +89,18 @@
 			"file": "src/app/auth/confirm/route.ts",
 			"find": "  const { searchParams, origin } = new URL(request.url);\n",
 			"replace": "  const { searchParams } = new URL(request.url);\n  const origin = process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin;\n"
+		},
+		{
+			"why": "the platform's Looker Studio connector is published under its makers' own account, so we have none to offer: the plan card and the Integrations screen must not name it",
+			"file": "src/components/settings/plan-features.ts",
+			"find": "  growth: ['multiRegion', 'whiteLabel', 'lookerStudio'],\n",
+			"replace": "  growth: ['multiRegion', 'whiteLabel'],\n"
+		},
+		{
+			"why": "the platform's Looker Studio connector is published under its makers' own account, so we have none to offer: the plan card and the Integrations screen must not name it",
+			"file": "src/components/settings/integrations-section.tsx",
+			"find": "  {\n    key: 'looker-studio',\n    name: 'Looker Studio',\n    category: 'workflow',\n    mark: <IntegrationMark name=\"Looker Studio\" {...integrationLogo('looker-studio')} />,\n    badge: 'available',\n    action: 'openGuide',\n    href: `${siteConfig.links.docs}/guides/looker-studio`,\n    external: true,\n  },\n];\n",
+			"replace": "];\n"
 		}
 	],
 	"server": [
