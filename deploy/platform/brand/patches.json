@@ -19,18 +19,6 @@
 			"replace": "export const NEW_USER_THEME: 'dark' | 'light' | null = 'light';"
 		},
 		{
-			"why": "no Google or GitHub button on log-in until our addresses are registered with them",
-			"file": "src/components/auth/sign-in-form.tsx",
-			"find": "      <OAuthButtons next={searchParams.get('next') ? nextPath : null} intent=\"logIn\" />\n      <OrDivider label={t('or')} />\n",
-			"replace": ""
-		},
-		{
-			"why": "no Google or GitHub button on sign-up until our addresses are registered with them",
-			"file": "src/components/auth/sign-up-form.tsx",
-			"find": "      <OAuthButtons next={nextPath} intent=\"signUp\" />\n      <OrDivider label={t('or')} />\n",
-			"replace": ""
-		},
-		{
 			"why": "the visitor counter of the platform owners' hosting company is not on our server, so every page asked for a script that is not there",
 			"file": "src/app/layout.tsx",
 			"find": "import { Analytics } from '@vercel/analytics/next';\n",
@@ -101,6 +89,18 @@
 			"file": "src/components/settings/integrations-section.tsx",
 			"find": "  {\n    key: 'looker-studio',\n    name: 'Looker Studio',\n    category: 'workflow',\n    mark: <IntegrationMark name=\"Looker Studio\" {...integrationLogo('looker-studio')} />,\n    badge: 'available',\n    action: 'openGuide',\n    href: `${siteConfig.links.docs}/guides/looker-studio`,\n    external: true,\n  },\n];\n",
 			"replace": "];\n"
+		},
+		{
+			"why": "Google sign-in is set up for our addresses and GitHub is not, so the sign-in and sign-up pages offer the Google button alone, at full width",
+			"file": "src/components/auth/oauth-buttons.tsx",
+			"find": "      {PROVIDERS.map(({ id, name, Icon }) => (\n",
+			"replace": "      {PROVIDERS.filter((provider) => provider.id === 'google').map(({ id, name, Icon }) => (\n"
+		},
+		{
+			"why": "Google sign-in is set up for our addresses and GitHub is not, so the sign-in and sign-up pages offer the Google button alone, at full width",
+			"file": "src/components/auth/oauth-buttons.tsx",
+			"find": "    <div className=\"grid gap-3 sm:grid-cols-2\">\n",
+			"replace": "    <div className=\"grid gap-3\">\n"
 		}
 	],
 	"server": [
