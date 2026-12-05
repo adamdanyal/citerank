@@ -113,8 +113,14 @@ function NotifyButtons({ awaited }: { awaited: string }) {
 	);
 }
 
+/* A section's head: on a wide screen the heading stands on the left and its one line on the right, level with the heading's foot. */
 function Head({ title, intro }: { title: string; intro?: string }) {
-	return <PanelHead title={title}>{intro ? <p className="text-zinc-600">{intro}</p> : null}</PanelHead>;
+	return (
+		<div className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-5 lg:grid-cols-2 lg:items-end">
+			<h2 className={`${HEADING} max-w-[22ch] text-ink`}>{title}</h2>
+			{intro ? <p className="max-w-[52ch] text-lead text-zinc-600 lg:pb-1">{intro}</p> : null}
+		</div>
+	);
 }
 
 function Cards({ items, columns }: { items: FeatureItem[]; columns: number }) {
