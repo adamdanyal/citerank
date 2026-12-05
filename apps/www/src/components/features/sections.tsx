@@ -489,7 +489,7 @@ export function FeaturePageView({
 	const awaited = page.soon;
 	return (
 		<PageShell>
-			<PageHead title={page.title} lede={page.lede}>
+			<PageHead title={page.title} lede={page.lede} fillPhone>
 				{awaited ? <NotifyButtons awaited={awaited} /> : <TrialButtons from={HERO} />}
 				<p className={`${SMALL} mt-4 flex flex-wrap gap-x-6 gap-y-2 text-zinc-600`}>
 					<span>{awaited ? NOTIFY_NOTE : TRIAL_NOTE}</span>

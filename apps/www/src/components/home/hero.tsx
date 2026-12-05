@@ -1,6 +1,6 @@
 import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals";
 import { ArrowRight, Check } from "lucide-react";
-import { Fragment, type ReactNode } from "react";
+import { Fragment, type ReactNode, useEffect, useState } from "react";
 import { ENTRY_PLAN, toolsOnSale, usd } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
 import { REPORT_PATH } from "@/lib/report";
@@ -27,12 +27,43 @@ const PROMISES = [
 	`Plans from ${usd(ENTRY_PLAN.monthlyUsd)} a month`,
 ];
 
+const HEADLINE = "The AI visibility platform to rank in";
+
+// The names in the headline are tools that run today and that a buyer knows by sight.
+const HEADLINE_TOOLS = toolsOnSale().filter((tool) => tool.icon);
+const TURN_MS = 2200;
+
+/*
+ * The last line of the headline: one AI tool's name, changed every few seconds.
+ * It keeps one line's height whatever the name, so nothing under it moves, and
+ * the first name is in the page as sent, so it is there before any script runs.
+ */
+function RotatingTool() {
+	const [turn, setTurn] = useState(0);
+	useEffect(() => {
+		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		const timer = window.setInterval(() => setTurn((current) => current + 1), TURN_MS);
+		return () => window.clearInterval(timer);
+	}, []);
+	const tool = HEADLINE_TOOLS[turn % HEADLINE_TOOLS.length];
+
+	return (
+		<span className="block h-[1.15em] whitespace-nowrap text-blue-600">
+			<span key={turn} className={turn > 0 ? "hero-word block" : "block"}>
+				{/* The full name of Google's two tools is wider than a phone's line at this size. */}
+				<span className="sm:hidden">{tool.label.replace(/^Google /, "")}</span>
+				<span className="max-sm:hidden">{tool.label}</span>
+			</span>
+		</span>
+	);
+}
+
 const DEFAULT_LEDE =
 	"See what ChatGPT, Gemini and Google’s AI say about you, get a short list of what to do next, and let AI agents draft the pages. You approve every change.";
 
-/* Title, lede and source are overridden when a visitor arrives from an AI assistant, or on a tested variant. */
+/* Title, lede and source are overridden when a visitor arrives from an AI assistant, or on a tested variant. Without a title the headline is the standing one, whose last line changes. */
 export function Hero({
-	title = "Know what AI says about your brand",
+	title,
 	lede = DEFAULT_LEDE,
 	from = "marketing-hero",
 }: {
@@ -42,7 +73,7 @@ export function Hero({
 } = {}) {
 	const signupUrl = cloudSignupUrl(from);
 	// The display size suits a short slogan; a longer headline steps down so it holds to two lines.
-	const short = title.length <= 16;
+	const short = title !== undefined && title.length <= 16;
 
 	return (
 		<section className="relative overflow-hidden bg-white">
@@ -54,19 +85,25 @@ export function Hero({
 			<div className="relative mx-auto max-w-6xl px-4 pb-20 pt-14 md:px-6 md:pt-20 lg:pb-28">
 				<div className="mx-auto flex max-w-3xl flex-col items-center text-center">
 					<p className="mb-6 rounded-full bg-white px-3.5 py-1.5 text-sm text-zinc-700 ring-1 ring-zinc-200">
-						AI visibility platform
+						Tracking, actions and AI agents
 					</p>
-					<h1
-						className={`font-semibold text-balance text-zinc-950 ${short ? "text-[3.5rem] leading-[0.95] tracking-[-0.045em] sm:text-7xl lg:text-[6.5rem]" : "text-[2.75rem] leading-[1] tracking-[-0.04em] sm:text-6xl lg:text-7xl"}`}
-					>
-						{titleWords(title).map(({ word, at }) => (
-							<Fragment key={at}>
-								{at > 0 ? " " : null}
-								{/* A display-size line break at a hyphen ("e-" / "commerce") reads as a typo. */}
-								{word.includes("-") ? <span className="whitespace-nowrap">{word}</span> : word}
-							</Fragment>
-						))}
-					</h1>
+					{title === undefined ? (
+						<h1 className="text-[2.5rem] leading-[1] font-semibold tracking-[-0.04em] text-balance text-zinc-950 sm:text-6xl lg:text-7xl">
+							{HEADLINE} <RotatingTool />
+						</h1>
+					) : (
+						<h1
+							className={`font-semibold text-balance text-zinc-950 ${short ? "text-[3.5rem] leading-[0.95] tracking-[-0.045em] sm:text-7xl lg:text-[6.5rem]" : "text-[2.75rem] leading-[1] tracking-[-0.04em] sm:text-6xl lg:text-7xl"}`}
+						>
+							{titleWords(title).map(({ word, at }) => (
+								<Fragment key={at}>
+									{at > 0 ? " " : null}
+									{/* A display-size line break at a hyphen ("e-" / "commerce") reads as a typo. */}
+									{word.includes("-") ? <span className="whitespace-nowrap">{word}</span> : word}
+								</Fragment>
+							))}
+						</h1>
+					)}
 					<p data-speakable className="mt-6 max-w-[60ch] text-balance text-[17px]/7 text-zinc-600 md:text-xl/8">
 						{lede}
 					</p>

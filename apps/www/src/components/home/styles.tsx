@@ -12,7 +12,9 @@ const css = `
 @keyframes home-grow { from { transform: scaleX(0); } }
 .home-rise { animation: home-rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
 .home-grow { transform-origin: left; animation: home-grow 900ms cubic-bezier(0.3, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
-@media (prefers-reduced-motion: reduce) { .home-rise, .home-grow { animation: none; } }
+@keyframes hero-word { from { opacity: 0; transform: translateY(0.2em); } to { opacity: 1; transform: none; } }
+.hero-word { animation: hero-word 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .home-rise, .home-grow, .hero-word { animation: none; } }
 `;
 
 export function HomeStyles() {

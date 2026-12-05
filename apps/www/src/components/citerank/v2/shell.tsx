@@ -20,9 +20,25 @@ export function PageShell({ children }: { children: ReactNode }) {
 }
 
 /** An inner page's opening: the h1 and one sentence under it. It brings little space below, so the first section sits close to the head that introduces it. */
-export function PageHead({ title, lede, children }: { title: string; lede?: ReactNode; children?: ReactNode }) {
+export function PageHead({
+	title,
+	lede,
+	children,
+	fillPhone = false,
+}: {
+	title: string;
+	lede?: ReactNode;
+	children?: ReactNode;
+	/**
+	 * For a page whose next section is a large picture: on a phone the head takes the whole first screen,
+	 * so the words are what paints first and the picture loads as the visitor scrolls to it.
+	 */
+	fillPhone?: boolean;
+}) {
 	return (
-		<section className={`${PANEL} pt-12 pb-3 sm:pt-16 sm:pb-4 lg:pt-24`}>
+		<section
+			className={`${PANEL} pt-12 pb-3 sm:pt-16 sm:pb-4 lg:pt-24 ${fillPhone ? "max-sm:flex max-sm:min-h-[calc(100svh-3.5625rem)] max-sm:flex-col max-sm:justify-center" : ""}`}
+		>
 			<Page>
 				<h1 className={`${DISPLAY} max-w-[18ch] text-ink`}>{title}</h1>
 				{lede ? (
