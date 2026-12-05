@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { FeaturePageView } from "@/components/features/sections";
 import { shownPage } from "@/components/features/shown";
+import { ProductWindow } from "@/components/home/product-window";
 import { platformPage } from "@/data/features";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta, softwareApplicationJsonLd } from "@/lib/seo";
 
@@ -36,5 +37,5 @@ export const Route = createFileRoute("/platform")({
 
 function PlatformPage() {
 	const { page } = Route.useLoaderData();
-	return <FeaturePageView page={page} back={{ href: "/features", label: "All features" }} />;
+	return <FeaturePageView page={page} back={{ href: "/features", label: "All features" }} hero={<ProductWindow />} />;
 }

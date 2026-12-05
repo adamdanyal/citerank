@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import { type AppScreen, AppShot } from "@/components/app-shot";
 import { Faq } from "@/components/citerank/v2/faq";
-import { BODY, CARD, LINK, LiftedRows, SUBHEAD, Tick } from "@/components/citerank/v2/kit";
+import { BODY, CARD, LINK, LiftedRows, PANEL, PANEL_PAD, Page, SUBHEAD, Tick } from "@/components/citerank/v2/kit";
 import { PageShell } from "@/components/citerank/v2/shell";
 import {
 	type Solution,
@@ -16,6 +17,39 @@ const FROM = "marketing-page-cta";
 interface PageLink {
 	href: string;
 	title: string;
+}
+
+/* The screen each audience opens first. A page without an entry shows the overview. */
+const FIRST_SCREEN: Record<string, AppScreen> = {
+	"content-teams": "content",
+	"pr-brand-teams": "mentions",
+	"growth-teams": "traffic",
+	"product-development": "mentions",
+	"business-development": "competitors",
+	"ecommerce-teams": "shopping",
+	developers: "mcp",
+	agencies: "reports",
+	"ai-brand-monitoring": "mentions",
+	"ai-competitor-analysis": "competitors",
+	"ai-for-agencies": "reports",
+	"ai-seo": "prompts",
+	"answer-engine-optimization": "actions",
+	"chatgpt-seo": "prompts",
+	"content-marketing": "plan",
+	"digital-marketing": "traffic",
+	"generative-engine-optimization": "citations",
+	"google-ai-mode-seo": "fanout",
+	"local-ai-seo": "prompts",
+};
+
+function FirstScreen({ slug }: { slug: string }) {
+	return (
+		<section className={`${PANEL} ${PANEL_PAD}`}>
+			<Page>
+				<AppShot screen={FIRST_SCREEN[slug] ?? "overview"} priority />
+			</Page>
+		</section>
+	);
 }
 
 function Guides() {
@@ -45,6 +79,7 @@ function TeamPage({ solution, others }: { solution: TeamSolution; others: PageLi
 			<SolutionHero title={solution.title} lede={solution.lede} from={FROM}>
 				<PromptCard label="Example questions to track" prompts={solution.prompts} />
 			</SolutionHero>
+			<FirstScreen slug={solution.slug} />
 			<Section title={solution.outcomes.title}>
 				<PointCards points={solution.outcomes.cards} />
 				<PricingLink />
@@ -80,6 +115,7 @@ function UseCasePage({ solution, others }: { solution: UseCaseSolution; others: 
 			<SolutionHero title={solution.title} lede={solution.lede} from={FROM}>
 				<PromptCard label="Example questions to track" prompts={solution.prompts} />
 			</SolutionHero>
+			<FirstScreen slug={solution.slug} />
 			<Section title={solution.shift.title}>
 				<PointCards points={solution.shift.cards} />
 			</Section>

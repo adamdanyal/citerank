@@ -1,11 +1,11 @@
-import { Link } from "@tanstack/react-router";
 import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
-import { ENTRY_PLAN, planTools, toolNames, usd } from "@/data/product";
+import { ENTRY_PLAN, toolsOnSale, usd } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
+import { REPORT_PATH } from "@/lib/report";
 import { TRIAL_BUTTON } from "@/lib/sign-up";
-import { Workspace } from "./workspace";
+import { ProductWindow } from "./product-window";
 
 // One size and box model for both buttons, so they sit on the same line.
 const BUTTON =
@@ -19,6 +19,13 @@ function titleWords(title: string) {
 		return entry;
 	});
 }
+
+// The report is named first so nobody reads the trial's card as a condition of the report.
+const PROMISES = [
+	"Free report, no card",
+	`${toolsOnSale().length} AI tools tracked daily`,
+	`Plans from ${usd(ENTRY_PLAN.monthlyUsd)} a month`,
+];
 
 const DEFAULT_LEDE =
 	"See what ChatGPT, Gemini and Google’s AI say about you, get a short list of what to do next, and let AI agents draft the pages. You approve every change.";
@@ -46,6 +53,9 @@ export function Hero({
 
 			<div className="relative mx-auto max-w-6xl px-4 pb-20 pt-14 md:px-6 md:pt-20 lg:pb-28">
 				<div className="mx-auto flex max-w-3xl flex-col items-center text-center">
+					<p className="mb-6 rounded-full bg-white px-3.5 py-1.5 text-sm text-zinc-700 ring-1 ring-zinc-200">
+						AI visibility platform
+					</p>
 					<h1
 						className={`font-semibold text-balance text-zinc-950 ${short ? "text-[3.5rem] leading-[0.95] tracking-[-0.045em] sm:text-7xl lg:text-[6.5rem]" : "text-[2.75rem] leading-[1] tracking-[-0.04em] sm:text-6xl lg:text-7xl"}`}
 					>
@@ -62,6 +72,13 @@ export function Hero({
 					</p>
 					<div className="mt-9 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center">
 						<a
+							href={REPORT_PATH}
+							onClick={() => trackEvent("report_click", { from })}
+							className={`${BUTTON} bg-white text-zinc-950 ring-1 ring-inset ring-zinc-200 hover:bg-zinc-50 hover:ring-zinc-300`}
+						>
+							Get AI report
+						</a>
+						<a
 							href={signupUrl}
 							onClick={() => trackEvent("signup_click", { from })}
 							className={`${BUTTON} bg-blue-600 text-white hover:bg-blue-700`}
@@ -69,20 +86,18 @@ export function Hero({
 							{TRIAL_BUTTON}
 							<ArrowRight className="size-4" aria-hidden="true" />
 						</a>
-						<Link
-							to="/pricing"
-							className={`${BUTTON} bg-white text-zinc-950 ring-1 ring-inset ring-zinc-200 hover:bg-zinc-50 hover:ring-zinc-300`}
-						>
-							See pricing
-						</Link>
 					</div>
-					<p className="mt-5 text-balance text-sm text-zinc-500">
-						Card required. Then from {usd(ENTRY_PLAN.monthlyUsd)} a month, with {toolNames(planTools(ENTRY_PLAN))}{" "}
-						included.
-					</p>
+					<ul className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-zinc-600">
+						{PROMISES.map((promise) => (
+							<li key={promise} className="flex items-center gap-1.5">
+								<Check className="size-4 text-blue-600" aria-hidden="true" />
+								{promise}
+							</li>
+						))}
+					</ul>
 				</div>
 
-				<Workspace className="home-rise mx-auto mt-16 max-w-5xl md:mt-20 [&>div:first-child]:shadow-[0_32px_64px_-32px_rgb(26_25_23/0.28)]" />
+				<ProductWindow className="mx-auto mt-16 max-w-5xl md:mt-20 [&>div:first-child]:shadow-[0_32px_64px_-32px_rgb(26_25_23/0.28)]" />
 			</div>
 		</section>
 	);
