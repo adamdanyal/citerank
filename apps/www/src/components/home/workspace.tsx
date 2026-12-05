@@ -1,5 +1,5 @@
 import { PREVIEW } from "@/components/citerank/product/data";
-import { BrowserFrame, ExampleTag } from "./ui";
+import { BrowserFrame } from "./ui";
 
 const percent = (share: number) => `${Math.round(share * 1000) / 10}%`;
 const signed = (points: number) => `${points >= 0 ? "+" : "−"}${Math.abs(Math.round(points * 1000) / 10)}`;
@@ -97,9 +97,6 @@ export function Workspace({ className = "" }: { className?: string }) {
 					</div>
 				</div>
 			</BrowserFrame>
-			<div className="mt-3 flex justify-center">
-				<ExampleTag>{PREVIEW.brand} is a made-up help desk brand.</ExampleTag>
-			</div>
 		</div>
 	);
 }

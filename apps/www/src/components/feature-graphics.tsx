@@ -1,13 +1,11 @@
 import type { ReactNode } from "react";
-import { ExampleTag } from "@/components/home/ui";
+import { BRAND, RIVALS } from "@/components/features/sample";
 import type { FeatureGraphicKey } from "@/data/features";
 
 /*
  * The product's screens as HTML, one per feature, filled with a made-up brand.
  * Each is a list of plain blocks, so a screen is described rather than drawn.
  */
-const BRAND = "Quaildesk";
-const RIVALS = ["Queueloft", "Northqueue", "Brookdesk"] as const;
 
 type Block =
 	| { kind: "tiles"; items: { label: string; value: string; change?: string }[] }
@@ -261,9 +259,6 @@ function Mock({ spec }: { spec: MockSpec }) {
 					)}
 				</div>
 			</div>
-			<figcaption className="mt-3 flex justify-center">
-				<ExampleTag>{BRAND} is a made-up help desk brand.</ExampleTag>
-			</figcaption>
 		</figure>
 	);
 }

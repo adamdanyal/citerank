@@ -82,8 +82,6 @@ export function AppPicture({
 	);
 }
 
-export const SAMPLE_BRAND_NOTE = "Brewline Coffee is a made-up brand.";
-
 export function AppShot({
 	screen,
 	sizes,

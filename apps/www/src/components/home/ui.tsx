@@ -39,11 +39,6 @@ export function SectionHeading({
 /** The frame every card on the page shares, so surfaces read as one system. */
 export const CARD = "rounded-2xl bg-white shadow-card";
 
-/** Draws nothing: the pages no longer mark their sample brand. Kept until the last caller is gone. */
-export function ExampleTag(_: { children: React.ReactNode; className?: string }) {
-	return null;
-}
-
 /** Browser chrome around product screenshots, so they read as the real app rather than a picture. */
 export function BrowserFrame({
 	children,

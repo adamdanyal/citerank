@@ -1,6 +1,5 @@
 import { type ReactNode, useState } from "react";
 import { trackEvent } from "@/lib/posthog";
-import { PREVIEW } from "./data";
 import { Press, Still } from "./parts";
 import {
 	Citations,
@@ -94,11 +93,6 @@ export function Product({
 				<div className={`@container p-3 sm:p-4 ${peek}`}>
 					<View lead={brief} />
 				</div>
-				{peek ? null : (
-					<figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-zinc-200 px-4 py-2 text-sm text-zinc-600">
-						<span>Sample data. {PREVIEW.brand} is a made-up brand.</span>
-					</figcaption>
-				)}
 			</Still>
 		</figure>
 	);

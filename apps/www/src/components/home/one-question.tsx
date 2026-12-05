@@ -4,7 +4,7 @@ import { appIconId } from "@/components/citerank/v2/app-logo";
 import { type AiTool, planTools, TOP_PLAN } from "@/data/product";
 import { useListedPaths } from "@/lib/site-menu";
 import { EngineIcon } from "./engines";
-import { CARD, ExampleTag, SectionHeading } from "./ui";
+import { CARD, SectionHeading } from "./ui";
 
 const BRAND = PREVIEW.brand;
 const QUESTION = "Best help desk software for B2B SaaS companies";
@@ -110,9 +110,6 @@ export function OneQuestion() {
 							{BRAND} is named in {NAMED} of {ROWS.length} answers.
 						</p>
 					</div>
-					<figcaption className="mt-3">
-						<ExampleTag>{BRAND} is a made-up help desk brand.</ExampleTag>
-					</figcaption>
 				</figure>
 
 				<ul className="mt-10 grid gap-x-10 gap-y-6 md:grid-cols-3">
