@@ -9,6 +9,10 @@ import { SectionHeading } from "./ui";
 const TOOLS = allTools();
 const SOON_COUNT = TOOLS.filter((tool) => tool.soon).length;
 
+/* The price tile takes what the tools leave of the last row of four, or a row of its own when they leave nothing. */
+const PRICE_TILE_SPANS = ["lg:col-span-4", "lg:col-span-3", "lg:col-span-2", "lg:col-span-1"];
+const PRICE_TILE_SPAN = PRICE_TILE_SPANS[TOOLS.length % 4];
+
 const COST = usdPerThousandAnswers(TOP_PLAN);
 /* Only the tools whose public price works out higher than ours are named, so the line stays true as prices change. */
 const DEARER = MARKET_TOOLS.flatMap(({ tool, plan }) => (plan && marketUsdPerThousand(plan) > COST ? [tool] : []));
@@ -90,7 +94,7 @@ export function Tools() {
 					</ul>
 					<a
 						href="/pricing"
-						className={`group flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-[14px] p-4 ${LIFT} hover:shadow-[0_14px_30px_-18px_rgb(26_25_23/0.4)] hover:ring-zinc-300 min-[480px]:col-span-2 min-[480px]:flex-nowrap min-[480px]:py-3 min-[480px]:pr-3.5 min-[480px]:pl-[18px] lg:col-span-3 ${SURFACE} ${FOCUS}`}
+						className={`group flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-[14px] p-4 ${LIFT} hover:shadow-[0_14px_30px_-18px_rgb(26_25_23/0.4)] hover:ring-zinc-300 min-[480px]:col-span-2 min-[480px]:flex-nowrap min-[480px]:py-3 min-[480px]:pr-3.5 min-[480px]:pl-[18px] ${PRICE_TILE_SPAN} ${SURFACE} ${FOCUS}`}
 					>
 						<span className="text-[28px] font-semibold leading-none tracking-[-0.02em] text-blue-700 tabular-nums">
 							${COST.toFixed(2)}
