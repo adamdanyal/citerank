@@ -1,36 +1,64 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { cloudAppUrl, cloudSignupUrl } from "@workspace/config/referrals";
-import { ArrowRight, ChevronDown } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ArrowRight, Check, ChevronDown } from "lucide-react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/logo";
+import { MENU_NOTES } from "@/data/menu-notes";
+import { type AiTool, allTools, TOP_PLAN, toolsOnSale, usd, usdPerThousandAnswers } from "@/data/product";
 import { GLOSSARY_PATH } from "@/lib/glossary-paths";
 import { trackEvent } from "@/lib/posthog";
+import { PRICE_LINE, SIGN_UP_BUTTON, TRIAL_BUTTON } from "@/lib/sign-up";
 import { type MenuGroup, type MenuLink, REPORT_LINK, type SiteMenu, useSiteMenu } from "@/lib/site-menu";
-import { ACTION, SoonTag, WRAP } from "./v2/kit";
+import { AppLogo, appIconId } from "./v2/app-logo";
+import { ACTION, ACTION_SM, SoonTag, WRAP } from "./v2/kit";
 
 const SIGN_IN_URL = cloudAppUrl("marketing-nav");
 const SIGN_UP_URL = cloudSignupUrl("marketing-nav");
 
 const PRICING: MenuLink = { href: "/pricing", label: "Pricing" };
+const COST = usd(Number(usdPerThousandAnswers(TOP_PLAN).toFixed(2)));
 
-/** A group of links in a panel. A long group runs down two or three columns. */
-type PanelGroup = MenuGroup & { columns?: 2 | 3 };
+type SectionId = "why" | "platform" | "solutions" | "industries" | "resources";
 
 interface Section {
-	id: string;
+	id: SectionId;
 	label: string;
 	/** A shorter name for the bar where the full one does not fit beside the others. */
 	short?: string;
-	/** One line under the section's name in its panel. */
-	about: string;
-	/** The section's own pages, listed before its groups. */
+	/** The section's own pages, listed before its groups in the phone menu. */
 	index: MenuLink[];
-	groups: PanelGroup[];
-	/** The panel's columns on a wide screen: the section's own column, then one for each group. */
-	layout: string;
+	groups: MenuGroup[];
+	/** The pages that mark the section as the current one, where that is fewer than every page it links. */
+	own?: string[];
 }
 
-const RESOURCE_GROUPS: PanelGroup[] = [
+const WHY_POINTS: MenuLink[] = [
+	{
+		href: "/ai-visibility-methodology",
+		label: "Numbers you can check",
+		about: "Real AI answers every day, with the formulas shown.",
+	},
+	{
+		href: "/actionable-ai-visibility",
+		label: "A list of what to do",
+		about: "Ranked actions, drafted by agents for you.",
+	},
+	{
+		href: "/features/ai-traffic-analytics",
+		label: "Results you can see",
+		about: "Visits from AI tools, measured over time.",
+	},
+	{ href: "/pricing", label: "Best value", about: `${COST} for every 1,000 AI answers on ${TOP_PLAN.name}.` },
+];
+
+/* Pages the platform panel lists beside the feature pages of its last column. */
+const CONNECT_LINKS: MenuLink[] = [
+	{ href: "/integration", label: "Integrations" },
+	{ href: "/docs/api/mcp", label: "MCP" },
+	{ href: "/docs/api", label: "API" },
+];
+
+const RESOURCE_GROUPS: MenuGroup[] = [
 	{
 		heading: "Learn",
 		links: [
@@ -42,20 +70,61 @@ const RESOURCE_GROUPS: PanelGroup[] = [
 		],
 	},
 	{
-		heading: "Docs and tools",
+		heading: "Docs and help",
 		links: [
-			REPORT_LINK,
-			{ href: "/blog", label: "Blog" },
 			{ href: "/docs", label: "Documentation" },
 			{ href: "/docs/api", label: "API reference" },
 			{ href: "/integration", label: "Integrations" },
+			{ href: "/support", label: "Support" },
+			{ href: "/blog", label: "Blog" },
+		],
+	},
+	{
+		heading: "Compare and company",
+		links: [
 			{ href: "/compare", label: "CiteRank.com vs other tools" },
 			{ href: "/ai-visibility-tools", label: "Tool directory" },
 			{ href: "/ai-visibility-tools/compare", label: "Compare tools" },
-			{ href: "/support", label: "Support" },
+			{ href: "/about", label: "About" },
 		],
 	},
 ];
+
+/* The industries in three columns. One the lists do not name goes under the last, so a new page is never left out. */
+const INDUSTRY_COLUMNS: { heading: string; slugs: string[] }[] = [
+	{
+		heading: "Regulated fields",
+		slugs: ["healthcare", "financial-services-banking", "legal-services", "education-edtech"],
+	},
+	{
+		heading: "Technology and consumer",
+		slugs: ["saas-technology", "ai-startups-companies", "ecommerce-retail", "consumer-brands-cpg"],
+	},
+	{
+		heading: "Makers, property and travel",
+		slugs: ["manufacturing-industrial", "automotive-mobility", "real-estate", "travel-hospitality"],
+	},
+];
+
+function industryGroups(links: MenuLink[]): MenuGroup[] {
+	if (links.length === 0) return [];
+	const placed = new Set(INDUSTRY_COLUMNS.flatMap((column) => column.slugs.map((slug) => `/industries/${slug}`)));
+	const groups = INDUSTRY_COLUMNS.map((column) => ({
+		heading: column.heading,
+		links: column.slugs.flatMap((slug) => links.filter((link) => link.href === `/industries/${slug}`)),
+	}));
+	groups[groups.length - 1]?.links.push(...links.filter((link) => !placed.has(link.href)));
+	return groups;
+}
+
+/* One line under a column's name, by the name. */
+const COLUMN_NOTES: Record<string, string> = {
+	Analytics: "Real AI answers, measured.",
+	"Built for action": "From what you see to what you ship.",
+	"Agentic AI": "Agents, skills and your own data.",
+	"For teams": "Every team has a part in AI visibility.",
+	"Use cases": "The jobs CiteRank.com is used for.",
+};
 
 function sections(menu: SiteMenu): Section[] {
 	return [
@@ -63,61 +132,42 @@ function sections(menu: SiteMenu): Section[] {
 			id: "why",
 			label: "Why CiteRank.com",
 			short: "Why us",
-			about: "How the numbers are collected, and how they turn into work.",
 			index: [{ href: "/why-citerank", label: "Why CiteRank.com" }],
-			groups: [
-				{
-					heading: "Numbers you can check",
-					links: [{ href: "/ai-visibility-methodology", label: "How we collect AI answers" }],
-				},
-				{
-					heading: "From data to done",
-					links: [{ href: "/actionable-ai-visibility", label: "How answers turn into actions" }],
-				},
-				{ heading: "Company", links: [{ href: "/about", label: "About" }] },
-			],
-			layout: "grid-cols-[11rem_repeat(3,minmax(0,14rem))] xl:grid-cols-[14rem_repeat(3,minmax(0,14rem))]",
+			groups: [{ heading: "What you get", links: WHY_POINTS }],
+			own: ["/why-citerank", "/ai-visibility-methodology", "/actionable-ai-visibility"],
 		},
 		{
 			id: "platform",
 			label: "Platform",
-			about: "Tracking, analytics, a ranked list of work and AI agents in one place.",
 			index: [
 				{ href: "/platform", label: "Platform overview" },
 				{ href: "/features", label: "All features" },
 			],
 			groups: menu.platform,
-			layout: "grid-cols-[11rem_repeat(4,minmax(0,1fr))] xl:grid-cols-[14rem_repeat(4,minmax(0,1fr))]",
 		},
 		{
 			id: "solutions",
 			label: "Solutions",
-			about: "How each team uses CiteRank.com, and the jobs it is used for.",
 			index: [{ href: "/solutions", label: "All solutions" }],
-			groups: menu.solutions.map((group): PanelGroup => (group.links.length > 10 ? { ...group, columns: 2 } : group)),
-			layout: "grid-cols-[11rem_minmax(0,1fr)_minmax(0,2fr)] xl:grid-cols-[14rem_minmax(0,1fr)_minmax(0,2fr)]",
+			groups: menu.solutions,
 		},
 		{
 			id: "industries",
 			label: "Industries",
-			about: "What buyers ask AI in your field, and how to be named in the answers.",
 			index: [{ href: "/industries", label: "All industries" }],
-			groups: menu.industries.length > 0 ? [{ heading: "By industry", links: menu.industries, columns: 3 }] : [],
-			layout: "grid-cols-[11rem_minmax(0,1fr)] xl:grid-cols-[14rem_minmax(0,1fr)]",
+			groups: industryGroups(menu.industries),
 		},
 		{
 			id: "resources",
 			label: "Resources",
-			about: "Guides, documentation and tools for AI search.",
-			index: [],
+			index: [REPORT_LINK],
 			groups: RESOURCE_GROUPS,
-			layout: "grid-cols-[11rem_repeat(2,minmax(0,16rem))] xl:grid-cols-[14rem_repeat(2,minmax(0,16rem))]",
 		},
 	];
 }
 
 function sectionPaths(section: Section) {
-	return [...section.index, ...section.groups.flatMap((group) => group.links)].map((link) => link.href);
+	return section.own ?? [...section.index, ...section.groups.flatMap((group) => group.links)].map((link) => link.href);
 }
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust";
@@ -131,7 +181,14 @@ const MENU_LINK = `block rounded-md px-2 py-2 text-[0.9375rem] leading-snug font
 const INDEX_LINK = `inline-flex items-center gap-1.5 rounded-md py-1.5 text-[0.9375rem] font-medium text-blue-700 transition-colors duration-200 hover:text-blue-800 aria-[current=page]:text-ink ${FOCUS}`;
 const GROUP_HEADING = "px-2 text-[0.875rem] text-zinc-500";
 const ICON_BUTTON = `inline-flex size-11 items-center justify-center rounded-full transition-colors duration-200 ${FOCUS}`;
-const COLUMNS = { 2: "columns-2 gap-x-4", 3: "columns-3 gap-x-4" };
+
+const PILL = "inline-flex h-6 items-center rounded-full bg-zinc-100 px-2.5 text-[0.75rem] font-medium text-zinc-800";
+const NOTE = "text-[0.8125rem] leading-snug text-zinc-600";
+const ITEM = `group block rounded-lg px-2 py-1.5 transition-colors duration-200 hover:bg-paper-2 ${FOCUS}`;
+const ITEM_NAME = "block text-[0.9375rem] leading-snug font-semibold text-ink group-aria-[current=page]:text-blue-700";
+const ARROW_LINK = `inline-flex items-center gap-1.5 rounded-sm text-[0.875rem] font-medium text-blue-700 transition-colors duration-200 hover:text-blue-800 ${FOCUS}`;
+const BOX =
+	"overflow-y-auto rounded-2xl bg-white p-6 shadow-[0_24px_48px_-24px_rgb(26_25_23/0.28)] ring-1 ring-zinc-200";
 
 function isUnder(pathname: string, href: string) {
 	return pathname === href || pathname.startsWith(`${href}/`);
@@ -148,19 +205,363 @@ function MenuIcon({ open }: { open: boolean }) {
 	);
 }
 
-function GroupLinks({ group, pathname }: { group: PanelGroup; pathname: string }) {
+/* A page in a panel: its name, and one line about it where the page has one. */
+function Item({ link, pathname, bare = false }: { link: MenuLink; pathname: string; bare?: boolean }) {
+	const note = bare ? undefined : (link.about ?? MENU_NOTES[link.href]);
 	return (
-		<ul className={`mt-1 ${group.columns ? COLUMNS[group.columns] : ""}`}>
-			{group.links.map((link) => (
-				<li key={link.href} className="break-inside-avoid">
-					<a href={link.href} aria-current={isUnder(pathname, link.href) ? "page" : undefined} className={MENU_LINK}>
-						{link.label}
-						{link.soon ? <SoonTag className="ml-1" /> : null}
-					</a>
-				</li>
-			))}
-		</ul>
+		<a href={link.href} aria-current={isUnder(pathname, link.href) ? "page" : undefined} className={ITEM}>
+			<span className={ITEM_NAME}>
+				{link.label}
+				{link.soon ? <SoonTag className="ml-1" /> : null}
+			</span>
+			{note ? <span className={`mt-0.5 block ${NOTE}`}>{note}</span> : null}
+		</a>
 	);
+}
+
+function Column({
+	heading,
+	links,
+	pathname,
+	bare = false,
+	listClassName = "",
+	className = "",
+	children,
+}: {
+	heading: string;
+	links: MenuLink[];
+	pathname: string;
+	/** Names alone, for a long list. */
+	bare?: boolean;
+	listClassName?: string;
+	className?: string;
+	/** A link under the list. */
+	children?: ReactNode;
+}) {
+	const about = COLUMN_NOTES[heading];
+	return (
+		<div className={`min-w-0 ${className}`}>
+			<p className={PILL}>{heading}</p>
+			{about ? <p className={`mt-2 px-2 ${NOTE}`}>{about}</p> : null}
+			<ul className={`mt-2 ${listClassName}`}>
+				{links.map((link) => (
+					<li key={link.href} className="break-inside-avoid">
+						<Item link={link} pathname={pathname} bare={bare} />
+					</li>
+				))}
+			</ul>
+			{children}
+		</div>
+	);
+}
+
+interface CardSpec {
+	label: string;
+	title: string;
+	text: string;
+	/** A photo of the app, fetched once the panel has been opened. */
+	picture: string;
+	ticks?: string[];
+	action: { href: string; label: string; filled?: boolean; event?: string };
+}
+
+function Card({ card, seen, className = "" }: { card: CardSpec; seen: boolean; className?: string }) {
+	const { action } = card;
+	return (
+		<div className={`flex min-w-0 flex-col rounded-xl p-4 ring-1 ring-zinc-200 ${className}`}>
+			<p className={`self-start ${PILL}`}>{card.label}</p>
+			<p className="mt-3 text-[1.0625rem] leading-snug font-semibold text-pretty text-ink">{card.title}</p>
+			<p className={`mt-1 text-pretty ${NOTE}`}>{card.text}</p>
+			<div className="mt-3 aspect-[2/1] overflow-hidden rounded-lg bg-zinc-100 ring-1 ring-zinc-200">
+				{seen ? (
+					<img
+						src={card.picture}
+						alt=""
+						width={1120}
+						height={560}
+						loading="lazy"
+						decoding="async"
+						className="size-full object-cover object-left-top"
+					/>
+				) : null}
+			</div>
+			{card.ticks ? (
+				<ul className="mt-3 space-y-1.5">
+					{card.ticks.map((tick) => (
+						<li key={tick} className={`flex gap-2 ${NOTE}`}>
+							<Check className="mt-0.5 size-3.5 shrink-0 text-blue-600" aria-hidden="true" />
+							{tick}
+						</li>
+					))}
+				</ul>
+			) : null}
+			<div className="mt-auto pt-4">
+				<a
+					href={action.href}
+					onClick={action.event ? () => trackEvent("signup_click", { from: action.event }) : undefined}
+					className={action.filled ? `${ACTION_SM} w-full` : ARROW_LINK}
+				>
+					{action.label}
+					<ArrowRight className="size-3.5" aria-hidden="true" />
+				</a>
+			</div>
+		</div>
+	);
+}
+
+const WHY_CARD: CardSpec = {
+	label: "Why CiteRank.com",
+	title: "See the answer behind every number",
+	text: "From the first AI answer to the visits it brings.",
+	picture: "/product/detail-visibility.webp",
+	action: { href: "/why-citerank", label: "Why CiteRank.com" },
+};
+
+const BRAND_CARD: CardSpec = {
+	label: "For brands",
+	title: "Know what AI says about you",
+	text: "Track, understand and improve how AI tools answer about your brand.",
+	picture: "/product/detail-actions.webp",
+	ticks: [`${toolsOnSale().length} AI tools tracked daily`, "Answers turned into ranked actions", PRICE_LINE],
+	action: { href: SIGN_UP_URL, label: TRIAL_BUTTON, filled: true, event: "nav-brands" },
+};
+
+const AGENCY_CARD: CardSpec = {
+	label: "For agencies",
+	title: "Run AI visibility for every client",
+	text: "Tracking, reports and actions for each brand you look after.",
+	picture: "/product/detail-competitors.webp",
+	ticks: [
+		"Unlimited team members on every plan",
+		`Reports under your own name on ${TOP_PLAN.name}`,
+		"Roles and menu access for each person",
+	],
+	action: { href: "/solutions/agencies", label: "See how agencies use it" },
+};
+
+const INDUSTRY_CARD: CardSpec = {
+	label: "AI visibility by industry",
+	title: "Be the name AI gives in your field",
+	text: "What buyers ask, and who gets named.",
+	picture: "/product/detail-mentions.webp",
+	action: { href: "/industries", label: "All industries" },
+};
+
+const REPORT_CARD: CardSpec = {
+	label: "Free report",
+	title: "Is AI naming your brand?",
+	text: "A four-page report on your brand, sent by email.",
+	picture: "/product/detail-citations.webp",
+	action: { href: REPORT_LINK.href, label: "Get the free report" },
+};
+
+function WhyPanel({ pathname, seen }: { pathname: string; seen: boolean }) {
+	return (
+		<div className="grid max-w-[46rem] grid-cols-[16rem_minmax(0,1fr)] gap-6">
+			<Card card={WHY_CARD} seen={seen} />
+			<div className="flex min-w-0 flex-col">
+				<ul>
+					{WHY_POINTS.map((link) => (
+						<li key={link.href}>
+							<Item link={link} pathname={pathname} />
+						</li>
+					))}
+				</ul>
+				<a href="/ai-visibility-cost-calculator" className={`mt-2 ml-2 self-start ${ARROW_LINK}`}>
+					Work out your cost for 1,000 AI answers
+					<ArrowRight className="size-3.5" aria-hidden="true" />
+				</a>
+				<div className="mt-auto pt-4">
+					<div className="flex items-center justify-between gap-4 rounded-xl bg-zinc-100 p-4">
+						<div className="min-w-0">
+							<p className="text-[0.9375rem] leading-snug font-semibold text-ink">Try CiteRank.com on your brand</p>
+							<p className={`mt-0.5 ${NOTE}`}>{PRICE_LINE}</p>
+						</div>
+						<a
+							href={SIGN_UP_URL}
+							onClick={() => trackEvent("signup_click", { from: "nav-why" })}
+							className={`${ACTION_SM} shrink-0`}
+						>
+							{SIGN_UP_BUTTON}
+							<ArrowRight className="size-3.5" aria-hidden="true" />
+						</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	);
+}
+
+function ToolMark({ tool, className }: { tool: AiTool; className: string }) {
+	return (
+		<span
+			aria-hidden="true"
+			className={`grid shrink-0 place-items-center rounded-lg bg-white text-[0.8125rem] font-semibold text-zinc-700 ring-1 ring-zinc-200 ${className}`}
+		>
+			{tool.icon ? <AppLogo id={appIconId(tool.icon)} className="size-[55%]" /> : tool.label.charAt(0)}
+		</span>
+	);
+}
+
+/* Every AI tool with its own tracker page: the first few large, the rest in a grid, the ones not running yet marked. */
+function Trackers({ trackers, pathname }: { trackers: SiteMenu["trackers"]; pathname: string }) {
+	const listed = allTools().filter((tool) => trackers[tool.id]);
+	const lead = toolsOnSale()
+		.filter((tool) => tool.icon && trackers[tool.id])
+		.slice(0, 5);
+	const rest = listed.filter((tool) => !lead.includes(tool)).sort((a, b) => Number(a.soon) - Number(b.soon));
+	const current = (tool: AiTool) => (isUnder(pathname, trackers[tool.id] ?? "") ? "page" : undefined);
+
+	return (
+		<div className="min-w-0 border-l border-zinc-200 pl-5">
+			<p className="px-2 text-[0.9375rem] leading-snug font-semibold text-ink">AI visibility trackers</p>
+			<p className={`mt-1 px-2 ${NOTE}`}>One tracker for each AI tool.</p>
+			<ul className="mt-2">
+				{lead.map((tool) => (
+					<li key={tool.id}>
+						<a
+							href={trackers[tool.id]}
+							aria-current={current(tool)}
+							className={`${ITEM} flex items-center gap-3 py-1.5`}
+						>
+							<ToolMark tool={tool} className="size-8" />
+							<span className="min-w-0">
+								<span className={ITEM_NAME}>{tool.label}</span>
+								<span className={`block ${NOTE}`}>Visibility tracker</span>
+							</span>
+						</a>
+					</li>
+				))}
+			</ul>
+			{rest.length > 0 ? (
+				<>
+					<p className={`mt-3 px-2 ${NOTE}`}>More AI tools</p>
+					<ul className="mt-1">
+						{rest.map((tool) => (
+							<li key={tool.id}>
+								<a
+									href={trackers[tool.id]}
+									aria-current={current(tool)}
+									className={`flex items-center gap-2.5 rounded-md px-2 py-1 text-[0.8125rem] leading-snug font-medium whitespace-nowrap text-zinc-700 transition-colors duration-200 hover:bg-paper-2 hover:text-ink aria-[current=page]:text-blue-700 ${FOCUS}`}
+								>
+									<ToolMark tool={tool} className="size-5 rounded-md text-[0.6875rem]" />
+									<span>
+										{tool.label}
+										{tool.soon ? <SoonTag /> : null}
+									</span>
+								</a>
+							</li>
+						))}
+					</ul>
+				</>
+			) : null}
+		</div>
+	);
+}
+
+function PlatformPanel({ menu, pathname }: { menu: SiteMenu; pathname: string }) {
+	const trackerPaths = new Set(Object.values(menu.trackers));
+	const columns = menu.platform.filter((group) => !group.links.some((link) => trackerPaths.has(link.href)));
+	return (
+		<div className="grid grid-cols-[repeat(3,minmax(0,1fr))_15.5rem] gap-x-4">
+			{columns.map((group, index) => (
+				<Column
+					key={group.heading}
+					heading={group.heading}
+					pathname={pathname}
+					links={[
+						...(index === 0 ? [{ href: "/platform", label: "Platform overview" }] : []),
+						...group.links,
+						...(index === columns.length - 1 ? CONNECT_LINKS : []),
+					]}
+				>
+					{index === 0 ? (
+						<a href="/features" className={`mt-2 ml-2 ${ARROW_LINK}`}>
+							All features
+							<ArrowRight className="size-3.5" aria-hidden="true" />
+						</a>
+					) : null}
+				</Column>
+			))}
+			<Trackers trackers={menu.trackers} pathname={pathname} />
+		</div>
+	);
+}
+
+function SolutionsPanel({ menu, pathname, seen }: { menu: SiteMenu; pathname: string; seen: boolean }) {
+	const [teams, ...others] = menu.solutions;
+	return (
+		<div className="grid grid-cols-[12rem_minmax(0,1fr)_15rem] gap-x-6 xl:grid-cols-[12.5rem_minmax(0,1fr)_14rem_14rem]">
+			{teams ? (
+				<Column
+					heading={teams.heading}
+					pathname={pathname}
+					bare
+					links={[{ href: "/solutions", label: "Solutions overview" }, ...teams.links]}
+				/>
+			) : null}
+			<div className="min-w-0">
+				{others.map((group) => (
+					<Column
+						key={group.heading}
+						heading={group.heading}
+						links={group.links}
+						pathname={pathname}
+						bare
+						listClassName="columns-2 gap-x-2"
+					/>
+				))}
+			</div>
+			<Card card={BRAND_CARD} seen={seen} />
+			<Card card={AGENCY_CARD} seen={seen} className="max-xl:hidden" />
+		</div>
+	);
+}
+
+function ColumnsPanel({
+	groups,
+	card,
+	pathname,
+	seen,
+}: {
+	groups: MenuGroup[];
+	card: CardSpec;
+	pathname: string;
+	seen: boolean;
+}) {
+	return (
+		<div className="grid grid-cols-[repeat(3,minmax(0,1fr))_15rem] gap-x-4">
+			{groups.map((group) => (
+				<Column key={group.heading} heading={group.heading} links={group.links} pathname={pathname} />
+			))}
+			<Card card={card} seen={seen} className="col-start-4" />
+		</div>
+	);
+}
+
+function PanelBody({
+	section,
+	menu,
+	pathname,
+	seen,
+}: {
+	section: Section;
+	menu: SiteMenu;
+	pathname: string;
+	seen: boolean;
+}): ReactNode {
+	switch (section.id) {
+		case "why":
+			return <WhyPanel pathname={pathname} seen={seen} />;
+		case "platform":
+			return <PlatformPanel menu={menu} pathname={pathname} />;
+		case "solutions":
+			return <SolutionsPanel menu={menu} pathname={pathname} seen={seen} />;
+		case "industries":
+			return <ColumnsPanel groups={section.groups} card={INDUSTRY_CARD} pathname={pathname} seen={seen} />;
+		case "resources":
+			return <ColumnsPanel groups={section.groups} card={REPORT_CARD} pathname={pathname} seen={seen} />;
+	}
 }
 
 /*
@@ -171,6 +572,7 @@ function GroupLinks({ group, pathname }: { group: PanelGroup; pathname: string }
  */
 function DropMenu({
 	section,
+	menu,
 	open,
 	pathname,
 	pad,
@@ -179,6 +581,7 @@ function DropMenu({
 	onToggle,
 }: {
 	section: Section;
+	menu: SiteMenu;
 	open: boolean;
 	pathname: string;
 	pad: string;
@@ -187,8 +590,13 @@ function DropMenu({
 	onToggle: () => void;
 }) {
 	const root = useRef<HTMLLIElement>(null);
+	const [seen, setSeen] = useState(false);
 	const panelId = `${section.id}-menu`;
 	const current = sectionPaths(section).some((href) => isUnder(pathname, href)) ? "page" : undefined;
+
+	useEffect(() => {
+		if (open) setSeen(true);
+	}, [open]);
 
 	return (
 		<li
@@ -229,32 +637,26 @@ function DropMenu({
 				inert={!open}
 				className={`absolute inset-x-0 top-full z-50 pt-2 ${pad} transition-[opacity,transform] duration-200 ease-out ${open ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-1 opacity-0"}`}
 			>
-				<div
-					className={`grid max-h-[calc(100vh-5rem)] gap-x-6 gap-y-6 overflow-y-auto rounded-card bg-paper p-6 shadow-card ring-1 ring-zinc-200 ${section.layout}`}
-				>
-					<div className="min-w-0">
-						<p className="font-heading text-[1.125rem] leading-tight font-bold text-ink">{section.label}</p>
-						<p className="mt-2 text-[0.875rem] leading-[1.5] text-pretty text-zinc-600">{section.about}</p>
-						<ul className="mt-3">
-							{section.index.map((link) => (
-								<li key={link.href}>
-									<a href={link.href} aria-current={pathname === link.href ? "page" : undefined} className={INDEX_LINK}>
-										{link.label}
-										<ArrowRight className="size-3.5" aria-hidden="true" />
-									</a>
-								</li>
-							))}
-						</ul>
-					</div>
-					{section.groups.map((group) => (
-						<div key={group.heading} className="min-w-0">
-							<p className={GROUP_HEADING}>{group.heading}</p>
-							<GroupLinks group={group} pathname={pathname} />
-						</div>
-					))}
+				<div className={`max-h-[calc(100vh-5rem)] ${BOX} ${section.id === "why" ? "w-fit" : ""}`}>
+					<PanelBody section={section} menu={menu} pathname={pathname} seen={seen} />
 				</div>
 			</div>
 		</li>
+	);
+}
+
+function GroupLinks({ group, pathname }: { group: MenuGroup; pathname: string }) {
+	return (
+		<ul className="mt-1">
+			{group.links.map((link) => (
+				<li key={link.href}>
+					<a href={link.href} aria-current={isUnder(pathname, link.href) ? "page" : undefined} className={MENU_LINK}>
+						{link.label}
+						{link.soon ? <SoonTag className="ml-1" /> : null}
+					</a>
+				</li>
+			))}
+		</ul>
 	);
 }
 
@@ -296,7 +698,7 @@ function FoldedSection({ section, pathname, filled }: { section: Section; pathna
 				{section.groups.map((group) => (
 					<div key={group.heading}>
 						<p className={GROUP_HEADING}>{group.heading}</p>
-						<GroupLinks group={{ ...group, columns: undefined }} pathname={pathname} />
+						<GroupLinks group={group} pathname={pathname} />
 					</div>
 				))}
 			</div>
@@ -304,7 +706,7 @@ function FoldedSection({ section, pathname, filled }: { section: Section; pathna
 	);
 }
 
-/* A white bar on every page: the wordmark, the four sections with their pages, the price and the one action. */
+/* A white bar on every page: the wordmark, the five sections with their pages, the price and the one action. */
 export function Navbar({ wide = false }: { wide?: boolean } = {}) {
 	const wrap = wide ? WRAP : NARROW;
 	const pad = wide ? WIDE_PAD : NARROW_PAD;
@@ -313,7 +715,8 @@ export function Navbar({ wide = false }: { wide?: boolean } = {}) {
 	const [panel, setPanel] = useState<string | null>(null);
 	const bar = useRef<HTMLUListElement>(null);
 	const pathname = useLocation({ select: (location) => location.pathname });
-	const menu = sections(useSiteMenu());
+	const siteMenu = useSiteMenu();
+	const menu = sections(siteMenu);
 
 	useEffect(() => {
 		if (!open) return;
@@ -362,6 +765,7 @@ export function Navbar({ wide = false }: { wide?: boolean } = {}) {
 							<DropMenu
 								key={section.id}
 								section={section}
+								menu={siteMenu}
 								open={panel === section.id}
 								pathname={pathname}
 								pad={pad}

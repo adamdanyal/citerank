@@ -7,6 +7,8 @@ export interface MenuLink {
 	label: string;
 	/** The page is about an AI tool that is not running yet, so its link carries the "Soon" tag. */
 	soon?: boolean;
+	/** One short line under the name, where a menu shows one. */
+	about?: string;
 }
 
 export interface MenuGroup {
