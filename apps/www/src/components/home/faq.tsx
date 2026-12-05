@@ -21,7 +21,7 @@ export function Faq({ items }: { items: FaqItem[] }) {
 		<section className="border-t border-zinc-200/80 bg-zinc-50/70">
 			<style>{css}</style>
 			<div className="mx-auto max-w-6xl px-4 py-20 md:px-6 lg:py-28">
-				<SectionHeading title="Common questions" align="center" />
+				<SectionHeading title="FAQ" align="center" />
 				<div ref={ref} data-phase={phase} className="faq-list mx-auto mt-12 grid max-w-[40rem] gap-4">
 					{items.map((item, index) => (
 						<details key={item.question} className={`group ${CARD}`} style={{ "--i": index } as CSSProperties}>

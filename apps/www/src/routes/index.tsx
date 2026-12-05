@@ -9,6 +9,7 @@ import { CtaStrip } from "@/components/home/cta-strip";
 import { Faq } from "@/components/home/faq";
 import { Hero } from "@/components/home/hero";
 import { Modules } from "@/components/home/modules";
+import { Open } from "@/components/home/open";
 import { Reviews } from "@/components/home/reviews";
 import { Roles } from "@/components/home/roles";
 import { SOLUTION_STEPS, Solution } from "@/components/home/solution";
@@ -17,6 +18,7 @@ import { Tools } from "@/components/home/tools";
 import { WhyNow } from "@/components/home/why-now";
 import { Work } from "@/components/home/work";
 import { Navbar } from "@/components/navbar";
+import { ToolStrip } from "@/components/site-page-kit";
 import { getHeroVariant } from "@/data/hero-variants";
 import { ENTRY_PLAN, toolsOnSale } from "@/data/product";
 import { useAiReferral } from "@/lib/ai-referral";
@@ -103,12 +105,16 @@ function HomePage() {
 			<Navbar />
 			<main id="content">
 				<Hero {...variant} />
+				<div className="cr-v2 border-t border-zinc-200/80">
+					<ToolStrip />
+				</div>
 				<WhyNow />
 				<Solution />
 				<Tools />
 				<Modules />
 				<Work />
 				<CtaStrip />
+				<Open />
 				<Roles />
 				<section className="border-t border-zinc-200/80 bg-zinc-50/70">
 					<div className="cr-v2 mx-auto max-w-6xl px-4 py-16 md:px-6 lg:py-20">

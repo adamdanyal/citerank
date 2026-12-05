@@ -25,6 +25,16 @@ const css = `
 [data-phase="run"] .why-end { animation-name: why-end; }
 [data-phase="run"] .why-ring { animation-name: why-ring; }
 [data-phase="run"] .why-dot { animation-name: why-dot; }
+.type-line { overflow: hidden; max-width: 100%; white-space: nowrap; }
+@keyframes type-1 { 0% { max-width: 0; } 18%, 95% { max-width: 100%; } 100% { max-width: 0; } }
+@keyframes type-2 { 0%, 22% { max-width: 0; } 30%, 95% { max-width: 100%; } 100% { max-width: 0; } }
+@keyframes type-3 { 0%, 34% { max-width: 0; } 42%, 95% { max-width: 100%; } 100% { max-width: 0; } }
+@keyframes type-4 { 0%, 46% { max-width: 0; } 62%, 95% { max-width: 100%; } 100% { max-width: 0; } }
+[data-phase="run"] .type-line { animation: 10s steps(48) -6.5s infinite; }
+[data-phase="run"] .type-line:nth-of-type(1) { animation-name: type-1; }
+[data-phase="run"] .type-line:nth-of-type(2) { animation-name: type-2; }
+[data-phase="run"] .type-line:nth-of-type(3) { animation-name: type-3; }
+[data-phase="run"] .type-line:nth-of-type(4) { animation-name: type-4; }
 .hero-rot { position: relative; display: inline-block; height: 1.25em; vertical-align: bottom; overflow: hidden; transition: width 450ms cubic-bezier(0.65, 0, 0.35, 1) 50ms; }
 .hero-ri { display: inline-flex; align-items: center; gap: 0.26em; height: 1.25em; white-space: nowrap; transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1) 120ms, opacity 300ms 120ms; }
 .hero-ri:not(:first-child) { position: absolute; left: 0; top: 0; }
@@ -37,7 +47,7 @@ const css = `
 	.hero-ri:not(:first-child) { right: 0; }
 	.hero-ri::after { content: attr(data-short); }
 }
-@media (prefers-reduced-motion: reduce) { .home-rise, .home-grow, .why-line, .why-area, .why-end, .why-ring, .why-dot { animation: none; } .hero-rot, .hero-ri { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .home-rise, .home-grow, .why-line, .why-area, .why-end, .why-ring, .why-dot, .type-line { animation: none; } .hero-rot, .hero-ri { transition: none; } }
 `;
 
 export function HomeStyles() {
