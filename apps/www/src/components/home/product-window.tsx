@@ -1,19 +1,37 @@
 import { useState } from "react";
 import { AppPicture, type AppScreen } from "@/components/app-shot";
+import { addOnsOnSale, SLOT_DISCOUNT_STEPS, SLOTS_PER_PACK, usd } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
 import { BrowserFrame } from "./ui";
+
+const PACK_FROM_USD = Math.min(...addOnsOnSale("slots").map((addOn) => addOn.monthlyUsd ?? Number.POSITIVE_INFINITY));
+const MOST_OFF = Math.max(...SLOT_DISCOUNT_STEPS.map((step) => step.percentOff));
 
 const SAYS: Partial<Record<AppScreen, string>> = {
 	overview: "Your score, your next goal and where each rival stands, all from the same answers.",
 	prompts: "Every question you track, with how often you are named and cited.",
 	citations: "The pages AI tools quote in their answers, and which of them are yours.",
 	actions: "A ranked list of what to do next, each action with its own steps.",
-	chat: "Ask in plain words and get an answer drawn from your own data.",
-	mcp: "Connect Claude, ChatGPT or another AI app to your data.",
+	chatting: "Chat reads your data, drafts the fix and waits for your OK before it changes anything.",
+	connect: "Connect Claude, ChatGPT, Cursor or another AI app to your data.",
+	billing: `Add ${SLOTS_PER_PACK} more questions on one AI tool from ${usd(PACK_FROM_USD)} a month, with up to ${MOST_OFF}% off as you add more.`,
+	language: "Each person uses the app in their own language, out of thirteen.",
+	appearance: "Light, dark or the system's setting, chosen by each person.",
 	settings: "Link Search Console, Analytics and your CMS in a few clicks.",
+	team: "Invite your team and give each person a role.",
+	menu: "Choose which parts of the menu each role sees.",
+	whitelabel: "Put your own logo, colour and name on the reports you send clients.",
+	providers: "Run Chat and agents on your own AI keys, on a plan by contract.",
 };
 
-const AREAS: { id: string; label: string; short?: string; screens: { id: AppScreen; label: string }[] }[] = [
+interface Screen {
+	id: AppScreen;
+	label: string;
+	/** A shorter name for a phone, where eight names share two rows. */
+	short?: string;
+}
+
+const AREAS: { id: string; label: string; short?: string; screens: Screen[] }[] = [
 	{
 		id: "workspace",
 		label: "AI visibility workspace",
@@ -25,13 +43,22 @@ const AREAS: { id: string; label: string; short?: string; screens: { id: AppScre
 			{ id: "actions", label: "Actions" },
 		],
 	},
-	{ id: "chat", label: "Chat", screens: [{ id: "chat", label: "Chat" }] },
-	{ id: "mcp", label: "MCP", screens: [{ id: "mcp", label: "MCP" }] },
+	{ id: "chat", label: "Chat", screens: [{ id: "chatting", label: "Chat" }] },
+	{ id: "mcp", label: "MCP", screens: [{ id: "connect", label: "MCP" }] },
 	{
 		id: "settings",
 		label: "Advanced settings",
 		short: "Settings",
-		screens: [{ id: "settings", label: "Advanced settings" }],
+		screens: [
+			{ id: "billing", label: "Extra tracking", short: "Tracking" },
+			{ id: "language", label: "Language" },
+			{ id: "appearance", label: "Theme" },
+			{ id: "settings", label: "Integrations", short: "Apps" },
+			{ id: "team", label: "Team and roles", short: "Team" },
+			{ id: "menu", label: "Menu access", short: "Menu" },
+			{ id: "whitelabel", label: "White label", short: "Branding" },
+			{ id: "providers", label: "AI providers", short: "AI keys" },
+		],
 	},
 ];
 
@@ -88,7 +115,7 @@ export function ProductWindow({ className = "" }: { className?: string }) {
 					<div
 						role="tablist"
 						aria-label={`Screens in ${area.label}`}
-						className="grid w-full grid-cols-4 sm:flex sm:w-auto sm:gap-1"
+						className="grid min-h-10 w-full grid-cols-4 sm:flex sm:w-auto sm:flex-wrap sm:justify-center sm:gap-x-1"
 					>
 						{area.screens.map((entry) => (
 							<button
@@ -96,6 +123,7 @@ export function ProductWindow({ className = "" }: { className?: string }) {
 								type="button"
 								role="tab"
 								aria-selected={entry.id === screen}
+								aria-label={entry.label}
 								onClick={() => open(area, entry.id)}
 								className={`h-10 rounded-lg text-[13px] whitespace-nowrap transition-colors sm:px-3 sm:text-sm ${FOCUS} ${
 									entry.id === screen
@@ -103,13 +131,23 @@ export function ProductWindow({ className = "" }: { className?: string }) {
 										: "text-zinc-600 hover:text-zinc-950"
 								}`}
 							>
-								{entry.label}
+								{entry.short ? (
+									<>
+										<span className="sm:hidden">{entry.short}</span>
+										<span className="hidden sm:inline">{entry.label}</span>
+									</>
+								) : (
+									entry.label
+								)}
 							</button>
 						))}
 					</div>
-				) : null}
+				) : (
+					// An area with one screen keeps the row's height, so the line under it does not jump when the area changes.
+					<div className="min-h-10" />
+				)}
 
-				<p className="max-w-[56ch] text-pretty text-[15px]/6 text-zinc-600">{SAYS[screen]}</p>
+				<p className="min-h-12 max-w-[56ch] text-pretty text-[15px]/6 text-zinc-600">{SAYS[screen]}</p>
 			</figcaption>
 		</figure>
 	);

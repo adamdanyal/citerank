@@ -22,6 +22,15 @@ export const APP_SCREENS = {
 	chat: "The chat screen: a box to ask questions about your own data",
 	mcp: "The settings screen for connecting AI apps over MCP",
 	settings: "The integrations screen: Search Console, Analytics and CMS connections",
+	chatting: "A chat in progress: an agent's finding and a draft waiting for approval",
+	connect: "The window for connecting Claude, ChatGPT, Cursor and other AI apps",
+	billing: "The plan screen: extra tracking by AI tool, with its price and volume discount",
+	language: "The language and time zone screen, with the list of languages open",
+	appearance: "The appearance screen: system, light and dark themes",
+	team: "The team screen: each role and what it can do",
+	menu: "The menu access screen: which parts of the menu each role sees",
+	whitelabel: "The white label screen: a logo, name and colour for client reports",
+	providers: "The AI providers screen: Anthropic, OpenAI, Gemini, Azure and OpenRouter",
 } as const;
 
 export type AppScreen = keyof typeof APP_SCREENS;
