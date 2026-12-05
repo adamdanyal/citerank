@@ -152,7 +152,7 @@ Keep in mind that Claude graded Claude.
 
 ## Where CiteRank.com fits
 
-Measurement is the step a skill can't do alone, because it needs the same prompts run many times across engines. [CiteRank.com](/) does that part. Its tracker asks the AI apps a business chooses (ChatGPT, Claude, Gemini, Perplexity, Bing AI Mode, Grok, Meta, DeepSeek, Mistral, Qwen, Kimi, Google AI Overviews and Google AI Mode) the questions its buyers ask, up to four times a day, keeps every answer in full, and records mentions, citations, and the web searches each AI ran before answering. About once a week it ranks what to do next.
+Measurement is the step a skill can't do alone, because it needs the same prompts run many times across engines. [CiteRank.com](/) does that part. Its tracker asks the AI apps a business chooses (ChatGPT, Gemini, Google AI Overviews, Google AI Mode, Bing AI Mode, Claude, Perplexity, Microsoft Copilot, Grok, Meta AI, Naver, Wenxin (ERNIE) and ChatGPT Ads) the questions its buyers ask, once a day, keeps every answer in full, and records mentions, citations, and the web searches each AI ran before answering. Its Action Center ranks what to do next.
 
 ## Measuring the results with an AI assistant
 
@@ -164,12 +164,12 @@ claude mcp add --transport http citerank https://app.citerank.com/api/mcp
 
 Then run `/mcp` and choose **Authenticate**. Each step of the measurement loop maps to a tool call:
 
-1. **Baseline.** `list_brands` returns the brand id the other tools take. `get_analytics` returns visibility and its daily trend, share of voice against tracked competitors, and a per-model breakdown for any window you give it, with rates as fractions of 1.
-2. **Diagnose.** `get_prompt_performance` shows which prompts bring up the brand and which don't. `get_citations` lists the pages the models cited, by domain and URL, each marked as the brand's own, a competitor's, or editorial. `get_query_fanout` returns the searches the models ran before answering, for the apps that reveal them.
-3. **Read the answers.** `list_runs` lists the answers recorded for a prompt, and `get_run` returns one in full, with every page it cited, so the agent can see how a model describes the brand as well as whether it names it.
-4. **Plan.** `get_opportunities` returns the latest opportunities report: what to write, what to fix, and the risks found.
-5. **Re-measure.** Tag the prompts a change targets, then call `get_analytics` for equal windows before and after, filtered to that tag. Compare the daily trends, because the headline visibility figure reflects each prompt's latest answers, not the whole window.
+1. **Baseline.** `list_brands` returns the brand id the other tools take. `get_visibility_trend` returns visibility by day for any window you give it, and `get_competitor_comparison` returns share of voice against competitors, split by platform.
+2. **Diagnose.** `get_prompt_performance` shows which prompts bring up the brand and which don't. `list_citations` lists the pages the models cited, by domain and URL, grouped by source type.
+3. **Read the answers.** `list_mentions` lists the answers that name the brand, and `get_mention` returns one in full, so the agent can see how a model describes the brand as well as whether it names it.
+4. **Plan.** `list_actions` returns the brand's actions, highest priority first: what to write, what to fix, and the risks found.
+5. **Re-measure.** Call `get_visibility_trend` for equal windows before and after a change. Compare the daily trends, because the headline visibility figure reflects each prompt's latest answers, not the whole window.
 
-Sample size still limits what a comparison can show. On the Basic, Pro, and Business plans, each prompt is checked on each chosen app up to four times a day, so a two-week window holds up to 56 answers per prompt per app. Even then, one prompt's mention rate has a 95% margin of error of up to about 13 points, so judge a change on a tagged group of prompts, not on one.
+Sample size still limits what a comparison can show. On every plan, each prompt is checked on each of the plan's apps once a day, so a two-week window holds 14 answers per prompt per app. At that size, one prompt's mention rate has a 95% margin of error of up to about 26 points, so judge a change on a topic's group of prompts, not on one.
 
-Signing in gives the agent your own access. To give it less, issue a read-only API key limited to selected brands; tagging prompts with `update_prompt` needs a read-write key. No tool deletes data or changes billing.
+Signing in gives the agent your own access. To give it less, untick **Make changes you ask for** when you connect, and the app only reads. No tool changes billing.
