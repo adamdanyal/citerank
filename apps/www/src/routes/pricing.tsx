@@ -1,10 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AddOns } from "@/components/citerank/pricing/add-ons";
 import { Compare } from "@/components/citerank/pricing/compare";
+import { PlanExtras } from "@/components/citerank/pricing/extras";
+import { GrowthPanel } from "@/components/citerank/pricing/growth-panel";
+import { MarketComparison } from "@/components/citerank/pricing/market";
 import { PricingPlans } from "@/components/citerank/pricing/plans";
+import { ProductSteps } from "@/components/citerank/pricing/steps";
 import { Closing } from "@/components/citerank/v2/closing";
 import { Faq } from "@/components/citerank/v2/faq";
-import { DISPLAY, LEAD, PANEL, Page, PanelHead } from "@/components/citerank/v2/kit";
+import { DISPLAY, LEAD, PANEL, Page } from "@/components/citerank/v2/kit";
 import { PageShell, PanelSection } from "@/components/citerank/v2/shell";
 import { CUSTOM_PLAN, ENTRY_PLAN, TOP_PLAN, TRIAL, usd, YEARLY_PERCENT_OFF } from "@/data/product";
 import { PRICING_FAQS } from "@/lib/faqs";
@@ -32,7 +36,7 @@ export const Route = createFileRoute("/pricing")({
 	component: PricingPage,
 });
 
-/* The plans first, then every limit side by side, the add-ons, the objections and the offer again. */
+/* The plans first, then every limit side by side, the cost beside other tools, the add-ons, what the product does and holds, the objections and the offer again. */
 function PricingPage() {
 	return (
 		<PageShell>
@@ -54,15 +58,24 @@ function PricingPage() {
 				<Compare />
 			</PanelSection>
 
+			<PanelSection>
+				<MarketComparison />
+			</PanelSection>
+
 			<PanelSection id="add-ons">
-				<PanelHead title="Add-ons" className="max-w-[46rem]">
-					<p className={`${LEAD} text-zinc-600`}>
-						For {TOP_PLAN.name} and custom plans, bought from your billing settings.
-					</p>
-				</PanelHead>
-				<div className="mt-12">
-					<AddOns />
-				</div>
+				<AddOns />
+			</PanelSection>
+
+			<PanelSection>
+				<ProductSteps />
+			</PanelSection>
+
+			<PanelSection>
+				<PlanExtras />
+			</PanelSection>
+
+			<PanelSection>
+				<GrowthPanel />
 			</PanelSection>
 
 			<Faq items={PRICING_FAQS} />

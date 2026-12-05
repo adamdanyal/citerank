@@ -10,6 +10,7 @@ import {
 	toolNames,
 	toolsOnSale,
 	usd,
+	usdPerThousandAnswers,
 	YEARLY_PERCENT_OFF,
 } from "@/data/product";
 
@@ -53,7 +54,7 @@ export const HOME_FAQS: FaqItem[] = [
 	},
 	{
 		question: "Which AI tools does CiteRank.com track?",
-		answer: `CiteRank.com tracks ${toolNames(planTools(TOP_PLAN))} in its plans. ${toolNames(EXTRA_TOOLS)} can be added on ${TOP_PLAN.name} as paid add-ons. Each is asked in the tool itself, as your buyers see it.`,
+		answer: `CiteRank.com tracks ${toolNames(planTools(TOP_PLAN))} in its plans. ${toolNames(EXTRA_TOOLS)} can be added on ${TOP_PLAN.name} as paid add-ons. Each is asked in the tool itself, as buyers see it.`,
 	},
 	{
 		question: "How is AI visibility measured?",
@@ -88,6 +89,15 @@ export const HOME_FAQS: FaqItem[] = [
 // Pricing page FAQ.
 export const PRICING_FAQS: FaqItem[] = [
 	{
+		question: "What is AI visibility?",
+		answer:
+			"AI visibility is how often AI tools such as ChatGPT and Gemini name your brand and quote your pages when buyers ask them questions. It matters because an AI answer names only a few brands. CiteRank.com measures it every day.",
+	},
+	{
+		question: "What makes CiteRank.com different?",
+		answer: `CiteRank.com shows the real answers behind every figure, asked once a day in each AI tool itself. It then turns what changed into a ranked list of actions and drafts the pages. ${TOP_PLAN.name} works out to $${usdPerThousandAnswers(TOP_PLAN).toFixed(2)} for every 1,000 answers.`,
+	},
+	{
 		question: "Is CiteRank.com free?",
 		answer: `No, but every plan starts with a ${TRIAL.days}-day free trial. You need a card to start it, and your plan begins when the trial ends. Plans start at ${usd(ENTRY_PLAN.monthlyUsd)} a month, or ${usd(ENTRY_PLAN.yearlyUsd)} a year, with unlimited team members and no sales call.`,
 	},
@@ -104,6 +114,10 @@ export const PRICING_FAQS: FaqItem[] = [
 		answer: `Yes. Monthly plans have no minimum term, and you cancel from your billing settings. A yearly plan is one payment for twelve months, at ${YEARLY_PERCENT_OFF}% less than paying monthly. You never need a sales call to start or to stop.`,
 	},
 	{
+		question: "Which plan is right for me?",
+		answer: `Pick ${ENTRY_PLAN.name} for ${ENTRY_PLAN.brands} brand and ${ENTRY_PLAN.prompts} questions on ${toolNames(planTools(ENTRY_PLAN))}. Pick ${TOP_PLAN.name} for up to ${TOP_PLAN.brands} brands, ${TOP_PLAN.prompts} questions on ${planTools(TOP_PLAN).length} AI tools and reports under your own name. Past that, a custom plan starts at ${CUSTOM_PLAN.prompts.toLocaleString("en-US")} questions.`,
+	},
+	{
 		question: `Do you offer custom plans beyond ${TOP_PLAN.name}?`,
 		answer: `Yes. Custom plans start at ${usd(CUSTOM_PLAN.fromMonthlyUsd)} a month and are sold by contract. They begin at ${CUSTOM_PLAN.brands} brand and ${CUSTOM_PLAN.prompts.toLocaleString("en-US")} tracked questions, and Claude tracking and single sign-on can be added. Email team@citerank.com to talk it through.`,
 		links: [{ text: "team@citerank.com", href: "mailto:team@citerank.com" }],
@@ -115,6 +129,10 @@ export const PRICING_FAQS: FaqItem[] = [
 	{
 		question: "What add-ons can I buy?",
 		answer: `${TOP_PLAN.name} and custom plans can add extra tracking, brands, AI usage and storage. A pack of ${SLOTS_PER_PACK} more tracked questions on one AI tool starts at ${usd(CHEAPEST_PACK_USD)} a month. Each extra brand costs ${usd(EXTRA_BRAND?.monthlyUsd ?? 0)} a month, or ${usd(EXTRA_BRAND?.yearlyUsd ?? 0)} for a year.`,
+	},
+	{
+		question: "Can I add more AI tools to my plan?",
+		answer: `Yes, on ${TOP_PLAN.name} and custom plans. A pack adds ${SLOTS_PER_PACK} tracked questions on one AI tool, from ${usd(CHEAPEST_PACK_USD)} a month, and ${toolNames(EXTRA_TOOLS)} are added this way. A tool marked Soon is not tracked yet, so it has no pack.`,
 	},
 	{
 		question: "Do I need to talk to sales to sign up?",

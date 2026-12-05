@@ -2,8 +2,9 @@
  * What the product sells, as its own settings state it: the plans, the trial
  * and the first-month offer from platform/web/src/config/plans.ts, the AI tools
  * and the price of their tracking slots from
- * platform/web/src/config/tracking-slots.ts, and the other add-ons from the
- * platform's add_on_products table. A change is made there first.
+ * platform/web/src/config/tracking-slots.ts, the volume discount on those slots
+ * from platform/web/src/lib/billing/slot-discount.ts, and the other add-ons
+ * from the platform's add_on_products table. A change is made there first.
  */
 
 export type ToolTier = "starter" | "growth" | "extra";
@@ -200,6 +201,17 @@ export const ADD_ONS: AddOn[] = [
 export function addOnsOnSale(kind?: AddOnKind): AddOn[] {
 	return ADD_ONS.filter((addOn) => addOn.on && (!kind || addOn.kind === kind));
 }
+
+/**
+ * The volume discount on extra tracking. A rate comes off only the part of a
+ * month's packs, at list price, that lies above its step and below the next.
+ */
+export const SLOT_DISCOUNT_STEPS = [
+	{ fromMonthlyUsd: 500, percentOff: 5 },
+	{ fromMonthlyUsd: 1000, percentOff: 10 },
+	{ fromMonthlyUsd: 2000, percentOff: 15 },
+	{ fromMonthlyUsd: 4000, percentOff: 20 },
+] as const;
 
 export const TOOL_COUNT = toolsOnSale().length;
 
