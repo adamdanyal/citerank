@@ -750,7 +750,7 @@ function LinksSection({ section, look }: { section: Of<"links">; look: Look }) {
 	const count = section.items.length + (section.current ? 1 : 0);
 	return (
 		<Band frame={section}>
-			<Head look={look} label={section.label} title={section.title} intro={section.intro} />
+			<Head look={look} label={section.label} title={section.title} intro={section.intro} wide={look === "product"} />
 			<ul className={`${BODY_GAP} grid grid-cols-[minmax(0,1fr)] gap-4 ${CARD_COLUMNS[Math.min(count, 4)] ?? ""}`}>
 				{section.current ? (
 					<li
@@ -799,6 +799,7 @@ function CardsSection({ section, look }: { section: Of<"cards">; look: Look }) {
 					intro={section.intro}
 					more={section.more}
 					center={section.center}
+					wide={look === "product"}
 				/>
 			)}
 			<div className={section.quiet ? "" : BODY_GAP}>

@@ -58,7 +58,17 @@ export type FeatureFigure =
 	| "cite-pages"
 	| "cite-gaps"
 	| "top-actions"
-	| "kpis";
+	| "kpis"
+	| "content-plan"
+	| "brief"
+	| "quality"
+	| "impact"
+	| "quotes"
+	| "sentiment"
+	| "perception"
+	| "beside"
+	| "tracked"
+	| "volumes";
 
 /** What stands beside a drawn sample in a section of two halves: a card of ticked points, or of tagged rows. */
 export type FeatureAside = {
@@ -641,56 +651,85 @@ const FEATURES: ProductFeature[] = [
 		lede: "Tracked prompts lists each question you follow with its visibility, mentions, citations and position on every AI tool, beside an estimate of how many people ask it each month.",
 		summary: "Every tracked question with its results, its answers and an estimated monthly volume.",
 		graphic: "prompts",
+		mark: "every question",
 		sections: [
+			{ kind: "strip", title: "The AI tools tracked today" },
 			{
-				kind: "split",
-				label: "Tracked questions",
-				title: "Results for every question",
-				text: "Each row is one question with its results over the range you pick: 24 hours, 7, 30 or 90 days, or your own dates. Open a question to read the answer each AI tool gave.",
-				points: [
-					"How often each question names and cites you, and how early",
-					"The answers themselves, run by run",
-					"A filter for the questions where you are missing or named late",
-					"The same question tracked in several countries, US states or cities",
-				],
-				graphic: "mentions",
+				kind: "pair",
+				label: "Question tracking",
+				title: "How visible are you for the questions buyers ask AI?",
+				intro:
+					"CiteRank.com asks each tracked question on every AI tool in your plan once a day and keeps the answer. For each question you see whether you were **named**, whether your pages were **cited**, where you appeared and how many people ask it.",
+				figure: "tracked",
+				aside: {
+					kind: "points",
+					icon: "eye",
+					title: "Every answer, run by run",
+					items: [
+						{
+							name: "Results for every question.",
+							text: "Visibility, mentions, citations and position over 24 hours, 7, 30 or 90 days, or your own dates.",
+						},
+						{ name: "By AI tool.", text: "Open a question to read the answer each AI tool gave." },
+						{
+							name: "Every run kept.",
+							text: "The answers themselves, run by run, so you can see when something changed.",
+						},
+						{
+							name: "By place.",
+							text: "The same question tracked in several countries, US states or cities.",
+						},
+					],
+				},
 			},
 			{
-				kind: "split",
-				label: "Volumes",
-				title: "An estimate of demand",
-				text: "No AI tool publishes how often a question is asked, so every volume here is an estimate, shown as a range and marked as one. It starts from the monthly Google searches for the question's keywords and the share of searches that now get an AI answer.",
-				points: [
-					"A range such as 540–2k, never a single number",
-					"A confidence level beside each estimate",
-					"One tab that ranks your questions by demand",
-				],
-				graphic: "volumes",
+				kind: "pair",
+				label: "Question volumes",
+				title: "How many people ask AI this question?",
+				intro:
+					"No AI tool publishes how often a question is asked, so CiteRank.com estimates it. Each volume is shown as a **range** and marked as an estimate, so you can tell which questions matter most.",
+				figure: "volumes",
+				aside: {
+					kind: "tags",
+					icon: "chart",
+					title: "How the estimate works",
+					items: [
+						{
+							name: "Step 1",
+							text: "Each question is matched to five related keywords and their monthly Google searches.",
+						},
+						{ name: "Step 2", text: "Their median is multiplied by the share of searches that now get an AI answer." },
+						{
+							name: "Result",
+							text: "A monthly range with a confidence level, for ranking questions, not a measured count.",
+						},
+					],
+				},
 			},
 			{
-				kind: "cards",
+				kind: "figure",
 				label: "Topics",
-				title: "Results by topic",
-				items: [
-					{
-						name: "Questions grouped by topic",
-						text: "Topics gather related questions, so you can read your results one level up.",
-					},
-					{
-						name: "Topics against competitors",
-						text: "Your score in each topic beside the competitors you track.",
-					},
-					{ name: "Room to grow", text: "Topic suggestions name the themes you do not cover yet." },
-				],
+				title: "Which topics do you own, and which does a competitor take?",
+				intro:
+					"Group questions into topics and read your score in each one beside your competitors', with the gap to the leader. Topic suggestions name the themes you do not cover yet.",
+				figure: "topics",
 			},
 			{
 				kind: "links",
-				label: "Works with",
-				title: "The two features beside it",
+				label: "Question intelligence",
+				title: "Where do your questions come from, and what do AI tools search for them?",
+				intro:
+					"Three views of the same questions: which ones to add, how you do on them, and what AI tools search while answering them.",
+				current: {
+					name: "Prompt tracking and volumes",
+					icon: "chart",
+					text: "Visibility, mentions, citations and position for every question, with an estimated AI volume beside it.",
+				},
 				slugs: ["prompt-generator", "query-fan-out"],
 			},
 			{
 				kind: "cta",
+				as: "card",
 				title: "Track the questions your buyers ask",
 				text: "Pick your questions from the suggestions and read the first answers the same day.",
 			},
@@ -714,6 +753,25 @@ const FEATURES: ProductFeature[] = [
 			{
 				question: "How many tracked questions does a plan include?",
 				answer: `${STARTER} tracks ${ENTRY_PLAN.prompts} questions once a day on ${STARTER_TOOLS}. ${GROWTH} tracks ${TOP_PLAN.prompts} questions on ${GROWTH_TOOL_COUNT} AI tools and can buy more tracking in packs of ${SLOTS_PER_PACK}. A question tracked in two countries counts as two toward your plan.`,
+			},
+			{
+				question: "What are topics?",
+				answer:
+					"Topics group related questions, such as pricing or set-up. For each topic you see your score beside your competitors' and the gap to the leader. That tells you where you lead and which theme to write about next.",
+			},
+			{
+				question: "Does it suggest new questions to track?",
+				answer:
+					"Yes. Question suggestions come from your Search Console data, your catalog and AI research on your brand. Topic suggestions name the themes you do not cover yet, and you can track any of them with one click.",
+			},
+			{
+				question: "How often are questions asked?",
+				answer: `Each tracked question is asked once a day on every AI tool in your plan, and every run is kept. You can also start a run yourself, ${RUNS}. Past answers stay, so you can compare any two periods.`,
+			},
+			{
+				question: "Is the AI volume a measured count?",
+				answer:
+					"No. No AI tool publishes how often a question is asked, so every volume is an estimate. It is shown as a range with a confidence level and marked as an estimate, so use it to rank questions, not to forecast traffic.",
 			},
 		],
 	},
@@ -828,11 +886,45 @@ const FEATURES: ProductFeature[] = [
 		lede: "The Mentions tab shows every answer that names your brand, the sentence that does it, its tone, and the competitors named beside you.",
 		summary: "Every mention of your brand in AI answers, its tone and the words used beside your name.",
 		graphic: "mentions",
+		icon: "quote",
+		mark: "word for word",
+		hero: {
+			kind: "scan",
+			shot: true,
+			scan: {
+				icon: "quote",
+				title: "AI brand mentions",
+				status: "Tracking 5 AI tools",
+				scope: `${BRAND} · 50 questions`,
+				range: "Last 30 days",
+				rows: [
+					{ name: "ChatGPT · #1 of 4", note: "“…is the easiest to set up for small teams…”", value: "Positive" },
+					{ name: "Gemini · #1 of 2", note: "“…costs less per seat than Queueloft…”", value: "Neutral" },
+					{
+						name: "Google AI Overviews · #1 of 3",
+						note: "“…picks include Quaildesk for fast set-up…”",
+						value: "Positive",
+					},
+					{ name: "Google AI Mode · #2 of 5", note: "“…keeps its free plan to three agents…”", value: "Neutral" },
+					{ name: "Bing AI Mode · #1 of 4", note: "“…a shared inbox on every plan…”", value: "Positive" },
+				],
+				result: {
+					value: "+72",
+					unit: "net sentiment",
+					title: "Mostly positive",
+					chips: ["412 mentions", "23.9% mention rate", "avg. #1.5"],
+				},
+			},
+		},
 		sections: [
 			{
-				kind: "metrics",
-				label: "The figures",
-				title: "The figures for mentions",
+				kind: "cards",
+				label: "AI brand mention tracking",
+				title: "Track brand mentions on every AI tool",
+				intro:
+					"Add the questions your buyers ask, and each one is asked every day. Every answer is read and the ones that name you are counted. Four figures tell you where you stand.",
+				numbered: true,
+				columns: 4,
 				items: [
 					{ name: "Total mentions", text: "Each time an answer names your brand or your domain." },
 					{ name: "Mention rate", text: "The share of answers that name you." },
@@ -847,25 +939,18 @@ const FEATURES: ProductFeature[] = [
 				],
 			},
 			{
-				kind: "cards",
-				label: "Answers",
-				title: "The sentence, not a summary",
-				items: [
-					{
-						name: "The sentence itself",
-						text: "The Answers view lists each answer with the sentence that names you, its tone and the AI tool it came from.",
-					},
-					{
-						name: "A tone you can correct",
-						text: "If an answer was tagged wrongly, change it in the side panel and every figure counts the new tone.",
-					},
-					{ name: "Take it with you", text: "Copy a summary of the tab, or export the answers as a CSV." },
-				],
+				kind: "figure",
+				label: "Mentions, quote by quote",
+				title: "Read the sentence behind each mention",
+				intro:
+					"Every mention opens on the words AI used, with the question, the AI tool, your place in the list and the brands named next to you. Correct a tone that was tagged wrongly, or export the answers as a CSV.",
+				figure: "quotes",
 			},
 			{
 				kind: "table",
+				rule: true,
 				label: "Mentions and citations",
-				title: "A mention is not a citation",
+				title: "Brand mentions and citations in AI answers",
 				columns: ["Question", "Mention", "Citation"],
 				rows: [
 					[
@@ -873,65 +958,45 @@ const FEATURES: ProductFeature[] = [
 						"An answer names your brand or your domain.",
 						"An answer shows one of your pages as a source.",
 					],
+					["Does it need a link?", "No, most mentions have none.", "Yes, it links to one of your pages."],
 					["What does it tell you?", "Whether AI recommends or describes you.", "Whether AI relies on your pages."],
+					[
+						"What fixes it?",
+						"Reviews, comparisons and coverage on other sites.",
+						"Pages that answer the question well and can be read by AI.",
+					],
 					["Where do you see it?", "On the Mentions tab.", "On the Citations tab."],
 				],
 			},
 			{
-				kind: "cards",
+				kind: "figure",
 				label: "Sentiment",
 				title: "How tone is scored",
-				columns: 2,
-				items: [
-					{
-						name: "One answer at a time",
-						text: "Each answer that names you is tagged positive, neutral or negative toward your brand. An answer that does not name you has no tone.",
-					},
-					{
-						name: "Net sentiment",
-						text: "Positive answers less negative ones, as shares of the answers that name you. A figure built on fewer than 20 answers is marked as a low sample.",
-					},
-				],
+				intro:
+					"Each answer that names you is tagged positive, neutral or negative toward your brand. Net sentiment is the positive share less the negative one, and a figure built on fewer than 20 answers is marked as a low sample.",
+				figure: "sentiment",
 			},
 			{
-				kind: "cards",
+				kind: "figure",
 				label: "Perception",
 				title: "The words AI puts beside your name",
-				items: [
-					{
-						name: "The words used about you",
-						text: "The terms used in the sentences that name your brand, counted by fixed rules and not by a model.",
-					},
-					{
-						name: "You against competitors",
-						text: "The same terms for each competitor, so you see which qualities AI gives to whom.",
-					},
-					{
-						name: "The biggest gap",
-						text: "The quality a competitor is credited with most, and you are not.",
-					},
-				],
+				intro:
+					"The terms used in the sentences that name you are counted by fixed rules, not by a model, and set beside each competitor's. The biggest gap is the quality a competitor is credited with and you are not.",
+				figure: "perception",
 			},
 			{
-				kind: "cards",
+				kind: "figure",
 				label: "Named beside you",
-				title: "The company you keep in answers",
-				columns: 2,
-				items: [
-					{
-						name: "Named in the same answers",
-						text: "The brands that most often appear in the answers that also name you.",
-					},
-					{
-						name: "Changes since last period",
-						text: "What moved since the period before, so a new rival in your answers is noticed early.",
-					},
-				],
+				title: "Who AI names alongside you",
+				intro:
+					"See which brands appear in the same answers as you, how often, and what moved since the period before. For a full head-to-head, open [competitor tracking](/features/competitor-tracking-benchmarking).",
+				figure: "beside",
 			},
 			{
 				kind: "roles",
 				label: "Who uses it",
-				title: "Who uses it",
+				title: "Made for brand, press, search and content teams",
+				intro: "One set of answers, read four ways.",
 				items: [
 					{ name: "Brand and press", text: "Catch a wrong or negative description before buyers read it." },
 					{ name: "SEO", text: "See which questions name you and which leave you out." },
@@ -942,7 +1007,7 @@ const FEATURES: ProductFeature[] = [
 			{
 				kind: "steps",
 				label: "How it works",
-				title: "Six steps, every day",
+				title: "From question to action",
 				items: [
 					{ name: "Add questions", text: "Start with what your buyers type into AI." },
 					{ name: "Ask", text: "Each one is asked once a day on every AI tool in your plan." },
@@ -978,6 +1043,25 @@ const FEATURES: ProductFeature[] = [
 				question: "Can I see what AI says about competitors?",
 				answer:
 					"You see which competitors are named in the same answers as you, and the words AI uses beside each brand. Tone is scored for your own brand only. Their own visibility and citations are on the Competitors page.",
+			},
+			{
+				question: "Can I follow sentiment over time?",
+				answer:
+					"Yes. Net sentiment is shown for the period you pick and set against the period before, for each AI tool. A chart follows mentions and tone day by day, so a change in how AI describes you is easy to spot early.",
+			},
+			{
+				question: "What does a position like #2 of 5 mean?",
+				answer:
+					"It means the answer listed five brands and named yours second. Position counts only answers that list brands, and a lower number is better. The average position across answers sits beside your mentions on the tab.",
+			},
+			{
+				question: "What is an unlinked brand mention?",
+				answer:
+					"It is an answer that names your brand in its text without linking to your site. Most mentions in AI answers are like this. They still shape what buyers think of you, so they are counted and read the same way.",
+			},
+			{
+				question: "Which AI tools are tracked for mentions?",
+				answer: `Every AI tool in your plan. ${STARTER} tracks ${STARTER_TOOLS}, and ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. More AI tools can be added on ${GROWTH} as paid add-ons, each read the same way for tone.`,
 			},
 		],
 	},
@@ -1744,75 +1828,85 @@ const FEATURES: ProductFeature[] = [
 		lede: "The Competitors page compares your AI visibility with each competitor you track, across your questions and AI tools, and shows where each of you leads.",
 		summary: "Your AI visibility beside each competitor's, down to the single question and answer.",
 		graphic: "competitors",
+		mark: "the brands AI names instead",
 		sections: [
+			{ kind: "strip", title: "The AI tools tracked today" },
 			{
-				kind: "cards",
-				label: "Your list",
-				title: "Start with the right competitors",
-				columns: 2,
-				items: [
-					{
-						name: "Build your list",
-						text: "Add a competitor by name and website, accept a suggestion, or add one straight from a cited source. Duplicates can be merged.",
-					},
-					{
-						name: "Where each of you leads",
-						text: "Up to ten questions where a competitor beats you, widest gap first, and up to ten where you lead.",
-					},
-				],
+				kind: "pair",
+				label: "Competitor tracking",
+				title: "Compare your AI visibility with competitors",
+				intro:
+					"Add the brands you compete with, and every tracked answer is checked for them as well as you. A leaderboard ranks each brand by score and share of voice, with the AI tool where the brand above leads you most.",
+				figure: "rivals",
+				aside: {
+					kind: "points",
+					icon: "users",
+					title: "Track the right competitors",
+					items: [
+						{
+							name: "Build your list.",
+							text: "Add a competitor by name and website, accept a suggestion, or add one straight from a cited source.",
+						},
+						{
+							name: "Gaps and strengths.",
+							text: "Up to ten questions where a competitor beats you, widest gap first, and up to ten where you lead.",
+						},
+						{ name: "Inside the answer.", text: "Open any answer to read how each brand was described." },
+					],
+				},
 			},
 			{
-				kind: "split",
+				kind: "pair",
 				label: "Head to head",
-				title: "Compare question by question",
-				text: "A head-to-head view puts your score beside one competitor's for every tracked question and AI tool. Search it to find a single question.",
-				points: [
-					"Scores for each AI tool",
-					"A next goal, such as passing the brand above you",
-					"An action or a content suggestion from any gap",
-				],
-				graphic: "platforms",
-			},
-			{
-				kind: "cards",
-				label: "Detail",
-				title: "Three levels of detail",
-				items: [
-					{
-						name: "At a glance",
-						text: "A leaderboard of the brands you track, by score and by share of voice.",
-					},
-					{
-						name: "Question by question",
-						text: "Who is named, and how early, for each question you follow.",
-					},
-					{ name: "Inside the answer", text: "Open the answer to read how each brand was described." },
-				],
+				title: "Compare competitors question by question",
+				intro:
+					"A head-to-head view puts your score beside one competitor's for every tracked question and AI tool. Search it to find a single question, and turn any gap into an action or a content suggestion.",
+				figure: "by-tool",
+				aside: {
+					kind: "points",
+					icon: "scale",
+					title: "Benchmark what matters",
+					items: [
+						{ name: "Visibility and mentions.", text: "Each brand's score, and how often it is named." },
+						{ name: "Citations.", text: "Whose pages AI cites, and the sources that cite a competitor and not you." },
+						{
+							name: "Topics and AI tools.",
+							text: "Where a competitor is strong on one tool or topic and weak on another.",
+						},
+						{ name: "A next goal.", text: "Such as passing the brand just above you." },
+					],
+				},
 			},
 			{
 				kind: "links",
-				label: "Works with",
-				title: "The analytics it draws on",
-				slugs: ["answer-engine-insights", "ai-brand-mentions-sentiment", "citations-monitoring"],
+				label: "Analytics",
+				title: "Explore the other analytics",
+				slugs: ["answer-engine-insights", "prompt-monitoring-volumes", "ai-traffic-analytics"],
 			},
 			{
-				kind: "cards",
-				label: "Benchmarks",
-				title: "What you can benchmark",
+				kind: "answer",
+				label: "AI competitor benchmarking",
+				title: "How do you benchmark your brand against competitors in AI search?",
+				lead: "Track the same questions for your brand and your competitors, and compare who is named, cited and recommended on each AI tool.",
+				answer:
+					"Ask the questions your buyers ask on every AI tool in your plan, every day, and check each answer for your brand and your competitors. Then compare visibility, mentions, citations, share of voice and tone, and track how they change.",
 				items: [
-					{ name: "Visibility", text: "Each brand's score across your tracked questions." },
-					{ name: "Mentions", text: "How often each brand is named." },
-					{
-						name: "Citations",
-						text: "Whose pages AI cites, and the sources that cite a competitor and not you.",
-					},
-					{ name: "Topics", text: "Your score against each competitor, topic by topic." },
-					{ name: "AI tools", text: "Where a competitor is strong on one tool and weak on another." },
-					{ name: "Pages", text: "How a competitor's cited pages change over time." },
+					{ name: "Compare question visibility", text: "See who is named for each tracked question, and how early." },
+					{ name: "Follow competitor mentions", text: "How often each brand is named, and in which answers." },
+					{ name: "Benchmark citations", text: "Whose pages AI cites, and which sites cite a competitor and not you." },
+					{ name: "Measure share of voice", text: "Your mentions out of all mentions of the brands you track." },
+					{ name: "Watch it over time", text: "What moved since the period before, so a new rival is noticed early." },
+					{ name: "Compare by AI tool", text: "Where a competitor leads on one AI tool and trails on another." },
 				],
+				closing: {
+					title: "Turn competitor gaps into work",
+					text: "Each gap names a question and an AI tool where a competitor scores higher. Send it to the Action Center or ask for a content suggestion.",
+					flow: ["Gap", "Action", "Page", "Next answer"],
+				},
 			},
 			{
 				kind: "cta",
+				as: "card",
 				title: "See who AI names instead of you",
 				text: "Competitors are suggested for you during set-up, and you choose which to keep.",
 			},
@@ -1837,6 +1931,26 @@ const FEATURES: ProductFeature[] = [
 				question: "What do I do with a gap?",
 				answer:
 					"Each gap names a question and an AI tool where a competitor scores higher than you. You can turn it into an action or a content suggestion from the same row. Later answers then show whether the gap is closing.",
+			},
+			{
+				question: "Can I see competitors on each AI tool?",
+				answer:
+					"Yes. The head-to-head view gives your score and a competitor's for every AI tool in your plan. A brand can lead on one tool and trail on another, so the view shows where to work first and where you already lead.",
+			},
+			{
+				question: "Can I compare competitors' citations?",
+				answer:
+					"Yes. The Citations tab shows whose pages AI cites for your questions, and the third-party sites that cite a competitor and not you. Those sites are your outreach list, with the most often cited ones at the top.",
+			},
+			{
+				question: "How do I measure share of voice in AI answers?",
+				answer:
+					"Add your competitors, and each tracked answer is checked for every brand. Share of voice is your mentions out of all mentions of the brands you track. The leaderboard shows it for each brand and each period.",
+			},
+			{
+				question: "Can I see how AI describes a competitor?",
+				answer:
+					"Yes. Open any answer to read how each brand was described in it. The words AI uses beside each brand's name are counted too, so you can see which qualities AI gives your competitors and which it gives you.",
 			},
 		],
 	},
@@ -1987,6 +2101,7 @@ const FEATURES: ProductFeature[] = [
 		group: "action",
 		name: "Content editor",
 		title: "Write the page with an agent, and stay in charge",
+		mark: "with an agent",
 		metaTitle: "Agentic Content Editor for AI Search · CiteRank.com",
 		metaDescription:
 			"An editor where an AI agent drafts the page from your brand facts and the sources AI cites, you accept each change, and a quality score says when it is ready.",
@@ -1994,109 +2109,184 @@ const FEATURES: ProductFeature[] = [
 		summary: "An editor where an AI agent drafts the page, you accept each change, and a score says when it is ready.",
 		graphic: "editor",
 		sections: [
+			{ kind: "strip", title: "The AI tools tracked today" },
 			{
-				kind: "steps",
-				label: "How it works",
-				title: "Brief, draft, check",
+				kind: "cards",
+				label: "Agentic content editor",
+				title: "What is an agentic content editor?",
+				intro:
+					"It is an editor where an AI agent drafts from your own data and you make every decision. It plans the page, writes it with you and shows what it did once it is live.",
+				numbered: true,
 				items: [
-					{ name: "Brief", text: "A brief sets the outline and the questions the page must answer." },
-					{ name: "Draft", text: "The agent drafts, or you write with its help beside the page." },
-					{ name: "Check", text: "A quality score and a readiness estimate say what is still missing." },
+					{
+						name: "Plan",
+						text: "A brief sets the outline and the questions the page must answer, from the sources AI already cites.",
+					},
+					{
+						name: "Write",
+						text: "The agent drafts, or you write with its help beside the page, and each change waits for you.",
+					},
+					{ name: "Prove", text: "Once the page is out, see when AI bots read it and what changed in AI answers." },
 				],
 			},
 			{
-				kind: "cards",
-				label: "Beside the page",
-				title: "What the editor puts beside the page",
-				items: [
-					{
-						name: "A brief",
-						text: "The outline, the questions the page answers and the keywords, which you can rebuild at any time.",
-					},
-					{ name: "The sources", text: "The pages AI cites for those questions, beside the draft." },
-					{
-						name: "A readiness estimate",
-						text: "A site audit estimate of how ready the draft is for AI search.",
-					},
-				],
+				kind: "pair",
+				label: "Content plan",
+				title: "How do you know what to write or improve next?",
+				intro:
+					"The content plan lists the pages to **create**, **improve** or **protect**, each with the reason behind it and who is on it. Open a page from the plan, and the editor starts from its brief.",
+				figure: "content-plan",
+				aside: {
+					kind: "tags",
+					icon: "list",
+					title: "Three kinds of page work",
+					items: [
+						{ name: "Create", text: "A question AI answers without you, where a new page could be cited." },
+						{ name: "Improve", text: "A page of yours that lost citations or scores low on quality." },
+						{ name: "Protect", text: "A page AI already cites, kept fresh so it stays cited." },
+					],
+				},
+			},
+			{
+				kind: "pair",
+				label: "Sources and brief",
+				title: "How does the agent write from your own data?",
+				intro:
+					"The agent writes from your brand facts and from the pages AI cites for the question. A brief beside the page holds the outline, the questions and the keywords, and you can rebuild it at any time.",
+				figure: "brief",
+				aside: {
+					kind: "points",
+					icon: "book",
+					title: "Where the agent gets its facts",
+					items: [
+						{ name: "Your brand facts.", text: "Facts you keep about your brand are used as you wrote them." },
+						{
+							name: "Looked-up facts.",
+							text: "A price, a limit or a statistic is looked up and linked to the page it came from.",
+						},
+						{ name: "Your input.", text: "A fact it cannot find stays in square brackets for you." },
+					],
+				},
 			},
 			{
 				kind: "cards",
-				label: "Sources",
-				title: "Where the agent gets its facts",
-				items: [
-					{ name: "Your brand facts", text: "Facts you keep about your brand are used as you wrote them." },
-					{
-						name: "Looked-up facts",
-						text: "A price, a limit or a statistic is looked up and linked to the page it came from.",
-					},
-					{ name: "Your input", text: "A fact it cannot find stays in square brackets for you." },
-				],
-			},
-			{
-				kind: "cards",
-				label: "You stay in charge",
-				title: "Nothing changes without your say",
+				label: "Human in the loop",
+				title: "How do you stay in control of what the agent changes?",
 				items: [
 					{
+						icon: "pencil",
 						name: "Suggestions, not edits",
 						text: "The agent's changes wait in the page until you accept or reject them.",
 					},
 					{
+						icon: "check",
 						name: "A status on every page",
 						text: "Working, needs you, ready or done, so nobody has to guess.",
 					},
-					{ name: "A history", text: "Earlier versions of the page are kept." },
+					{ icon: "history", name: "A history", text: "Earlier versions of the page are kept, so you can go back." },
 				],
 			},
 			{
 				kind: "cards",
 				label: "Rules",
-				title: "Rules the agent must keep to",
+				title: "Which rules does every page follow?",
 				columns: 2,
 				items: [
-					{ name: "Rules for this page", text: "The Rules tab holds what the agent must follow for the page." },
-					{ name: "Your own standards", text: "Brand standards you set once are applied to every draft." },
+					{
+						icon: "ruler",
+						name: "Rules for this page",
+						text: "The Rules tab holds what the agent must follow for the page.",
+					},
+					{
+						icon: "user",
+						name: "Your own standards",
+						text: "Brand standards you set once are applied to every draft.",
+					},
 				],
 			},
 			{
-				kind: "cards",
+				kind: "pair",
 				label: "Quality",
-				title: "A quality check for every draft",
-				items: [
-					{
-						name: "A quality score",
-						text: "Scores for readability, E-E-A-T and trust, each with what would raise it.",
-					},
-					{ name: "To-dos before you publish", text: "A short list of what is still open on the page." },
-					{
-						name: "An author and markup",
-						text: "A named author, a reviewer where needed, and article markup for search engines.",
-					},
-				],
+				title: "Is the page ready to publish?",
+				intro:
+					"Every draft gets a quality score and a short list of what is still open, so you know when the page is ready.",
+				figure: "quality",
+				aside: {
+					kind: "points",
+					icon: "gauge",
+					title: "Before you publish",
+					items: [
+						{
+							name: "A quality score.",
+							text: "Scores for readability, E-E-A-T and trust, each with what would raise it.",
+						},
+						{ name: "To-dos.", text: "A short list of what is still open on the page." },
+						{
+							name: "An author and markup.",
+							text: "A named author, a reviewer where needed, and article markup for search engines.",
+						},
+					],
+				},
+			},
+			{
+				kind: "pair",
+				label: "Impact",
+				title: "What does a page bring in after it goes live?",
+				intro:
+					"Send the page to your CMS as a draft and publish it there. Then follow when AI bots first read it, and what each change did in AI answers.",
+				figure: "impact",
+				aside: {
+					kind: "points",
+					icon: "trend",
+					title: "Once the page is out",
+					items: [
+						{
+							name: "Send it to your CMS.",
+							text: "Webflow, Framer, WordPress, Wix or your HubSpot blog receive the page as a draft.",
+						},
+						{ name: "See when AI reads it.", text: "The library shows when AI bots first visit a published page." },
+						{
+							name: "See what it did.",
+							text: "A monthly page lists what you shipped and what each change did in AI answers.",
+						},
+					],
+				},
 			},
 			{
 				kind: "cards",
-				label: "After publishing",
-				title: "Once the page is out",
+				label: "Workflow",
+				title: "Who does the work: you, the agent or your team?",
+				items: WHO_WRITES,
+			},
+			{
+				kind: "cards",
+				label: "Page types",
+				title: "Write every kind of page AI cites",
+				intro: "The same editor, brief and checks work for any page your buyers' questions call for.",
 				items: [
 					{
-						name: "Send it to your CMS",
-						text: "Webflow, Framer, WordPress, Wix or your HubSpot blog receive the page as a draft, and the publish button stays with you.",
+						icon: "list",
+						name: "How-to guides",
+						text: "Step-by-step answers to the questions people ask before they buy.",
+					},
+					{ icon: "scale", name: "Comparison pages", text: "You beside a competitor, point by point, with sources." },
+					{
+						icon: "book",
+						name: "Definition pages",
+						text: "A plain answer to what a term means, in your market's words.",
 					},
 					{
-						name: "See when AI reads it",
-						text: "The library shows when AI bots first visit a published page.",
+						icon: "trophy",
+						name: "Best-of lists",
+						text: "Round-ups of the options in your category, with how each fits.",
 					},
-					{
-						name: "See what it did",
-						text: "A monthly page lists what you shipped and what each change did in AI answers.",
-					},
+					{ icon: "chat", name: "FAQ pages", text: "Short, direct answers to the questions AI is asked most." },
+					{ icon: "users", name: "Use case pages", text: "How your product fits one team, one industry or one job." },
 				],
 			},
-			{ kind: "cards", label: "Who writes", title: "Three ways to get a page written", items: WHO_WRITES },
 			{
 				kind: "cta",
+				as: "card",
 				title: "Draft your next page with an agent",
 				text: "Start from an opportunity, a tracked question or a blank page.",
 			},
@@ -2120,6 +2310,31 @@ const FEATURES: ProductFeature[] = [
 				question: "Which CMS can it send to?",
 				answer:
 					"Pages can be sent to Webflow, Framer, WordPress, Wix or a HubSpot blog, where they arrive as drafts. You can also send them to a workflow tool by webhook. Word and HTML exports cover any system that is not on the list.",
+			},
+			{
+				question: "How is it different from an AI writer?",
+				answer:
+					"An AI writer turns a prompt into text. This editor starts from your tracked questions, the pages AI cites and your brand facts. Each change waits for you, and the page is then followed to see what it did in AI answers.",
+			},
+			{
+				question: "Can it improve pages I already have?",
+				answer:
+					"Yes. Open an existing page, and the agent suggests changes against its brief and the sources AI cites. You accept or reject each one, and earlier versions are kept, so a page AI already cites can be kept fresh, not rewritten.",
+			},
+			{
+				question: "How does it decide what to write next?",
+				answer:
+					"The content plan lists pages to create, improve or protect, each with its reason. The reasons come from your tracked questions, lost citations and quality scores. You choose the page, and the editor starts from its brief.",
+			},
+			{
+				question: "Can I use my own style guide?",
+				answer:
+					"Yes. Brand standards you set once are applied to every draft the agent writes for you. The Rules tab holds what the agent must follow for one page, and you can change those rules whenever that page needs it.",
+			},
+			{
+				question: "How do I know if a page worked?",
+				answer:
+					"The library shows when AI bots first visit a published page. A monthly page lists what you shipped and what each change did in AI answers. A result is measured after the change, and it is not proven to be caused by it.",
 			},
 		],
 	},
