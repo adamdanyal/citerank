@@ -2,17 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { CLOUD_APP_URL } from "@workspace/config/referrals";
 import { canonicalUrl, SITE_NAME } from "@/lib/seo";
 
+const API_URL = "https://api.citerank.com";
+
 const catalog = {
 	linkset: [
 		{
-			anchor: `${CLOUD_APP_URL}/api/v1`,
-			"service-desc": [
-				{
-					href: canonicalUrl("/api/openapi.json"),
-					type: "application/vnd.oai.openapi+json;version=3.1",
-					title: `${SITE_NAME} API OpenAPI description`,
-				},
-			],
+			anchor: API_URL,
 			"service-doc": [
 				{
 					href: canonicalUrl("/docs/api"),

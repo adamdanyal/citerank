@@ -22,6 +22,7 @@ import {
 	indexableCategories,
 	indexableFeatureKeys,
 } from "@/lib/competitors";
+import { GLOSSARY_PATH, glossaryPath } from "@/lib/glossary-paths";
 import { listLegalPages } from "@/lib/legal";
 import { MOVED_PAGES } from "@/lib/moved-pages";
 import { source } from "@/lib/source";
@@ -132,9 +133,9 @@ export const Route = createFileRoute("/sitemap.xml")({
 
 				// Editorial programmatic sections.
 				const glossaryPages: SitemapEntry[] = [
-					{ path: "/glossary", changefreq: "monthly", priority: 0.7 },
+					{ path: GLOSSARY_PATH, changefreq: "monthly", priority: 0.7 },
 					...glossaryTerms.map((t) => ({
-						path: `/glossary/${t.slug}`,
+						path: glossaryPath(t.slug),
 						changefreq: "monthly",
 						priority: 0.5,
 					})),

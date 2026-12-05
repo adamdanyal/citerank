@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { productFeatures } from "@/data/features";
 import { CUSTOM_PLAN, ENTRY_PLAN, planTools, TOOL_COUNT, TOP_PLAN, TRIAL, toolNames, usd } from "@/data/product";
+import { GLOSSARY_PATH } from "@/lib/glossary-paths";
 import { SITE_URL } from "@/lib/seo";
 
 const featureLinks = productFeatures
@@ -51,7 +52,7 @@ ${featureLinks}
 - [Solutions](${SITE_URL}/solutions): How each team uses CiteRank.com, and the jobs it is used for.
 - [Industries](${SITE_URL}/industries): What buyers ask AI in 12 industries, and how to be named in the answers.
 - [Blog](${SITE_URL}/blog): Research on how AI answer engines choose and cite sources.
-- [AEO Glossary](${SITE_URL}/glossary): Definitions of the terms used in AI search.
+- [AI Visibility Glossary](${SITE_URL}${GLOSSARY_PATH}): Definitions of the terms used in AI search.
 - [AI Search Statistics](${SITE_URL}/statistics): Sourced statistics on AI search.
 
 ## Optional

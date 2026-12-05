@@ -2,6 +2,7 @@ import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
 import { AD_TAG_CSP } from "@workspace/ui/lib/ad-tags";
 import { isMarkdownPreferred, rewritePath } from "fumadocs-core/negotiation";
 import { CAL_EMBED_CSP } from "@/lib/cal-embed";
+import { GLOSSARY_PATH, glossaryPath } from "@/lib/glossary-paths";
 import { MOVED_PAGES } from "@/lib/moved-pages";
 
 const SECURITY_HEADERS: Record<string, string> = {
@@ -115,10 +116,15 @@ function deferScripts(request: Request, response: Response): Response {
 	return new Response(body, { status: response.status, statusText: response.statusText, headers });
 }
 
+function newAddress(path: string): string | undefined {
+	// The API pages are one level deep; a deeper address has no page, so it goes to their index.
+	if (/^\/docs\/api\/[^/]+\/./.test(path)) return "/docs/api";
+	return PERMANENT_REDIRECTS[path.replace(/\/+$/, "") || "/"];
+}
+
 const DISCOVERY_LINKS = [
 	`</.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"`,
 	`</.well-known/ard.json>; rel="ard"`,
-	`</api/openapi.json>; rel="service-desc"`,
 	`</docs>; rel="service-doc"; type="text/html"`,
 	`</llms.txt>; rel="describedby"; type="text/plain"`,
 	`</sitemap.xml>; rel="sitemap"; type="application/xml"`,
@@ -175,7 +181,7 @@ function withAcceptHtml(request: Request): Request {
 const PERMANENT_REDIRECTS: Record<string, string> = {
 	"/blog/aeo-agent-skill": "/blog/aeo-skill",
 	"/blog/ai-search-engines": "/blog/best-ai-search-engine",
-	"/blog/ai-search-glossary": "/glossary",
+	"/blog/ai-search-glossary": GLOSSARY_PATH,
 	"/blog/answer-engine-optimization": "/answer-engine-optimization",
 	"/blog/best-open-source-aeo-tools": "/ai-visibility-tools",
 	"/blog/generative-ai-for-marketing": "/blog/ai-for-seo",
@@ -188,8 +194,8 @@ const PERMANENT_REDIRECTS: Record<string, string> = {
 	"/blog/how-to-appear-in-google-gemini": "/ai-search/gemini",
 	"/blog/how-to-rank-in-perplexity": "/ai-search/perplexity",
 	"/blog/iab-ai-visibility-framework": "/blog/iab-ai-visibility-metrics",
-	"/blog/llm-optimization": "/glossary/llmo",
-	"/blog/llm-seo": "/glossary/llmo",
+	"/blog/llm-optimization": glossaryPath("llm-optimization"),
+	"/blog/llm-seo": glossaryPath("llm-optimization"),
 	"/blog/track-brand-ai-search": "/answer-engine-optimization",
 	"/blog/what-is-generative-seo": "/generative-engine-optimization",
 	"/docs/mcp": "/docs/api/mcp",
@@ -229,7 +235,7 @@ export default createServerEntry({
 			);
 		}
 
-		const movedTo = PERMANENT_REDIRECTS[path.replace(/\/+$/, "") || "/"];
+		const movedTo = newAddress(path);
 		if (movedTo) {
 			return addSecurityHeaders(new Response(null, { status: 308, headers: { Location: `${movedTo}${url.search}` } }));
 		}

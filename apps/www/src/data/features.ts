@@ -15,6 +15,7 @@ import {
 	YEARLY_PERCENT_OFF,
 } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
+import { glossaryPath } from "@/lib/glossary-paths";
 
 /** Which product screen is drawn for a feature; each is built in components/feature-graphics.tsx. */
 export type FeatureGraphicKey =
@@ -102,7 +103,7 @@ const GROWTH_TOOL_COUNT = planTools(TOP_PLAN).length;
 const GROWTH_ONLY_TOOLS = toolNames(planTools(TOP_PLAN).filter((tool) => tool.tier === "growth"));
 const RUNS = `${ENTRY_PLAN.onDemandRunsPerDay} times a day on ${STARTER} and ${TOP_PLAN.onDemandRunsPerDay} on ${GROWTH}`;
 
-const term = (slug: string, title: string): FeatureLink => ({ kind: "Glossary", title, href: `/glossary/${slug}` });
+const term = (slug: string, title: string): FeatureLink => ({ kind: "Glossary", title, href: glossaryPath(slug) });
 
 const WHO_WRITES: FeatureItem[] = [
 	{ name: "You", text: "Write in the editor yourself, with the brief and the sources beside the page." },
@@ -253,7 +254,7 @@ const FEATURES: ProductFeature[] = [
 				kind: "reading",
 				title: "Read more",
 				links: [
-					term("visibility-score", "What a visibility score is"),
+					term("ai-visibility-score", "What a visibility score is"),
 					term("share-of-voice", "What share of voice means in AI search"),
 					term("ai-visibility", "What AI visibility is"),
 				],
@@ -1158,9 +1159,9 @@ const FEATURES: ProductFeature[] = [
 				kind: "reading",
 				title: "Read more",
 				links: [
-					term("answer-engine-optimization", "What answer engine optimization is"),
-					term("ai-citation", "What an AI citation is"),
-					term("brand-mention", "What a brand mention is"),
+					term("aeo-answer-engine-optimization", "What answer engine optimization is"),
+					term("ai-citations", "What an AI citation is"),
+					term("brand-mentions", "What a brand mention is"),
 				],
 			},
 		],
@@ -1305,7 +1306,7 @@ const FEATURES: ProductFeature[] = [
 				links: [
 					term("llms-txt", "What llms.txt is"),
 					term("structured-data", "What structured data is"),
-					term("ai-crawler", "What an AI crawler is"),
+					term("ai-crawlers", "What an AI crawler is"),
 				],
 			},
 		],

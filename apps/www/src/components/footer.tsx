@@ -7,6 +7,7 @@ import { SocialIcons } from "@/components/citerank/socials";
 import { WRAP } from "@/components/citerank/v2/kit";
 import { Logo } from "@/components/logo";
 import { externalRel } from "@/lib/external-link";
+import { GLOSSARY_PATH } from "@/lib/glossary-paths";
 import { type SiteMenu, useSiteMenu } from "@/lib/site-menu";
 
 type FooterLink = { label: string; href: string; external?: boolean };
@@ -45,7 +46,7 @@ const RESOURCES: FooterLink[] = [
 	{ label: "API reference", href: "/docs/api" },
 	{ label: "What is AEO?", href: "/answer-engine-optimization" },
 	{ label: "What is GEO?", href: "/generative-engine-optimization" },
-	{ label: "AEO glossary", href: "/glossary" },
+	{ label: "AI visibility glossary", href: GLOSSARY_PATH },
 	{ label: "AI search guides", href: "/ai-search" },
 	{ label: "AI search statistics", href: "/statistics" },
 	{ label: "Integrations", href: "/integration" },

@@ -3,6 +3,7 @@ import { cloudAppUrl, cloudSignupUrl } from "@workspace/config/referrals";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/logo";
+import { GLOSSARY_PATH } from "@/lib/glossary-paths";
 import { trackEvent } from "@/lib/posthog";
 import { type MenuGroup, type MenuLink, type SiteMenu, useSiteMenu } from "@/lib/site-menu";
 import { ACTION, WRAP } from "./v2/kit";
@@ -34,7 +35,7 @@ const RESOURCE_GROUPS: PanelGroup[] = [
 			{ href: "/answer-engine-optimization", label: "What is AEO?" },
 			{ href: "/generative-engine-optimization", label: "What is GEO?" },
 			{ href: "/ai-search", label: "AI search guides" },
-			{ href: "/glossary", label: "Glossary" },
+			{ href: GLOSSARY_PATH, label: "Glossary" },
 			{ href: "/statistics", label: "AI search statistics" },
 			{ href: "/ai-visibility-methodology", label: "How we collect AI answers" },
 		],

@@ -1,426 +1,247 @@
+import { accessTerms } from "@/data/glossary-terms/access";
+import { authorityTerms } from "@/data/glossary-terms/authority";
+import { basicsTerms } from "@/data/glossary-terms/basics";
+import { citationTerms } from "@/data/glossary-terms/citations";
+import { measurementTerms } from "@/data/glossary-terms/measurement";
+import { optimizationTerms } from "@/data/glossary-terms/optimization";
+import { platformTerms } from "@/data/glossary-terms/platforms";
+import { promptTerms } from "@/data/glossary-terms/prompts";
+import { systemTerms } from "@/data/glossary-terms/systems";
+import { toolTerms } from "@/data/glossary-terms/tools";
+import { ENTRY_PLAN, planTools, TOP_PLAN, toolNames } from "@/data/product";
+import type { FaqItem } from "@/lib/faqs";
+
+export type GlossaryGroup =
+	| "basics"
+	| "platforms"
+	| "prompts"
+	| "citations"
+	| "measurement"
+	| "optimization"
+	| "authority"
+	| "systems"
+	| "access"
+	| "tools";
+
+/** Where the product shows a term: one sentence that is true of the product, and the page that shows it. */
+export interface ProductPointer {
+	/** Replaces the section's usual heading, for a term the product has no screen for. */
+	title?: string;
+	text: string;
+	href: string;
+	label: string;
+}
+
+const ENTRY_TOOLS = planTools(ENTRY_PLAN);
+const TOP_PLAN_ADDS = planTools(TOP_PLAN).filter((tool) => !ENTRY_TOOLS.includes(tool));
+const PLAN_TOOLS = `CiteRank.com tracks ${toolNames(ENTRY_TOOLS)} on the ${ENTRY_PLAN.name} plan, and adds ${toolNames(TOP_PLAN_ADDS)} on ${TOP_PLAN.name}.`;
+
+export const PRODUCT_POINTERS = {
+	overview: {
+		text: "The overview shows a visibility score for your brand each day, how often AI answers name it, and where it stands among the competitors you track.",
+		href: "/features/answer-engine-insights",
+		label: "Answer engine insights",
+	},
+	score: {
+		text: "The visibility score blends three things: how many answers name your brand, how many cite your pages, and how early in the answer you are named.",
+		href: "/ai-visibility-methodology",
+		label: "How we collect AI answers",
+	},
+	method: {
+		text: "CiteRank.com asks each question in the AI tools' own interfaces once a day, and keeps every answer with the sources it cites.",
+		href: "/ai-visibility-methodology",
+		label: "How we collect AI answers",
+	},
+	mentions: {
+		text: "Mentions lists each answer that names your brand, with its tone and the words AI puts beside your name.",
+		href: "/features/ai-brand-mentions-sentiment",
+		label: "Brand mentions and sentiment",
+	},
+	citations: {
+		text: "Citations lists the domains and pages AI answers cite for your questions, and the questions where a competitor is cited and you are not.",
+		href: "/features/citations-monitoring",
+		label: "Citation monitoring",
+	},
+	prompts: {
+		text: "Tracked prompts shows each question you follow, its answers on every AI tool in your plan, and an estimated monthly volume.",
+		href: "/features/prompt-monitoring-volumes",
+		label: "Prompt tracking and volumes",
+	},
+	suggestions: {
+		text: "The prompt generator suggests questions to track for your brand, each with a topic and the reason it was picked.",
+		href: "/features/prompt-generator",
+		label: "Prompt generator",
+	},
+	fanout: {
+		text: "Query fan-out lists the web searches ChatGPT ran behind your questions, by how often each one came up.",
+		href: "/features/query-fan-out",
+		label: "Query fan-out",
+	},
+	competitors: {
+		text: "Competitor tracking sets your results beside each competitor's, for the whole brand and for a single question.",
+		href: "/features/competitor-tracking-benchmarking",
+		label: "Competitor tracking",
+	},
+	traffic: {
+		text: "AI traffic analytics counts the visits that reach your site from AI assistants and the pages they land on. On the Growth plan it also reports reads by AI bots.",
+		href: "/features/ai-traffic-analytics",
+		label: "AI traffic analytics",
+	},
+	audit: {
+		text: "Site audit fetches a page, runs 49 checks on it, scores it out of 100 and writes the fixes for what failed.",
+		href: "/features/site-audit",
+		label: "Site audit",
+	},
+	auditAccess: {
+		text: "Site audit reads a site's robots.txt and reports the AI crawlers it keeps out, as part of its 49 checks on a page.",
+		href: "/features/site-audit",
+		label: "Site audit",
+	},
+	auditStructure: {
+		text: "Site audit checks whether an AI tool can parse a page: its headings, FAQ markup, lists, tables and text that is there without JavaScript.",
+		href: "/features/site-audit",
+		label: "Site audit",
+	},
+	auditAuthority: {
+		text: "Site audit checks whether a page reads as expert and sourced: an author, citations, statistics and freshness.",
+		href: "/features/site-audit",
+		label: "Site audit",
+	},
+	auditEeat: {
+		text: "Site audit scores E-E-A-T as one of its five categories, looking for signs such as case studies and author credentials.",
+		href: "/features/site-audit",
+		label: "Site audit",
+	},
+	auditCrawl: {
+		text: "Site audit checks a page's crawl basics: AI bot access, HTTPS, a canonical address and a meta description.",
+		href: "/features/site-audit",
+		label: "Site audit",
+	},
+	auditLlms: {
+		text: "Site audit notes whether a site has an llms.txt file. It is shown for information and does not count toward the score.",
+		href: "/features/site-audit",
+		label: "Site audit",
+	},
+	content: {
+		text: "Content opportunities lists pages worth writing, taken from the questions where AI answers do not name your brand.",
+		href: "/features/content-intelligence-optimization",
+		label: "Content opportunities",
+	},
+	editor: {
+		text: "The content editor drafts a page with an AI agent, lets you accept each change, and scores the page before it goes to your CMS as a draft.",
+		href: "/features/agentic-content-editor",
+		label: "Content editor",
+	},
+	plan: {
+		text: "The content plan puts the pages to create, improve or protect in one ranked list.",
+		href: "/features/content-plan-workflows",
+		label: "Content plan",
+	},
+	actions: {
+		text: "The Action Center turns changes in your AI answers into a ranked list of tasks, with the signal behind each one.",
+		href: "/features/ai-search-actions-kpis-action-center",
+		label: "Action Center and KPIs",
+	},
+	chat: {
+		text: "Chat answers questions about your own tracking data in plain words, and shows the figures it read.",
+		href: "/features/ai-agent-chat",
+		label: "Chat",
+	},
+	agents: {
+		text: "Agents are saved jobs that run on a schedule or a signal, and wait for your approval before anything changes.",
+		href: "/features/agent-center",
+		label: "Agents",
+	},
+	shopping: {
+		text: "On the Growth plan, shopping analytics shows which of your products AI shopping answers display, and why others are missing.",
+		href: "/features/ai-shopping-analytics",
+		label: "AI shopping analytics",
+	},
+	effects: {
+		text: "CiteRank.com does not look inside a model. It shows the result: what each AI tool answers to your questions every day, with the sources it cites.",
+		title: "What CiteRank.com shows",
+		href: "/ai-visibility-methodology",
+		label: "How we collect AI answers",
+	},
+	platform: {
+		text: PLAN_TOOLS,
+		href: "/platform",
+		label: "Platform overview",
+	},
+	tracked: {
+		text: PLAN_TOOLS,
+		title: "What CiteRank.com tracks",
+		href: "/platform",
+		label: "Platform overview",
+	},
+} as const satisfies Record<string, ProductPointer>;
+
+export type ProductKey = keyof typeof PRODUCT_POINTERS;
+
 export interface GlossaryTerm {
 	slug: string;
 	term: string;
 	aka?: string[];
+	/** The name is a plural, so the page's title asks what they are. */
+	plural?: boolean;
+	/** The article the name takes in the page's title, for a name that is one countable thing. */
+	article?: "a" | "an";
 	group: GlossaryGroup;
 	/** One-sentence definition. Used on the index, in meta, and in JSON-LD. */
 	short: string;
-	/** Expanded definition, one entry per paragraph. */
+	/** What it means, one entry per paragraph. */
 	body: string[];
+	/** Why it matters for a brand. */
+	why?: string;
+	/** How to measure or improve it, one step each. */
+	how?: string[];
 	/** Slugs of related terms in this glossary. */
-	related?: string[];
-	/** External or on-site "see also" links (deep guides). */
+	related: string[];
+	/** Where the product shows it. A term the product has no screen for carries none. */
+	product?: ProductKey | ProductPointer;
+	faqs: FaqItem[];
+	/** On-site guides to read next. */
 	seeAlso?: { label: string; href: string }[];
 }
 
-export type GlossaryGroup = "Core disciplines" | "Where AI answers appear" | "What to measure" | "How engines work";
-
-export const GLOSSARY_GROUPS: GlossaryGroup[] = [
-	"Core disciplines",
-	"Where AI answers appear",
-	"What to measure",
-	"How engines work",
+export const GLOSSARY_GROUPS: { key: GlossaryGroup; heading: string; lede: string }[] = [
+	{ key: "basics", heading: "AI search basics", lede: "The names for the field, and the ideas the rest builds on." },
+	{
+		key: "platforms",
+		heading: "Where AI answers appear",
+		lede: "The AI tools and search features that write answers.",
+	},
+	{
+		key: "prompts",
+		heading: "Questions and prompts",
+		lede: "What people ask AI, and how those questions are followed.",
+	},
+	{ key: "citations", heading: "Citations and sources", lede: "The pages AI answers lean on, and how to judge them." },
+	{ key: "measurement", heading: "Measuring visibility", lede: "The numbers that show where a brand stands." },
+	{ key: "optimization", heading: "Improving visibility", lede: "The work that changes what AI says about you." },
+	{ key: "authority", heading: "Authority and trust", lede: "Why AI treats some names and sources as reliable." },
+	{ key: "systems", heading: "How AI systems work", lede: "The parts inside a model and the search around it." },
+	{ key: "access", heading: "Crawlers and site access", lede: "How AI tools reach a website and read it." },
+	{ key: "tools", heading: "Tools and companies", lede: "Products and organizations that come up in this work." },
 ];
 
 export const glossaryTerms: GlossaryTerm[] = [
-	// --- Core disciplines ----------------------------------------------------
-	{
-		slug: "answer-engine-optimization",
-		term: "Answer engine optimization",
-		aka: ["AEO"],
-		group: "Core disciplines",
-		short: "The practice of measuring and improving how often AI answer engines mention and cite your brand.",
-		body: [
-			"Answer engine optimization is what SEO becomes when the result is a written answer instead of a list of links. The goal shifts from ranking a page to being the source an engine quotes when someone asks about your category.",
-			"In practice that means publishing clear, well-structured content, earning mentions on sources the models already trust, and tracking the prompts that matter to your brand. You want to see where you show up, and where a competitor shows up instead.",
-		],
-		related: ["generative-engine-optimization", "llmo", "ai-visibility", "ai-citation"],
-		seeAlso: [{ label: "Full AEO guide", href: "/answer-engine-optimization" }],
-	},
-	{
-		slug: "generative-engine-optimization",
-		term: "Generative engine optimization",
-		aka: ["GEO", "Generative SEO"],
-		group: "Core disciplines",
-		short: "Optimizing content to appear inside AI-generated answers. Largely a synonym for AEO.",
-		body: [
-			"GEO and AEO describe nearly the same work. Both aim to get your brand into answers from engines like ChatGPT, Perplexity, and Google AI Overviews. The difference is mostly emphasis: GEO tends to stress the generative side, meaning how a model assembles an answer from the sources it retrieves.",
-			"You will also see LLMO and LLM SEO used for the same idea. None of these labels should change what you do, which is make your content easy to retrieve, quote, and trust.",
-		],
-		related: ["answer-engine-optimization", "llmo", "retrieval-augmented-generation"],
-		seeAlso: [{ label: "Full GEO guide", href: "/generative-engine-optimization" }],
-	},
-	{
-		slug: "llmo",
-		term: "LLMO",
-		aka: ["LLM optimization", "LLM SEO"],
-		group: "Core disciplines",
-		short: "Large language model optimization: another name for the work of getting cited in AI answers.",
-		body: [
-			"LLMO puts the large language model at the center of the name, but the practice is the same one described by AEO and GEO. The terminology in this space is still settling, and the labels overlap more than they differ.",
-			"Pick whichever term your team finds clearest. The work is the same either way: making sure the models that answer your buyers' questions know your brand and treat it as a trustworthy source.",
-		],
-		related: ["answer-engine-optimization", "generative-engine-optimization", "large-language-model"],
-		seeAlso: [
-			{ label: "Full AEO guide", href: "/answer-engine-optimization" },
-			{ label: "Full GEO guide", href: "/generative-engine-optimization" },
-		],
-	},
-	{
-		slug: "ai-visibility",
-		term: "AI visibility",
-		group: "Core disciplines",
-		short: "How present your brand is across AI answers: how often it is mentioned, cited, and described accurately.",
-		body: [
-			"AI visibility is the outcome AEO works toward. It is the share of relevant AI answers where your brand appears, the sources those answers cite, and whether the description of you is correct.",
-			"Because answers vary between runs and shift over time, you sample visibility rather than check it once. Tracking a consistent set of prompts on a schedule gives a far more reliable read than a single manual look.",
-		],
-		related: ["share-of-voice", "visibility-score", "brand-mention", "prompt-tracking"],
-		seeAlso: [{ label: "AI visibility software", href: "/ai-visibility-tools" }],
-	},
-
-	// --- Where AI answers appear ---------------------------------------------
-	{
-		slug: "answer-engine",
-		term: "Answer engine",
-		group: "Where AI answers appear",
-		short: "An AI tool that answers a question in its own words instead of showing a page of links.",
-		body: [
-			"An answer engine reads a question, gathers relevant sources, and writes a direct response. ChatGPT, Perplexity, Gemini, and Google's AI Overviews all work this way, even though they differ in how much they browse the live web.",
-			"That changes what visibility means. Instead of a ranking you can hold, there is a single answer that either names your brand or does not.",
-		],
-		related: ["ai-search-engine", "google-ai-overviews", "chatgpt-search"],
-		seeAlso: [
-			{ label: "How to show up in AI search engines", href: "/ai-search" },
-			{ label: "How AI is changing search", href: "/blog/ai-for-seo" },
-		],
-	},
-	{
-		slug: "ai-search-engine",
-		term: "AI search engine",
-		group: "Where AI answers appear",
-		short: "A search tool that writes an answer and links its sources, instead of listing pages.",
-		body: [
-			"AI search engines pair a language model with live retrieval, then cite the sources they used. Perplexity is the clearest example, but ChatGPT Search and Google's AI Mode work along the same lines.",
-			"Citations are what brands are after. Being named in an answer drives awareness, and being cited with a link drives the qualified clicks that remain.",
-		],
-		related: ["answer-engine", "ai-citation", "chatgpt-search"],
-		seeAlso: [{ label: "AI search engines compared", href: "/blog/best-ai-search-engine" }],
-	},
-	{
-		slug: "google-ai-overviews",
-		term: "Google AI Overviews",
-		group: "Where AI answers appear",
-		short:
-			"AI-generated summaries Google shows above traditional results for many queries, built on its Gemini models.",
-		body: [
-			"AI Overviews sit at the top of the results page and answer the query directly, linking to a handful of sources. They reach an enormous share of searches, which makes them the AI answers most people encounter first.",
-			"Appearing in them comes down to the same fundamentals as the rest of AEO: a clear direct answer, solid structure, topical authority, and a technically sound page that Google can crawl and trust.",
-		],
-		related: ["google-ai-mode", "answer-engine", "ai-citation"],
-		seeAlso: [{ label: "How to show up in AI Overviews", href: "/ai-search/google-ai-overviews" }],
-	},
-	{
-		slug: "google-ai-mode",
-		term: "Google AI Mode",
-		group: "Where AI answers appear",
-		short: "Google's chat-style search, where you can ask follow-up questions. It is separate from AI Overviews.",
-		body: [
-			"AI Mode is a chat-style version of Google search that handles follow-up questions and longer reasoning. It runs on Gemini, as do AI Overviews and the standalone Gemini app, though each one behaves a little differently.",
-			"Treat the three as related but distinct places your brand can appear. The levers that get you into one tend to help with the others.",
-		],
-		related: ["google-ai-overviews", "answer-engine"],
-		seeAlso: [{ label: "How to show up in Gemini", href: "/ai-search/gemini" }],
-	},
-	{
-		slug: "chatgpt-search",
-		term: "ChatGPT Search",
-		group: "Where AI answers appear",
-		short: "The mode where ChatGPT searches the web and links the pages it used.",
-		body: [
-			"ChatGPT draws on two things: what it learned in training, and what it can fetch from the web when it browses. ChatGPT Search is the browsing path, and it is where fresh content and live citations come into play.",
-			"That split is why a brand can be absent from the base model yet appear once the model searches. Tracking both modes gives you the full picture.",
-		],
-		related: ["ai-search-engine", "ai-citation", "answer-engine"],
-		seeAlso: [{ label: "How to appear in ChatGPT", href: "/ai-search/chatgpt" }],
-	},
-
-	// --- What to measure -----------------------------------------------------
-	{
-		slug: "ai-citation",
-		term: "AI citation",
-		group: "What to measure",
-		short:
-			"A link in an AI answer to the page it got its facts from. The clearest sign your content shaped the answer.",
-		body: [
-			"A citation is the model pointing at a page as the basis for something it said. It is stronger than a passing mention, because it can send a reader to your site and it confirms the model leaned on your content.",
-			"You cannot edit the answer or see the index, but you can be the most relevant, well-structured, current, and trusted option for the questions that matter to you. Those are the factors engines weigh when they decide what to cite.",
-		],
-		related: ["brand-mention", "ai-search-engine", "grounding"],
-		seeAlso: [{ label: "How to earn AI citations", href: "/blog/ai-citations" }],
-	},
-	{
-		slug: "brand-mention",
-		term: "Brand mention",
-		group: "What to measure",
-		short: "Any time an AI answer names your brand, whether or not it links to you.",
-		body: [
-			"A mention is the model saying your name. It builds awareness even without a link, and in answer engines that awareness often matters more than a click, because many searches end without one.",
-			"Mentions and citations are worth tracking separately. You can be named without being cited, and cited without being named, and the difference between the two tells you where to focus.",
-		],
-		related: ["ai-citation", "share-of-voice", "ai-brand-sentiment"],
-		seeAlso: [
-			{ label: "Full AEO guide", href: "/answer-engine-optimization" },
-			{ label: "When AI cites you without naming you", href: "/blog/ghost-citations" },
-		],
-	},
-	{
-		slug: "share-of-voice",
-		term: "Share of voice",
-		group: "What to measure",
-		short:
-			"The percentage of AI answers about your category in which your brand appears, measured against competitors.",
-		body: [
-			"Share of voice is comparative, which is what makes it useful. A raw mention count only tells you that you appeared; share of voice tells you whether you are winning or losing the answer against specific rivals.",
-			"There is no single formula. The two common methods are mention-count share, your mentions divided by the total across you and your competitors, and presence share, the portion of tracked prompts where your brand appears at all.",
-			"If an engine names a competitor in eight of ten category questions and you in three, the problem is concrete enough to prioritize, which is why it is usually the most actionable number in AI search.",
-		],
-		related: ["brand-mention", "ai-visibility", "visibility-score"],
-		seeAlso: [{ label: "AI share of voice", href: "/blog/ai-share-of-voice" }],
-	},
-	{
-		slug: "prompt-volume",
-		term: "Prompt volume",
-		group: "What to measure",
-		short: "How many questions you ask AI tools when tracking your brand. Tools often charge by it.",
-		body: [
-			"Prompt volume is roughly the AI-era equivalent of search volume, though it is harder to pin down. Broader coverage gives a more reliable read of your visibility.",
-			"Relevance beats raw volume, though. Fifty prompts that match real buyer questions are worth more than a thousand generic ones, and they cost less to run.",
-		],
-		related: ["prompt-tracking", "ai-visibility"],
-		seeAlso: [
-			{ label: "How often to run prompt tracking", href: "/blog/ai-prompt-tracking" },
-			{ label: "What prompt tracking misses", href: "/blog/multi-turn-ai-search" },
-		],
-	},
-	{
-		slug: "prompt-tracking",
-		term: "Prompt tracking",
-		aka: ["Prompt monitoring", "Prompt set"],
-		group: "What to measure",
-		short: "Asking AI tools the same questions on a schedule to see how your brand shows up over time.",
-		body: [
-			"A prompt set is the defined list of questions you track, ideally the ones your buyers ask. Running it repeatedly turns noisy, one-off answers into a trend you can act on.",
-			"Good sets mix buyer-intent questions, competitor comparisons, and broad category prompts. Measuring the same things consistently is what makes a real change stand out from normal variation.",
-		],
-		related: ["prompt-volume", "ai-visibility", "share-of-voice"],
-		seeAlso: [{ label: "AI prompt tracking", href: "/blog/ai-prompt-tracking" }],
-	},
-	{
-		slug: "visibility-score",
-		term: "AI visibility score",
-		group: "What to measure",
-		short: "One number for how often AI names and cites you, compared with your competitors.",
-		body: [
-			"A visibility score compresses several metrics into one figure so you can track direction at a glance. The exact formula varies by tool, which is why how it is calculated matters.",
-			"A score you cannot inspect is hard to trust or reproduce. Open methodology lets you see what went into the number, rather than taking a vendor's word for it.",
-		],
-		related: ["ai-visibility", "share-of-voice"],
-		seeAlso: [
-			{ label: "Why two tools give different scores", href: "/blog/why-ai-visibility-scores-differ" },
-			{ label: "What metrics matter for AI search", href: "/blog/iab-ai-visibility-metrics" },
-		],
-	},
-	{
-		slug: "ai-brand-sentiment",
-		term: "AI brand sentiment",
-		group: "What to measure",
-		short: "How AI talks about your brand in the answers that mention it.",
-		body: [
-			"Sentiment is the tone and slant of what the model says about you. An engine can mention your brand accurately, vaguely, or wrongly, and the difference shapes what a buyer takes away.",
-			"Inaccuracies creep in through stale information, hallucinations, and skew when the loudest sources are not the most accurate. The result is a description of your brand you did not write, which is worth watching and correcting.",
-		],
-		related: ["brand-mention", "hallucination"],
-		seeAlso: [{ label: "AI brand sentiment", href: "/blog/ai-brand-sentiment" }],
-	},
-
-	// --- How engines work ----------------------------------------------------
-	{
-		slug: "entity",
-		term: "Entity",
-		group: "How engines work",
-		short: "A company, product or person that AI recognizes, along with what it knows about it.",
-		body: [
-			"Models reason about entities as well as keywords. Your brand is an entity, and the clearer and more consistent the information about it across the web, the more confidently a model can describe and recommend you.",
-			"Clean, consistent naming, structured data, and corroborating mentions on trusted sources all help an engine resolve who you are and what you do.",
-		],
-		related: ["knowledge-graph", "structured-data", "grounding"],
-		seeAlso: [{ label: "Where AI citations come from", href: "/blog/where-ai-citations-come-from" }],
-	},
-	{
-		slug: "structured-data",
-		term: "Structured data",
-		aka: ["Schema markup"],
-		group: "How engines work",
-		short: "Labels in a page's code that tell AI what each part is, so it can read and trust it.",
-		body: [
-			"Structured data, usually schema.org markup in JSON-LD, tells a machine that a block of text is an FAQ, a product, an article, or an organization. That makes your content easier to parse and quote.",
-			"It does not guarantee a citation, but it removes ambiguity. When an engine can cleanly extract a fact, it is likelier to use it.",
-		],
-		related: ["entity", "llms-txt"],
-		seeAlso: [{ label: "Structured data for AI search", href: "/blog/structured-data-for-ai-search" }],
-	},
-	{
-		slug: "llms-txt",
-		term: "llms.txt",
-		group: "How engines work",
-		short: "A proposed text file that points AI tools to your most important pages.",
-		body: [
-			"The llms.txt convention is a simple file at your domain root that lists key pages, often with Markdown versions that are easy for models to read. Adoption is inconsistent and its impact is debated.",
-			"The downside is low and the upside is uncertain. It is cheap to add, so most sites may as well, while keeping expectations modest.",
-		],
-		related: ["structured-data", "ai-crawler"],
-		seeAlso: [{ label: "Do llms.txt files matter?", href: "/blog/do-llms-txt-files-matter-for-aeo" }],
-	},
-	{
-		slug: "retrieval-augmented-generation",
-		term: "Retrieval-augmented generation",
-		aka: ["RAG"],
-		group: "How engines work",
-		short: "When AI looks up pages while it answers, then writes from what it found.",
-		body: [
-			"RAG is why a model can answer questions about events after its training cutoff, and why fresh, well-structured content can show up in answers quickly. The engine retrieves sources, then generates a response grounded in them.",
-			"It is also why AEO works at all. If you are among the documents retrieved for a query, you can influence the answer, even though you never see the index.",
-		],
-		related: ["grounding", "ai-citation", "semantic-search"],
-		seeAlso: [
-			{ label: "How long it takes to get cited by AI", href: "/blog/how-long-to-get-cited-by-ai" },
-			{ label: "How agentic AI search reads your pages", href: "/blog/do-llms-txt-files-matter-for-aeo" },
-		],
-	},
-	{
-		slug: "grounding",
-		term: "Grounding",
-		group: "How engines work",
-		short: "Basing an AI answer on specific sources, so you can check where each claim came from.",
-		body: [
-			"A grounded answer is one backed by retrieved documents rather than the model's memory alone. Grounding is what makes citations possible and reduces, though does not eliminate, made-up details.",
-			"Grounding is where brands have influence. A clear, trustworthy page on your topic gives the model something to ground an answer in.",
-		],
-		related: ["retrieval-augmented-generation", "ai-citation", "hallucination"],
-		seeAlso: [
-			{ label: "Can you trust AI citations?", href: "/blog/can-you-trust-ai-citations" },
-			{ label: "How to earn AI citations", href: "/blog/ai-citations" },
-		],
-	},
-	{
-		slug: "hallucination",
-		term: "Hallucination",
-		group: "How engines work",
-		short: "When AI states something false or made up as if it were a fact.",
-		body: [
-			"Hallucinations happen because models predict plausible text, not verified truth. Applied to your brand, that can mean a wrong price, a feature you do not offer, or a confident claim with no basis.",
-			"Grounding and good source material reduce the risk. Monitoring matters too, since the only way to catch a hallucination about your brand is to look for it.",
-		],
-		related: ["grounding", "ai-brand-sentiment"],
-		seeAlso: [
-			{ label: "Do AI engines fact-check what they read?", href: "/blog/ai-search-fact-checking" },
-			{ label: "Full AEO guide", href: "/answer-engine-optimization" },
-		],
-	},
-	{
-		slug: "ai-crawler",
-		term: "AI crawler",
-		group: "How engines work",
-		short: "A bot that reads web pages so AI can learn from them or quote them, such as GPTBot or PerplexityBot.",
-		body: [
-			"AI crawlers are how engines read your site, whether to train on it or to retrieve it at answer time. If your important pages are blocked or slow, you make yourself harder to cite.",
-			"Some tools track these visits as a sign of AI interest in your content. At minimum, make sure your robots rules do not accidentally shut the door on engines you want to reach.",
-		],
-		related: ["llms-txt", "retrieval-augmented-generation"],
-		seeAlso: [
-			{ label: "Robots.txt and AI crawlers", href: "/blog/robots-txt-ai-crawlers" },
-			{ label: "How many websites block AI crawlers?", href: "/blog/how-many-websites-block-ai-crawlers" },
-		],
-	},
-	{
-		slug: "zero-click-search",
-		term: "Zero-click search",
-		group: "How engines work",
-		short: "A search that ends without a click because the answer appears directly on the results page.",
-		body: [
-			"Zero-click searches were already common with featured snippets. AI Overviews and answer engines push the share higher by resolving the question in place.",
-			"Zero-click search makes AEO more important. If buyers read an answer and never click, the mention in that answer is all the visibility you get.",
-		],
-		related: ["google-ai-overviews", "brand-mention"],
-		seeAlso: [
-			{ label: "How often AI Overviews appear", href: "/blog/ai-overviews-share-of-searches" },
-			{ label: "What AI referral traffic is worth", href: "/blog/ai-referral-traffic-conversion" },
-		],
-	},
-	{
-		slug: "knowledge-graph",
-		term: "Knowledge graph",
-		group: "How engines work",
-		short:
-			"A map of facts about companies, products and people, and how they connect, that AI uses to answer questions.",
-		body: [
-			"A knowledge graph records that a company makes a product, is based somewhere, and competes with others, as connected facts rather than loose text. Engines lean on these graphs to answer entity questions confidently.",
-			"Consistent information about your brand across the web, plus clear structured data, helps engines place you correctly in their graph.",
-		],
-		related: ["entity", "structured-data"],
-		seeAlso: [
-			{ label: "Structured data for AI search", href: "/blog/structured-data-for-ai-search" },
-			{ label: "How AI engines describe your brand", href: "/blog/ai-brand-sentiment" },
-		],
-	},
-	{
-		slug: "semantic-search",
-		term: "Semantic search",
-		group: "How engines work",
-		short: "Search that matches what you mean, not just the exact words you typed.",
-		body: [
-			"Semantic search compares the meaning of a query and a document, so a page can match a question even when it shares few of the same words. It is the retrieval style behind most AI answer engines.",
-			"So write for the question rather than the keyword. Covering a topic clearly makes you findable across the many ways people phrase the same intent.",
-		],
-		related: ["embedding", "retrieval-augmented-generation"],
-		seeAlso: [
-			{ label: "Does ranking get you cited by AI?", href: "/blog/rankings-and-ai-citations" },
-			{ label: "AEO vs SEO", href: "/blog/aeo-vs-seo" },
-		],
-	},
-	{
-		slug: "embedding",
-		term: "Embedding",
-		group: "How engines work",
-		short: "Text turned into a list of numbers, so AI can compare meanings and find related pages.",
-		body: [
-			"An embedding turns a piece of text into a vector, a list of numbers, so that similar meanings sit close together. Engines use embeddings to retrieve the documents most relevant to a query.",
-			"You cannot optimize embeddings directly, only the content behind them: clear, focused, well-organized text on a single topic.",
-		],
-		related: ["semantic-search", "retrieval-augmented-generation"],
-		seeAlso: [
-			{ label: "Can a content score predict AI citations?", href: "/blog/can-content-scores-predict-ai-citations" },
-		],
-	},
-	{
-		slug: "large-language-model",
-		term: "Large language model",
-		aka: ["LLM"],
-		group: "How engines work",
-		short: "The kind of AI behind tools like ChatGPT, trained on huge amounts of text to predict and write language.",
-		body: [
-			"A large language model generates text by predicting what comes next, one token at a time, based on patterns learned from training data. ChatGPT, Claude, Gemini, and Grok are all built on LLMs.",
-			"On their own, LLMs answer from training and can go stale or invent details. Paired with retrieval, they can ground answers in current sources, which is the setup most answer engines now use.",
-		],
-		related: ["llmo", "retrieval-augmented-generation", "hallucination"],
-		seeAlso: [
-			{ label: "AI search engines compared", href: "/blog/best-ai-search-engine" },
-			{ label: "AI for SEO", href: "/blog/ai-for-seo" },
-		],
-	},
+	...basicsTerms,
+	...platformTerms,
+	...promptTerms,
+	...citationTerms,
+	...measurementTerms,
+	...optimizationTerms,
+	...authorityTerms,
+	...systemTerms,
+	...accessTerms,
+	...toolTerms,
 ];
 
 export function getGlossaryTerm(slug: string): GlossaryTerm | undefined {
 	return glossaryTerms.find((t) => t.slug === slug);
+}
+
+export function productPointer(term: GlossaryTerm): ProductPointer | undefined {
+	return typeof term.product === "string" ? PRODUCT_POINTERS[term.product] : term.product;
 }

@@ -1,5 +1,6 @@
 import { ENTRY_PLAN, usd } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
+import { GLOSSARY_PATH } from "@/lib/glossary-paths";
 
 export interface PillarStep {
 	name: string;
@@ -226,8 +227,8 @@ const AEO: Pillar = {
 			description: "Every AEO and AI visibility tracker on the market, compared feature by feature.",
 		},
 		{
-			label: "AEO glossary",
-			href: "/glossary",
+			label: "AI visibility glossary",
+			href: GLOSSARY_PATH,
 			description: "Short definitions for every term in this guide.",
 		},
 		{
@@ -418,8 +419,8 @@ const GEO: Pillar = {
 			description: "Visibility, share of voice, sentiment, and citations, for each AI tool.",
 		},
 		{
-			label: "AEO glossary",
-			href: "/glossary",
+			label: "AI visibility glossary",
+			href: GLOSSARY_PATH,
 			description: "Short definitions for every term in this guide.",
 		},
 		{

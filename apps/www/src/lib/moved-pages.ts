@@ -1,6 +1,7 @@
 import { olderComparePaths } from "@/data/compare";
+import { olderGlossaryPaths } from "@/lib/glossary-paths";
 
-/** Earlier addresses of feature, industry and comparison pages, each with the page that took its place. */
+/** Earlier addresses of feature, industry, comparison and glossary pages, each with the page that took its place. */
 export const MOVED_PAGES: Record<string, string> = {
 	"/features/ai-visibility-tracking": "/features/answer-engine-insights",
 	"/features/share-of-voice": "/features/competitor-tracking-benchmarking",
@@ -30,6 +31,7 @@ export const MOVED_PAGES: Record<string, string> = {
 	"/aeo-for/startups": "/solutions/founders",
 	"/aeo-for/b2b": "/solutions/business-development",
 	...olderComparePaths(),
+	...olderGlossaryPaths(),
 	"/docs/guides/mcp-server": "/docs/api/mcp",
 	"/docs/guides/prompts": "/docs/prompts/ai-search-volume",
 	"/docs/guides/looker-studio": "/docs/integrations",

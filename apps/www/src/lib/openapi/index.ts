@@ -1,34 +1,18 @@
-import spec from "@workspace/api-spec";
 import { DEFAULT_APP_NAME } from "@workspace/config/constants";
-import { CLOUD_APP_URL } from "@workspace/config/referrals";
 import type { OpenAPIV3_2 } from "fumadocs-openapi";
 import { createOpenAPI } from "fumadocs-openapi/server";
 
 /**
- * These pages document the hosted product, so they name its host outright — the
- * relative server in the spec would resolve against this marketing site, which
- * serves no API. An instance serving its own spec fills the host in from the
- * request instead.
+ * The product publishes no OpenAPI description: its API is documented by hand
+ * under /docs/api. A description with no operations yields no pages, and keeps
+ * the docs loader's page types as they are.
  */
-export const hostedSpec = {
-	...withoutVendorExtensions(spec),
-	servers: [{ url: `${CLOUD_APP_URL}/api/v1`, description: `${DEFAULT_APP_NAME} API` }],
+const noOperations: OpenAPIV3_2.Document = {
+	openapi: "3.2.0",
+	info: { title: `${DEFAULT_APP_NAME} API`, version: "1" },
+	paths: {},
 };
 
-// The spec's x-elmo-* keys are read by the app, but the docs pages embed the
-// spec in their page data, where the keys would show the upstream name.
-function withoutVendorExtensions<T>(value: T): T {
-	if (Array.isArray(value)) return value.map(withoutVendorExtensions) as T;
-	if (value === null || typeof value !== "object") return value;
-	return Object.fromEntries(
-		Object.entries(value)
-			.filter(([key]) => !key.startsWith("x-elmo-"))
-			.map(([key, entry]) => [key, withoutVendorExtensions(entry)]),
-	) as T;
-}
-
 export const openapi = createOpenAPI({
-	// fumadocs-openapi v11 replaced the `() => SchemaMap` factory with a record
-	// of `name -> string | Document | (() => Awaitable<...>)`.
-	input: { "citerank-api": hostedSpec as OpenAPIV3_2.Document },
+	input: { "citerank-api": noOperations },
 });

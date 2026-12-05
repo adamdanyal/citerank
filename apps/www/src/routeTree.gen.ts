@@ -39,6 +39,8 @@ import { Route as AeoForSlugRouteImport } from './routes/aeo-for/$slug'
 import { Route as AeoForProfoundUsersRouteImport } from './routes/aeo-for/profound-users'
 import { Route as AiSearchIndexRouteImport } from './routes/ai-search/index'
 import { Route as AiSearchSlugRouteImport } from './routes/ai-search/$slug'
+import { Route as AiVisibilityGlossaryIndexRouteImport } from './routes/ai-visibility-glossary/index'
+import { Route as AiVisibilityGlossarySlugRouteImport } from './routes/ai-visibility-glossary/$slug'
 import { Route as AiVisibilityToolsIndexRouteImport } from './routes/ai-visibility-tools/index'
 import { Route as AiVisibilityToolsSlugRouteImport } from './routes/ai-visibility-tools/$slug'
 import { Route as AiVisibilityToolsGraveyardRouteImport } from './routes/ai-visibility-tools/graveyard'
@@ -53,8 +55,6 @@ import { Route as DocsIndexRouteImport } from './routes/docs/index'
 import { Route as DocsSplatRouteImport } from './routes/docs/$'
 import { Route as FeaturesIndexRouteImport } from './routes/features/index'
 import { Route as FeaturesSlugRouteImport } from './routes/features/$slug'
-import { Route as GlossaryIndexRouteImport } from './routes/glossary/index'
-import { Route as GlossarySlugRouteImport } from './routes/glossary/$slug'
 import { Route as IndustriesIndexRouteImport } from './routes/industries/index'
 import { Route as IndustriesSlugRouteImport } from './routes/industries/$slug'
 import { Route as IntegrationIndexRouteImport } from './routes/integration/index'
@@ -232,6 +232,18 @@ const AiSearchSlugRoute = AiSearchSlugRouteImport.update({
   path: '/ai-search/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AiVisibilityGlossaryIndexRoute =
+  AiVisibilityGlossaryIndexRouteImport.update({
+    id: '/ai-visibility-glossary/',
+    path: '/ai-visibility-glossary/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AiVisibilityGlossarySlugRoute =
+  AiVisibilityGlossarySlugRouteImport.update({
+    id: '/ai-visibility-glossary/$slug',
+    path: '/ai-visibility-glossary/$slug',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AiVisibilityToolsIndexRoute = AiVisibilityToolsIndexRouteImport.update({
   id: '/ai-visibility-tools/',
   path: '/ai-visibility-tools/',
@@ -301,16 +313,6 @@ const FeaturesIndexRoute = FeaturesIndexRouteImport.update({
 const FeaturesSlugRoute = FeaturesSlugRouteImport.update({
   id: '/features/$slug',
   path: '/features/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GlossaryIndexRoute = GlossaryIndexRouteImport.update({
-  id: '/glossary/',
-  path: '/glossary/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GlossarySlugRoute = GlossarySlugRouteImport.update({
-  id: '/glossary/$slug',
-  path: '/glossary/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndustriesIndexRoute = IndustriesIndexRouteImport.update({
@@ -462,6 +464,7 @@ export interface FileRoutesByFullPath {
   '/aeo-for/$slug': typeof AeoForSlugRoute
   '/aeo-for/profound-users': typeof AeoForProfoundUsersRoute
   '/ai-search/$slug': typeof AiSearchSlugRoute
+  '/ai-visibility-glossary/$slug': typeof AiVisibilityGlossarySlugRoute
   '/ai-visibility-tools/$slug': typeof AiVisibilityToolsSlugRoute
   '/ai-visibility-tools/graveyard': typeof AiVisibilityToolsGraveyardRoute
   '/api/openapi.json': typeof ApiOpenapiDotjsonRoute
@@ -471,7 +474,6 @@ export interface FileRoutesByFullPath {
   '/compare/$slug': typeof CompareSlugRoute
   '/docs/$': typeof DocsSplatRoute
   '/features/$slug': typeof FeaturesSlugRoute
-  '/glossary/$slug': typeof GlossarySlugRoute
   '/industries/$slug': typeof IndustriesSlugRoute
   '/integration/$slug': typeof IntegrationSlugRoute
   '/legal/$': typeof LegalSplatRoute
@@ -479,12 +481,12 @@ export interface FileRoutesByFullPath {
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/aeo-for/': typeof AeoForIndexRoute
   '/ai-search/': typeof AiSearchIndexRoute
+  '/ai-visibility-glossary/': typeof AiVisibilityGlossaryIndexRoute
   '/ai-visibility-tools/': typeof AiVisibilityToolsIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/compare/': typeof CompareIndexRoute
   '/docs/': typeof DocsIndexRoute
   '/features/': typeof FeaturesIndexRoute
-  '/glossary/': typeof GlossaryIndexRoute
   '/industries/': typeof IndustriesIndexRoute
   '/integration/': typeof IntegrationIndexRoute
   '/legal/': typeof LegalIndexRoute
@@ -532,6 +534,7 @@ export interface FileRoutesByTo {
   '/aeo-for/$slug': typeof AeoForSlugRoute
   '/aeo-for/profound-users': typeof AeoForProfoundUsersRoute
   '/ai-search/$slug': typeof AiSearchSlugRoute
+  '/ai-visibility-glossary/$slug': typeof AiVisibilityGlossarySlugRoute
   '/ai-visibility-tools/$slug': typeof AiVisibilityToolsSlugRoute
   '/ai-visibility-tools/graveyard': typeof AiVisibilityToolsGraveyardRoute
   '/api/openapi.json': typeof ApiOpenapiDotjsonRoute
@@ -541,7 +544,6 @@ export interface FileRoutesByTo {
   '/compare/$slug': typeof CompareSlugRoute
   '/docs/$': typeof DocsSplatRoute
   '/features/$slug': typeof FeaturesSlugRoute
-  '/glossary/$slug': typeof GlossarySlugRoute
   '/industries/$slug': typeof IndustriesSlugRoute
   '/integration/$slug': typeof IntegrationSlugRoute
   '/legal/$': typeof LegalSplatRoute
@@ -549,12 +551,12 @@ export interface FileRoutesByTo {
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/aeo-for': typeof AeoForIndexRoute
   '/ai-search': typeof AiSearchIndexRoute
+  '/ai-visibility-glossary': typeof AiVisibilityGlossaryIndexRoute
   '/ai-visibility-tools': typeof AiVisibilityToolsIndexRoute
   '/blog': typeof BlogIndexRoute
   '/compare': typeof CompareIndexRoute
   '/docs': typeof DocsIndexRoute
   '/features': typeof FeaturesIndexRoute
-  '/glossary': typeof GlossaryIndexRoute
   '/industries': typeof IndustriesIndexRoute
   '/integration': typeof IntegrationIndexRoute
   '/legal': typeof LegalIndexRoute
@@ -603,6 +605,7 @@ export interface FileRoutesById {
   '/aeo-for/$slug': typeof AeoForSlugRoute
   '/aeo-for/profound-users': typeof AeoForProfoundUsersRoute
   '/ai-search/$slug': typeof AiSearchSlugRoute
+  '/ai-visibility-glossary/$slug': typeof AiVisibilityGlossarySlugRoute
   '/ai-visibility-tools/$slug': typeof AiVisibilityToolsSlugRoute
   '/ai-visibility-tools/graveyard': typeof AiVisibilityToolsGraveyardRoute
   '/api/openapi.json': typeof ApiOpenapiDotjsonRoute
@@ -612,7 +615,6 @@ export interface FileRoutesById {
   '/compare/$slug': typeof CompareSlugRoute
   '/docs/$': typeof DocsSplatRoute
   '/features/$slug': typeof FeaturesSlugRoute
-  '/glossary/$slug': typeof GlossarySlugRoute
   '/industries/$slug': typeof IndustriesSlugRoute
   '/integration/$slug': typeof IntegrationSlugRoute
   '/legal/$': typeof LegalSplatRoute
@@ -620,12 +622,12 @@ export interface FileRoutesById {
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/aeo-for/': typeof AeoForIndexRoute
   '/ai-search/': typeof AiSearchIndexRoute
+  '/ai-visibility-glossary/': typeof AiVisibilityGlossaryIndexRoute
   '/ai-visibility-tools/': typeof AiVisibilityToolsIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/compare/': typeof CompareIndexRoute
   '/docs/': typeof DocsIndexRoute
   '/features/': typeof FeaturesIndexRoute
-  '/glossary/': typeof GlossaryIndexRoute
   '/industries/': typeof IndustriesIndexRoute
   '/integration/': typeof IntegrationIndexRoute
   '/legal/': typeof LegalIndexRoute
@@ -675,6 +677,7 @@ export interface FileRouteTypes {
     | '/aeo-for/$slug'
     | '/aeo-for/profound-users'
     | '/ai-search/$slug'
+    | '/ai-visibility-glossary/$slug'
     | '/ai-visibility-tools/$slug'
     | '/ai-visibility-tools/graveyard'
     | '/api/openapi.json'
@@ -684,7 +687,6 @@ export interface FileRouteTypes {
     | '/compare/$slug'
     | '/docs/$'
     | '/features/$slug'
-    | '/glossary/$slug'
     | '/industries/$slug'
     | '/integration/$slug'
     | '/legal/$'
@@ -692,12 +694,12 @@ export interface FileRouteTypes {
     | '/solutions/$slug'
     | '/aeo-for/'
     | '/ai-search/'
+    | '/ai-visibility-glossary/'
     | '/ai-visibility-tools/'
     | '/blog/'
     | '/compare/'
     | '/docs/'
     | '/features/'
-    | '/glossary/'
     | '/industries/'
     | '/integration/'
     | '/legal/'
@@ -745,6 +747,7 @@ export interface FileRouteTypes {
     | '/aeo-for/$slug'
     | '/aeo-for/profound-users'
     | '/ai-search/$slug'
+    | '/ai-visibility-glossary/$slug'
     | '/ai-visibility-tools/$slug'
     | '/ai-visibility-tools/graveyard'
     | '/api/openapi.json'
@@ -754,7 +757,6 @@ export interface FileRouteTypes {
     | '/compare/$slug'
     | '/docs/$'
     | '/features/$slug'
-    | '/glossary/$slug'
     | '/industries/$slug'
     | '/integration/$slug'
     | '/legal/$'
@@ -762,12 +764,12 @@ export interface FileRouteTypes {
     | '/solutions/$slug'
     | '/aeo-for'
     | '/ai-search'
+    | '/ai-visibility-glossary'
     | '/ai-visibility-tools'
     | '/blog'
     | '/compare'
     | '/docs'
     | '/features'
-    | '/glossary'
     | '/industries'
     | '/integration'
     | '/legal'
@@ -815,6 +817,7 @@ export interface FileRouteTypes {
     | '/aeo-for/$slug'
     | '/aeo-for/profound-users'
     | '/ai-search/$slug'
+    | '/ai-visibility-glossary/$slug'
     | '/ai-visibility-tools/$slug'
     | '/ai-visibility-tools/graveyard'
     | '/api/openapi.json'
@@ -824,7 +827,6 @@ export interface FileRouteTypes {
     | '/compare/$slug'
     | '/docs/$'
     | '/features/$slug'
-    | '/glossary/$slug'
     | '/industries/$slug'
     | '/integration/$slug'
     | '/legal/$'
@@ -832,12 +834,12 @@ export interface FileRouteTypes {
     | '/solutions/$slug'
     | '/aeo-for/'
     | '/ai-search/'
+    | '/ai-visibility-glossary/'
     | '/ai-visibility-tools/'
     | '/blog/'
     | '/compare/'
     | '/docs/'
     | '/features/'
-    | '/glossary/'
     | '/industries/'
     | '/integration/'
     | '/legal/'
@@ -886,6 +888,7 @@ export interface RootRouteChildren {
   AeoForSlugRoute: typeof AeoForSlugRoute
   AeoForProfoundUsersRoute: typeof AeoForProfoundUsersRoute
   AiSearchSlugRoute: typeof AiSearchSlugRoute
+  AiVisibilityGlossarySlugRoute: typeof AiVisibilityGlossarySlugRoute
   AiVisibilityToolsSlugRoute: typeof AiVisibilityToolsSlugRoute
   AiVisibilityToolsGraveyardRoute: typeof AiVisibilityToolsGraveyardRoute
   ApiOpenapiDotjsonRoute: typeof ApiOpenapiDotjsonRoute
@@ -895,7 +898,6 @@ export interface RootRouteChildren {
   CompareSlugRoute: typeof CompareSlugRoute
   DocsSplatRoute: typeof DocsSplatRoute
   FeaturesSlugRoute: typeof FeaturesSlugRoute
-  GlossarySlugRoute: typeof GlossarySlugRoute
   IndustriesSlugRoute: typeof IndustriesSlugRoute
   IntegrationSlugRoute: typeof IntegrationSlugRoute
   LegalSplatRoute: typeof LegalSplatRoute
@@ -903,12 +905,12 @@ export interface RootRouteChildren {
   SolutionsSlugRoute: typeof SolutionsSlugRoute
   AeoForIndexRoute: typeof AeoForIndexRoute
   AiSearchIndexRoute: typeof AiSearchIndexRoute
+  AiVisibilityGlossaryIndexRoute: typeof AiVisibilityGlossaryIndexRoute
   AiVisibilityToolsIndexRoute: typeof AiVisibilityToolsIndexRoute
   BlogIndexRoute: typeof BlogIndexRoute
   CompareIndexRoute: typeof CompareIndexRoute
   DocsIndexRoute: typeof DocsIndexRoute
   FeaturesIndexRoute: typeof FeaturesIndexRoute
-  GlossaryIndexRoute: typeof GlossaryIndexRoute
   IndustriesIndexRoute: typeof IndustriesIndexRoute
   IntegrationIndexRoute: typeof IntegrationIndexRoute
   LegalIndexRoute: typeof LegalIndexRoute
@@ -1140,6 +1142,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AiSearchSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ai-visibility-glossary/': {
+      id: '/ai-visibility-glossary/'
+      path: '/ai-visibility-glossary'
+      fullPath: '/ai-visibility-glossary/'
+      preLoaderRoute: typeof AiVisibilityGlossaryIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai-visibility-glossary/$slug': {
+      id: '/ai-visibility-glossary/$slug'
+      path: '/ai-visibility-glossary/$slug'
+      fullPath: '/ai-visibility-glossary/$slug'
+      preLoaderRoute: typeof AiVisibilityGlossarySlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ai-visibility-tools/': {
       id: '/ai-visibility-tools/'
       path: '/ai-visibility-tools'
@@ -1236,20 +1252,6 @@ declare module '@tanstack/react-router' {
       path: '/features/$slug'
       fullPath: '/features/$slug'
       preLoaderRoute: typeof FeaturesSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/glossary/': {
-      id: '/glossary/'
-      path: '/glossary'
-      fullPath: '/glossary/'
-      preLoaderRoute: typeof GlossaryIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/glossary/$slug': {
-      id: '/glossary/$slug'
-      path: '/glossary/$slug'
-      fullPath: '/glossary/$slug'
-      preLoaderRoute: typeof GlossarySlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/industries/': {
@@ -1438,6 +1440,7 @@ const rootRouteChildren: RootRouteChildren = {
   AeoForSlugRoute: AeoForSlugRoute,
   AeoForProfoundUsersRoute: AeoForProfoundUsersRoute,
   AiSearchSlugRoute: AiSearchSlugRoute,
+  AiVisibilityGlossarySlugRoute: AiVisibilityGlossarySlugRoute,
   AiVisibilityToolsSlugRoute: AiVisibilityToolsSlugRoute,
   AiVisibilityToolsGraveyardRoute: AiVisibilityToolsGraveyardRoute,
   ApiOpenapiDotjsonRoute: ApiOpenapiDotjsonRoute,
@@ -1447,7 +1450,6 @@ const rootRouteChildren: RootRouteChildren = {
   CompareSlugRoute: CompareSlugRoute,
   DocsSplatRoute: DocsSplatRoute,
   FeaturesSlugRoute: FeaturesSlugRoute,
-  GlossarySlugRoute: GlossarySlugRoute,
   IndustriesSlugRoute: IndustriesSlugRoute,
   IntegrationSlugRoute: IntegrationSlugRoute,
   LegalSplatRoute: LegalSplatRoute,
@@ -1455,12 +1457,12 @@ const rootRouteChildren: RootRouteChildren = {
   SolutionsSlugRoute: SolutionsSlugRoute,
   AeoForIndexRoute: AeoForIndexRoute,
   AiSearchIndexRoute: AiSearchIndexRoute,
+  AiVisibilityGlossaryIndexRoute: AiVisibilityGlossaryIndexRoute,
   AiVisibilityToolsIndexRoute: AiVisibilityToolsIndexRoute,
   BlogIndexRoute: BlogIndexRoute,
   CompareIndexRoute: CompareIndexRoute,
   DocsIndexRoute: DocsIndexRoute,
   FeaturesIndexRoute: FeaturesIndexRoute,
-  GlossaryIndexRoute: GlossaryIndexRoute,
   IndustriesIndexRoute: IndustriesIndexRoute,
   IntegrationIndexRoute: IntegrationIndexRoute,
   LegalIndexRoute: LegalIndexRoute,

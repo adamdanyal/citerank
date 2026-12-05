@@ -1,0 +1,44 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { GlossaryIndexPage } from "@/components/glossary/pages";
+import { type GlossaryIndexData, loadGlossaryIndex } from "@/lib/glossary-pages";
+import { GLOSSARY_PATH, glossaryPath } from "@/lib/glossary-paths";
+import { breadcrumbJsonLd, canonicalUrl, definedTermSetJsonLd, ogMeta, SITE_NAME } from "@/lib/seo";
+
+const NAME = "AI Visibility Glossary";
+const description =
+	"Plain-English definitions of the terms used in AI search and answer engine optimization: AEO, GEO, citations, share of voice, AI crawlers, RAG and more.";
+
+export const Route = createFileRoute("/ai-visibility-glossary/")({
+	loader: () => loadGlossaryIndex(),
+	head: ({ loaderData }) => {
+		const cards = loaderData?.cards ?? [];
+		const title =
+			cards.length > 0 ? `${NAME}: ${cards.length} AI Search Terms Explained · ${SITE_NAME}` : `${NAME} · ${SITE_NAME}`;
+		return {
+			meta: [
+				{ title },
+				{ name: "description", content: description },
+				...ogMeta({ title, description, path: GLOSSARY_PATH }),
+			],
+			links: [{ rel: "canonical", href: canonicalUrl(GLOSSARY_PATH) }],
+			scripts: [
+				breadcrumbJsonLd([
+					{ name: "Home", path: "/" },
+					{ name: NAME, path: GLOSSARY_PATH },
+				]),
+				definedTermSetJsonLd({
+					name: NAME,
+					description,
+					path: GLOSSARY_PATH,
+					terms: cards.map((card) => ({ term: card.term, definition: card.short, url: glossaryPath(card.slug) })),
+				}),
+			],
+		};
+	},
+	component: GlossaryIndexRoute,
+});
+
+function GlossaryIndexRoute() {
+	const { cards, topics } = Route.useLoaderData() as GlossaryIndexData;
+	return <GlossaryIndexPage cards={cards} topics={topics} />;
+}
