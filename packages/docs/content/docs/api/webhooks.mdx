@@ -1,0 +1,344 @@
+---
+title: Webhooks
+description: The events CiteRank.com sends to your endpoint, their payloads, how to verify them and how to report back.
+updated: 2026-12-05
+---
+
+A webhook sends a `POST` request with a JSON body to your endpoint when something happens for a brand. For setting one up in a workflow tool, see [Send events to n8n, Make, Zapier or your own endpoint](/docs/integrations/webhooks).
+
+## Configuration
+
+Each brand has one webhook, set up under **Content › Opportunities › Webhook Settings**:
+
+- **Webhook URL**: your endpoint.
+- **Secret Key** (optional): sent back to you in a header on every request, so your endpoint can tell that the call is genuine.
+- **Events to send**: the events this webhook receives. A new webhook has the first three below ticked; **Content page sent** is off until you tick it.
+- **Active**: pause delivery without deleting the webhook.
+
+**Test Webhook** always sends `webhook.test`, whatever events are ticked.
+
+## Events
+
+| Event | Sent when |
+|-------|-----------|
+| `opportunity.sent` | Someone sends a content opportunity to the workflow, from the opportunity's panel or several at once from the list. |
+| `daily_pulse.created` | A brand's Daily Pulse is made. |
+| `action_task.sent` | Someone sends an Action Center task to the webhook. |
+| `content_draft.sent` | An admin or manager sends a Content Editor page to the workflow: from the editor, a Library row, or up to 25 selected Library pages. Pages sent to Webflow, WordPress, Framer or Wix don't fire it. |
+| `webhook.test` | **Test Webhook** is pressed in the webhook settings. |
+
+## Verifying requests
+
+When a secret key is set, every request carries it unchanged in a header:
+
+```http
+Content-Type: application/json
+X-Webhook-Secret: <your secret key>
+```
+
+Compare it with the secret you set, and reject the request when they differ. Use a constant-time comparison:
+
+```js
+import crypto from 'crypto';
+
+function isFromCiteRank(req, secret) {
+  const received = Buffer.from(req.headers['x-webhook-secret'] ?? '');
+  const expected = Buffer.from(secret);
+  return received.length === expected.length && crypto.timingSafeEqual(received, expected);
+}
+```
+
+The secret travels in the request itself, so only use an `https://` endpoint.
+
+### Signature of a page
+
+A `content_draft.sent` request also carries a signature of its raw body, made with the same secret:
+
+```http
+X-CiteRank-Signature: sha256=<hex HMAC-SHA256 of the body>
+```
+
+Compute it over the body exactly as received, before you parse it, and compare in constant time:
+
+```js
+import crypto from 'crypto';
+
+function isSignedByCiteRank(rawBody, signature, secret) {
+  const expected = `sha256=${crypto.createHmac('sha256', secret).update(rawBody).digest('hex')}`;
+  const received = Buffer.from(signature ?? '');
+  return received.length === expected.length && crypto.timingSafeEqual(received, Buffer.from(expected));
+}
+```
+
+## Event payloads
+
+A payload is a flat JSON object with an `event` field at the top.
+
+### `opportunity.sent`
+
+```json
+{
+  "event": "opportunity.sent",
+  "opportunity": {
+    "id": "uuid",
+    "title": "Publish a comparison page for project management tools",
+    "description": "Competitors are cited for this prompt and you are not.",
+    "type": "owned",
+    "impact": "high",
+    "opportunity_score": 82.5
+  },
+  "prompt": { "text": "best project management tools for agencies", "category": "comparison" },
+  "data": {
+    "promptText": "best project management tools for agencies",
+    "visibilityScore": 12,
+    "competitorGap": 45,
+    "competitorsCited": ["Competitor A", "Competitor B"]
+  },
+  "brief": {
+    "suggestedTitle": "…",
+    "contentType": "comparison-page",
+    "targetWordCount": 2000,
+    "outline": [{ "heading": "…", "keyPoints": ["…"] }],
+    "targetKeywords": ["…"],
+    "competitorInsights": "…",
+    "callToAction": "…"
+  },
+  "brand": { "name": "Acme", "domain": "acme.example", "industry": "Software" },
+  "callback_url": "https://api.citerank.com/webhooks/content/<opportunity id>/status",
+  "callback_method": "POST"
+}
+```
+
+- `prompt` is `null` when the opportunity is not tied to a prompt.
+- `data` is the evidence behind the opportunity. Its fields depend on the opportunity's type.
+- `brief` is `null` until a content brief has been generated for the opportunity.
+- `callback_url` is where your workflow reports the opportunity's status. See [Report an opportunity's status](#report-an-opportunitys-status).
+
+When your endpoint answers with anything but a redirect, the opportunity is marked `sent`, and the answer's status and the first 1,000 characters of its body are kept. If your workflow calls `callback_url` before it answers, or someone updates the opportunity meanwhile, the newer status stays. A redirect counts as not delivered, and so does a timeout or a failed connection: the opportunity keeps the status it had.
+
+### `daily_pulse.created`
+
+```json
+{
+  "event": "daily_pulse.created",
+  "brand": { "id": "uuid", "name": "Acme" },
+  "pulse": {
+    "date": "2026-07-30",
+    "frequency": "daily",
+    "kpis": {
+      "visibilityRate": 42.5,
+      "visiblePrompts": 17,
+      "promptCount": 40,
+      "weekRate": 44.1,
+      "prevWeekRate": 45.3,
+      "weekTrend": -1.2,
+      "mentions": 31,
+      "mentionsChange": 4,
+      "citations": 12,
+      "citationsChange": -2,
+      "sentimentPct": 68,
+      "sentimentChange": 3,
+      "totalResults": 120
+    },
+    "highlights": [
+      { "type": "first_citation", "key": "first_citation:https://acme.example/guide", "url": "https://acme.example/guide", "label": "…", "promptText": "…" }
+    ],
+    "warnings": [
+      { "type": "competitor_surge", "key": "competitor_surge:<id>", "competitorName": "…", "from": 20, "to": 31 }
+    ],
+    "degraded_platforms": [],
+    "insights_url": "https://app.citerank.com/dashboard/insights"
+  }
+}
+```
+
+`frequency` is the brand's pulse setting: `daily`, `weekly` or `notable`. No pulse is made when it is off. [The Daily Pulse email digest](/docs/reports/daily-pulse) says when a pulse is sent and what each highlight and warning means.
+
+Highlight types and their fields:
+
+| `type` | Fields |
+|--------|--------|
+| `first_citation` | `url`, `label`, `promptText` |
+| `prompt_gain` | `promptText`, `gain` |
+| `competitor_overtaken` | `competitorName`, `brandRate`, `competitorRate` |
+| `new_engine` | `platform` |
+
+Warning types and their fields:
+
+| `type` | Fields |
+|--------|--------|
+| `sharp_drop`, `visibility_slipping` | `from`, `to`, `drop` |
+| `competitor_surge` | `competitorName`, `from`, `to` |
+| `competitor_crossed` | `competitorName`, `competitorRate`, `brandRate` |
+| `lost_citations` | `promptText` |
+
+Every highlight and warning also has a `key` that names its subject.
+
+### `action_task.sent`
+
+```json
+{
+  "event": "action_task.sent",
+  "task": {
+    "id": "uuid",
+    "title": "Update the shipping guide",
+    "status": "todo",
+    "type": "content",
+    "url": "/guides/shipping",
+    "where": "acme.example/guides/shipping",
+    "why": "The page is missing useful details.",
+    "change": { "before": null, "after": "A table of shipping costs by country." },
+    "how": ["Add a comparison table."],
+    "done_when": "The updated page is live.",
+    "check": "auto",
+    "effort": "~2h",
+    "role": "Content writer"
+  },
+  "action": {
+    "id": "uuid",
+    "action_no": 12,
+    "kind": "recover_lost_citations",
+    "category": "recover",
+    "impact": "high",
+    "priority_score": 84,
+    "priority_level": "high",
+    "link": "https://app.citerank.com/dashboard/action-center/actions?action=<action id>"
+  },
+  "brand": {
+    "name": "Acme",
+    "domain": "acme.example",
+    "industry": "Software"
+  }
+}
+```
+
+`url` is the exact page. `change` holds the text to replace (`before`, which is `null` when the change adds text) and the new text (`after`). `check` says how the task is checked: `auto` (the page is fetched again), `rerun` (the prompts run again) or `manual` (a person confirms). Each is `null` when the task has none.
+
+### `content_draft.sent`
+
+One request for each page:
+
+```json
+{
+  "event": "content_draft.sent",
+  "schemaVersion": 1,
+  "delivery": {
+    "id": "uuid",
+    "batchId": "uuid",
+    "sentAt": "2026-10-24T10:00:00.000Z"
+  },
+  "page": {
+    "draftId": "uuid",
+    "title": "How to brew pour-over coffee",
+    "slug": "pour-over-coffee",
+    "metaTitle": "Pour-over coffee: a step-by-step guide",
+    "metaDescription": "Pour slowly in circles for an even extraction.",
+    "html": "<p>Pour slowly in circles for an even extraction.</p>…",
+    "jsonLd": [{ "@context": "https://schema.org", "@type": "HowTo", "name": "How to brew pour-over coffee" }],
+    "author": "Ada Lovelace",
+    "featuredImage": { "src": "https://cdn.example.com/cup.jpg", "alt": "A cup of pour-over coffee" },
+    "method": "optimize",
+    "sourceUrl": "https://www.acme.example/blog/pour-over-coffee",
+    "pageType": "guide",
+    "language": "en"
+  },
+  "brand": { "id": "uuid", "name": "Acme", "domain": "acme.example", "industry": "Food & Beverage" },
+  "callback_url": "https://api.citerank.com/webhooks/content-drafts/<delivery id>/status",
+  "callback_method": "POST"
+}
+```
+
+- `schemaVersion` is the format of the package: `1` today.
+- `delivery.batchId` is shared by the pages of one bulk send. It is `null` for a page sent on its own.
+- `page.html` is the page ready to publish, as **Export** gives it: placeholders filled, without its H1 (the `title` field carries it), and with the brand's byline line when the brand adds one. It is cleaned once more before it is sent: no scripts except JSON-LD, no frames, forms or event handlers, and links only to `http`, `https`, `mailto`, `tel` or relative addresses. Images may also be `data:image/…`.
+- `page.jsonLd` is the page's JSON-LD, each block parsed, or `[]`. Many CMS rich-text fields drop scripts from `page.html`, so add these to the post's head or its schema field.
+- `page.metaTitle` is the title when none was set. `page.author` is the page's author, or the brand's team, such as "Acme Team", or `null`. `page.featuredImage` is the page's first `https` image, or `null`.
+- `page.method` is `create` for a new page and `optimize` for one made from a live page, whose address is `page.sourceUrl` (otherwise `null`): update that post in place of creating another. `page.pageType` is the page's type in the editor, such as `blog_post`, `guide` or `comparison`, or `null`.
+- `page.language` is a two-letter code: the page's **Language** rule when it is on, otherwise the brand's language, otherwise `en`.
+- `callback_url` and `callback_method` are `null` when the webhook has no secret key.
+
+### `webhook.test`
+
+```json
+{
+  "event": "webhook.test",
+  "message": "This is a test webhook from AEO platform.",
+  "timestamp": "2026-07-30T10:00:00.000Z"
+}
+```
+
+The test uses the address and secret in the form at that moment, so you can check an endpoint before you save it.
+
+## Callbacks
+
+Your workflow can report back to CiteRank.com. Both callbacks need the webhook's secret key in the `X-Webhook-Secret` header, so set a secret before you use them. A wrong or missing secret answers `401`.
+
+### Report an opportunity's status
+
+Send a `POST` to the `callback_url` of an `opportunity.sent` request, which is `/webhooks/content/{id}/status`:
+
+```bash
+curl -X POST "<callback_url>" \
+  -H "Content-Type: application/json" \
+  -H "X-Webhook-Secret: <your secret key>" \
+  -d '{ "status": "in_progress" }'
+```
+
+`status` is `new`, `reviewed`, `sent`, `in_progress`, `done` or `dismissed`.
+
+### Report how a page went
+
+When a page is live, send its address to the `callback_url` of its `content_draft.sent` request, which is `/webhooks/content-drafts/{deliveryId}/status`:
+
+```bash
+curl -X POST "<callback_url>" \
+  -H "Content-Type: application/json" \
+  -H "X-Webhook-Secret: <your secret key>" \
+  -d '{ "status": "published", "url": "https://www.example.com/blog/pour-over-coffee", "externalId": "812" }'
+```
+
+If your CMS refused the post, say so:
+
+```json
+{ "status": "failed", "reason": "The slug is already taken" }
+```
+
+- The secret must be that of an active webhook of the brand that receives `content_draft.sent`. An unknown delivery, a missing webhook and a wrong secret all answer `401`.
+- `status` is `published` or `failed`. `published` needs `url`: an `http` or `https` address without sign-in details, up to 2,048 characters. `externalId` (optional) is your CMS's id for the post, as text up to 200 characters or a whole number. `reason` (optional, up to 500 characters) says why it failed. A field sent empty or as `null` counts as left out. Anything else answers `400`.
+- `published` marks the send **published** with that address. When it is the page's latest send, the draft becomes **Published** too, the Library links to the page, and the page as published is kept in the editor's **History**. A late callback for an older send doesn't move the page's address back, and the same callback sent again changes nothing.
+- `failed` marks the send **failed** with your reason, and the Library shows it. A send already marked published stays published.
+- You can call back before you answer the webhook, or later.
+
+### Callback limits
+
+Both callbacks together take 1,200 requests in 15 minutes for one secret. Failed attempts are limited to 10 in 15 minutes from one address.
+
+## Delivery
+
+- Each event is sent once. There are no automatic retries.
+- Every request carries `User-Agent: CiteRank-Webhook/1.0 (+https://citerank.com)`, so a firewall in front of your endpoint can let it through.
+- CiteRank.com waits up to 15 seconds for an answer, and 10 seconds for `webhook.test`.
+- Answer with a 2xx status quickly and do slow work afterwards. Once the status has arrived it counts, even if the rest of the answer is cut off.
+- Redirects aren't followed: a 3xx is the answer, and nothing reaches the address it points to. **Test Webhook** reports a 3xx as a failure and names where it points.
+- When **Test Webhook** can't reach the endpoint, it adds the network error, such as `ENOTFOUND` (the host name doesn't resolve), `ECONNREFUSED` (nothing listens on that port) or a TLS certificate error.
+- Only admins and managers can change or test a brand's webhook, up to 10 tests a minute each. Other members see its settings but can't change them.
+- The address must be `http://` or `https://`, with no user name or password in it, and it must be a public address.
+
+For `content_draft.sent`:
+
+- A 2xx answer marks the send **sent**. Anything else, or no answer, marks it **failed**, and the Library shows why. The first 2,000 characters of the answer are kept.
+- A single page is sent while the person waits. A bulk send of up to 25 pages goes on in the background, one page after another, with a 2-second pause between pages.
+- A workspace can send 200 pages in 24 hours.
+
+## When the plan has ended
+
+A workspace without an active plan is read-only: a canceled plan or a free trial reached its end, or a payment failed.
+
+- **Nothing is sent.** Sending an opportunity, a task or a page, and **Test Webhook**, are refused. No Daily Pulse is made.
+- **Callbacks store nothing.** Both callbacks check the secret first, so a wrong one still answers `401`. With the right secret they answer `202` with this body and change nothing:
+
+```json
+{ "success": false, "ignored": true, "code": "subscription_inactive" }
+```
+
+It is a 2xx, so your workflow doesn't fail. Don't retry it.

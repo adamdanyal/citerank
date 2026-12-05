@@ -1,0 +1,55 @@
+---
+title: Send events to n8n, Make, Zapier or your own endpoint
+description: Set up a brand's webhook, choose its events and check that a request is genuine.
+updated: 2026-12-05
+---
+
+Each brand can send its events to one address: a workflow in n8n, Make or Zapier, or an endpoint of your own. The workflow then does what you build, such as creating a post in your CMS or a task in your project tool.
+
+## What can be sent
+
+| Event | Sent when |
+|-------|-----------|
+| **Opportunity sent** | Someone sends a content opportunity to the workflow, with its data and its brief. |
+| **Daily Pulse created** | A brand's Daily Pulse is made. |
+| **Action Center task sent** | Someone sends an Action Center task to the workflow. |
+| **Content page sent** | An admin or manager sends a Content Editor page to **Your workflow**. |
+
+## Set it up
+
+Only admins and managers can change or test a brand's webhook.
+
+1. In your workflow tool, create a workflow that starts with an incoming webhook, and copy its address. In n8n that is a **Webhook** node set to POST, and its Production URL once the workflow is active. In Make it is a **Custom webhook**. In Zapier it is **Webhooks by Zapier** with **Catch Hook**.
+2. In CiteRank.com, open **Content › Opportunities** for the brand and click **Webhook Settings**.
+3. Paste the address in **Webhook URL**.
+4. Enter a **Secret Key**. It is optional, but without one your workflow can't tell that a call is genuine, and it can't report back.
+5. Under **Events to send**, tick the events you want. A new webhook has the first three ticked; **Content page sent** stays off until you tick it.
+6. Click **Test Webhook**. It sends a test event to the address in the form, so you can check it before you save.
+
+## Check that a request is genuine
+
+When a secret key is set, every request carries it in the `X-Webhook-Secret` header. Compare it with your secret at the start of the workflow, and stop when it differs. In n8n, an **If** node on the header does this.
+
+A **Content page sent** request also carries a signature of its body in `X-CiteRank-Signature`. The [webhook reference](/docs/api/webhooks) shows how to check it.
+
+## What to expect
+
+- The address must start with `https://` or `http://`, be reachable from the internet, and hold no user name or password. Use `https://`, since the secret travels in the request.
+- Each event is sent once. There are no automatic retries.
+- CiteRank.com waits up to 15 seconds for an answer. Answer with a 2xx status quickly and do slow work afterwards.
+- A redirect is not followed. Use the address it points to.
+- Nothing is sent while a workspace's plan has ended.
+
+## Report back from your workflow
+
+A workflow can tell CiteRank.com how the work went: that an opportunity is in progress or done, or the address a page went live at. The page then shows as **Published** in the Library, and its results are measured. See [Callbacks](/docs/api/webhooks#report-how-a-page-went).
+
+## Read figures in a workflow
+
+A workflow can also read your figures from the [Metrics API](/docs/api/metrics). In n8n, use an **HTTP Request** node with the header `Authorization: Bearer` followed by your API key, kept in a credential. For example, `GET https://app.citerank.com/api/v1/visibility-summary?brand_id=<brand id>` returns a brand's totals.
+
+## Where else webhooks appear
+
+- [Generate a content brief](/docs/content/content-briefs): send an opportunity to your workflow.
+- [Send a page to your CMS](/docs/content/send-to-cms): send a page through your workflow in place of a direct CMS connection.
+- [The Daily Pulse email digest](/docs/reports/daily-pulse): send each pulse to the webhook.

@@ -30,4 +30,8 @@ export const MOVED_PAGES: Record<string, string> = {
 	"/aeo-for/startups": "/solutions/founders",
 	"/aeo-for/b2b": "/solutions/business-development",
 	...olderComparePaths(),
+	"/docs/guides/mcp-server": "/docs/api/mcp",
+	"/docs/guides/prompts": "/docs/prompts/ai-search-volume",
+	"/docs/guides/looker-studio": "/docs/integrations",
+	"/feedback": "/support",
 };

@@ -1,0 +1,13 @@
+{
+	"title": "Settings",
+	"pages": [
+		"roles-and-access",
+		"team-brands",
+		"menu-access",
+		"work-areas",
+		"time-zone",
+		"chat-rules",
+		"white-label",
+		"ai-providers"
+	]
+}

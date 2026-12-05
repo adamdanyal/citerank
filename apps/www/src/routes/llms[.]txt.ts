@@ -36,8 +36,8 @@ ${featureLinks}
 - [Documentation](${SITE_URL}/docs.md): Introduction to CiteRank.com, the AI visibility tracker.
 - [Quick Start](${SITE_URL}/docs/getting-started.md): Sign up, choose a plan, add your brand, and read your first AI visibility results.
 - [User Guide](${SITE_URL}/docs/user-guide.md): A complete walkthrough, from first login to daily visibility tracking, prompts, citations, competitors, and reports.
-- [API Reference](${SITE_URL}/docs/api.md): Complete REST API documentation for CiteRank.com's public API.
-- [MCP Server](${SITE_URL}/docs/api/mcp.md): Connect Claude Code, OpenCode, or another AI client to CiteRank.com over the Model Context Protocol.
+- [API Reference](${SITE_URL}/docs/api.md): The metrics API, webhooks and how to sign requests.
+- [MCP Server](${SITE_URL}/docs/api/mcp.md): Connect Claude, ChatGPT or another AI app to your CiteRank.com data over the Model Context Protocol.
 - [llms-full.txt](${SITE_URL}/llms-full.txt): The full text of all CiteRank.com documentation in a single file.
 
 ## Resources

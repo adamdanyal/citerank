@@ -1,0 +1,15 @@
+{
+	"title": "Integrations",
+	"pages": [
+		"index",
+		"connect-a-cms",
+		"google-per-brand",
+		"product-catalog",
+		"connect-bigcommerce",
+		"topic-categories",
+		"slack",
+		"hubspot",
+		"indexnow",
+		"webhooks"
+	]
+}

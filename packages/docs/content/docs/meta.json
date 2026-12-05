@@ -1,4 +1,28 @@
 {
 	"title": "Documentation",
-	"pages": ["index", "getting-started", "user-guide", "api"]
+	"pages": [
+		"index",
+		"getting-started",
+		"user-guide",
+		"---Product areas---",
+		"prompts",
+		"visibility",
+		"mentions",
+		"citations",
+		"competitors",
+		"ai-traffic",
+		"action-center",
+		"content",
+		"site-audit",
+		"reports",
+		"chat",
+		"settings",
+		"---Plans and connections---",
+		"plans-and-billing",
+		"integrations",
+		"---Developers---",
+		"api",
+		"---Help---",
+		"faq"
+	]
 }

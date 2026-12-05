@@ -1,44 +1,68 @@
 ---
 title: Overview
-description: Complete REST API documentation for CiteRank.com's public API.
+description: The three ways to use CiteRank.com from your own tools, and how API keys work.
+updated: 2026-12-05
 ---
 
-CiteRank.com provides a REST API for managing organizations and retrieving analytics programmatically. All endpoints require Bearer token authentication.
+CiteRank.com can be used from your own tools in three ways:
 
-**Base URL:** `https://app.citerank.com/api/v1`
+| | What it is | Address |
+|---|------------|---------|
+| [Metrics API](/docs/api/metrics) | A read-only REST API with the figures the app shows. | `https://app.citerank.com/api/v1` |
+| [MCP server](/docs/api/mcp) | Lets Claude, ChatGPT, Cursor and other AI apps read your data and, on Growth and above, make changes you ask for. | `https://app.citerank.com/api/mcp` |
+| [Webhooks](/docs/api/webhooks) | Requests CiteRank.com sends to your endpoint when something happens, and the callbacks your endpoint sends back. | Your own address; callbacks go to `https://api.citerank.com` |
 
-The same reference is browsable inside the app at **Settings → API**, and the spec itself is served at
-`https://app.citerank.com/api/v1/openapi.json`.
+<Callout title="When these addresses apply">
+The addresses on these pages, `https://app.citerank.com` for the app and `https://api.citerank.com` for the API server, apply once the product is live at those addresses.
+</Callout>
 
-## Authentication
+## API keys
 
-Include your API key in the `Authorization` header:
+The Metrics API and the MCP server take an API key. Webhooks use a secret of their own, set for each brand.
 
-```http
-Authorization: Bearer YOUR_API_KEY
+### Create a key
+
+1. Open **Settings › MCP & API Keys**.
+2. Click **New key** and give it a name you will recognize, such as "Reporting script".
+3. Copy the key. It starts with `ans_` and is shown once, so store it somewhere safe.
+
+### Send it
+
+Send the key in the `Authorization` header of every request:
+
+```bash
+curl "https://app.citerank.com/api/v1/brands" \
+  -H "Authorization: Bearer ans_..."
 ```
 
-Organization owners and admins can issue API keys from **Settings → API Keys** in the organization's settings sidebar. Keys belong to the organization, not to a brand. A key is issued either read-only or read-write, and can be restricted to selected brands and given an expiry date. Each key starts with `citerank_` and is shown only once, when you create it.
+### What a key can see and do
 
-A key can make 1,000 requests a minute. Past that, the API answers `429` with a `Retry-After` header.
+- A key acts as the person who created it, with their role and their brand access, read again on every request.
+- Every endpoint returns data only for the brands of that person's workspace.
+- Every plan can read with a key, the free trial included. Changes through the MCP server need the Growth plan or above.
+- When a workspace's plan has ended, its keys still read, and every change is refused.
 
-The same data is available to AI assistants over the [MCP server](/docs/api/mcp), which speaks the same permissions and the same tenancy.
+### Revoke a key
 
-## Endpoints
+Open **Settings › MCP & API Keys** and click the trash icon beside the key. Clients that use it lose access at once.
 
-Browse the available endpoints in the sidebar, grouped by resource:
+## Request limit
 
-- **Brands**: manage brand records
-- **Tools**: one-shot helpers (e.g. brand analysis) that don't persist anything
-- **Prompts**: manage brand prompts
-- **Competitors**: manage brand competitors
-- **Snapshots**: aggregated analytics snapshots for prompts
-- **Reports**: generate and retrieve AI Share of Voice reports
-- **Analytics**: visibility, share of voice, citations, per-model, prompt, and query fan-out metrics
-- **Runs**: retrieve prompt evaluation runs
-- **Tags**: list the prompt tags in use on a brand
-- **Opportunities**: retrieve the latest generated brand opportunities
-- **Organizations and billing**: inspect organization and subscription state
-- **Models**: list the answer engines CiteRank.com tracks
+Each key may make 120 requests a minute to the Metrics API and the MCP server. Over the limit, a request is refused with `429 Too Many Requests` and a `Retry-After` header in seconds.
 
-The **Tools** and **Reports** endpoints, and deleting a prompt, are reserved for CiteRank.com's own admin keys, so an organization key receives `403` there. To stop tracking a prompt and keep its history, update it with `enabled: false`.
+## Errors
+
+Errors come back as JSON with an `error` field.
+
+| Status | Meaning |
+|--------|---------|
+| `400` | A parameter is missing or wrong. |
+| `401` | The key is missing, wrong or revoked. |
+| `402` | The plan doesn't allow the change, or the plan has ended. |
+| `403` | Your role or your plan doesn't allow this. |
+| `404` | The brand isn't in your workspace. |
+| `429` | Too many requests. |
+
+## Sign in from an AI app
+
+Claude and ChatGPT can connect to the MCP server by signing in, with no key to copy. See [MCP server](/docs/api/mcp).

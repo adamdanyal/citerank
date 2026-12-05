@@ -1,331 +1,510 @@
 ---
-title: MCP
-description: Connect Claude, ChatGPT, Claude Code, Codex, Cursor, VS Code, or another AI client to CiteRank.com.
+title: MCP server
+description: Connect Claude, ChatGPT, Cursor, VS Code and other AI apps to your CiteRank.com data, by signing in or with an API key.
+updated: 2026-12-05
 ---
 
-CiteRank.com serves a [Model Context Protocol](https://modelcontextprotocol.io) endpoint at
-`https://app.citerank.com/api/mcp`, so an AI client can read your visibility data and manage prompts
-without you copying numbers between windows.
+CiteRank.com has a [Model Context Protocol](https://modelcontextprotocol.io) server at `https://app.citerank.com/api/mcp`, so an AI assistant can read your brand's data in a normal conversation. There is nothing to install: it is an address. Claude and ChatGPT connect by signing in; every client can also connect with an API key.
 
-The dashboard also documents the connection at **Settings → MCP** in the organization's settings
-sidebar: the endpoint, snippets for the common clients, and the tools it registers.
+In the app, the **MCP** button and **Settings › MCP & API Keys** show the address and a ready setup for each client.
 
-There are two ways to connect. Signing in from the client is the quickest, and the connection then
-acts as you, in the workspaces you belong to. An API key is for a client that can't open a browser,
-such as a container or a scheduled job, and is also how you grant a client *less* than your own access.
+## Connect by signing in
 
-## Quick setup
+Claude and ChatGPT connect by signing in to CiteRank.com: you add the address, sign in and choose what the app may do. There is no key to copy, and you can disconnect the app at any time. Signing in needs a paid plan: see [Plans](#plans).
 
-[`add-mcp`](https://github.com/neon-solutions/add-mcp) finds the AI clients installed on your machine and
-adds CiteRank.com to each of them:
+### Claude
 
-```bash
-npx add-mcp https://app.citerank.com/api/mcp --name citerank
-```
+1. Open **Settings › Connectors** and choose **Add custom connector**.
+2. Name it CiteRank and enter `https://app.citerank.com/api/mcp` as the address, with no key or request header.
+3. When you connect it, Claude opens CiteRank.com: sign in, then click **Allow**.
 
-Add `-g` to install it for every project rather than just the current one, and `-y` to skip the
-prompt. Each client then asks you to sign in the first time it uses CiteRank.com. To set up a single client
-by hand, or one `add-mcp` doesn't cover, follow its section below.
+On Claude's Team and Enterprise plans, an owner adds the connector under **Organization settings › Connectors** first.
 
-## Sign in from the client
-
-Give the client the URL and it opens a browser for you to sign in. There is no application to
-register first.
-
-### Claude Code
+In Claude Code, add the server without a header, then run `/mcp`, pick `citerank` and sign in in the browser:
 
 ```bash
 claude mcp add --transport http citerank https://app.citerank.com/api/mcp
 ```
 
-Then run `/mcp` and choose **Authenticate**.
-
-### Claude.ai and Claude Desktop
-
-Custom connectors are available on every Claude plan; the Free plan is limited to one.
-
-1. Open **Customize → Connectors**, choose **+ Add**, then **Add custom connector**.
-2. Name it `CiteRank.com`, set the URL to `https://app.citerank.com/api/mcp`, and choose **Continue**.
-3. Review the detected authentication settings, choose **Continue**, and choose **Add**.
-4. Sign in to CiteRank.com when Claude asks.
-
-On Team and Enterprise plans, an owner adds the connector first under **Organization settings →
-Connectors**, choosing **Add**, then **Custom → Web**. Members then find it under **Customize →
-Connectors** and choose **Connect**.
-
 ### ChatGPT
 
-Custom MCP servers are added from ChatGPT on the web, and workspace admins can restrict them.
+Add `https://app.citerank.com/api/mcp` to ChatGPT as a custom connector. If ChatGPT asks how it authenticates, choose OAuth. ChatGPT then opens CiteRank.com's sign-in and the consent page. Which ChatGPT plans and workspaces may add a custom connector is ChatGPT's setting, not ours.
 
-1. Open [Plugins](https://chatgpt.com/plugins), choose **+**, then **Add custom MCP server**.
-2. Name it `CiteRank.com`, set the server URL to `https://app.citerank.com/api/mcp`, and choose **OAuth** for
-   authentication.
-3. Confirm the warning with **I understand and want to continue**, then choose **Create as a plugin**.
-4. Install the plugin and sign in to CiteRank.com.
+### Other apps that sign in
 
-### Codex
+Any client that supports the [MCP authorization spec](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization) of 2025-11-25 can sign in the same way: point it at the address with no header. [App sign-in](#app-sign-in-oauth) has the details.
+
+### The consent page
+
+After you sign in, CiteRank.com shows what you are connecting before anything is shared:
+
+- The app, and the site it sends you back to. Claude and ChatGPT are **Recognised apps**. Any other app is marked as not checked, with a warning to allow it only if you started the connection.
+- Who you are signed in as, your workspace and plan, your role and your brands.
+- What the app will be able to do: **Read your CiteRank.com data**, always, and **Make changes you ask for**, ticked by default. Unticked, the app only reads.
+
+**Allow** sends you back to the app, connected. **Cancel** refuses. CiteRank.com asks every time an app connects.
+
+## Connect with an API key
+
+1. Open **Settings › MCP & API Keys**.
+2. Click **New key** and give it a name you will recognize, such as "Claude, laptop".
+3. Copy the key. It is shown once.
+
+The dialog that shows the key also has a ready setup for each client, with the key filled in. The examples below read the key from an environment variable, so it stays out of your config files:
 
 ```bash
-codex mcp add citerank --url https://app.citerank.com/api/mcp
-codex mcp login citerank
+export CITERANK_TOKEN=ans_...
+```
+
+Every client that uses a key connects to the same address with the same header: `Authorization: Bearer <your key>`.
+
+### Claude Code
+
+```bash
+claude mcp add --transport http citerank https://app.citerank.com/api/mcp \
+  --header "Authorization: Bearer ${CITERANK_TOKEN}"
+```
+
+### Claude Desktop
+
+Claude Desktop adds remote servers as custom connectors. Its `claude_desktop_config.json` file only starts local servers, so a `url` entry there is ignored.
+
+1. Open **Settings › Connectors** and choose **Add custom connector**.
+2. Name it CiteRank and enter `https://app.citerank.com/api/mcp` as the address.
+3. Under authentication choose **No sign in**.
+4. Under **Request headers**, add `Authorization` with the value `Bearer ans_...`.
+
+### Codex CLI
+
+```bash
+codex mcp add citerank --url https://app.citerank.com/api/mcp \
+  --bearer-token-env-var CITERANK_TOKEN
+```
+
+Or add it to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.citerank]
+url = "https://app.citerank.com/api/mcp"
+bearer_token_env_var = "CITERANK_TOKEN"
 ```
 
 ### Cursor
 
-[Add to Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=citerank&config=eyJ1cmwiOiJodHRwczovL2FwcC5jaXRlcmFuay5jb20vYXBpL21jcCJ9)
-
-Or put it in `~/.cursor/mcp.json`, or `.cursor/mcp.json` for a single project:
+Add to `~/.cursor/mcp.json` for all projects, or `.cursor/mcp.json` for one project:
 
 ```json
 {
   "mcpServers": {
-    "citerank": { "url": "https://app.citerank.com/api/mcp" }
+    "citerank": {
+      "url": "https://app.citerank.com/api/mcp",
+      "headers": { "Authorization": "Bearer ${env:CITERANK_TOKEN}" }
+    }
   }
 }
 ```
-
-Cursor shows the server as needing login; sign in from there. Older Cursor releases send a callback
-CiteRank.com can't accept, so if signing in fails, use an API key instead.
 
 ### VS Code
 
-[Add to VS Code](vscode:mcp/install?%7B%22name%22%3A%22citerank%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fapp.citerank.com%2Fapi%2Fmcp%22%7D)
-
-Or from a terminal:
-
-```bash
-code --add-mcp '{"name":"citerank","type":"http","url":"https://app.citerank.com/api/mcp"}'
-```
-
-Or run **MCP: Add Server** from the Command Palette, choose **HTTP**, and enter the URL. Or put it
-under `servers` in `mcp.json`:
+Add to `.vscode/mcp.json`, or run **MCP: Open User Configuration** from the Command Palette to add it for every workspace. VS Code asks for the key the first time it connects:
 
 ```json
 {
-  "servers": {
-    "citerank": { "type": "http", "url": "https://app.citerank.com/api/mcp" }
-  }
-}
-```
-
-VS Code asks you to sign in the first time it starts the server.
-
-### Devin Desktop
-
-Devin Desktop, formerly Windsurf, shares its MCP servers with Devin CLI:
-
-```bash
-devin mcp add -s user citerank https://app.citerank.com/api/mcp
-devin mcp login citerank
-```
-
-Or put it in `~/.config/devin/mcp_config.json`:
-
-```json
-{
-  "mcpServers": {
-    "citerank": { "url": "https://app.citerank.com/api/mcp" }
-  }
-}
-```
-
-### Antigravity
-
-Antigravity's IDE and CLI, which replaced Gemini CLI, read `~/.gemini/config/mcp_config.json`:
-
-```json
-{
-  "mcpServers": {
-    "citerank": { "serverUrl": "https://app.citerank.com/api/mcp" }
-  }
-}
-```
-
-To sign in, open **Agent settings → Customizations** and choose **Authenticate** next to CiteRank.com. After
-signing in, Antigravity shows a code in the browser; paste it back into the settings panel and choose
-**Submit**.
-
-### OpenCode
-
-In `opencode.json`, or `~/.config/opencode/opencode.json` for every project:
-
-```json
-{
-  "$schema": "https://opencode.ai/config.json",
-  "mcp": {
-    "citerank": {
-      "type": "remote",
-      "url": "https://app.citerank.com/api/mcp",
-      "enabled": true
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "citerank-token",
+      "description": "CiteRank.com API key",
+      "password": true
     }
-  }
-}
-```
-
-Then `opencode mcp auth citerank`.
-
-### Goose
-
-[Add to Goose](goose://extension?url=https%3A%2F%2Fapp.citerank.com%2Fapi%2Fmcp&type=streamable_http&id=citerank&name=CiteRank.com&description=Read%20your%20AI%20visibility%20data%20and%20manage%20prompts%20in%20CiteRank.com)
-
-Or run `goose configure`, choose **Add Extension → Remote Extension (Streamable HTTP)**, and enter the
-URL.
-
-### Other clients
-
-Any client that supports remote MCP servers over Streamable HTTP with OAuth can connect: give it
-`https://app.citerank.com/api/mcp` and sign in when it asks. A client that only runs local servers can
-reach CiteRank.com through [`mcp-remote`](https://www.npmjs.com/package/mcp-remote):
-
-```json
-{
-  "mcpServers": {
-    "citerank": {
-      "command": "npx",
-      "args": ["-y", "mcp-remote", "https://app.citerank.com/api/mcp"]
-    }
-  }
-}
-```
-
-## Or use an API key
-
-Issue one from **Settings → API Keys** in the organization's settings sidebar. Keys belong to the
-organization, so they are not found under a brand. Issue it read-only and optionally narrow it to
-selected brands.
-
-Send it as a bearer token. ChatGPT only connects by signing in; Claude.ai and Claude Desktop take the
-key when you add the connector: choose **No sign in** under **Authentication** and add an
-`Authorization: Bearer citerank_...` request header. `add-mcp` takes it as a header for every client it configures:
-
-```bash
-npx add-mcp https://app.citerank.com/api/mcp --name citerank \
-  --header "Authorization: Bearer citerank_..."
-```
-
-Claude Code:
-
-```bash
-claude mcp add --transport http citerank https://app.citerank.com/api/mcp \
-  --header "Authorization: Bearer citerank_..."
-```
-
-Codex, which reads the key from the environment rather than the config file:
-
-```bash
-codex mcp add citerank --url https://app.citerank.com/api/mcp \
-  --bearer-token-env-var CITERANK_API_KEY
-```
-
-Cursor, in `~/.cursor/mcp.json`:
-
-```json
-{
-  "mcpServers": {
-    "citerank": {
-      "url": "https://app.citerank.com/api/mcp",
-      "headers": { "Authorization": "Bearer citerank_..." }
-    }
-  }
-}
-```
-
-VS Code, in `mcp.json`:
-
-```json
-{
+  ],
   "servers": {
     "citerank": {
       "type": "http",
       "url": "https://app.citerank.com/api/mcp",
-      "headers": { "Authorization": "Bearer citerank_..." }
+      "headers": { "Authorization": "Bearer ${input:citerank-token}" }
     }
   }
 }
 ```
 
-Devin Desktop and Devin CLI, in `~/.config/devin/mcp_config.json`:
+### Windsurf
 
-```json
-{
-  "mcpServers": {
-    "citerank": {
-      "url": "https://app.citerank.com/api/mcp",
-      "headers": { "Authorization": "Bearer citerank_..." }
-    }
-  }
-}
-```
-
-Antigravity, in `~/.gemini/config/mcp_config.json`:
+In the Cascade panel, open the MCP config file and add:
 
 ```json
 {
   "mcpServers": {
     "citerank": {
       "serverUrl": "https://app.citerank.com/api/mcp",
-      "headers": { "Authorization": "Bearer citerank_..." }
+      "headers": { "Authorization": "Bearer ${env:CITERANK_TOKEN}" }
     }
   }
 }
 ```
 
-OpenCode, in `opencode.json`:
+### Gemini CLI
+
+```bash
+gemini mcp add --scope user --transport http \
+  --header 'Authorization: Bearer $CITERANK_TOKEN' \
+  citerank https://app.citerank.com/api/mcp
+```
+
+This writes the server to your user settings, `~/.gemini/settings.json`. Keep `--scope user`: without it, Gemini CLI writes to the current folder's `.gemini/settings.json`, which can end up committed. The single quotes keep `$CITERANK_TOKEN` as written, so the file holds the variable, not the key.
+
+### Hermes Agent
+
+Add to `~/.hermes/config.yaml`. Hermes reads `CITERANK_TOKEN` from your environment or from `~/.hermes/.env`:
+
+```yaml
+mcp_servers:
+  citerank:
+    url: "https://app.citerank.com/api/mcp"
+    headers:
+      Authorization: "Bearer ${CITERANK_TOKEN}"
+```
+
+### OpenClaw
+
+Add to `~/.openclaw/openclaw.json`:
 
 ```json
 {
-  "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "citerank": {
-      "type": "remote",
-      "url": "https://app.citerank.com/api/mcp",
-      "enabled": true,
-      "headers": { "Authorization": "Bearer citerank_..." }
+    "servers": {
+      "citerank": {
+        "url": "https://app.citerank.com/api/mcp",
+        "transport": "streamable-http",
+        "headers": { "Authorization": "Bearer ${CITERANK_TOKEN}" }
+      }
     }
   }
 }
 ```
 
-A connection made with a key reaches only that key's brands, with that key's access, and shares its
-limit of 1,000 requests a minute. Revoking the key in **Settings → API Keys** cuts the connection off
-immediately.
+Then check the connection with `openclaw mcp probe citerank`.
 
-## Try
+### Zed
 
-> What is the visibility and share of voice for each tagged prompt in CiteRank.com for `<brand>`?
+Add to your Zed `settings.json`. Zed does not expand environment variables here, so the key goes in directly:
 
-> What are some AEO opportunities for my `<brand>`?
+```json
+{
+  "context_servers": {
+    "citerank": {
+      "url": "https://app.citerank.com/api/mcp",
+      "headers": { "Authorization": "Bearer ans_..." }
+    }
+  }
+}
+```
 
-> Give me an example run for my `<description>` prompt.
+### Other clients
 
-## What the tools return
+Any client that supports remote MCP servers over Streamable HTTP works with the address and the `Authorization` header above. If yours can only start local servers, bridge it with [`mcp-remote`](https://github.com/geelen/mcp-remote):
 
-Most tools take a brand ID, so an assistant starts with `list_brands`. `get_analytics` returns a
-brand's visibility, share of voice, per-model breakdown, and citation totals for a time window.
-`get_citations` and `get_query_fanout` show the pages the models cited and the searches they ran, and
-`list_runs` and `get_run` return the answers behind the numbers.
+```json
+{
+  "mcpServers": {
+    "citerank": {
+      "command": "npx",
+      "args": [
+        "-y", "mcp-remote", "https://app.citerank.com/api/mcp",
+        "--header", "Authorization:${AUTH_HEADER}",
+        "--transport", "http-only"
+      ],
+      "env": { "AUTH_HEADER": "Bearer ans_..." }
+    }
+  }
+}
+```
 
-Analytics tools take the window as `start` and `end` ISO 8601 timestamps, such as
-`2026-01-01T00:00:00Z`, and report rates as fractions of 1, so 0.42 means 42%.
+Keep `Authorization:${AUTH_HEADER}` without a space, with the `Bearer ...` value in `env`: some clients do not escape spaces inside `args`.
 
-`create_prompts` adds up to 100 prompts to a brand in one call, and adds none of them if the batch
-would go over your plan's prompt limit. `update_prompt` changes a prompt's text, its tags, or whether
-it's tracked, but not its premium models, which spend your organization's paid pairings; change those
-in **Settings → Prompts**.
+## Check the connection
 
-## Scopes
+Ask your client "List my CiteRank.com brands". It should call the `list_brands` tool and show your brands. If it reports a `401`, the header is missing or the key was revoked. An app connected by signing in asks you to sign in again instead: it was disconnected, unused for 30 days, or you left the workspace.
 
-A connection is only offered the tools its scopes allow, so a client is never shown something it
-would then be refused:
+Then try questions such as:
 
-| Scope | MCP Tool |
-| --- | --- |
-| *(none)* | `whoami`, `list_models` |
-| `read` | `list_brands`, `get_brand`, `list_competitors`, `list_prompts`, `list_prompt_tags`, `get_analytics`, `get_prompt_performance`, `get_citations`, `get_query_fanout`, `get_opportunities`, `list_runs`, `get_run`, `get_billing` |
-| `write` | `create_prompts`, `update_prompt` |
+- "What's my visibility score on ChatGPT for the last 7 days?"
+- "Which topic has the most prompts?"
+- "Who are my top 5 competitors by mentions this month?"
+- "Why did our sentiment drop on Gemini?"
 
-A read-write key can create and edit prompts over MCP, but no tool deletes data and no tool changes
-billing. Deleting is a [REST API](/docs/api) concern, and no API key can change billing.
+## Tools
 
-A connection you signed in from acts as you and reaches everything you can, so scopes are a property
-of a key rather than of the sign-in.
+The server has 71 tools. Every `list_` and `get_` tool only reads what CiteRank.com already stores. The others change something, and are marked **Changes** below: a client should call them only when you ask for that change. A change that needs a role names it in brackets.
+
+Every tool also carries a title and MCP annotations, so a client can tell a read from a change before it calls it.
+
+### Brands and your account
+
+| Tool | What it does |
+|------|--------------|
+| `list_brands` | The brands you can access. Call it first to find a `brand_id`. |
+| `list_competitors` | A brand's competitors, with their domains. |
+| `get_me` | Who the key or the signed-in app acts as: user, workspace, role and work areas. |
+| `get_ai_usage` | How much of the workspace's monthly AI allowance is used, and each feature's share. |
+
+### Visibility and analytics
+
+| Tool | What it does |
+|------|--------------|
+| `get_visibility_summary` | A brand's totals over a date range: the AI Visibility Score, mentions, citations and competitors. |
+| `get_visibility_trend` | Visibility over time, by day or week. |
+| `get_competitor_comparison` | Your brand beside its competitors, with share of voice and a split by platform. |
+| `list_citations` | The URLs and domains AI tools cite around a brand, by source type. |
+| `get_ai_traffic` | Visits from AI tools: by tool, landing page and country. |
+| `get_prompt_performance` | Visibility, mentions, citations and appearances for each prompt. |
+
+### Customers and revenue from AI
+
+| Tool | What it does |
+|------|--------------|
+| `get_tracking_setup` | What the brand has set up to measure customers from AI visits. Read it first. |
+| `get_ai_conversions` | Conversions from AI visits the tracking snippet counted, by type, assistant and landing page. |
+| `get_ai_converting_pages` | The pages where AI visitors convert, from Google Analytics. |
+| `get_ai_pipeline` | Contacts, deals and revenue from AI visits, from HubSpot. Growth and above. |
+| `list_ai_visits` | The log of AI visits, newest first. |
+| `get_prompt_conversions` | Tracked prompts whose answers cite pages that converted. It is an association, not measured attribution. |
+
+### Reports
+
+| Tool | What it does |
+|------|--------------|
+| `list_reports` | A brand's saved reports, newest first. |
+| `get_report` | One saved report in full. |
+
+### Mentions and sentiment
+
+| Tool | What it does |
+|------|--------------|
+| `get_mentions_summary` | The Mentions tab's figures: mentions, mention rate, position and sentiment, now and in the period before. |
+| `list_mentions` | The answers that name the brand, with sentiment, position and an excerpt. |
+| `get_mention` | One answer in full. |
+| `get_mention_competitors` | How often AI names each competitor in the brand's answers. |
+| `get_mentions_perception` | What AI associates with the brand, and how that differs from its competitors. |
+| `override_mention_sentiment` | **Changes** (admin, manager). Corrects one answer's sentiment. |
+
+### Topics and prompts
+
+| Tool | What it does |
+|------|--------------|
+| `list_topics` | A brand's topics, with how many prompts each has. |
+| `list_prompts` | Tracked prompts with their text, topic, platforms and locations. |
+| `list_topic_suggestions` | Topic suggestions that wait for an answer. |
+| `accept_topic_suggestion` | **Changes** (admin, manager). Creates a topic from a suggestion. |
+| `dismiss_topic_suggestion` | **Changes** (admin, manager). Dismisses a topic suggestion. |
+| `list_prompt_suggestions` | Prompt suggestions that wait for an answer. |
+| `accept_prompt_suggestion` | **Changes** (admin, manager). Creates a tracked prompt from a suggestion. |
+| `dismiss_prompt_suggestion` | **Changes** (admin, manager, analyst). Dismisses a prompt suggestion. |
+| `get_prompt_volumes` | Estimated demand for prompts that have been analyzed. |
+| `get_prompt_locations` | Each tracked prompt in each location, side by side. |
+| `get_prompt_usage` | Tracked prompts against the plan's limits. |
+
+### Content opportunities
+
+| Tool | What it does |
+|------|--------------|
+| `list_content_opportunities` | Content gaps, ranked by opportunity score. |
+| `get_content_plan` | The Content plan: what to create, optimize or protect next. |
+| `get_content_opportunity` | One opportunity in full, with its brief if it has one. |
+| `generate_content_brief` | **Changes** (admin, manager). Writes or replaces an opportunity's brief. Uses AI. |
+| `update_opportunity_status` | **Changes**. Moves an opportunity to another status. |
+
+### Content Editor
+
+Drafts are read and written as a person would in the editor. CiteRank.com never puts a page on your site through MCP, and a suggestion isn't applied until a person accepts it.
+
+| Tool | What it does |
+|------|--------------|
+| `list_content_drafts` | A brand's drafts, latest changed first. |
+| `get_content_draft` | One draft: its HTML, its passages and its open suggestions. |
+| `get_content_sources` | What a draft draws on: prompts, AI searches, cited pages and Search Console queries. |
+| `get_content_impact` | What a draft's live page earns, against the period before. |
+| `create_content_draft` | **Changes**. Writes a new draft, which goes to the Library for review. |
+| `add_content_source` | **Changes**. Adds a prompt, a cited page or a query to a draft's sources. |
+| `suggest_content_changes` | **Changes**. Leaves up to 20 suggestions for a person to accept or reject. |
+| `get_content_draft_package` | A draft as a page ready for a CMS: title, slug, HTML and JSON-LD. |
+| `mark_content_draft_published` | **Changes**. Records the address a page went live at. |
+| `set_content_draft_ready` | **Changes**. Marks a draft ready. |
+
+To publish from your assistant, read the draft with `get_content_draft_package`, put it on your CMS with the assistant's own CMS connector, then call `mark_content_draft_published` with the address it went live at, so CiteRank.com measures it.
+
+### Site audit
+
+| Tool | What it does |
+|------|--------------|
+| `get_site_audit_quota` | The month's audits: used, running, limit and remaining. |
+| `list_site_audits` | A brand's recent audits. |
+| `run_site_audit` | **Changes**. Starts an audit of a page. Uses one of the month's audits. |
+| `get_site_audit` | One audit: status, scores, signals and fixes. |
+
+### Shopping
+
+The shopping reports come with the Growth plan and above. On Starter, the shelf, readiness and product tools answer `plan_limit`; the catalog tools still read.
+
+| Tool | What it does |
+|------|--------------|
+| `list_shopping_cards` | The product cards AI shopping answers showed. |
+| `get_product_visibility` | One product's visibility across platforms, regions and dates. |
+| `get_catalog_sources` | Where the product catalog is read from, and how each last sync went. |
+| `list_catalog_products` | The catalog's products, with price, stock and readiness for AI shopping. |
+| `get_shopping_shelf` | For each shopping question, the products the latest answer showed, and your place among them. |
+| `get_shopping_readiness` | The readiness checklist, scored from 0 to 100. |
+| `get_product_ai_says` | What AI says about one catalog product. |
+
+### Action Center
+
+| Tool | What it does |
+|------|--------------|
+| `list_actions` | A brand's actions, highest priority first. |
+| `get_action` | One action in full. `format` returns it as `json`, `markdown` or `csv`. |
+| `list_signals` | The changes detected for a brand, with their evidence. |
+| `list_action_history` | Closed actions with their measured results. |
+| `get_action_scorecard` | What each kind of action did for the brand. |
+| `update_task_status` | **Changes**. Records progress on a task. |
+| `list_task_reviews` | Tasks that wait for review. Admins and managers only. |
+| `approve_task_review` | **Changes** (admin, manager). Approves a task onto its action's list. |
+| `dismiss_task_review` | **Changes** (admin, manager). Dismisses a task in review. |
+| `create_improve_action` | **Changes** (admin, manager). Sends a prompt's Improve suggestions to the Action Center. |
+
+## REST routes with the same key
+
+Some of the same reads and changes are also plain REST routes under `https://app.citerank.com/api/mcp/`, with the same API key. They don't take a token from app sign-in.
+
+```bash
+curl "https://app.citerank.com/api/mcp/mentions/summary?brand_id=<brand_id>" \
+  -H "Authorization: Bearer ans_..."
+```
+
+| Route | What it does |
+|-------|--------------|
+| `GET /api/mcp/whoami`, `GET /api/mcp/ai-usage` | Your account and the AI allowance. |
+| `GET /api/mcp/mentions/summary`, `/api/mcp/mentions`, `/api/mcp/mentions/<id>`, `/api/mcp/mentions/competitors`, `/api/mcp/mentions/perception` | The mentions reads, with the filters as query parameters. |
+| `POST /api/mcp/mentions/<id>/sentiment-override` | Corrects a sentiment. |
+| `GET /api/mcp/prompt-locations` | Prompts by location. |
+| `GET /api/mcp/content-plan` | The Content plan. |
+| `GET /api/mcp/content-drafts/<id>/package`, `POST /api/mcp/content-drafts/<id>/published` | A draft as a page, and the address it went live at. |
+| `POST /api/mcp/site-audits` | Starts an audit. |
+| `GET /api/mcp/catalog/sources`, `GET /api/mcp/catalog/products` | The product catalog. |
+| `GET /api/mcp/product-visibility/shelf`, `GET /api/mcp/product-visibility/readiness` | The shopping shelf and readiness. |
+| `GET /api/mcp/actions/<action_id>?format=markdown` | One action, as JSON, Markdown or CSV. |
+| `GET /api/mcp/action-scorecard` | The scorecard. |
+| `GET /api/mcp/task-reviews`, `POST /api/mcp/task-reviews/<id>/approve`, `POST /api/mcp/task-reviews/<id>/dismiss` | The review queue. |
+
+## Roles
+
+A key acts as the person who created it, and an app connected by signing in acts as the person who allowed it, with their role and their brand access, read again on every request. `get_me` returns it.
+
+Everyday work is open to every role: reading, drafts and suggestions in the Content Editor, site audits, task progress and an opportunity's progress. Adding prompts or topics, reviewing tasks, dismissing, and work that uses AI are for admins and managers. A tool refuses anyone else before it changes anything, with text like this:
+
+```text
+Only an admin or a manager can do this. This connection acts as an analyst: ask an admin or a manager of the organization to do it.
+```
+
+The REST routes answer the same refusal with `403`.
+
+## Plans
+
+| Plan | With an API key | By signing in |
+|------|-----------------|---------------|
+| Free trial | Reads | Can't connect |
+| Starter | Reads | Reads |
+| Growth, Custom | Reads and changes | Reads and changes |
+| Plan ended | Reads | Every tool is refused until an admin chooses a plan |
+
+On Starter and in the free trial, the tools that change something stay listed, so the assistant can tell you why, but every call is refused before it runs:
+
+```json
+{
+  "error": "plan_limit",
+  "code": "plan_required",
+  "required_plan": "growth",
+  "message": "On Starter and in the free trial, CiteRank.com's MCP tools and API can read. Changes, runs and anything that uses credits need the Growth plan or above: an admin can upgrade in Settings › Billing."
+}
+```
+
+When a workspace's plan has ended, the refusal's `code` is `subscription_inactive` for a key and `oauth_plan_required` for an app connected by signing in. The REST routes answer a change with `402` and the same body. Retrying doesn't help: an admin has to choose a plan first.
+
+## Request limit
+
+Each API key, and each app connected by signing in, may make 120 requests a minute to the MCP server and the REST routes. Keys and connections are counted apart, even for the same person. Over the limit, a request is refused before any tool runs, with `429 Too Many Requests` and a `Retry-After` header in seconds. The MCP server answers a JSON-RPC error the assistant can read out:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "error": {
+    "code": -32029,
+    "message": "Too many requests: this connection may make 120 requests a minute to CiteRank.com. Try again in 42 seconds.",
+    "data": { "code": "rate_limited", "limit": 120, "retry_after_seconds": 42 }
+  }
+}
+```
+
+## Revoke access
+
+If a key leaks or you stop using a client, open **Settings › MCP & API Keys** and click the trash icon. Clients that use the key lose access at once.
+
+To end an app connected by signing in, open **Connected apps** on the same page and click **Disconnect**. That ends the connection and every token it has. Each person sees and disconnects only their own apps.
+
+A connection also ends on its own after 30 days unused, when the person leaves the workspace, or when their account is deleted.
+
+## App sign-in (OAuth)
+
+CiteRank.com is its own OAuth 2.1 authorization server for the MCP server, following the MCP authorization spec of 2025-11-25. Its tokens work at `/api/mcp` only: the REST routes and the [Metrics API](/docs/api/metrics) take API keys.
+
+### Discovery
+
+A request to `/api/mcp` without a valid token answers `401` with a challenge that names the metadata and the scopes to ask for:
+
+```http
+WWW-Authenticate: Bearer resource_metadata="https://app.citerank.com/.well-known/oauth-protected-resource/api/mcp", scope="mcp:read mcp:write"
+```
+
+| Document | Address |
+|----------|---------|
+| Protected resource metadata (RFC 9728) | `/.well-known/oauth-protected-resource/api/mcp` |
+| Authorization server metadata (RFC 8414) | `/.well-known/oauth-authorization-server` |
+
+The resource is `https://app.citerank.com/api/mcp` and the issuer is `https://app.citerank.com`.
+
+### Endpoints
+
+| Endpoint | What it does |
+|----------|--------------|
+| `GET /api/oauth/authorize` | Starts a connection: sign-in if needed, then the consent page. |
+| `POST /api/oauth/token` | The `authorization_code` and `refresh_token` grants, form-encoded. |
+| `POST /api/oauth/register` | Dynamic client registration (RFC 7591), as JSON. |
+| `POST /api/oauth/revoke` | Token revocation (RFC 7009), form-encoded. |
+
+- PKCE with `S256` is required on every authorization.
+- Client authentication is `none` (a public client, with PKCE alone), `client_secret_post` or `client_secret_basic`.
+- A redirect URI is `https://…`, or `http://` on `127.0.0.1`, `[::1]` or `localhost`. It is matched exactly, except that a loopback address matches on any port. Custom schemes are refused: those apps use an API key.
+- An app identifies itself with a Client ID Metadata Document, which is preferred, or by dynamic client registration.
+
+### Scopes
+
+| Scope | Lets the app |
+|-------|--------------|
+| `mcp:read` | Call every `list_` and `get_` tool. Always granted. |
+| `mcp:write` | Call every other tool. Granted while **Make changes you ask for** stays ticked on the consent page. |
+
+Scopes only narrow what the app may do: your role, your brand access and your plan decide the rest. A change on a connection that only reads answers `403` before the tool runs.
+
+### Token lifetimes
+
+| Token | Lives |
+|-------|-------|
+| Authorization code | 5 minutes, used once |
+| Access token (`ans_oat_…`) | 1 hour |
+| Refresh token (`ans_ort_…`) | 30 days. It rotates on every use. |
+
+A connection used at least once every 30 days stays connected, and one unused for 30 days ends.
+
+## Transport
+
+The server speaks MCP's Streamable HTTP transport in stateless mode: every request stands on its own, and no session is kept between calls.

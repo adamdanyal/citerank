@@ -1,0 +1,141 @@
+---
+title: Metrics API
+description: Read a brand's visibility, citations, AI traffic, prompt and shopping figures with an API key.
+updated: 2026-12-05
+---
+
+The Metrics API is a read-only REST API under `https://app.citerank.com/api/v1`. It returns the same figures the app shows, so you can put them beside your own data in a spreadsheet, a dashboard or a script.
+
+## Authentication
+
+Every request needs an API key in the `Authorization` header. Create one under **Settings › MCP & API Keys**: see [API keys](/docs/api#api-keys).
+
+```bash
+curl "https://app.citerank.com/api/v1/brands" \
+  -H "Authorization: Bearer ans_..."
+```
+
+A key belongs to the person who created it and returns data only for the brands of their workspace.
+
+`GET /api/v1/whoami` returns who the key acts as. It is a quick way to test a connection:
+
+```json
+{
+  "userId": "…",
+  "email": "you@agency.com",
+  "organizationId": "…",
+  "organizationName": "Acme",
+  "role": "manager",
+  "workAreas": [{ "id": "content", "name": "Content" }],
+  "canManageMenus": false
+}
+```
+
+## Conventions
+
+- Every endpoint is a `GET` and returns JSON.
+- `brand_id` is required on every metrics endpoint. List your brands first with `GET /api/v1/brands`.
+- `date_from` and `date_to` take `YYYY-MM-DD`. The `date_to` day is included up to 23:59:59 UTC.
+- Most endpoints also take these filters: `model` (model slugs, separated by commas), `region` and `topic_id`.
+- An error returns `{ "error": "…" }` with `400` (bad parameters), `401` (missing or invalid key), `404` (the brand isn't in your workspace) or `500`.
+- A key may make 120 requests a minute. Over that, the answer is `429` with a `Retry-After` header.
+
+## Endpoints
+
+### List brands
+
+```http
+GET /api/v1/brands
+```
+
+Returns `{ "brands": [{ "id", "name", "slug", "industry", "region", "created_at" }] }` for your workspace.
+
+### Visibility summary
+
+```http
+GET /api/v1/visibility-summary?brand_id=<uuid>&date_from=2026-06-01&date_to=2026-06-30
+```
+
+The totals for the period: how many answers, the average visibility score, total mentions and total citations, and the top 5 competitors by mentions. Takes `model` and `region`.
+
+### Visibility trend
+
+```http
+GET /api/v1/visibility-trend?brand_id=<uuid>&granularity=day
+```
+
+Visibility over time, for charts. `granularity` is `day` (the default) or `week`, with weeks starting on Monday. Takes `date_from`, `date_to`, `model`, `region` and `topic_id`. It returns:
+
+```json
+{
+  "granularity": "day",
+  "buckets": [
+    {
+      "date": "2026-06-01",
+      "result_count": 24,
+      "ai_visibility_score": 21.4,
+      "avg_visibility_score": 47,
+      "total_mentions": 31,
+      "total_citations": 12,
+      "avg_competitor_score": 39
+    }
+  ]
+}
+```
+
+`ai_visibility_score` is the app's AI Visibility Score from 0 to 100: 0.6 × mention rate + 0.25 × citation rate + 0.15 × position, over the day's answers. It is filled in for `day` granularity only. `avg_visibility_score` and `avg_competitor_score` are older averages kept so existing reports keep working: use `ai_visibility_score`.
+
+The same score is on `/api/v1/visibility-summary` as `totals.aiVisibilityScore`, with its parts `mentionAnswers`, `citationAnswers` and `positionFactor`, and on `/api/v1/competitor-comparison` as `ai_visibility_score` on your brand's row and on each competitor's row.
+
+### Competitor comparison and share of voice
+
+```http
+GET /api/v1/competitor-comparison?brand_id=<uuid>&date_from=2026-06-01&date_to=2026-06-30
+```
+
+Your brand's row, one row for each competitor (visibility, mentions, citations, appearances) and a `share_of_voice` block with the overall share and the share on each platform. Takes `model`, `region` and `topic_id`.
+
+### Citations
+
+```http
+GET /api/v1/citations?brand_id=<uuid>&source_filter=external&limit=50
+```
+
+The domains and URLs AI tools cite around your brand: totals, a breakdown by source type (owned, competitor, editorial, forum, social, review, institutional), `top_domains` and `top_urls`. `source_filter` is `all` (the default), `owned`, `competitor` or `external`. `limit` caps the top lists: 50 by default, 200 at most. Takes `date_from`, `date_to`, `model`, `region` and `topic_id`.
+
+### AI traffic
+
+```http
+GET /api/v1/ai-traffic?brand_id=<uuid>&date_from=2026-06-01&date_to=2026-06-30
+```
+
+The visits AI tools sent, as the tracking snippet counted them: `tracking`, `total_visits`, `platform_breakdown`, `top_pages` (the top 10 paths) and `country_breakdown`.
+
+`tracking` says whether the snippet is in place:
+
+- `not_detected`: not seen on the brand's site, so 0 visits means nothing is measured yet.
+- `installed_quiet`: in place, with no AI visit in the last 7 days.
+- `active`: in place and counting.
+
+### Prompt performance
+
+```http
+GET /api/v1/prompt-performance?brand_id=<uuid>&sort_by=visibility&order=desc&limit=10
+```
+
+Figures for each prompt over the period: average visibility, mentions, citations, how often it appeared, and the average competitor score. `sort_by` is `visibility` (the default), `mentions`, `citations` or `appearances`. `order` is `desc` (the default) or `asc`. `limit` is 1 to 100, 10 by default. Takes `date_from`, `date_to`, `model`, `region` and `topic_id`.
+
+### Shopping cards
+
+```http
+GET /api/v1/shopping-cards?brand_id=<uuid>&role=own&limit=50
+```
+
+The product cards AI shopping answers showed: product title, brand, price, merchant, rating and position. `role` narrows them to `own`, `competitor` or `other`. Results come a page at a time: `limit` is 50 by default and 200 at most, and `next_cursor` gives the next page.
+
+The shopping reports come with the Growth plan and above. On Starter the endpoint answers `403` with `{ "error": "plan_limit", "message": "…" }`.
+
+## More
+
+- The [MCP server](/docs/api/mcp) uses the same keys, and has REST routes of its own for mentions, the content plan, site audits and the Action Center.
+- [Send events to n8n, Make, Zapier or your own endpoint](/docs/integrations/webhooks) shows how to read these figures in a workflow.

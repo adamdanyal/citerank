@@ -2,15 +2,24 @@
 	"title": "User guide",
 	"pages": [
 		"index",
-		"providers",
 		"registration",
 		"brand-setup",
-		"prompt-wizard",
+		"first-results",
 		"dashboard",
+		"dots-in-the-menu",
+		"light-and-dark-mode",
+		"providers",
+		"prompt-wizard",
 		"visibility",
 		"sentiment",
 		"citations",
-		"settings",
-		"reports"
+		"competitors",
+		"ai-traffic",
+		"action-center",
+		"content",
+		"site-audit",
+		"reports",
+		"chat",
+		"settings"
 	]
 }

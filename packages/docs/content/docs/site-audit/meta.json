@@ -1,0 +1,4 @@
+{
+	"title": "Site audit",
+	"pages": ["site-audit-overview", "run-a-site-audit", "read-an-audit-report", "fix-audit-issues"]
+}

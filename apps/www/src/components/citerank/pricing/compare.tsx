@@ -25,7 +25,6 @@ const ROWS: { label: string; value: (plan: ProductPlan) => string }[] = [
 	{ label: "Chat, AI agents and the action list", value: () => "Included" },
 	{ label: "API and MCP access", value: () => "Included" },
 	{ label: "Slack alerts", value: () => "Included" },
-	{ label: "Slack approvals", value: (plan) => (plan.key === "growth" ? "Included" : NONE) },
 	{ label: "HubSpot", value: (plan) => (plan.key === "growth" ? "Included" : NONE) },
 	{ label: "Reports under your own name", value: (plan) => (plan.key === "growth" ? "Included" : NONE) },
 	{ label: "AI bot traffic report", value: (plan) => (plan.key === "growth" ? "Included" : NONE) },

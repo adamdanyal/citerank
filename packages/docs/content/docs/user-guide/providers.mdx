@@ -1,198 +1,48 @@
 ---
-title: AI apps
-description: Which AI apps CiteRank.com tracks, and how to choose them for each brand.
+title: AI tools you can track
+description: Which AI tools each plan asks your prompts on, where they can be asked from, and how to add more.
+updated: 2026-12-05
 ---
 
-CiteRank.com tracks which AI answer engines mention your brand, across 13 AI apps: ChatGPT, Claude, Gemini, Perplexity, Bing AI Mode, Grok, Meta, DeepSeek, Mistral, Qwen, Kimi, Google AI Overviews, and Google AI Mode. **ChatGPT** and **Google AI Mode** have no public API. You can approximate their responses by calling the underlying model APIs with web search enabled, but that's not the real consumer UI. Reading the actual app is usually closer to what your customers see, so CiteRank.com reads both from their own interfaces.
+Your plan sets which AI tools your prompts are asked on. Each prompt is asked once a day on every one of them, in each location you track it in.
 
-You choose which AI apps to track for each brand, within [your plan's limits](#what-each-plan-includes). You don't set up any provider accounts or API keys, because CiteRank.com runs every check for you.
+## By plan
 
-Each check sends one of your prompts to one AI app and keeps the answer in full, along with any sources it cites. CiteRank.com then reads the answer for mentions of your brand and your competitors, as described in [How Mentions Are Decided](/docs/user-guide/visibility#how-mentions-are-decided).
+| Plan | AI tools |
+|------|----------|
+| **Starter** | ChatGPT and Gemini |
+| **Growth** | ChatGPT, Gemini, Google AI Overviews, Google AI Mode and Bing AI Mode |
+| **Custom** | The Growth tools, and Claude where your contract includes it |
 
-The **LLMs** settings page ([details](/docs/user-guide/settings#llm-settings)) groups the AI apps by how CiteRank.com reaches them, since each group tells you something different about your brand.
+The app shows the Custom plan as **Enterprise**. Claude is on the Custom plan only, and it is asked through Anthropic's API.
 
-## How CiteRank.com reaches each AI app
+## More tools with tracking slots
 
-| Group | How CiteRank.com Asks | What It Tells You | How You Choose |
-|-------|-----------------------|-------------------|----------------|
-| **[Scraped Engines](#scraped-engines)** | Inside the app's own interface | What a real visitor sees, including cited sources | Picks, per brand |
-| **[LLM APIs](#direct-model-apis)** | Calls the model through an API, without web search | What the model learned in training | Picks, per brand |
-| **[Premium LLM APIs](#premium-llm-apis)** | Calls the model through an API, with its own web search on | What the model finds and cites on the web today | Pairings, per prompt |
+On Growth and Custom, an admin can add tracking slots in **Settings › Plans & billing**. A slot tracks one prompt in one location on one AI tool, every day. Slots are sold in packs of 100:
 
-## Scraped Engines
+| AI tool | 100 slots a month |
+|---------|-------------------|
+| ChatGPT, Gemini, Google AI Overviews, Google AI Mode, Bing AI Mode, Naver, Wenxin (ERNIE) | $15 |
+| Meta AI | $45 |
 
-CiteRank.com captures each answer inside the AI app's own interface, so you track what a real visitor sees, including the sources the answer cites:
+Meta AI is tracked as a signed-out visitor sees it, in every country but China and Russia. It gives no answer to some product prompts: those show no Meta AI answer that day.
 
-- [ChatGPT](https://chatgpt.com)
-- Google AI Mode
-- Google AI Overviews, the AI summary at the top of a Google results page
-- [Bing AI Mode](https://www.bing.com/copilotsearch)
-- [Gemini](https://gemini.google.com)
+See [Add-ons](/docs/plans-and-billing/add-ons) for the volume discount and how to buy.
 
-These apps have no model version to name. CiteRank.com records whatever the live app serves its users that day, so when an app changes the model behind it, your results show the change.
+## Not tracked today
 
-### ChatGPT
+Perplexity, Grok and Microsoft Copilot are not tracked today.
 
-ChatGPT is OpenAI's assistant at chatgpt.com. CiteRank.com reads each answer from the ChatGPT app itself, so it matches what a ChatGPT user sees. ChatGPT answers from what it learned in training and, when it searches the web, from the pages it finds, which it cites. It is the AI app on Starter and one of the picks on every other plan.
+## Locations
 
-### Google AI Mode
+A prompt can be tracked in several locations: countries, US states or cities. Each location has its own figures, and each prompt in each location counts once on your plan.
 
-Google AI Mode is Google's conversational search mode, which handles follow-up questions and longer answers. CiteRank.com reads each answer from Google's own interface, along with the sources it cites.
+Cities are asked only by the tools that can answer from a city: Google AI Mode, Google AI Overviews and, on the Custom plan, Claude. ChatGPT, Gemini and Meta AI answer per country.
 
-### Google AI Overviews
+See [Track prompts in more locations](/docs/prompts/prompt-locations).
 
-An AI Overview is the summary Google shows above the results for many searches, with links to a few sources. CiteRank.com runs your prompt as a Google search and records the overview and its sources. The dashboard labels it **Google AI Overview**.
+## How tools are named in the app
 
-### Bing AI Mode
+Each AI tool has one name everywhere in the app, in reports and in emails. Answers from an AI model asked directly, not through its app, have **API** after the name, such as **Claude API**.
 
-Bing AI Mode is the AI answer [Bing](https://www.bing.com/copilotsearch) shows signed-out visitors, grounded in Bing's search index. CiteRank.com asks in Bing's own interface and records the sources it cites, so how Bing indexes your pages feeds into these results. It takes the place of Microsoft Copilot, which now requires a sign-in and can no longer be read: brands that had picked Copilot were moved to Bing AI Mode, and the Copilot answers they already collected stay in their history.
-
-### Gemini
-
-Gemini is Google's assistant at gemini.google.com. CiteRank.com asks in the Gemini app itself. Gemini, [AI Mode](#google-ai-mode) and [AI Overviews](#google-ai-overviews) all run on Google's Gemini models but behave differently, so your brand can do well in one Google app and poorly in another.
-
-### Query Fan-Out
-
-The **Query Fan-Out** page shows the web searches an AI app ran while answering a prompt, but only some AI apps return them. Those searches are often worded differently from your prompt, which shows the phrasings to write for.
-
-The **Query Availability** card on that page shows, for each AI app you track, whether its searches are available, not exposed, unknown, or stopped on a given date. When an app stops revealing them, earlier periods still show theirs. LLM APIs run no searches, so they never appear there.
-
-## LLM APIs [#direct-model-apis]
-
-These hit the model's API directly, so they don't represent the actual ChatGPT or Google AI Mode experience. Use them alongside the scraped engines when you want extra coverage of Claude, Mistral, Qwen, DeepSeek, or Kimi. CiteRank.com calls them without web search, so their answers show what each model learned in training. Each runs a fixed model version:
-
-| AI App | Model Version |
-|--------|---------------|
-| Qwen | Qwen3 235B A22B 2507 |
-| DeepSeek | DeepSeek V3.2 |
-| Mistral | Mistral Medium 3.1 |
-| Claude | Claude Haiku 5.5 |
-| Kimi | Kimi K2.5 |
-
-A model's training stops at a cutoff date, so these answers can describe your brand as it was rather than as it is, and recent changes don't reach them.
-
-Answers without web search cite no sources and run no searches, so these models don't add to the [Citations](/docs/user-guide/citations) page or the [Query Fan-Out](#query-fan-out) page. They count toward [visibility](/docs/user-guide/visibility), share of voice, [sentiment](/docs/user-guide/sentiment) and position like any other answer.
-
-Claude is listed here and, as **Claude (web)**, under [premium models](#premium-llm-apis).
-
-## Premium LLM APIs
-
-CiteRank.com calls these models directly with their own web search turned on, so their answers draw on recent pages and cite them:
-
-| Premium Model | Model Version |
-|---------------|---------------|
-| **Claude (web)** | Claude Haiku 5.5 with its native web search |
-| **GPT Search** | GPT-6 Luna with its native web search |
-| **Grok (web)** | Grok 4.7 with its native web search |
-| **Meta (web)** | Muse Spark 1.3 with its native web search |
-| **Perplexity Sonar** | Sonar with its native web search |
-
-GPT Search is OpenAI's model called through its API with web search on. The ChatGPT app itself is tracked as a [scraped engine](#chatgpt). Grok, Meta and Perplexity are offered only here, with their web search on, and aren't among the AI apps you can pick. Perplexity now requires a sign-in, so CiteRank.com reads it through its Sonar API rather than its own interface.
-
-Premium tracking comes with the [Pro and Business plans](/pricing), and you turn it on prompt by prompt. Each prompt you track on a premium model uses one premium pairing from your organization's allowance, and each pairing is checked once a day. Pro includes 20 pairings and Business includes 30. Extra pairings cost $5/mo each ($50 a year on annual billing), from [Settings → Billing](/docs/user-guide/settings#organization-settings).
-
-### How pairings add up
-
-A pairing is one prompt on one premium model, so 20 pairings could track 20 prompts on GPT Search, or 10 prompts on both GPT Search and Claude (web). Pairings are shared across every brand in your organization, and a disabled prompt uses none.
-
-Premium tracking adds to the AI apps your brand already tracks, which keep running on every prompt. To choose premium models for a prompt, open **Settings → Prompts** and use the **Premium** column ([details](/docs/user-guide/settings#prompt-settings)). When you add a premium model to a prompt, CiteRank.com checks it right away instead of waiting for the next daily check. Once every pairing is in use, untick one on another prompt or buy more. The [REST API](/docs/api) can set the same choice through a prompt's `premiumModels` field.
-
-## Choosing AI apps for a brand
-
-You first choose AI apps when you [create a brand](/docs/user-guide/brand-setup). On Basic, Pro and Business, CiteRank.com preselects ChatGPT, Google AI Mode, Google AI Overviews and Bing AI Mode, and you can change them before you click **Create Brand**. The first check runs on the apps selected then, as soon as you start tracking.
-
-To change them later:
-
-1. Open the brand and go to [Settings → LLMs](/docs/user-guide/settings#llm-settings).
-2. Tick the AI apps you want under **Scraped Engines** and **LLM APIs**. A counter shows how many of your plan's picks you're using, for example **3 / 4 picks**. Once you reach the limit, the other boxes are disabled until you untick one.
-3. Click **Save Changes** in the bar at the bottom of the page.
-
-Your picks can be any mix of the two groups: four scraped engines, four LLM APIs, or some of each. Each brand has its own picks, so two brands on Pro or Business can track different apps. Every pick runs on every enabled prompt of the brand.
-
-CiteRank.com checks a newly added AI app right away instead of waiting for each prompt's next scheduled check. A removed app stops being checked, and the answers it already gave stay in your history. A brand needs at least one AI app, because a brand with none isn't tracked.
-
-The **Premium LLM APIs** card on the same page shows how many of your organization's premium pairings are in use. Its buttons take you to [Settings → Prompts](/docs/user-guide/settings#prompt-settings) to choose which prompts use them, and to [Settings → Billing](/docs/user-guide/settings#organization-settings) to change how many you have.
-
-## What each plan includes
-
-| Plan | Price | AI Apps per Brand | Checks per Day | Premium Pairings |
-|------|-------|-------------------|----------------|------------------|
-| **Starter** | $29/mo | ChatGPT only | 1 | None |
-| **Basic** | $99/mo | Any 4 from Scraped Engines and LLM APIs | 4 | None |
-| **Pro** | $299/mo | Any 4 from Scraped Engines and LLM APIs | 4 | 20 included |
-| **Business** | $649/mo | Any 4 from Scraped Engines and LLM APIs | 4 | 30 included |
-
-Checks per day count for each AI app on each prompt, so four a day means one about every six hours. A Basic brand with 50 prompts and four picks collects up to 800 answers a day. [Premium pairings](#premium-llm-apis) are checked once a day.
-
-Plans also differ in brands and prompts: 1 brand and 50 prompts on Starter and Basic, 2 brands and 150 prompts on Pro, and 5 brands and 350 prompts on Business. [Prompts](/docs/user-guide/settings#prompt-settings) are shared across the organization's brands.
-
-On Starter there is nothing to choose, so the [LLMs page](/docs/user-guide/settings#llm-settings) lists ChatGPT without checkboxes, along with the AI apps the other plans add. Click **Compare Plans** there, or see [Pricing](/pricing) for the full comparison.
-
-## How answers vary between runs
-
-An AI app can answer the same prompt differently each time it's asked. One run names your brand, the next leaves it out, and a third names a competitor first. A single answer is a sample, so CiteRank.com asks each prompt on each AI app every day, [up to four times a day](#what-each-plan-includes), and reports the share of answers that mention you.
-
-Scraped engines also change on their own schedule: an app can switch models or change how it searches, and CiteRank.com records whatever it serves that day. The [Responses](/docs/user-guide/sentiment#filtering-responses-by-sentiment) page keeps every answer in full, so you can read the exact runs behind a change in your numbers.
-
-## Why track several AI apps
-
-Each AI app draws on different sources, so your brand can come up often in one and rarely in another. Bing AI Mode leans on Bing's index, Google AI Mode and AI Overviews on Google's, and the LLM APIs answer from training alone. Tracking several shows where you're strong and where you're missing:
-
-- The **Competitive Landscape** card on the [overview](/docs/user-guide/dashboard) shows each company's figure on every AI app you track.
-- The [filters above the overview](/docs/user-guide/dashboard) narrow every figure to a single AI app.
-- **Sentiment by Model** on the [Sentiment](/docs/user-guide/sentiment) page scores you and each competitor per AI app.
-
-## AI app IDs
-
-The [REST API](/docs/api) and the [MCP server](/docs/api/mcp) name each AI app by an ID rather than by its display name: `chatgpt`, `google-ai-mode`, `google-ai-overview`, `bing-ai-mode`, `gemini`, `qwen`, `deepseek`, `mistral`, `claude`, `kimi`, `grok`, `meta`, and `perplexity`. `GET /models` lists them all:
-
-```bash
-curl https://app.citerank.com/api/v1/models \
-  -H "Authorization: Bearer citerank_..."
-```
-
-Six endpoints take an ID as `model` to narrow their figures to one AI app, alongside the `start` and `end` they require:
-
-```http
-GET /api/v1/brands/BRAND_ID/analytics?model=bing-ai-mode&start=2026-10-01T00:00:00Z&end=2026-11-01T00:00:00Z
-GET /api/v1/brands/BRAND_ID/prompt-performance?model=google-ai-mode&start=2026-10-01T00:00:00Z&end=2026-11-01T00:00:00Z
-GET /api/v1/brands/BRAND_ID/citations/domains?model=perplexity&start=2026-10-01T00:00:00Z&end=2026-11-01T00:00:00Z
-GET /api/v1/brands/BRAND_ID/citations/urls?model=gemini&start=2026-10-01T00:00:00Z&end=2026-11-01T00:00:00Z
-GET /api/v1/brands/BRAND_ID/query-fanout?model=chatgpt&start=2026-10-01T00:00:00Z&end=2026-11-01T00:00:00Z
-GET /api/v1/prompts/PROMPT_ID/runs?model=google-ai-overview&start=2026-10-01T00:00:00Z&end=2026-11-01T00:00:00Z
-```
-
-A prompt's `premiumModels` field takes `claude` for Claude (web), `chatgpt` for GPT Search, `grok` for Grok (web), `meta` for Meta (web), and `perplexity` for Perplexity Sonar. A read-write key can set it:
-
-```bash
-curl -X PATCH https://app.citerank.com/api/v1/prompts/PROMPT_ID \
-  -H "Authorization: Bearer citerank_..." \
-  -H "Content-Type: application/json" \
-  -d '{"premiumModels": ["chatgpt", "claude"]}'
-```
-
-## FAQ
-
-### Do I need an account with each AI app?
-
-No. CiteRank.com runs every check itself, so you don't need an account, subscription, or API key for any of the 13 AI apps.
-
-### Can I track more than four AI apps on a brand?
-
-Not on the listed plans, which allow four picks per brand, plus [premium pairings](#premium-llm-apis) on Pro and Business. For more, email [team@citerank.com](mailto:team@citerank.com).
-
-### Does picking Claude use a premium pairing?
-
-No. Claude under [LLM APIs](#direct-model-apis) is a pick: it runs without web search on every prompt, at your plan's rate. **Claude (web)** is a premium model you choose prompt by prompt, and each prompt on it uses one pairing. You can track either, both, or neither.
-
-### Is GPT Search the same as ChatGPT?
-
-No. ChatGPT is read from the [ChatGPT app](#chatgpt), as a visitor sees it. [GPT Search](#premium-llm-apis) is OpenAI's GPT-6 Luna model called through its API with web search on. The two can answer the same prompt differently, so the dashboard's filters list them separately.
-
-### Why do some AI apps show no citations?
-
-[LLM APIs](#direct-model-apis) answer without web search, so they have no sources to cite. [Scraped engines](#scraped-engines) cite sources when the app shows them with its answer.
-
-### What happens to my data when I change plans?
-
-Nothing is deleted. If you move to a [plan](/pricing) with lower limits, anything beyond them stops running, and the answers already collected stay in your dashboard.
+A tool with too few answers shows **Low sample** or **No runs this period** instead of figures.

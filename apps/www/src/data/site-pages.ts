@@ -591,7 +591,7 @@ export const actionablePage: SitePage = {
 					},
 					{
 						name: "Your team stays in the loop",
-						text: `Slack carries alerts and the daily digest, and a webhook sends a task to your workflow tool. Slack approvals are part of ${GROWTH}.`,
+						text: `Slack carries alerts and the daily digest, and a webhook sends a task to your workflow tool.`,
 					},
 				],
 			},

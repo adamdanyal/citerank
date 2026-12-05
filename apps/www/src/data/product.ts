@@ -87,7 +87,7 @@ export const PRODUCT_PLANS: ProductPlan[] = [
 			"Tracking in more than one country",
 			"Reports under your own name",
 			"AI bot traffic and shopping reports",
-			"Slack approvals and HubSpot",
+			"HubSpot connection",
 			"Add-ons for more tracking and brands",
 		],
 	},

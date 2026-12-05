@@ -61,7 +61,7 @@ export function cloudAppUrl(ref: ReferralSource): string {
 }
 
 export function cloudSignupUrl(ref: ReferralSource): string {
-	return tagged(`${CLOUD_APP_URL}/auth/register`, ref);
+	return tagged(`${CLOUD_APP_URL}/sign-up`, ref);
 }
 
 export function cloudPricingUrl(ref: ReferralSource): string {

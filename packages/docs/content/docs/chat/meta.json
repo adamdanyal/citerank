@@ -1,0 +1,22 @@
+{
+	"title": "Chat and agents",
+	"pages": [
+		"chat",
+		"focus",
+		"models",
+		"skills",
+		"memory",
+		"images",
+		"files",
+		"all-chats",
+		"scheduling",
+		"scheduled-email",
+		"follow-up-checks",
+		"daily-suggestions",
+		"connections",
+		"chat-settings",
+		"agents",
+		"product-tour",
+		"whats-new"
+	]
+}

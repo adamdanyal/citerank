@@ -1,0 +1,15 @@
+{
+	"title": "Prompts",
+	"pages": [
+		"tracked-prompts",
+		"add-prompts",
+		"prompt-suggestions",
+		"topics",
+		"prompt-locations",
+		"prompt-detail",
+		"prompt-insights",
+		"ai-search-volume",
+		"query-fan-outs",
+		"create-content-from-prompt"
+	]
+}
