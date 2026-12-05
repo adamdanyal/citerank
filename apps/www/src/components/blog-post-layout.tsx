@@ -6,14 +6,28 @@
 
 import browserCollections from "collections/browser";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
-import type { ComponentPropsWithoutRef } from "react";
+import { ArrowLeft, CalendarDays, ChevronDown, Clock } from "lucide-react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { Suspense } from "react";
-import { AuthorByline } from "@/components/author-byline";
-import { Closing } from "@/components/citerank/v2/closing";
-import { LEAD, Page } from "@/components/citerank/v2/kit";
-import { PageShell } from "@/components/citerank/v2/shell";
-import { DOC_BODY, DOC_GRID, DOC_H2, DOC_H3, DOC_TEXT, DocumentHead, getDocumentComponents } from "@/components/mdx";
-import { TrackingActions } from "@/components/pillar";
+import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
+import { CARD_LIFT, FOCUS, LINK, SMALL } from "@/components/citerank/v2/kit";
+import { Closing } from "@/components/home/closing";
+import { DOC_H2, DOC_H3, DOC_TEXT, getDocumentComponents } from "@/components/mdx";
+import {
+	CARD_HEAD_HOVER,
+	Cover,
+	META,
+	PreferredSourceCard,
+	RISE_CSS,
+	SECTION_HEAD,
+	TAG,
+} from "@/components/resources/parts";
+import { ResourceShell } from "@/components/resources/shell";
+import { ClosingBand, TrialLink, WRAP_WIDE } from "@/components/site-page-kit";
+import { resolveAuthor } from "@/data/authors";
+import { TOP_PLAN, TRIAL, toolNames, toolsOnSale, usdPerThousandAnswers } from "@/data/product";
+import { formatPostDate } from "@/lib/format";
+import { canonicalUrl } from "@/lib/seo";
 import type { BlogPostFaqItem, BlogPostLoaderData } from "@/routes/blog/$";
 
 function isElmoHref(href: string): boolean {
@@ -59,9 +73,26 @@ function BlogLink({ href = "", ...props }: ComponentPropsWithoutRef<"a">) {
 // map is built once at module scope rather than per render.
 const mdxComponents = getDocumentComponents({ a: BlogLink });
 
+interface TocEntry {
+	title: ReactNode;
+	url: string;
+	depth: number;
+}
+
+/* The text sits a little wider than a document's usual measure, as the side column takes the place of a margin. */
+const POST_TEXT = `${DOC_TEXT} [&>*]:max-w-[47.5rem]! [&>figure]:max-w-[47.5rem]!`;
+
 const clientLoader = browserCollections.blog.createClientLoader({
-	component({ default: MDX }, _props: undefined) {
-		return <MDX components={mdxComponents} />;
+	component({ toc, default: MDX }, props: { side: (toc: TocEntry[]) => ReactNode; foot: ReactNode }) {
+		return (
+			<div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[17.5rem_minmax(0,1fr)] lg:gap-16 xl:grid-cols-[21.875rem_minmax(0,1fr)] xl:gap-[8.125rem]">
+				{props.side(toc as TocEntry[])}
+				<div className={POST_TEXT}>
+					<MDX components={mdxComponents} />
+					{props.foot}
+				</div>
+			</div>
+		);
 	},
 });
 
@@ -84,31 +115,324 @@ function PostFaq({ items }: { items: BlogPostFaqItem[] }) {
 	);
 }
 
+function Avatar({ src, name, className }: { src?: string; name: string; className: string }) {
+	if (src) return <img src={src} alt="" width={96} height={96} className={`shrink-0 object-cover ${className}`} />;
+	const initials = name
+		.split(/\s+/)
+		.map((word) => word[0])
+		.filter(Boolean)
+		.slice(0, 2)
+		.join("")
+		.toUpperCase();
+	return (
+		<span
+			aria-hidden="true"
+			className={`grid shrink-0 place-items-center bg-paper-2 font-medium text-zinc-700 ring-1 ring-zinc-200 ${className}`}
+		>
+			{initials}
+		</span>
+	);
+}
+
+/* The post's head is centred: the way back and its topic, the title, the line under it, then who wrote it, how long it takes and when it changed. */
+function PostHead({ data }: { data: BlogPostLoaderData }) {
+	const author = resolveAuthor(data.author);
+	const name = author.kind === "team" ? author.author.name : author.kind === "unknown" ? author.name : undefined;
+	const changed = data.updated ?? data.date;
+	return (
+		<section className="relative bg-paper pt-10 pb-10 max-sm:flex max-sm:min-h-[calc(100svh-7.3125rem)] max-sm:flex-col max-sm:justify-center sm:pt-16 sm:pb-14">
+			<div className={`${WRAP_WIDE} rs-rise text-center`}>
+				<div className="relative flex flex-col items-center gap-3 lg:block">
+					<nav aria-label="Breadcrumb" className="self-start lg:absolute lg:top-0 lg:left-0">
+						<a
+							href="/blog"
+							className={`inline-flex items-center gap-1.5 rounded-sm text-[0.9375rem] text-zinc-600 transition-colors duration-200 hover:text-ink ${FOCUS}`}
+						>
+							<ArrowLeft aria-hidden="true" className="size-4" />
+							All posts
+						</a>
+					</nav>
+					<span className="inline-block min-w-[9rem] rounded-full bg-blue-100 px-5 py-0.5 text-[0.875rem] leading-6 text-blue-800 sm:min-w-[17.5rem]">
+						{data.category}
+					</span>
+				</div>
+				<h1 className="mx-auto mt-4 max-w-[24ch] font-heading text-[clamp(1.75rem,2.6vw+1rem,3rem)] leading-[1.18] font-bold tracking-[-0.025em] text-balance text-ink [overflow-wrap:break-word]">
+					{data.title}
+				</h1>
+				{data.description ? (
+					<p className="mx-auto mt-6 max-w-[50rem] text-[0.9375rem] leading-[1.75] text-pretty text-zinc-700 sm:text-[1rem]">
+						{data.description}
+					</p>
+				) : null}
+				<div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[0.9375rem] text-zinc-700">
+					{name ? (
+						<span className="flex items-center gap-2">
+							<Avatar
+								src={author.kind === "team" ? author.author.avatar : undefined}
+								name={name}
+								className="size-12 rounded-full text-[0.875rem]"
+							/>
+							{name}
+						</span>
+					) : null}
+					<span className="flex items-center gap-1.5">
+						<Clock aria-hidden="true" className="size-[1.125rem] text-zinc-500" />
+						{data.readMinutes} min read
+					</span>
+					<span className="flex items-center gap-1.5">
+						<CalendarDays aria-hidden="true" className="size-[1.125rem] text-zinc-500" />
+						<span className="text-zinc-600">{data.updated ? "Last updated:" : "Published:"}</span>
+						<time dateTime={changed}>{formatPostDate(changed)}</time>
+					</span>
+				</div>
+			</div>
+		</section>
+	);
+}
+
+const ASK_AI = [
+	{ label: "ChatGPT", icon: appIconId("chatgpt"), href: (prompt: string) => `https://chatgpt.com/?prompt=${prompt}` },
+	{ label: "Claude", icon: appIconId("claude"), href: (prompt: string) => `https://claude.ai/new?q=${prompt}` },
+	{
+		label: "Google AI Mode",
+		icon: "google",
+		href: (prompt: string) => `https://www.google.com/search?udm=50&q=${prompt}`,
+	},
+];
+
+/** Links that open the post in an AI app with a request to sum it up. */
+function ExploreWithAi({ path }: { path: string }) {
+	const prompt = encodeURIComponent(
+		`Read ${canonicalUrl(path)} and sum up its main points, then say what a marketing team should do about them. The source is the CiteRank.com blog.`,
+	);
+	return (
+		<div className="flex items-center justify-center gap-2 lg:justify-start lg:pl-8">
+			<span className={`${SMALL} mr-2 text-zinc-700`}>Explore with AI</span>
+			{ASK_AI.map((app) => (
+				<a
+					key={app.label}
+					href={app.href(prompt)}
+					target="_blank"
+					rel="nofollow noopener noreferrer"
+					aria-label={`Sum up this post with ${app.label}`}
+					className={`grid size-10 place-items-center rounded-full bg-white ring-1 ring-zinc-200 transition-opacity duration-200 hover:opacity-70 ${FOCUS}`}
+				>
+					<AppLogo id={app.icon} className="size-6" />
+				</a>
+			))}
+		</div>
+	);
+}
+
+const PER_THOUSAND = `$${usdPerThousandAnswers(TOP_PLAN).toFixed(2)}`;
+const EXTRA_TOOLS = toolNames(
+	toolsOnSale()
+		.filter((tool) => tool.tier === "extra")
+		.slice(0, 3),
+);
+
+/** The trial, set out on a card in the side column. */
+function TrialCard() {
+	return (
+		<div className={`${CARD_LIFT} p-4`}>
+			<p className="text-[0.9375rem] leading-[1.4] font-semibold text-ink">
+				Try CiteRank.com free for {TRIAL.days} days
+			</p>
+			<p className="mt-1 text-[0.8125rem] leading-[1.5] text-zinc-600">
+				Tracking, chat, AI agents and the action list in one app.
+			</p>
+			<div className="mt-3.5 rounded-[10px] bg-paper-2 px-3 py-2.5 ring-1 ring-zinc-200">
+				<p className="text-[0.6875rem] leading-4 font-semibold tracking-[0.06em] text-blue-800 uppercase">
+					Price per AI answer
+				</p>
+				<p className="mt-1 text-[0.8125rem] leading-5 text-zinc-700">
+					<strong className="text-[1rem] font-semibold text-ink">{PER_THOUSAND}</strong> per 1,000 AI answers on{" "}
+					{TOP_PLAN.name}
+				</p>
+			</div>
+			<p className="mt-2 text-[0.8125rem] leading-[1.5] text-zinc-600">{EXTRA_TOOLS} and more as extra tracking.</p>
+			<TrialLink
+				from="marketing-cta"
+				className={`mt-3.5 flex h-10 w-full items-center justify-center rounded-[10px] bg-rust text-[0.875rem] font-medium text-paper transition-colors duration-150 hover:bg-blue-700 ${FOCUS}`}
+			/>
+			<p className="mt-2.5 text-center">
+				<a href="/pricing" className={`${LINK} text-[0.8125rem] text-zinc-600`}>
+					or see all plans
+				</a>
+			</p>
+		</div>
+	);
+}
+
+function TocLinks({ toc, faq }: { toc: TocEntry[]; faq: boolean }) {
+	const entries = [...toc.filter((entry) => entry.depth <= 3)];
+	if (faq) entries.push({ title: "Frequently asked questions", url: "#faq", depth: 2 });
+	return (
+		<ol className="mt-5 space-y-1">
+			{entries.map((entry) => (
+				<li key={entry.url}>
+					<a
+						href={entry.url}
+						className={`block rounded-sm py-1 transition-[color,padding] duration-300 hover:pl-2 hover:text-blue-800 motion-reduce:hover:pl-0 ${FOCUS} ${
+							entry.depth > 2
+								? "pl-6 text-[0.8125rem] leading-5 text-zinc-600"
+								: "text-[0.9375rem] leading-[1.45] font-medium text-ink"
+						}`}
+					>
+						{entry.title}
+					</a>
+				</li>
+			))}
+		</ol>
+	);
+}
+
+/* The column beside the text: ways to read it with AI, the trial, and the post's contents. It stays in view as the text scrolls. */
+function SideColumn({ toc, faq, path }: { toc: TocEntry[]; faq: boolean; path: string }) {
+	return (
+		<aside className="min-w-0">
+			<div className="flex flex-col gap-4 lg:sticky lg:top-[5.25rem]">
+				<ExploreWithAi path={path} />
+				<div className="h-px bg-zinc-200 max-lg:hidden" />
+				<div className="max-lg:hidden">
+					<TrialCard />
+				</div>
+				{toc.length > 0 ? (
+					<>
+						<nav
+							aria-label="In this post"
+							className={`${CARD_LIFT} max-h-[calc(100vh-27rem)] min-h-48 overflow-y-auto px-8 py-8 [scrollbar-width:thin] max-lg:hidden`}
+						>
+							<h2 className="text-[1.25rem] leading-[1.3] font-medium text-ink">In this post</h2>
+							<div className="mt-5 h-px bg-zinc-300" />
+							<TocLinks toc={toc} faq={faq} />
+						</nav>
+						<details className={`${CARD_LIFT} group px-5 py-1 lg:hidden`}>
+							<summary
+								className={`flex cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-3.5 text-[1rem] font-medium text-ink [&::-webkit-details-marker]:hidden ${FOCUS}`}
+							>
+								In this post
+								<ChevronDown
+									aria-hidden="true"
+									className="size-5 transition-transform duration-200 group-open:rotate-180"
+								/>
+							</summary>
+							<div className="pb-4">
+								<TocLinks toc={toc} faq={faq} />
+							</div>
+						</details>
+					</>
+				) : null}
+			</div>
+		</aside>
+	);
+}
+
+/** Who wrote the post, on a card under it. A post written by AI has no card. */
+function AuthorCard({ author }: { author: string }) {
+	const resolved = resolveAuthor(author);
+	if (resolved.kind !== "team") return null;
+	const { name, role, avatar, url } = resolved.author;
+	return (
+		<section className="bg-paper pb-14 sm:pb-20">
+			<div className="mx-auto w-full max-w-[56.25rem] px-4 sm:px-6">
+				<div className={`${CARD_LIFT} flex flex-col gap-5 p-6 sm:flex-row sm:gap-6 sm:p-7`}>
+					<Avatar src={avatar} name={name} className="size-20 rounded-[14px] text-[1.25rem] sm:size-[6.25rem]" />
+					<div className="min-w-0">
+						<p className="text-[0.75rem] leading-4 font-medium tracking-[0.06em] text-zinc-600 uppercase">
+							About the author
+						</p>
+						<h2 className="mt-2 font-heading text-[1.75rem] leading-[1.2] font-bold tracking-[-0.02em] text-ink">
+							{name}
+						</h2>
+						<p className="mt-1.5 text-[0.9375rem] text-zinc-700">{role}</p>
+						{url ? (
+							<a
+								href={url}
+								target="_blank"
+								rel="nofollow noopener noreferrer"
+								className={`${LINK} mt-4 inline-block text-[0.9375rem] font-medium text-ink`}
+							>
+								LinkedIn
+							</a>
+						) : null}
+					</div>
+				</div>
+			</div>
+		</section>
+	);
+}
+
+function RelatedPosts({ posts }: { posts: BlogPostLoaderData["related"] }) {
+	if (posts.length === 0) return null;
+	return (
+		<section className="bg-paper pb-16 sm:pb-24">
+			<div className={WRAP_WIDE}>
+				<a
+					href="/blog"
+					className={`flex h-11 items-center gap-1.5 rounded-[10px] bg-paper-2 px-4 text-[0.9375rem] font-medium text-ink ring-1 ring-zinc-200 transition-colors duration-200 hover:ring-zinc-400 ${FOCUS}`}
+				>
+					<ArrowLeft aria-hidden="true" className="size-4" />
+					All posts
+				</a>
+				<h2 className={`${SECTION_HEAD} mt-6`}>Related posts</h2>
+				<ul className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-7 sm:grid-cols-3 sm:gap-6">
+					{posts.map((post) => (
+						<li key={post.url} className="min-w-0">
+							<a href={post.url} className={`group block rounded-[14px] ${FOCUS}`}>
+								<Cover screen={post.cover} sizes="(min-width: 640px) 384px, 92vw" />
+								<span className={`${TAG} mt-4`}>{post.category}</span>
+								<h3
+									className={`mt-2.5 font-heading text-[1.25rem] leading-[1.4] font-bold tracking-[-0.01em] text-ink underline decoration-1 underline-offset-[3px] ${CARD_HEAD_HOVER}`}
+								>
+									{post.title}
+								</h3>
+								<p className={`${META} mt-1.5`}>
+									<time dateTime={post.date}>{formatPostDate(post.date)}</time> · {post.readMinutes} min read
+								</p>
+							</a>
+						</li>
+					))}
+				</ul>
+			</div>
+		</section>
+	);
+}
+
+/*
+ * A post, in order: the centred head, the picture, the side column beside the
+ * text, the author, the related posts, the moving sign-up card, the Google
+ * preferred-source card and the closing band.
+ */
 export function BlogPostLayout({ data }: { data: BlogPostLoaderData }) {
+	const path = `/blog/${data.slugs.join("/")}`;
+	const faq = Boolean(data.faq && data.faq.length > 0);
 	return (
 		<RootProvider theme={{ defaultTheme: "light", forcedTheme: "light" }} search={{ enabled: false }}>
-			<PageShell>
+			<ResourceShell>
+				<style>{RISE_CSS}</style>
 				<article>
-					<DocumentHead back={{ href: "/blog", label: "Blog" }} title={data.title}>
-						{data.description && <p className={`${LEAD} mt-6 max-w-[60ch] text-zinc-600`}>{data.description}</p>}
-						<div className="mt-8">
-							<TrackingActions from="marketing-cta" event="blog-post" />
+					<PostHead data={data} />
+					<div className={`${WRAP_WIDE} rs-rise [--rs-d:0.12s]`}>
+						<Cover screen={data.cover} eager sizes="(min-width: 1280px) 1200px, 94vw" className="rounded-[10px]" />
+					</div>
+					<section className="bg-paper pt-12 pb-16 sm:pt-16 sm:pb-24">
+						<div className={WRAP_WIDE}>
+							<Suspense>
+								{clientLoader.useContent(data.path, {
+									side: (toc) => <SideColumn toc={toc} faq={faq} path={path} />,
+									foot: data.faq && data.faq.length > 0 ? <PostFaq items={data.faq} /> : null,
+								})}
+							</Suspense>
 						</div>
-					</DocumentHead>
-					<section className={DOC_BODY}>
-						<Page className={DOC_GRID}>
-							<div className="lg:col-span-3">
-								<AuthorByline author={data.author} date={data.date} updated={data.updated} />
-							</div>
-							<div className={`${DOC_TEXT} lg:col-span-9`}>
-								<Suspense>{clientLoader.useContent(data.path)}</Suspense>
-								{data.faq && data.faq.length > 0 && <PostFaq items={data.faq} />}
-							</div>
-						</Page>
 					</section>
+					<AuthorCard author={data.author} />
 				</article>
+				<RelatedPosts posts={data.related} />
 				<Closing from="marketing-page-cta" />
-			</PageShell>
+				<PreferredSourceCard />
+				<ClosingBand from="marketing-page-cta" />
+			</ResourceShell>
 		</RootProvider>
 	);
 }

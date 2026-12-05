@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { GlossaryIndexPage } from "@/components/glossary/pages";
 import { type GlossaryIndexData, loadGlossaryIndex } from "@/lib/glossary-pages";
 import { GLOSSARY_PATH, glossaryPath } from "@/lib/glossary-paths";
+import { type CompareBandData, loadCompareBand } from "@/lib/resource-pages";
 import { breadcrumbJsonLd, canonicalUrl, definedTermSetJsonLd, ogMeta, SITE_NAME } from "@/lib/seo";
 
 const NAME = "AI Visibility Glossary";
@@ -9,7 +10,10 @@ const description =
 	"Plain-English definitions of the terms used in AI search and answer engine optimization: AEO, GEO, citations, share of voice, AI crawlers, RAG and more.";
 
 export const Route = createFileRoute("/ai-visibility-glossary/")({
-	loader: () => loadGlossaryIndex(),
+	loader: async () => {
+		const [index, compare] = await Promise.all([loadGlossaryIndex(), loadCompareBand()]);
+		return { ...index, compare };
+	},
 	head: ({ loaderData }) => {
 		const cards = loaderData?.cards ?? [];
 		const title =
@@ -39,6 +43,6 @@ export const Route = createFileRoute("/ai-visibility-glossary/")({
 });
 
 function GlossaryIndexRoute() {
-	const { cards, topics } = Route.useLoaderData() as GlossaryIndexData;
-	return <GlossaryIndexPage cards={cards} topics={topics} />;
+	const { cards, topics, compare } = Route.useLoaderData() as GlossaryIndexData & { compare: CompareBandData };
+	return <GlossaryIndexPage cards={cards} topics={topics} compare={compare} />;
 }

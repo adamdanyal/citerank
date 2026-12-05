@@ -30,6 +30,8 @@ export interface GlossaryTermData {
 	title: string;
 	pointer?: ProductPointer;
 	related: GlossaryCard[];
+	/** The heading of the topic the term sits under. */
+	topic: string;
 }
 
 const MINOR_WORDS = new Set([
@@ -100,13 +102,14 @@ export const loadGlossaryIndex = createServerFn({ method: "GET" }).handler(async
 export const loadGlossaryTerm = createServerFn({ method: "GET" })
 	.validator((slug: string) => slug)
 	.handler(async ({ data: slug }): Promise<GlossaryTermData> => {
-		const { getGlossaryTerm, productPointer } = await import("@/data/glossary");
+		const { GLOSSARY_GROUPS, getGlossaryTerm, productPointer } = await import("@/data/glossary");
 		const term = getGlossaryTerm(slug);
 		if (!term) throw notFound();
 		return {
 			term,
 			title: pageTitle(term),
 			pointer: productPointer(term),
+			topic: GLOSSARY_GROUPS.find((group) => group.key === term.group)?.heading ?? "",
 			related: term.related.flatMap((related) => {
 				const found = getGlossaryTerm(related);
 				return found ? [card(found)] : [];

@@ -38,6 +38,6 @@ export const Route = createFileRoute("/ai-visibility-glossary/$slug")({
 });
 
 function GlossaryTermRoute() {
-	const { term, title, pointer, related } = Route.useLoaderData() as GlossaryTermData;
-	return <GlossaryTermPage term={term} title={title} pointer={pointer} related={related} />;
+	const { term, title, pointer, related, topic } = Route.useLoaderData() as GlossaryTermData;
+	return <GlossaryTermPage term={term} title={title} pointer={pointer} related={related} topic={topic} />;
 }

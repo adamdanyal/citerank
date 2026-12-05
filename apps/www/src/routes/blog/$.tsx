@@ -2,6 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { BlogPostLayout } from "@/components/blog-post-layout";
 import { resolveAuthor } from "@/data/authors";
+import { type PostCard, postCategory, postCover, readMinutes } from "@/lib/resource-pages";
 import {
 	blogPostingJsonLd,
 	breadcrumbJsonLd,
@@ -39,6 +40,11 @@ export interface BlogPostLoaderData {
 	definedTerms?: { term: string; definition: string; href?: string }[];
 	/** Emitted as HowTo JSON-LD on step-by-step guides. */
 	howTo?: { name?: string; description?: string; steps: { name: string; text: string }[] };
+	category: string;
+	readMinutes: number;
+	cover: PostCard["cover"];
+	/** Up to three other posts, on the same topic first. */
+	related: PostCard[];
 }
 
 /* The post's author as the Person for its BlogPosting schema; AI-generated posts credit the company instead. */
@@ -129,6 +135,25 @@ const serverLoader = createServerFn({ method: "GET" })
 		const { blogSource } = await import("@/lib/blog");
 		const page = blogSource.getPage(slugs);
 		if (!page) throw notFound();
+		const category = postCategory(page.data.tags ?? []);
+		const others = blogSource
+			.getPages()
+			.filter((other) => other.url !== page.url)
+			.sort((a, b) => (a.data.date < b.data.date ? 1 : a.data.date > b.data.date ? -1 : 0));
+		const sameTopic = others.filter((other) => postCategory(other.data.tags ?? []) === category);
+		const picked = [...sameTopic, ...others.filter((other) => !sameTopic.includes(other))].slice(0, 3);
+		const related = await Promise.all(
+			picked.map(async (other) => ({
+				url: other.url,
+				title: other.data.title,
+				description: other.data.description ?? "",
+				date: other.data.date,
+				author: other.data.author,
+				category: postCategory(other.data.tags ?? []),
+				readMinutes: readMinutes(await other.data.getText("processed")),
+				cover: postCover(other.slugs.join("/")),
+			})),
+		);
 
 		return {
 			slugs,
@@ -144,6 +169,10 @@ const serverLoader = createServerFn({ method: "GET" })
 			itemList: page.data.itemList,
 			definedTerms: page.data.definedTerms,
 			howTo: page.data.howTo,
+			category,
+			readMinutes: readMinutes(await page.data.getText("processed")),
+			cover: postCover(slugs.join("/")),
+			related,
 		};
 	});
 
