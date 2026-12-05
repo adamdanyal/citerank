@@ -30,9 +30,9 @@ export function SectionHeading({
 export const CARD = "rounded-2xl bg-white shadow-card";
 
 /** Marks sample data as sample data, wherever an illustration invents a brand. */
-export function ExampleTag({ children }: { children: React.ReactNode }) {
+export function ExampleTag({ children, className = "" }: { children: React.ReactNode; className?: string }) {
 	return (
-		<p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-zinc-500">
+		<p className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-zinc-500 ${className}`}>
 			<span className="rounded-md bg-amber-50 px-1.5 py-0.5 text-[0.75rem] font-medium text-amber-700 ring-1 ring-amber-200">
 				Example
 			</span>
