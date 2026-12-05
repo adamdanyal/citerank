@@ -1784,6 +1784,36 @@ const FEATURES: ProductFeature[] = [
 					"It tracks the product cards AI assistants show when a buyer asks what to buy. You see which of your products appear, how much of the shelf you hold and who has the rest. It is made for brands that sell online.",
 			},
 			{
+				question: "How are product cards tracked?",
+				answer:
+					"Your shopping questions are asked on the AI tools that show product cards, and every card is kept. Each card is stored with its question, its place on the shelf, its price and its shop. You can filter them by AI tool and region.",
+			},
+			{
+				question: "Which shopping figures can I see?",
+				answer:
+					"The Shelf view shows your share of the product slots, your products on the shelf and where AI sends shoppers. Categories shows each category's share and its rival. Products and Readiness cover your own catalog and feed.",
+			},
+			{
+				question: "What is shelf share?",
+				answer:
+					"Shelf share is the part of the product slots in AI answers that your products hold, across the shopping questions you track. Other brands hold the rest, and the Competitors view lists them. A shelf of ideas has no brand to count.",
+			},
+			{
+				question: "Can I see which questions bring product cards?",
+				answer:
+					"Yes. Each shopping question has its latest shelf, with the products in order, their prices and their shops. A question that only brings ideas, with no brand or price, is marked as such and listed last, so you can tell them apart.",
+			},
+			{
+				question: "Can I compare my products with competitors' products?",
+				answer:
+					"Yes. The Competitors view lists your competitors' products in AI answers, counted from every shopping answer tracked in the period. Categories names the rival ahead of you in each category, and each shelf shows who is on it.",
+			},
+			{
+				question: "Can I see where AI sends shoppers?",
+				answer:
+					"Yes. The Shelf view shows the shops AI sends shoppers to, and the resellers that sell your products for less than you do. Each card on a shelf also names its shop, which tells you whose product pages AI is reading from today.",
+			},
+			{
 				question: "Which plan includes it?",
 				answer: `The Products tab is part of ${GROWTH}, at ${GROWTH_PRICE} a month. ${STARTER} tracks mentions and citations for the same questions, without the product shelf. You can change plan from your billing settings whenever you need to.`,
 			},
@@ -2776,26 +2806,7 @@ const FEATURES: ProductFeature[] = [
 				label: "Page types",
 				title: "Write every kind of page AI cites",
 				intro: "The same editor, brief and checks work for any page your buyers' questions call for.",
-				items: [
-					{
-						icon: "list",
-						name: "How-to guides",
-						text: "Step-by-step answers to the questions people ask before they buy.",
-					},
-					{ icon: "scale", name: "Comparison pages", text: "You beside a competitor, point by point, with sources." },
-					{
-						icon: "book",
-						name: "Definition pages",
-						text: "A plain answer to what a term means, in your market's words.",
-					},
-					{
-						icon: "trophy",
-						name: "Best-of lists",
-						text: "Round-ups of the options in your category, with how each fits.",
-					},
-					{ icon: "chat", name: "FAQ pages", text: "Short, direct answers to the questions AI is asked most." },
-					{ icon: "users", name: "Use case pages", text: "How your product fits one team, one industry or one job." },
-				],
+				items: PAGE_TYPES,
 			},
 			{
 				kind: "cta",
