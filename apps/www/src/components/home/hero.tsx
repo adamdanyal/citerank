@@ -153,7 +153,7 @@ export function Hero({
 					</ul>
 				</div>
 
-				<ProductWindow className="mx-auto mt-16 max-w-5xl md:mt-20 [&>div:first-child]:shadow-[0_32px_64px_-32px_rgb(26_25_23/0.28)]" />
+				<ProductWindow mat className="mt-16 md:mt-20" />
 			</div>
 		</section>
 	);

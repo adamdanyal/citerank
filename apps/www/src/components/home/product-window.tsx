@@ -65,7 +65,14 @@ const AREAS: { id: string; label: string; short?: string; screens: Screen[] }[] 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
 
 /* Only the screen on show is fetched. */
-export function ProductWindow({ className = "" }: { className?: string }) {
+export function ProductWindow({
+	className = "",
+	mat = false,
+}: {
+	className?: string;
+	/** Sets the window on a tinted mat, where it is the main picture of a page's head. */
+	mat?: boolean;
+}) {
 	const [area, setArea] = useState(AREAS[0]);
 	const [screen, setScreen] = useState<AppScreen>("overview");
 
@@ -77,9 +84,17 @@ export function ProductWindow({ className = "" }: { className?: string }) {
 
 	return (
 		<figure className={`min-w-0 ${className}`}>
-			<BrowserFrame url="app.citerank.com/dashboard">
-				<AppPicture screen={screen} sizes="(min-width: 1100px) 1024px, 94vw" priority={screen === "overview"} />
-			</BrowserFrame>
+			{mat ? (
+				<div className="rounded-2xl bg-zinc-100 p-2 ring-1 ring-zinc-200/70 sm:rounded-[1.75rem] sm:p-5 lg:p-6">
+					<BrowserFrame url="app.citerank.com/dashboard" className="shadow-[0_24px_48px_-28px_rgb(26_25_23/0.3)]!">
+						<AppPicture screen={screen} sizes="(min-width: 1152px) 1056px, 92vw" priority={screen === "overview"} />
+					</BrowserFrame>
+				</div>
+			) : (
+				<BrowserFrame url="app.citerank.com/dashboard">
+					<AppPicture screen={screen} sizes="(min-width: 1100px) 1024px, 94vw" priority={screen === "overview"} />
+				</BrowserFrame>
+			)}
 
 			<figcaption className="mt-6 flex flex-col items-center gap-3 text-center">
 				<div
