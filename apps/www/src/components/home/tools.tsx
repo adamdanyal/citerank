@@ -76,6 +76,7 @@ export function Tools() {
 			<div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 md:px-6 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-20">
 				<div className="lg:col-span-5">
 					<SectionHeading
+						label="AI tools"
 						title="Every AI tool your buyers ask"
 						lede="Each of your questions is asked once a day on every AI tool in your plan, in the tool itself, so you see the answer a real person gets."
 					/>
@@ -97,6 +98,9 @@ export function Tools() {
 						</a>
 						<a href="/ai-visibility-cost-calculator" className={TEXT_LINK}>
 							Work out your cost per answer
+						</a>
+						<a href="/features" className={TEXT_LINK}>
+							Explore all features
 						</a>
 					</p>
 				</div>

@@ -117,6 +117,7 @@ export function Work() {
 		<section className="border-t border-zinc-200/80 bg-zinc-50/70">
 			<div className="mx-auto max-w-6xl px-4 py-16 md:px-6 lg:py-20">
 				<SectionHeading
+					label="Getting work done"
 					title="Three ways to get the work done"
 					lede="All three read the same data as the screens above. Unless you choose otherwise, nothing is changed until you approve it."
 				/>

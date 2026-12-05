@@ -1,10 +1,12 @@
 import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals";
 import { ArrowRight, Check } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useState } from "react";
+import { appIconId } from "@/components/citerank/v2/app-logo";
 import { ENTRY_PLAN, toolsOnSale, usd } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
 import { REPORT_PATH } from "@/lib/report";
 import { TRIAL_BUTTON } from "@/lib/sign-up";
+import { EngineIcon } from "./engines";
 import { ProductWindow } from "./product-window";
 
 // One size and box model for both buttons, so they sit on the same line.
@@ -64,8 +66,9 @@ function RotatingTool() {
 	const tool = HEADLINE_TOOLS[turn % HEADLINE_TOOLS.length];
 
 	return (
-		<span className="block h-[1.15em] whitespace-nowrap text-blue-600">
-			<span key={turn} className={turn > 0 ? "hero-word block" : "block"}>
+		<span className="block h-[1.2em] whitespace-nowrap text-blue-600">
+			<span key={turn} className={`flex items-center justify-center gap-[0.28em] ${turn > 0 ? "hero-word" : ""}`}>
+				{tool.icon ? <EngineIcon iconId={appIconId(tool.icon)} className="size-[0.82em] shrink-0" /> : null}
 				{/* The full name of Google's two tools is wider than a phone's line at this size. */}
 				<span className="sm:hidden">{tool.label.replace(/^Google /, "")}</span>
 				<span className="max-sm:hidden">{tool.label}</span>
@@ -99,12 +102,12 @@ export function Hero({
 			/>
 
 			<div className="relative mx-auto max-w-6xl px-4 pb-20 pt-14 md:px-6 md:pt-20 lg:pb-28">
-				<div className="mx-auto flex max-w-3xl flex-col items-center text-center">
+				<div className="mx-auto flex max-w-5xl flex-col items-center text-center">
 					<p className="mb-6 rounded-full bg-white px-3.5 py-1.5 text-sm text-zinc-700 ring-1 ring-zinc-200">
 						Tracking, actions and AI agents
 					</p>
 					{title === undefined ? (
-						<h1 className="text-[2.5rem] leading-[1] font-semibold tracking-[-0.04em] text-balance text-zinc-950 sm:text-6xl lg:text-7xl">
+						<h1 className="text-[2.25rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance text-zinc-950 sm:text-5xl lg:text-[3.25rem] lg:whitespace-nowrap">
 							{HEADLINE} <RotatingTool />
 						</h1>
 					) : (

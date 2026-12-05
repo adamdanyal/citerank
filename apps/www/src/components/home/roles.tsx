@@ -26,6 +26,7 @@ export function Roles() {
 		<section className="border-t border-zinc-200/80 bg-white">
 			<div className="mx-auto max-w-6xl px-4 py-20 md:px-6 lg:py-28">
 				<SectionHeading
+					label="Who it is for"
 					title="One set of numbers, a different question for each team"
 					lede="Everyone looks at the same answers and takes away what their job needs."
 				/>

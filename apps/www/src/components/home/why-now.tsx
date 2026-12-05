@@ -11,6 +11,7 @@ export function WhyNow() {
 		<section className="border-t border-zinc-200/80 bg-zinc-50/70">
 			<div className="mx-auto max-w-6xl px-4 py-16 md:px-6 lg:py-20">
 				<SectionHeading
+					label="Why now"
 					title="Why AI answers matter now"
 					lede="Buyers ask an AI tool before they open a website. If the answer does not name you, you are not on their list."
 				/>

@@ -110,7 +110,7 @@ function BillingSwitch({ billing, onChange }: { billing: Billing; onChange: (bil
 				>
 					{option.label}
 					{option.tag ? (
-						<span className="rounded-full bg-rust/10 px-2 py-0.5 text-[0.75rem] font-medium text-rust">
+						<span className="rounded-full bg-rust px-2 py-0.5 text-[0.75rem] font-medium text-paper">
 							{option.tag}
 						</span>
 					) : null}
@@ -236,7 +236,7 @@ export function PricingPlans({ from = "pricing" }: { from?: string }) {
 									<>
 										First month {dollarsAndCents((plan.monthlyUsd * (100 - FIRST_MONTH_OFFER.percentOff)) / 100)} with
 										code{" "}
-										<strong className="rounded bg-rust/10 px-1.5 py-0.5 font-mono text-[0.8125rem] font-medium text-rust">
+										<strong className="rounded bg-rust px-1.5 py-0.5 font-mono text-[0.8125rem] font-medium text-paper">
 											{OFFER_CODE}
 										</strong>
 									</>

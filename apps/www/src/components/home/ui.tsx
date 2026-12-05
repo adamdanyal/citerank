@@ -1,17 +1,27 @@
 export function SectionHeading({
 	title,
 	lede,
+	label,
 	align = "left",
 	as: Heading = "h2",
 }: {
 	title: React.ReactNode;
 	lede?: React.ReactNode;
+	/** A few words on a pill over the heading, naming what the section is. */
+	label?: string;
 	align?: "left" | "center";
 	as?: "h2" | "h3";
 }) {
 	const centered = align === "center";
 	return (
 		<div className={centered ? "mx-auto max-w-3xl text-center" : "max-w-2xl"}>
+			{label ? (
+				<p
+					className={`mb-5 w-fit rounded-full bg-white px-3 py-1 text-[13px] font-medium text-zinc-700 ring-1 ring-zinc-200 ${centered ? "mx-auto" : ""}`}
+				>
+					{label}
+				</p>
+			) : null}
 			<Heading className="text-[2rem] font-semibold leading-[1.1] tracking-[-0.03em] text-balance text-zinc-950 md:text-[2.75rem]">
 				{title}
 			</Heading>
@@ -42,16 +52,30 @@ export function ExampleTag({ children, className = "" }: { children: React.React
 }
 
 /** Browser chrome around product screenshots, so they read as the real app rather than a picture. */
-export function BrowserFrame({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+export function BrowserFrame({
+	children,
+	url,
+	className = "",
+}: {
+	children: React.ReactNode;
+	/** The address shown in the bar, without its scheme. */
+	url?: string;
+	className?: string;
+}) {
 	return (
 		<div className={`overflow-hidden rounded-xl bg-white shadow-card ${className}`}>
 			<div
 				aria-hidden="true"
-				className="flex h-8 items-center gap-1.5 border-b border-zinc-200/80 bg-zinc-50/80 px-3.5"
+				className="relative flex h-8 items-center gap-1.5 border-b border-zinc-200/80 bg-zinc-50/80 px-3.5"
 			>
 				<span className="size-2.5 rounded-full bg-zinc-300" />
 				<span className="size-2.5 rounded-full bg-zinc-300" />
 				<span className="size-2.5 rounded-full bg-zinc-300" />
+				{url ? (
+					<span className="absolute inset-x-16 mx-auto w-fit max-w-[60%] truncate rounded-md bg-white px-3 py-0.5 text-[11px] text-zinc-500 ring-1 ring-zinc-200/80">
+						{url}
+					</span>
+				) : null}
 			</div>
 			{children}
 		</div>

@@ -44,6 +44,7 @@ export function Solution() {
 				</figure>
 				<div className="min-w-0">
 					<SectionHeading
+						label="How it works"
 						title="From what AI says to what you do next"
 						lede="Three steps, repeated every day, so each week you are named in more answers than the week before."
 					/>

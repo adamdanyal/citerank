@@ -87,6 +87,7 @@ export function Modules() {
 		<section id="product" className="border-t border-zinc-200/80 bg-white">
 			<div className="mx-auto max-w-6xl px-4 py-20 md:px-6 lg:py-28">
 				<SectionHeading
+					label="The product"
 					title="Each screen answers one question"
 					lede="Eight screens share the same data, so a number on one always matches the number on the next."
 				/>

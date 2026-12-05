@@ -45,7 +45,7 @@ export function ProductWindow({ className = "" }: { className?: string }) {
 
 	return (
 		<figure className={`min-w-0 ${className}`}>
-			<BrowserFrame>
+			<BrowserFrame url="app.citerank.com/dashboard">
 				<AppPicture screen={screen} sizes="(min-width: 1100px) 1024px, 94vw" priority={screen === "overview"} />
 			</BrowserFrame>
 
