@@ -66,7 +66,7 @@ function RotatingTool() {
 	const tool = HEADLINE_TOOLS[turn % HEADLINE_TOOLS.length];
 
 	return (
-		<span className="block h-[1.2em] whitespace-nowrap text-blue-600">
+		<span className="block h-[1.2em] whitespace-nowrap">
 			<span key={turn} className={`flex items-center justify-center gap-[0.28em] ${turn > 0 ? "hero-word" : ""}`}>
 				{tool.icon ? <EngineIcon iconId={appIconId(tool.icon)} className="size-[0.82em] shrink-0" /> : null}
 				{/* The full name of Google's two tools is wider than a phone's line at this size. */}
