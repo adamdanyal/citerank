@@ -94,7 +94,11 @@ export function Announcement() {
 			className="border-b border-blue-600/15 bg-blue-50"
 		>
 			<div className="mx-auto flex min-h-[3.75rem] max-w-6xl items-center justify-center px-4 py-2.5 md:min-h-[2.5625rem] md:px-6">
-				<p key={turn} className={`text-center text-[13px]/5 text-balance text-zinc-700 ${turn > 0 ? "hero-word" : ""}`}>
+				<p
+					key={turn}
+					className={`text-center text-[13px]/5 font-medium text-balance text-zinc-900 ${turn > 0 ? "hero-word" : ""}`}
+				>
+					<span aria-hidden="true" className="mr-2 inline-block size-1.5 rounded-full bg-blue-600 align-middle" />
 					{message.text}{" "}
 					<a
 						href={message.href}
