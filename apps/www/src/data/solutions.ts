@@ -1,4 +1,16 @@
-import { addOnsOnSale, ENTRY_PLAN, planTools, TOP_PLAN, toolNames, usd } from "@/data/product";
+import type { AppScreen } from "@/components/app-shot";
+import {
+	addOnsOnSale,
+	ENTRY_PLAN,
+	FIRST_MONTH_OFFER,
+	planTools,
+	TOP_PLAN,
+	TRIAL,
+	toolNames,
+	toolsOnSale,
+	usd,
+	YEARLY_PERCENT_OFF,
+} from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
 
 /*
@@ -12,6 +24,78 @@ export interface Point {
 	text: string;
 }
 
+/** The page that explains a thing, and the few words its link reads. */
+export interface PageRef {
+	href: string;
+	label: string;
+}
+
+/** The screens that were also photographed in the cut that stands beside a head. A team page shows only these. */
+export type CutScreen = Extract<
+	AppScreen,
+	| "overview"
+	| "mentions"
+	| "citations"
+	| "shopping"
+	| "competitors"
+	| "prompts"
+	| "suggestions"
+	| "fanout"
+	| "traffic"
+	| "actions"
+	| "audit"
+	| "content"
+	| "plan"
+	| "editor"
+	| "agents"
+	| "skills"
+	| "reports"
+	| "chat"
+	| "mcp"
+	| "settings"
+>;
+
+/** A point with the app screen that shows it and the page that explains it. */
+export interface ShownPoint extends Point {
+	screen: CutScreen;
+	link: PageRef;
+}
+
+export type ToolKey =
+	| "audit"
+	| "fanout"
+	| "suggestions"
+	| "traffic"
+	| "editor"
+	| "mentions"
+	| "agents"
+	| "mcp"
+	| "plan"
+	| "citations"
+	| "skills"
+	| "publishing"
+	| "competitors"
+	| "chat"
+	| "reports"
+	| "languages"
+	| "api"
+	| "webhooks"
+	| "roles"
+	| "whiteLabel"
+	| "shopping"
+	| "catalog"
+	| "shopify"
+	| "analytics"
+	| "hubspot"
+	| "snippet"
+	| "keys";
+
+/** One part of the product a team needs: the key picks its icon. */
+export interface Tool extends Point {
+	key: ToolKey;
+	link: PageRef;
+}
+
 interface SolutionBase {
 	slug: string;
 	/** Short name for cards, lists and breadcrumbs. */
@@ -23,21 +107,26 @@ interface SolutionBase {
 	lede: string;
 	/** One sentence for the index card. */
 	summary: string;
-	/** Example questions this audience would track, shown beside the hero. */
-	prompts: string[];
 	closing: { title: string; text: string };
 }
 
 export interface TeamSolution extends SolutionBase {
 	kind: "team";
-	outcomes: { title: string; cards: Point[] };
-	action: { title: string; lede: string; rows: Point[] };
-	content: { title: string; blocks: Point[] };
-	builtFor: { title: string; items: Point[] };
+	/** The words on the pill over the h1. */
+	audience: string;
+	/** The words of the h1 that carry the marker stripe. */
+	mark: string;
+	hero: { screen: CutScreen; notes: [Point, Point] };
+	outcomes: { title: string; lede: string; cards: ShownPoint[] };
+	flow: { label: string; title: string; lede: string; steps: ShownPoint[] };
+	needs: { label: string; title: string; lede: string; tools: Tool[] };
+	faq: { title: string; items: FaqItem[] };
 }
 
 export interface UseCaseSolution extends SolutionBase {
 	kind: "use-case";
+	/** Example questions this audience would track, shown under the hero. */
+	prompts: string[];
 	shift: { title: string; cards: Point[] };
 	workflow: { title: string; cards: Point[] };
 	agents: { title: string; first: Point; second: Point & { points: string[] } };
@@ -51,50 +140,11 @@ export type Solution = TeamSolution | UseCaseSolution;
 const STARTER_TOOLS = toolNames(planTools(ENTRY_PLAN));
 const GROWTH_ONLY_TOOLS = toolNames(planTools(TOP_PLAN).filter((tool) => tool.tier === "growth"));
 const GROWTH_TOOL_COUNT = planTools(TOP_PLAN).length;
+const ADD_ON_TOOLS = toolNames(toolsOnSale().filter((tool) => tool.tier === "extra"));
 const EXTRA_BRAND_USD = addOnsOnSale("brand")[0]?.monthlyUsd;
 const EXTRA_BRAND_LINE = EXTRA_BRAND_USD ? `, and each extra brand is ${usd(EXTRA_BRAND_USD)} a month` : "";
-
-/** What holds for every team, shown as six cards near the end of a team page. */
-function builtFor(sizes: Point, people: Point): Point[] {
-	return [
-		{
-			title: "The AI tools buyers use",
-			text: `${ENTRY_PLAN.name} follows ${STARTER_TOOLS}. ${TOP_PLAN.name} adds ${GROWTH_ONLY_TOOLS}.`,
-		},
-		{
-			title: "Any country, state or city",
-			text: `A question can be followed in several places, each with its own numbers. ${TOP_PLAN.name} covers more than one country.`,
-		},
-		{
-			title: "Any date range",
-			text: "Compare the last day, week, month or quarter, or pick your own dates.",
-		},
-		{
-			title: "Any industry",
-			text: "The questions come from your own website and market, so the same screens fit a clinic and a software company.",
-		},
-		sizes,
-		people,
-	];
-}
-
-const ANY_SIZE: Point = {
-	title: "Any company size",
-	text: `${ENTRY_PLAN.brands} brand and ${ENTRY_PLAN.prompts} questions on ${ENTRY_PLAN.name}, ${TOP_PLAN.brands} brands and ${TOP_PLAN.prompts} on ${TOP_PLAN.name}, and more by contract.`,
-};
-
-const WHOLE_TEAM: Point = {
-	title: "Your whole team",
-	text: "Every plan has unlimited team members, each with a role that sets what they can change.",
-};
-
-export const TEAM_EXPLAINER = {
-	title: "What AEO and GEO mean",
-	paragraphs: [
-		"Answer engine optimization (AEO) and generative engine optimization (GEO) are two names for one job: getting a brand named, described correctly and cited when someone asks an AI tool instead of a search engine.",
-		"The work is close to SEO, but the unit is different. Instead of a position for a keyword, you measure how often an answer names you, what it says and which pages it quotes. Then you change the pages and sources behind those answers.",
-	],
-};
+const STARTER = ENTRY_PLAN.name;
+const GROWTH = TOP_PLAN.name;
 
 export const USE_CASE_EXPLAINER = {
 	title: "How AI search changes the work",
@@ -104,72 +154,303 @@ export const USE_CASE_EXPLAINER = {
 	],
 };
 
+const feature = (slug: string, label: string): PageRef => ({ href: `/features/${slug}`, label });
+
+const PAGE = {
+	insights: feature("answer-engine-insights", "Answer engine insights"),
+	generator: feature("prompt-generator", "Prompt generator"),
+	prompts: feature("prompt-monitoring-volumes", "Prompt tracking"),
+	fanout: feature("query-fan-out", "Query fan-out"),
+	mentions: feature("ai-brand-mentions-sentiment", "Brand mentions"),
+	citations: feature("citations-monitoring", "Citation monitoring"),
+	traffic: feature("ai-traffic-analytics", "AI traffic analytics"),
+	shopping: feature("ai-shopping-analytics", "AI shopping analytics"),
+	actions: feature("ai-search-actions-kpis-action-center", "Action Center"),
+	audit: feature("site-audit", "Site audit"),
+	competitors: feature("competitor-tracking-benchmarking", "Competitor tracking"),
+	opportunities: feature("content-intelligence-optimization", "Content opportunities"),
+	editor: feature("agentic-content-editor", "Content editor"),
+	plan: feature("content-plan-workflows", "Content plan"),
+	chat: feature("ai-agent-chat", "Chat"),
+	agents: feature("agent-center", "Agents"),
+	skills: feature("skills", "Skills"),
+	mcp: { href: "/integration/mcp-server", label: "MCP server" },
+	api: { href: "/docs/api", label: "API reference" },
+	integrations: { href: "/integration", label: "Integrations" },
+	platform: { href: "/platform", label: "Platform" },
+	pricing: { href: "/pricing", label: "Pricing" },
+	report: { href: "/free-ai-visibility-report", label: "Free AI visibility report" },
+} satisfies Record<string, PageRef>;
+
+/* Every part of the product a team page can list, said once. A page picks eight. */
+const TOOLS: Record<ToolKey, Point & { link: PageRef }> = {
+	audit: {
+		title: "Site audit",
+		text: "Any page scored against 49 checks for AI search, with the fixes written out.",
+		link: PAGE.audit,
+	},
+	fanout: {
+		title: "Query fan-out",
+		text: "The web searches ChatGPT runs behind a question, so a page can cover them.",
+		link: PAGE.fanout,
+	},
+	suggestions: {
+		title: "Question suggestions",
+		text: "New questions to track, drawn from your search data and your market.",
+		link: PAGE.generator,
+	},
+	traffic: {
+		title: "AI traffic analytics",
+		text: "Visits that came from AI tools, and the pages they landed on.",
+		link: PAGE.traffic,
+	},
+	editor: {
+		title: "Content editor",
+		text: "An agent drafts the page, you accept each change, and a score says when it is ready.",
+		link: PAGE.editor,
+	},
+	mentions: {
+		title: "Mentions and sentiment",
+		text: "The sentence each AI tool writes about you, and its tone.",
+		link: PAGE.mentions,
+	},
+	agents: {
+		title: "Agents",
+		text: "Saved agents run on a schedule, draft the work and wait for your approval.",
+		link: PAGE.agents,
+	},
+	mcp: {
+		title: "MCP server",
+		text: "Ask about your numbers from inside Claude, ChatGPT or another AI app.",
+		link: PAGE.mcp,
+	},
+	plan: {
+		title: "Content plan",
+		text: "Pages to create, improve or protect, in one ranked list.",
+		link: PAGE.plan,
+	},
+	citations: {
+		title: "Citations",
+		text: "Every site and page an answer quoted, for each question and AI tool.",
+		link: PAGE.citations,
+	},
+	skills: {
+		title: "Skills",
+		text: "Thirty-one built-in skills to run from Chat, on a schedule or as an agent.",
+		link: PAGE.skills,
+	},
+	publishing: {
+		title: "CMS publishing",
+		text: "Send an approved page to WordPress, Webflow, Wix or Framer.",
+		link: PAGE.integrations,
+	},
+	competitors: {
+		title: "Competitors",
+		text: "Your visibility beside each competitor's, down to a single question.",
+		link: PAGE.competitors,
+	},
+	chat: {
+		title: "Chat",
+		text: "Ask what changed and what to do next, in plain words.",
+		link: PAGE.chat,
+	},
+	reports: {
+		title: "Reports",
+		text: "A weekly report, written by an agent from your tracked answers.",
+		link: PAGE.agents,
+	},
+	languages: {
+		title: "Languages",
+		text: "Track questions in any language, and use the app in one of 13.",
+		link: PAGE.platform,
+	},
+	api: {
+		title: "API",
+		text: "Read your brands, questions, answers and numbers from your own code.",
+		link: PAGE.api,
+	},
+	webhooks: {
+		title: "Webhooks",
+		text: "Send a finished page to n8n, Make, Zapier or an address of your own.",
+		link: { href: "/integration/webhooks", label: "Webhooks" },
+	},
+	roles: {
+		title: "Roles and access",
+		text: "Unlimited team members, each with a role and the brands they work on.",
+		link: PAGE.platform,
+	},
+	whiteLabel: {
+		title: "White-label reports",
+		text: `On ${GROWTH}, your logo, colour and company name go on what you send.`,
+		link: PAGE.pricing,
+	},
+	shopping: {
+		title: "AI shopping",
+		text: `On ${GROWTH}, which of your products AI shopping answers show, and how often.`,
+		link: PAGE.shopping,
+	},
+	catalog: {
+		title: "Product catalog",
+		text: "Give your product feed's address, and the catalog is read every day.",
+		link: { href: "/integration/product-feed", label: "Product feed" },
+	},
+	shopify: {
+		title: "Shopify",
+		text: "Orders from AI visits by a Shopify pixel, and your products by feed or file.",
+		link: { href: "/integration/shopify", label: "Shopify" },
+	},
+	analytics: {
+		title: "Google Analytics",
+		text: "What visitors from AI tools do on your site, beside your other channels.",
+		link: { href: "/integration/google-analytics-ga4", label: "Google Analytics" },
+	},
+	hubspot: {
+		title: "HubSpot",
+		text: `On ${GROWTH}, the contacts and deals that began with an AI answer.`,
+		link: { href: "/integration/hubspot", label: "HubSpot" },
+	},
+	snippet: {
+		title: "Tracking snippet",
+		text: "One script tag counts visits from AI tools. Nothing else on your site changes.",
+		link: { href: "/integration/tracking-snippet", label: "Tracking snippet" },
+	},
+	keys: {
+		title: "Keys you control",
+		text: "Create and remove keys in settings. Each has a limit on requests a minute.",
+		link: { href: "/docs", label: "Documentation" },
+	},
+};
+
+const tools = (...keys: ToolKey[]): Tool[] => keys.map((key) => ({ key, ...TOOLS[key] }));
+
+/* The three questions every team page ends on. Each answer keeps to three sentences and 205 to 232 characters, as lib/faqs.ts sets out. */
+const SHARED_FAQS: FaqItem[] = [
+	{
+		question: "Which AI tools does CiteRank.com track?",
+		answer: `${STARTER} tracks ${STARTER_TOOLS}, each question asked once a day. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. ${ADD_ON_TOOLS} can be added on ${GROWTH} as paid add-ons.`,
+	},
+	{
+		question: "How much does CiteRank.com cost?",
+		answer: `${STARTER} is ${usd(ENTRY_PLAN.monthlyUsd)} a month for ${ENTRY_PLAN.brands} brand and ${ENTRY_PLAN.prompts} questions on ${STARTER_TOOLS}. ${GROWTH} is ${usd(TOP_PLAN.monthlyUsd)} a month for ${TOP_PLAN.brands} brands, ${TOP_PLAN.prompts} questions and ${GROWTH_TOOL_COUNT} AI tools. A year paid at once costs ${usd(ENTRY_PLAN.yearlyUsd)} on ${STARTER} or ${usd(TOP_PLAN.yearlyUsd)} on ${GROWTH}, ${YEARLY_PERCENT_OFF}% less than monthly.`,
+	},
+	{
+		question: "Is there a free trial?",
+		answer: `Yes. Every plan starts with a ${TRIAL.days}-day free trial, and you need a card to start it. Your plan begins when the trial ends, unless you cancel first. Or choose Buy now, skip the trial and take ${FIRST_MONTH_OFFER.percentOff}% off your first month.`,
+	},
+];
+
+const faqs = (...own: FaqItem[]): FaqItem[] => [...own, ...SHARED_FAQS];
+
 const teamSolutions: TeamSolution[] = [
 	{
 		kind: "team",
 		slug: "seo-aeo-teams",
 		name: "SEO and AEO teams",
+		audience: "For SEO and AEO teams",
 		title: "AI search visibility for SEO and AEO teams",
+		mark: "SEO and AEO teams",
 		metaTitle: "AI Search Visibility for SEO and AEO Teams · CiteRank.com",
 		metaDescription:
 			"See where AI answers name your brand, which pages they quote and what to fix first, beside your Search Console numbers. Built for SEO and AEO teams.",
 		lede: "See where AI answers name you, which pages they quote and what to fix first, next to the Search Console numbers you already report.",
 		summary: "Track answers, citations and fan-out searches, and turn each change into a fix.",
-		prompts: [
-			"What is the best project management software for a small team?",
-			"Which CRM is easiest to set up?",
-			"What are good alternatives to spreadsheets for budgeting?",
-		],
+		hero: {
+			screen: "overview",
+			notes: [
+				{ title: "Cited pages", text: "The pages AI tools quote" },
+				{ title: "Share of voice", text: "You beside each competitor" },
+			],
+		},
 		outcomes: {
 			title: "Be in more of the answers",
+			lede: "Three screens an SEO team opens every morning. Each card leads to the page about it.",
 			cards: [
 				{
 					title: "Raise your visibility",
 					text: "One score from 0 to 100 shows how often and how early each AI tool names you, by topic and by question.",
+					screen: "prompts",
+					link: PAGE.prompts,
 				},
 				{
 					title: "Earn mentions and citations",
 					text: "Read the sentence written about you and every page an answer quoted, yours and other people's.",
+					screen: "citations",
+					link: PAGE.citations,
 				},
 				{
 					title: "Lead the share of voice",
 					text: "Compare your share of the answers with each competitor's, over any period you choose.",
+					screen: "competitors",
+					link: PAGE.competitors,
 				},
 			],
 		},
-		action: {
+		flow: {
+			label: "From numbers to work",
 			title: "From numbers to a short list of work",
-			lede: "Every change in the answers becomes an action with the evidence behind it.",
-			rows: [
-				{ title: "Action Center", text: "A daily list of what moved and what to do about it, most important first." },
+			lede: "One routine in place of five tools: track, find what changed, do the work and count the visits.",
+			steps: [
 				{
-					title: "Site audit",
-					text: "Any page scored against 49 checks for AI search, with the fixes written out.",
+					title: "Track the questions",
+					text: "Questions are suggested from your Search Console data and your market, then asked once a day.",
+					screen: "suggestions",
+					link: PAGE.generator,
 				},
 				{
-					title: "Query fan-outs",
-					text: "The searches an AI tool runs before it answers, so you know which phrases a page has to cover.",
+					title: "Find what changed",
+					text: "See a lost citation, the AI tool where you are weakest and the topics a competitor leads.",
+					screen: "overview",
+					link: PAGE.insights,
 				},
 				{
-					title: "Search Console and Analytics",
-					text: "Connect both and read AI visibility beside clicks and sessions.",
-				},
-			],
-		},
-		content: {
-			title: "Turn content into visibility",
-			blocks: [
-				{
-					title: "Find the gaps",
-					text: "Content opportunities list the questions where competitors are quoted and you are not, each with the pages AI used.",
+					title: "Do the work",
+					text: "The Action Center ranks what to do. An agent drafts the page or the fix and waits for your approval.",
+					screen: "actions",
+					link: PAGE.actions,
 				},
 				{
-					title: "Write what gets quoted",
-					text: "A brief sets the outline and the sources. An agent drafts the page, the editor scores its quality, and you send it to your CMS.",
+					title: "Count the visits",
+					text: "See the visitors AI tools send and the pages they land on, beside your Search Console clicks.",
+					screen: "traffic",
+					link: PAGE.traffic,
 				},
 			],
 		},
-		builtFor: { title: "Built for the way SEO teams work", items: builtFor(ANY_SIZE, WHOLE_TEAM) },
+		needs: {
+			label: "Built for SEO work",
+			title: "Built for the way SEO teams work",
+			lede: "The checks you know from SEO, made for AI answers.",
+			tools: tools("audit", "fanout", "suggestions", "traffic", "editor", "mentions", "agents", "mcp"),
+		},
+		faq: {
+			title: "What SEO teams ask us",
+			items: faqs(
+				{
+					question: "How is AEO different from SEO?",
+					answer:
+						"SEO earns a place in a list of links. AEO, short for answer engine optimization, earns a mention and a citation inside the answer an AI tool writes. The work overlaps, but AEO is measured in questions, mentions and cited pages.",
+				},
+				{
+					question: "Does it connect to Search Console and Google Analytics?",
+					answer:
+						"Yes. Both connect on every plan, and each brand picks its own property. Search Console puts your Google clicks beside what AI tools say. Google Analytics shows what visitors from AI tools do once they reach your site.",
+				},
+				{
+					question: "How do the numbers turn into tasks?",
+					answer:
+						"After each daily run, the Action Center groups what changed into actions and ranks them. Each action shows the answers behind it and the steps to take. An agent can draft the page or the fix, and it waits for your approval.",
+				},
+				{
+					question: "Can I see which pages AI cites, mine and my competitors'?",
+					answer:
+						"Yes. Citations lists every site and page the answers quoted, for each question and AI tool. You can see which of your own pages are cited. You can also see the questions where a competitor is cited and you are not.",
+				},
+				{
+					question: "Can I run a technical audit for AI search?",
+					answer: `Yes. Site audit fetches any page, runs 49 checks in five categories and scores it out of 100. It then writes out the fixes for each check that failed. ${STARTER} includes ${ENTRY_PLAN.siteAuditsPerMonth} audits a month and ${GROWTH} includes ${TOP_PLAN.siteAuditsPerMonth}.`,
+				},
+			),
+		},
 		closing: {
 			title: "See where your pages stand in AI answers",
 			text: "Add your website and read your first answers the same day.",
@@ -179,67 +460,112 @@ const teamSolutions: TeamSolution[] = [
 		kind: "team",
 		slug: "content-teams",
 		name: "Content teams",
+		audience: "For content teams",
 		title: "Know what to write for AI answers",
+		mark: "AI answers",
 		metaTitle: "AI Visibility for Content Teams: Know What to Write · CiteRank.com",
 		metaDescription:
 			"See which questions your content wins in AI answers, which it loses and what to write next, with briefs, drafts and a quality score in one place.",
 		lede: "See which questions your content already wins, which it loses, and what to write or update next, with a brief ready to start from.",
 		summary: "Find the pages worth writing, then brief, draft, check and publish them.",
-		prompts: [
-			"How do I write a returns policy for an online shop?",
-			"What should a first-time manager read?",
-			"How does a heat pump work in winter?",
-		],
+		hero: {
+			screen: "content",
+			notes: [
+				{ title: "Pages worth writing", text: "Listed by priority" },
+				{ title: "Briefs and drafts", text: "Waiting for your approval" },
+			],
+		},
 		outcomes: {
 			title: "Write what buyers ask AI",
+			lede: "Three screens that tell a writer what to create and what to refresh.",
 			cards: [
 				{
 					title: "Questions, not keywords",
 					text: "Suggestions come from your own website and market, in the words people type into an AI tool.",
+					screen: "suggestions",
+					link: PAGE.generator,
 				},
 				{
 					title: "See what gets quoted",
 					text: "For every answer you get the pages it cited: yours, a competitor's or someone else's.",
+					screen: "citations",
+					link: PAGE.citations,
 				},
 				{
 					title: "Update before you write",
 					text: "A page that loses a citation shows up as a signal, so a refresh can come before a new article.",
+					screen: "plan",
+					link: PAGE.plan,
 				},
 			],
 		},
-		action: {
+		flow: {
+			label: "From a gap to a page",
 			title: "From a gap to a published page",
 			lede: "Four steps, all in the product, with your approval before anything goes out.",
-			rows: [
+			steps: [
 				{
-					title: "Content opportunities",
-					text: "Topics worth a page, each tied to the questions and answers that show the gap.",
+					title: "Find the topics",
+					text: "Content opportunities list the questions where competitors are quoted and you are not.",
+					screen: "content",
+					link: PAGE.opportunities,
 				},
 				{
-					title: "Briefs",
-					text: `An outline with the points to cover and the sources AI already trusts: ${ENTRY_PLAN.contentBriefsPerMonth} a month on ${ENTRY_PLAN.name}, ${TOP_PLAN.contentBriefsPerMonth} on ${TOP_PLAN.name}.`,
+					title: "Plan",
+					text: "The content plan ranks what to create, improve or protect, so the team agrees on what comes first.",
+					screen: "plan",
+					link: PAGE.plan,
 				},
 				{
-					title: "Editor and quality score",
-					text: "Draft with an agent or by hand. The editor scores the page and lists what would raise the score.",
-				},
-				{ title: "Send to your CMS", text: "Publish to WordPress, Webflow, Wix or Framer from the editor." },
-			],
-		},
-		content: {
-			title: "Keep the whole plan in one place",
-			blocks: [
-				{
-					title: "Plan the month",
-					text: "The content plan puts the work in order of priority, so the team agrees on what comes first.",
+					title: "Write",
+					text: "An agent drafts from a brief, or you write by hand. The editor scores the page and lists what would raise the score.",
+					screen: "editor",
+					link: PAGE.editor,
 				},
 				{
-					title: "One library",
-					text: "Briefs, drafts and published pages stay together, each with its history.",
+					title: "Measure",
+					text: "See whether the page is cited, and count the visits AI tools send to it.",
+					screen: "traffic",
+					link: PAGE.traffic,
 				},
 			],
 		},
-		builtFor: { title: "Built for the way content teams work", items: builtFor(ANY_SIZE, WHOLE_TEAM) },
+		needs: {
+			label: "Built for content work",
+			title: "Built for the way content teams work",
+			lede: "From the first idea to the published page, in one place.",
+			tools: tools("editor", "plan", "fanout", "suggestions", "citations", "audit", "skills", "publishing"),
+		},
+		faq: {
+			title: "What content teams ask us",
+			items: faqs(
+				{
+					question: "How is writing for AI answers different from writing for Google?",
+					answer:
+						"An AI tool lifts a short, clear passage and names the page it came from. Pages that get quoted answer the question first and cover the searches behind it. Query fan-out lists the searches ChatGPT ran for each tracked question.",
+				},
+				{
+					question: "How does it decide what we should write next?",
+					answer:
+						"Content opportunities group the questions where AI answers do not name you, so one page can answer each group. The content plan then ranks what to create, improve or protect. Each item shows the answers behind it.",
+				},
+				{
+					question: "Can it draft content for us?",
+					answer:
+						"Yes, as drafts you approve. In the content editor an agent writes from your brand facts and the sources AI already cites. You accept each change, and a quality score tells you when the page is ready to publish.",
+				},
+				{
+					question: "Can we publish straight to our CMS?",
+					answer:
+						"Yes. A page goes from the content editor to WordPress, Webflow, Wix or Framer once you approve it. You can also send it to your own tools by webhook. Each page keeps its history, so you can see what changed.",
+				},
+				{
+					question: "How do we know if a page worked?",
+					answer:
+						"Every tracked question keeps its answers from each day, so you can compare before and after. You see whether the page is now cited and whether you are named more often. Visits from AI tools to that page are counted too.",
+				},
+			),
+		},
 		closing: {
 			title: "Find the next page worth writing",
 			text: "Add your website and get a list of questions your content should answer.",
@@ -249,70 +575,111 @@ const teamSolutions: TeamSolution[] = [
 		kind: "team",
 		slug: "pr-brand-teams",
 		name: "PR and brand teams",
+		audience: "For PR and brand teams",
 		title: "See how AI describes your brand",
+		mark: "your brand",
 		metaTitle: "AI Brand Monitoring for PR and Brand Teams · CiteRank.com",
 		metaDescription:
 			"Read the sentences AI tools write about your brand, their tone and the sources behind them, and turn a wrong description into a task.",
 		lede: "Read the exact sentences AI tools write about you, their tone, and the sources they took them from.",
 		summary: "Read every mention, check its tone and trace it to its source.",
-		prompts: [
-			"Is Quaildesk any good?",
-			"What do people say about Quaildesk's support?",
-			"Which help desk tools get the fewest complaints?",
-		],
+		hero: {
+			screen: "mentions",
+			notes: [
+				{ title: "Tone of each mention", text: "For every AI tool" },
+				{ title: "Sources behind the answers", text: "Where a pitch would count" },
+			],
+		},
 		outcomes: {
 			title: "Know what is being said",
+			lede: "Read what AI says about you before your buyers do.",
 			cards: [
 				{
 					title: "Every mention, in full",
 					text: "The sentence about you from each answer, with the question that produced it.",
-				},
-				{
-					title: "Tone you can check",
-					text: "Each mention is marked positive, neutral or negative, and you can correct a reading that is wrong.",
+					screen: "mentions",
+					link: PAGE.mentions,
 				},
 				{
 					title: "Where it came from",
 					text: "The pages an answer cited show which articles and reviews shape the description.",
+					screen: "citations",
+					link: PAGE.citations,
+				},
+				{
+					title: "Who is named beside you",
+					text: "How often AI names you next to each competitor, and who it puts first.",
+					screen: "competitors",
+					link: PAGE.competitors,
 				},
 			],
 		},
-		action: {
+		flow: {
+			label: "From a mention to a fix",
 			title: "From a wrong description to a fix",
 			lede: "What you find goes straight into the work list.",
-			rows: [
+			steps: [
 				{
-					title: "Brand perception",
-					text: "The themes AI attaches to your name, good and bad, in one view.",
+					title: "Listen",
+					text: "Each mention is marked positive, neutral or negative, and you can correct a reading that is wrong.",
+					screen: "mentions",
+					link: PAGE.mentions,
 				},
 				{
-					title: "Brand facts",
-					text: "Keep the facts that must be right in one list, and every draft and check uses them.",
-				},
-				{
-					title: "Send it to the Action Center",
-					text: "A mention that needs work becomes a task with the answer attached.",
-				},
-				{
-					title: "A daily summary",
-					text: "A short email after each run says what went well and what needs attention.",
-				},
-			],
-		},
-		content: {
-			title: "Earn better sources",
-			blocks: [
-				{
-					title: "See which sources carry weight",
+					title: "Find the source",
 					text: "Citations rank the sites AI quotes most in your topics, so outreach goes where it counts.",
+					screen: "citations",
+					link: PAGE.citations,
 				},
 				{
-					title: "Publish the page AI lacks",
-					text: "When no good source says it, draft the page yourself from a brief built on the answers.",
+					title: "Act",
+					text: "A mention that needs work becomes a task in the Action Center, with the answer attached.",
+					screen: "actions",
+					link: PAGE.actions,
+				},
+				{
+					title: "Report",
+					text: "A weekly report, written by an agent, tells the people who need to know what moved.",
+					screen: "reports",
+					link: PAGE.agents,
 				},
 			],
 		},
-		builtFor: { title: "Built for the way brand teams work", items: builtFor(ANY_SIZE, WHOLE_TEAM) },
+		needs: {
+			label: "Built for brand work",
+			title: "Built for the way brand teams work",
+			lede: "Mentions, sources and reports in one workspace.",
+			tools: tools("mentions", "citations", "competitors", "agents", "reports", "chat", "languages", "mcp"),
+		},
+		faq: {
+			title: "What PR and brand teams ask us",
+			items: faqs(
+				{
+					question: "How do I see what AI says about my brand?",
+					answer:
+						"Add your website and the questions people ask about you. CiteRank.com asks each one every day on each AI tool in your plan and keeps the full answer. The Mentions tab shows the sentence about you and its tone.",
+				},
+				{
+					question: "Can it show which publications shape the answers?",
+					answer:
+						"Yes. Citations lists the sites and pages AI tools quoted when they answered questions about your brand and market. The ones quoted most are the outlets worth a pitch. You can narrow the list by topic, question or date.",
+				},
+				{
+					question: "What happens when AI says something wrong about us?",
+					answer:
+						"A drop in tone or a new negative mention arrives as a signal in the Action Center. You open the answer, read the source it came from and plan the fix. Brand facts keep the right details in every draft an agent writes.",
+				},
+				{
+					question: "Can I follow how AI describes our competitors?",
+					answer:
+						"Yes. Add each competitor and compare how often it is named, in what tone and in which answers. Share of voice shows your part of all the mentions. Competitors are suggested from your market, and you can add your own.",
+				},
+				{
+					question: "Can I share a report with leadership?",
+					answer: `Yes. A ready-made agent writes a report each week from your tracked answers. A snapshot report stays fixed on the day you make it, for a monthly review. On ${GROWTH}, a report can carry your own logo, colour and company name.`,
+				},
+			),
+		},
 		closing: {
 			title: "Read what AI says about you today",
 			text: "Add your website and see the sentences, their tone and their sources.",
@@ -322,61 +689,112 @@ const teamSolutions: TeamSolution[] = [
 		kind: "team",
 		slug: "founders",
 		name: "Founders",
+		audience: "For founders",
 		title: "Is AI recommending your company?",
+		mark: "your company?",
 		metaTitle: "AI Visibility for Founders: Is AI Recommending You? · CiteRank.com",
 		metaDescription:
 			"One screen shows how often AI tools name your company, who they name instead and whether it is improving, with a short daily list of what to do.",
 		lede: "One screen answers it: how often AI tools name you, who they name instead, and whether that is getting better.",
 		summary: "The few numbers that matter, and a short list of what to do about them.",
-		prompts: [
-			"What are the best AI meeting note tools?",
-			"What are cheaper alternatives to the big CRMs?",
-			"Which invoicing tool is best for a two-person company?",
-		],
+		hero: {
+			screen: "overview",
+			notes: [
+				{ title: "Your score", text: "One number for each AI tool" },
+				{ title: "What to do next", text: "Most important first" },
+			],
+		},
 		outcomes: {
 			title: "Three numbers worth a founder's time",
+			lede: "Three screens that answer what a founder asks every Monday.",
 			cards: [
-				{ title: "Visibility", text: "How often you are named, as one score for each AI tool." },
-				{ title: "Share of voice", text: "Your share of the answers against each competitor you track." },
+				{
+					title: "Visibility",
+					text: "How often you are named, as one score for each AI tool.",
+					screen: "overview",
+					link: PAGE.insights,
+				},
+				{
+					title: "Share of voice",
+					text: "Your share of the answers against each competitor you track.",
+					screen: "competitors",
+					link: PAGE.competitors,
+				},
 				{
 					title: "Visits from AI",
 					text: "How many people arrive from an AI tool, once one line is added to your site.",
+					screen: "traffic",
+					link: PAGE.traffic,
 				},
 			],
 		},
-		action: {
+		flow: {
+			label: "From a question to a decision",
 			title: "A plan without a meeting",
 			lede: "The product says what changed and offers to do the first draft of the fix.",
-			rows: [
+			steps: [
 				{
-					title: "A short daily list",
-					text: "The Action Center says what changed and what to do, most important first.",
+					title: "See where you stand",
+					text: "One score, your share of voice and who is named instead of you.",
+					screen: "overview",
+					link: PAGE.insights,
 				},
 				{
-					title: "Ask in plain words",
+					title: "Ask",
 					text: "Chat answers a question like why a number fell, with the figures and answers behind it.",
+					screen: "chat",
+					link: PAGE.chat,
 				},
 				{
-					title: "Agents draft the work",
-					text: "Saved agents write pages and fix audit findings, then wait for your approval.",
+					title: "Act",
+					text: "The Action Center ranks the work. Agents draft it and wait for your approval.",
+					screen: "actions",
+					link: PAGE.actions,
 				},
 				{
-					title: "CEO Brief",
-					text: "Each Monday a ready-made agent writes one page: whether AI recommends you more, what moved and where to win next.",
+					title: "Review",
+					text: "Each Monday a ready-made agent writes one page on what moved and where to win next.",
+					screen: "reports",
+					link: PAGE.agents,
 				},
 			],
 		},
-		content: {
-			title: "Grow without a content team",
-			blocks: [
-				{ title: "Know what to publish", text: "Opportunities list the pages most likely to get you named." },
-				{
-					title: "Get it written",
-					text: "A brief and an agent's draft give you a page to edit instead of a blank one.",
-				},
-			],
+		needs: {
+			label: "No extra hires",
+			title: "Built for a small team",
+			lede: "Nothing to set up, and no engineers needed.",
+			tools: tools("chat", "agents", "competitors", "traffic", "editor", "audit", "reports", "mcp"),
 		},
-		builtFor: { title: "Built for a small team", items: builtFor(ANY_SIZE, WHOLE_TEAM) },
+		faq: {
+			title: "What founders ask us",
+			items: faqs(
+				{
+					question: "Why should a founder care about AI search?",
+					answer:
+						"More buyers ask an AI tool for a shortlist before they visit any website. The answer names a few companies, and the rest are not considered at that step. Tracking the answers shows whether you are one of the few.",
+				},
+				{
+					question: "How much time does it take each week?",
+					answer:
+						"A few minutes on most weeks. The Action Center lists what changed and what to do, most important first. Agents draft the pages and the fixes, and each draft waits for your approval before anything is published.",
+				},
+				{
+					question: "Do I need a developer or an SEO team?",
+					answer:
+						"No. You add your website, and questions and competitors are suggested from it. Tracking starts the same day, with nothing to install. One line of code on your site is needed only if you want to count the visits AI tools send.",
+				},
+				{
+					question: "Can I see which AI answers bring customers?",
+					answer:
+						"Yes. Add one line to your site, or connect Google Analytics. Visits from each AI tool are then counted with the pages they land on. With conversions switched on, you can follow a visit to a sign-up or an order.",
+				},
+				{
+					question: "Which competitor does AI recommend instead of us?",
+					answer:
+						"Competitor tracking sets your visibility beside each competitor's, down to a single question. You can open the answers that name a competitor and leave you out. The pages those answers cite show why they were chosen.",
+				},
+			),
+		},
 		closing: {
 			title: "See your company the way AI describes it",
 			text: "Add your website and read your first answers the same day.",
@@ -386,61 +804,112 @@ const teamSolutions: TeamSolution[] = [
 		kind: "team",
 		slug: "growth-teams",
 		name: "Growth teams",
+		audience: "For growth teams",
 		title: "Turn AI answers into visits and sign-ups",
+		mark: "visits and sign-ups",
 		metaTitle: "AI Visibility for Growth Teams: Visits and Sign-Ups from AI · CiteRank.com",
 		metaDescription:
 			"Measure the visitors AI tools send, the pages they land on and what they are worth, then work on the questions that bring them.",
 		lede: "Measure the visitors AI tools send, the pages they land on and what they do next, then work on the questions that bring them.",
 		summary: "Measure AI as a channel: visits, landing pages and conversions.",
-		prompts: [
-			"What is the best email tool for a small online shop?",
-			"Which analytics tool is easiest for a beginner?",
-			"What is a good free alternative to a paid design tool?",
-		],
+		hero: {
+			screen: "traffic",
+			notes: [
+				{ title: "Visits from AI", text: "Counted for each AI tool" },
+				{ title: "Conversions", text: "From your site or Google Analytics" },
+			],
+		},
 		outcomes: {
 			title: "Measure the channel",
+			lede: "Three screens that tie AI answers to your funnel.",
 			cards: [
 				{
 					title: "Visits by AI tool",
 					text: "One line on your site tells visits from ChatGPT, Gemini and other AI tools apart from direct traffic.",
+					screen: "traffic",
+					link: PAGE.traffic,
 				},
-				{ title: "Landing pages", text: "See which pages those visitors arrive on and what they do next." },
 				{
 					title: "Demand for each question",
 					text: "An estimate of how often a question is asked, so effort goes to the ones that matter.",
-				},
-			],
-		},
-		action: {
-			title: "From measurement to growth",
-			lede: "Connect what you already use and the product does the joining up.",
-			rows: [
-				{
-					title: "Conversions",
-					text: "Follow a visitor from an AI tool to a sign-up or an order, or read the same from Google Analytics.",
-				},
-				{
-					title: "Pipeline in HubSpot",
-					text: `On ${TOP_PLAN.name}, see the contacts, deals and revenue that began with an AI answer.`,
+					screen: "prompts",
+					link: PAGE.prompts,
 				},
 				{
 					title: "Numbers you choose",
 					text: "The Action Center tracks the few measures you picked and the work meant to move them.",
+					screen: "actions",
+					link: PAGE.actions,
 				},
-				{ title: "Alerts in Slack", text: "Get the daily summary in your team's channel." },
 			],
 		},
-		content: {
-			title: "Win the questions that convert",
-			blocks: [
+		flow: {
+			label: "From a test to a result",
+			title: "From measurement to growth",
+			lede: "Pick a question, ship a change and measure what it did.",
+			steps: [
 				{
-					title: "Pick by value",
-					text: "Rank questions by demand and by the visits they already send.",
+					title: "Pick",
+					text: "Choose questions that many people ask and where you are named too rarely.",
+					screen: "prompts",
+					link: PAGE.prompts,
 				},
-				{ title: "Ship the page", text: "Brief, draft, quality check and publish in one flow." },
+				{
+					title: "Ship",
+					text: "An agent drafts the page or the fix, and you approve it.",
+					screen: "agents",
+					link: PAGE.agents,
+				},
+				{
+					title: "Measure",
+					text: "Compare visibility, citations and visits from AI before and after.",
+					screen: "traffic",
+					link: PAGE.traffic,
+				},
+				{
+					title: "Repeat",
+					text: "After each daily run, signals point at the next question worth the work.",
+					screen: "actions",
+					link: PAGE.actions,
+				},
 			],
 		},
-		builtFor: { title: "Built for the way growth teams work", items: builtFor(ANY_SIZE, WHOLE_TEAM) },
+		needs: {
+			label: "Built for growth work",
+			title: "Built for the way growth teams work",
+			lede: "Numbers, tests and reports without another spreadsheet.",
+			tools: tools("traffic", "suggestions", "agents", "competitors", "analytics", "hubspot", "editor", "mcp"),
+		},
+		faq: {
+			title: "What growth teams ask us",
+			items: faqs(
+				{
+					question: "Can it measure sign-ups from AI search?",
+					answer:
+						"Yes. One line on your site counts visits from each AI tool and the pages they land on. Switch on conversions to follow a visit to a sign-up or an order. Or read the same figures from Google Analytics, once it is connected.",
+				},
+				{
+					question: "Which AI tools send traffic we can measure?",
+					answer:
+						"The tracking snippet tells visits from ChatGPT, Gemini and other AI assistants apart from direct traffic. It is one line in your site's head. Each visit is listed with the assistant it came from and the page it landed on.",
+				},
+				{
+					question: "How do we run an experiment?",
+					answer:
+						"Pick a question, change a page or publish a new one, and compare the answers before and after. Every answer is kept from every day, so the two periods sit side by side. Visits from AI to that page are counted as well.",
+				},
+				{
+					question: "Can we get the data into our own dashboards?",
+					answer:
+						"Yes. Every plan has an API and an MCP server, so your own tools and AI assistants can read the numbers. Tables export as CSV files. Webhooks send a brand's events to n8n, Make, Zapier or any tool that takes one.",
+				},
+				{
+					question: "How do we find questions with growing demand?",
+					answer:
+						"The prompt generator suggests questions from your Search Console queries, your catalog and AI research on your brand. Each one says why it is worth tracking. Tracked questions carry an estimate of how often they are asked.",
+				},
+			),
+		},
 		closing: {
 			title: "Measure what AI sends you",
 			text: "Add your website, add one line to it, and see the visits from AI tools.",
@@ -450,67 +919,112 @@ const teamSolutions: TeamSolution[] = [
 		kind: "team",
 		slug: "product-development",
 		name: "Product teams",
+		audience: "For product teams",
 		title: "Hear what AI says about your product",
+		mark: "your product",
 		metaTitle: "AI Visibility for Product Teams · CiteRank.com",
 		metaDescription:
 			"See which features, prices and weaknesses AI tools attach to your product, and how you compare when a buyer asks for alternatives.",
 		lede: "See which features, prices and weaknesses AI tools attach to your product, and how you compare when a buyer asks for alternatives.",
 		summary: "Read how AI describes your product and how it compares you with others.",
-		prompts: [
-			"Notion or Asana: which is better for a small team?",
-			"Does Asana work with Slack?",
-			"What are the limits of the free plan?",
-		],
+		hero: {
+			screen: "mentions",
+			notes: [
+				{ title: "What buyers ask", text: "Sorted into topics" },
+				{ title: "You and a competitor", text: "Compared in one answer" },
+			],
+		},
 		outcomes: {
 			title: "What buyers hear before the demo",
+			lede: "Three screens that bring buyers' questions into a roadmap review.",
 			cards: [
 				{
 					title: "What AI gets right and wrong",
 					text: "Read each description of your product and spot the ones that are out of date.",
+					screen: "mentions",
+					link: PAGE.mentions,
 				},
 				{
 					title: "Head-to-head answers",
 					text: "See who is recommended when a buyer asks about you and a competitor together.",
+					screen: "competitors",
+					link: PAGE.competitors,
 				},
 				{
-					title: "Integration questions",
-					text: "A ready-made agent finds the 'does it work with' questions buyers ask AI.",
+					title: "Ask in plain words",
+					text: "Ask Chat what AI says about one feature and get the answers that mention it.",
+					screen: "chat",
+					link: PAGE.chat,
 				},
 			],
 		},
-		action: {
+		flow: {
+			label: "From a question to the roadmap",
 			title: "Feed it back into the product",
 			lede: "The same answers serve the roadmap, the docs and the launch.",
-			rows: [
+			steps: [
 				{
-					title: "Brand facts",
-					text: "Keep prices, limits and names correct in one list that the agents use.",
+					title: "Listen",
+					text: "Follow the questions buyers bring to AI about products like yours.",
+					screen: "prompts",
+					link: PAGE.prompts,
 				},
 				{
-					title: "Competitor comparison",
-					text: "Compare visibility, mentions and citations side by side.",
+					title: "Dig in",
+					text: "Query fan-out lists the searches ChatGPT ran behind a tracked question.",
+					screen: "fanout",
+					link: PAGE.fanout,
 				},
 				{
-					title: "Chat",
-					text: "Ask what AI says about one feature and get the answers that mention it.",
+					title: "Compare",
+					text: "Set your visibility, mentions and citations beside each competitor's.",
+					screen: "competitors",
+					link: PAGE.competitors,
 				},
 				{
-					title: "Pages that state the facts",
-					text: "Draft the page that says clearly what AI keeps getting wrong.",
+					title: "Share",
+					text: "Chat sums up what it found, and a weekly report keeps the whole team informed.",
+					screen: "reports",
+					link: PAGE.chat,
 				},
 			],
 		},
-		content: {
-			title: "Pages that shape the comparison",
-			blocks: [
-				{
-					title: "Comparison and alternatives pages",
-					text: "A ready-made agent drafts 'X or Y' pages and checks them against how AI compares you.",
-				},
-				{ title: "A check before launch", text: "Run a site audit on a new page before it ships." },
-			],
+		needs: {
+			label: "Built for product work",
+			title: "Built for the way product teams work",
+			lede: "Evidence you can bring to the next planning meeting.",
+			tools: tools("fanout", "competitors", "mentions", "chat", "reports", "languages", "mcp", "api"),
 		},
-		builtFor: { title: "Built for the way product teams work", items: builtFor(ANY_SIZE, WHOLE_TEAM) },
+		faq: {
+			title: "What product teams ask us",
+			items: faqs(
+				{
+					question: "How can AI answers help product planning?",
+					answer:
+						"AI answers sum up what buyers ask, which products get recommended and why. Tracking them every day shows the needs that come up again and again. It also shows the features AI credits to a competitor and not to you.",
+				},
+				{
+					question: "Can we see which features AI mentions for competitors?",
+					answer:
+						"Yes. Every answer is kept in full for each question, and competitor tracking shows where each rival is named. Ask Chat which features AI gives a competitor and not you. It answers from the answers on record.",
+				},
+				{
+					question: "Did AI notice our last release?",
+					answer:
+						"Add questions about the new feature and watch mentions and citations in the weeks after launch. A change shows up as a signal in the Action Center. Brand facts keep the new details right in every draft an agent writes.",
+				},
+				{
+					question: "Can we check how AI describes our pricing?",
+					answer:
+						"Yes. Track questions about your price and read the full answers on each AI tool. A wrong or old figure becomes a task with the answer attached. The source behind the answer shows which page needs the correction.",
+				},
+				{
+					question: "Can engineers pull this data into our tools?",
+					answer:
+						"Yes. Every plan includes an API and an MCP server. Claude, ChatGPT and other AI apps connect by signing in and read your brands, questions and answers. You can also create an API key in settings for your own code.",
+				},
+			),
+		},
 		closing: {
 			title: "See your product the way AI describes it",
 			text: "Add your website and read what AI tells buyers about it.",
@@ -520,67 +1034,110 @@ const teamSolutions: TeamSolution[] = [
 		kind: "team",
 		slug: "business-development",
 		name: "Business development",
+		audience: "For business development",
 		title: "Know where you stand before the first call",
+		mark: "before the first call",
 		metaTitle: "AI Visibility for Business Development Teams · CiteRank.com",
 		metaDescription:
 			"Buyers ask AI for a shortlist before they talk to sales. See whether you are on it, market by market, and who is named beside you.",
 		lede: "Buyers ask AI for a shortlist before they talk to sales. See whether you are on it, market by market, and who is named beside you.",
 		summary: "See which shortlists you are on, in each market you sell to.",
-		prompts: [
-			"Who are the top payroll providers for a company of 200 people?",
-			"Which logistics companies ship to both the US and Europe?",
-			"What is the best expense tool for a large company?",
-		],
+		hero: {
+			screen: "competitors",
+			notes: [
+				{ title: "Each market", text: "By country, state or city" },
+				{ title: "Who is named", text: "In the answers that leave you out" },
+			],
+		},
 		outcomes: {
 			title: "Be on the shortlist",
+			lede: "Three screens that turn AI answers into market research.",
 			cards: [
 				{
 					title: "Shortlist questions",
 					text: "Follow the 'best for' and 'top' questions your buyers ask.",
+					screen: "suggestions",
+					link: PAGE.generator,
 				},
 				{
 					title: "Market by market",
 					text: "Follow the same question in several countries, US states or cities.",
+					screen: "prompts",
+					link: PAGE.prompts,
 				},
 				{
 					title: "Who is named instead",
 					text: "See which companies AI recommends in the answers that leave you out.",
+					screen: "competitors",
+					link: PAGE.competitors,
 				},
 			],
 		},
-		action: {
+		flow: {
+			label: "From a market to a deal",
 			title: "Turn it into pipeline",
 			lede: "The numbers meet the tools your commercial team already uses.",
-			rows: [
+			steps: [
 				{
-					title: "Pipeline from AI",
-					text: `With HubSpot connected on ${TOP_PLAN.name}, see the contacts, deals and revenue that began with an AI answer.`,
+					title: "Pick a market",
+					text: "Follow a question by country, US state or city, each with its own numbers.",
+					screen: "prompts",
+					link: PAGE.prompts,
 				},
 				{
-					title: "Visits from AI",
-					text: "See how many people arrive from each AI tool and where they land.",
+					title: "Map the field",
+					text: "See which companies AI names in each place, and who leads each topic.",
+					screen: "competitors",
+					link: PAGE.competitors,
 				},
 				{
-					title: "Reports under your logo",
-					text: `On ${TOP_PLAN.name}, send a snapshot with your own logo and colour.`,
-				},
-				{ title: "Chat", text: "Ask which market is weakest and get the numbers." },
-			],
-		},
-		content: {
-			title: "Prepare the ground",
-			blocks: [
-				{
-					title: "Pages for each market",
-					text: "Draft a page for a place or a segment where the answers leave you out.",
+					title: "Find the sources",
+					text: "The directories and review sites AI quotes show where a listing would count.",
+					screen: "citations",
+					link: PAGE.citations,
 				},
 				{
-					title: "Proof AI can quote",
-					text: "See which sources it trusts in your field, and place your case studies there.",
+					title: "Brief the team",
+					text: "Ask Chat which market is weakest and get the numbers.",
+					screen: "chat",
+					link: PAGE.chat,
 				},
 			],
 		},
-		builtFor: { title: "Built for the way commercial teams work", items: builtFor(ANY_SIZE, WHOLE_TEAM) },
+		needs: {
+			label: "Built for commercial work",
+			title: "Built for the way commercial teams work",
+			lede: "Market research that refreshes itself every day.",
+			tools: tools("competitors", "citations", "languages", "chat", "reports", "mentions", "mcp", "api"),
+		},
+		faq: {
+			title: "What business development teams ask us",
+			items: faqs(
+				{
+					question: "How can AI answers help us choose a new market?",
+					answer:
+						"Follow the same buyer questions in each place you are considering. The answers show which companies AI recommends there and how often you are named. A place where nobody is named often is one you can win early.",
+				},
+				{
+					question: "Can we track different countries and languages?",
+					answer: `Yes. A question can be followed in several countries, US states or cities, each with its own numbers. ${GROWTH} covers more than one country. Questions can be tracked in any language, and the app itself comes in 13.`,
+				},
+				{
+					question: "Which directories and partners does AI trust?",
+					answer:
+						"Citations lists the sites AI tools quote for your market, with how often each one comes up. Directories, review sites and partner pages on that list are worth a listing. Competitor gaps show where a rival is cited and you are not.",
+				},
+				{
+					question: "Can we see when a competitor gains ground?",
+					answer:
+						"Yes. A competitor gaining ground arrives as a signal in the Action Center, with the answers attached. Competitor tracking shows the change by question and by AI tool. You can compare any two periods you choose.",
+				},
+				{
+					question: "Can we share findings with partners or leadership?",
+					answer: `Yes. Tables export as CSV files, and Chat can sum up a market in plain words. A snapshot report stays fixed on the day you make it, so everyone reads the same numbers. On ${GROWTH}, it can go out under your own logo and colour.`,
+				},
+			),
+		},
 		closing: {
 			title: "Find out which shortlists you are on",
 			text: "Add your website and see who AI recommends in your market.",
@@ -590,67 +1147,110 @@ const teamSolutions: TeamSolution[] = [
 		kind: "team",
 		slug: "ecommerce-teams",
 		name: "E-commerce teams",
+		audience: "For e-commerce teams",
 		title: "Get your products into AI shopping answers",
+		mark: "AI shopping answers",
 		metaTitle: "AI Visibility for E-Commerce Teams: Products in AI Answers · CiteRank.com",
 		metaDescription:
 			"See which products AI tools recommend and which shops they show, then fix the product pages behind the answers.",
 		lede: "See which products AI tools recommend and which shops they show, then fix the pages behind the answers.",
 		summary: "See which products AI recommends and fix the pages behind them.",
-		prompts: [
-			"What are the best running shoes for flat feet?",
-			"What are good running shoes under $100?",
-			"Which running shoe brand lasts the longest?",
-		],
+		hero: {
+			screen: "shopping",
+			notes: [
+				{ title: "Your products", text: "In AI shopping answers" },
+				{ title: "Page checks", text: "49 checks on any product page" },
+			],
+		},
 		outcomes: {
 			title: "See your products in the answers",
+			lede: "Three screens that show where your products stand in AI shopping answers.",
 			cards: [
 				{
 					title: "Product visibility",
-					text: `On ${TOP_PLAN.name}, see which of your products appear in ChatGPT's shopping answers and how often.`,
-				},
-				{
-					title: "Your catalog, connected",
-					text: "Add a product feed or connect your shop, and the catalog is read every day.",
+					text: `On ${GROWTH}, see which of your products appear in ChatGPT's shopping answers and how often.`,
+					screen: "shopping",
+					link: PAGE.shopping,
 				},
 				{
 					title: "Competing shops",
 					text: "See which shops and brands are shown beside you for the same question.",
+					screen: "competitors",
+					link: PAGE.competitors,
 				},
-			],
-		},
-		action: {
-			title: "From the answer to the product page",
-			lede: "Each finding points at a page you can change.",
-			rows: [
 				{
 					title: "Product pages",
 					text: "Score a product page against 49 checks for AI search and get the fixes.",
-				},
-				{
-					title: "Category questions",
-					text: "Suggestions for the questions shoppers ask in each of your categories.",
-				},
-				{ title: "Visits and their value", text: "Count the visits from AI tools and what they are worth." },
-				{
-					title: "Daily tracking",
-					text: "Each question is asked once a day, and you can start a run yourself when you need one.",
+					screen: "audit",
+					link: PAGE.audit,
 				},
 			],
 		},
-		content: {
-			title: "Content shoppers' questions need",
-			blocks: [
+		flow: {
+			label: "From a question to the shelf",
+			title: "From the answer to the product page",
+			lede: "Each finding points at a page you can change.",
+			steps: [
 				{
-					title: "Product Answer Pages",
-					text: "A ready-made agent finds the 'best X for Y' questions shoppers ask and drafts product copy that answers them first.",
+					title: "Track",
+					text: "Follow the questions shoppers ask in each of your categories.",
+					screen: "suggestions",
+					link: PAGE.generator,
 				},
 				{
-					title: "Facts that stay right",
-					text: "Brand facts keep names, sizes and prices the same in every draft.",
+					title: "Compare",
+					text: `On ${GROWTH}, see which products share the shelf with yours, and why some of yours are missing.`,
+					screen: "shopping",
+					link: PAGE.shopping,
+				},
+				{
+					title: "Fix",
+					text: "An agent drafts product copy that answers the shopper's question first, for you to approve.",
+					screen: "editor",
+					link: PAGE.editor,
+				},
+				{
+					title: "Measure",
+					text: "Count the visits from AI tools and what they are worth.",
+					screen: "traffic",
+					link: PAGE.traffic,
 				},
 			],
 		},
-		builtFor: { title: "Built for the way shop teams work", items: builtFor(ANY_SIZE, WHOLE_TEAM) },
+		needs: {
+			label: "Built for shop work",
+			title: "Built for the way shop teams work",
+			lede: "It works with your shop, your catalog and your analytics.",
+			tools: tools("shopping", "catalog", "shopify", "editor", "traffic", "competitors", "audit", "agents"),
+		},
+		faq: {
+			title: "What e-commerce teams ask us",
+			items: faqs(
+				{
+					question: "How do AI tools choose which products to show?",
+					answer:
+						"They read product data, reviews, shop pages and the articles they trust. Clear titles, full details and correct prices make a product easier to pick. Site audit checks a product page against 49 points for AI search.",
+				},
+				{
+					question: "Can I see which of my products AI recommends?",
+					answer: `Yes. On ${GROWTH}, the Products screen shows which of your products ChatGPT's shopping answers put on the shelf, and how often. It shows why some of them are missing. It also shows which shops and brands appear beside you.`,
+				},
+				{
+					question: "Does it work with Shopify?",
+					answer:
+						"Yes. Orders from AI visits come from a Shopify pixel, and your products from a feed or a file. A direct store connection is not available yet. WooCommerce and BigCommerce stores connect with a read-only key.",
+				},
+				{
+					question: "Can it rewrite product descriptions?",
+					answer:
+						"Yes, as drafts you approve. A ready-made agent finds the 'best X for Y' questions shoppers ask and drafts product copy that answers them first. Brand facts keep names, sizes and prices the same in every draft.",
+				},
+				{
+					question: "Can I track the US and Europe separately?",
+					answer: `Yes. A question can be followed in several countries, US states or cities, each with its own numbers. ${GROWTH} covers more than one country. One view compares the places side by side and marks the weakest market.`,
+				},
+			),
+		},
 		closing: {
 			title: "See which products AI recommends",
 			text: "Add your shop's website and read the answers shoppers get.",
@@ -660,61 +1260,111 @@ const teamSolutions: TeamSolution[] = [
 		kind: "team",
 		slug: "developers",
 		name: "Developers",
+		audience: "For developers",
 		title: "AI visibility data in your own tools",
+		mark: "your own tools",
 		metaTitle: "AI Visibility API, MCP Server and Webhooks for Developers · CiteRank.com",
 		metaDescription:
 			"Read every number through an API, connect Claude or ChatGPT with the MCP server, and send finished drafts to your own systems.",
 		lede: "Read every number through an API, connect Claude or ChatGPT with the MCP server, and send finished drafts to your own systems.",
 		summary: "An API and an MCP server on every plan, and webhooks for finished drafts.",
-		prompts: [
-			"What is the best Python library for making PDFs?",
-			"How do I add login to a Next.js app?",
-			"What are good alternatives to Postgres for analytics?",
-		],
+		hero: {
+			screen: "mcp",
+			notes: [
+				{ title: "API and MCP server", text: "On every plan" },
+				{ title: "Webhooks", text: "For finished drafts" },
+			],
+		},
 		outcomes: {
 			title: "Three ways in",
+			lede: "Three ways a technical team puts the data to work.",
 			cards: [
 				{
 					title: "MCP server",
 					text: "Connect an AI assistant once and ask about your visibility where you already work.",
+					screen: "mcp",
+					link: PAGE.mcp,
 				},
-				{ title: "API", text: "Create a key and read your brands, questions, answers and numbers." },
-				{ title: "Webhooks", text: "Send a drafted page to your own address when it is ready." },
+				{
+					title: "API",
+					text: "Create a key and read your brands, questions, answers and numbers.",
+					screen: "settings",
+					link: PAGE.api,
+				},
+				{
+					title: "Skills and agents",
+					text: "Run a built-in skill from Chat, or save it as an agent that runs on a schedule.",
+					screen: "skills",
+					link: PAGE.skills,
+				},
 			],
 		},
-		action: {
+		flow: {
+			label: "From a key to production",
 			title: "It fits the stack you have",
 			lede: "Nothing to host, and one script tag at most on your site.",
-			rows: [
+			steps: [
 				{
-					title: "Tracking snippet",
-					text: "One script tag counts visits from AI tools. Nothing else on your site changes.",
-				},
-				{
-					title: "Keys you control",
-					text: "Create and remove keys in settings. Each key has a limit on requests a minute.",
-				},
-				{
-					title: "Sign-in for AI apps",
+					title: "Connect",
 					text: "Claude, ChatGPT and other MCP apps connect by signing in, with no key to paste.",
+					screen: "mcp",
+					link: PAGE.mcp,
 				},
-				{ title: "Roles", text: "Give each teammate a role, with as many seats as you need." },
-			],
-		},
-		content: {
-			title: "Automate the routine",
-			blocks: [
 				{
-					title: "Agents on a schedule",
+					title: "Read",
+					text: "Create a key in settings and read every number from your own code.",
+					screen: "settings",
+					link: PAGE.api,
+				},
+				{
+					title: "Automate",
 					text: "Saved agents run on the days you set and wait for approval before anything is published.",
+					screen: "agents",
+					link: PAGE.agents,
 				},
 				{
-					title: "Your own workflow tools",
-					text: "Send a finished draft to n8n or any webhook and carry on from there.",
+					title: "Ship",
+					text: "Audit a page, then send the finished draft to n8n or any webhook.",
+					screen: "audit",
+					link: PAGE.audit,
 				},
 			],
 		},
-		builtFor: { title: "Built for the way developers work", items: builtFor(ANY_SIZE, WHOLE_TEAM) },
+		needs: {
+			label: "Built for technical work",
+			title: "Built for the way developers work",
+			lede: "An API, an MCP server and webhooks on every plan.",
+			tools: tools("api", "mcp", "snippet", "agents", "skills", "audit", "webhooks", "keys"),
+		},
+		faq: {
+			title: "What developers ask us",
+			items: faqs(
+				{
+					question: "Does CiteRank.com have an API?",
+					answer:
+						"Yes. Every plan includes an API: create a key in settings and read your brands, questions, answers and numbers. Each key has a limit on requests a minute. The API reference in the docs lists every call you can make.",
+				},
+				{
+					question: "How does the MCP server work?",
+					answer:
+						"Connect Claude, ChatGPT or another MCP app once, by signing in, with no key to paste. The assistant can then read your brands, questions and site audits and answer in plain words. Every plan includes the MCP server.",
+				},
+				{
+					question: "Is there anything to host?",
+					answer:
+						"No. CiteRank.com is a hosted product, so there is nothing to install or keep running. At most you add one script tag to your site, to count visits from AI tools. Everything else works from your browser or your own code.",
+				},
+				{
+					question: "Can we use webhooks?",
+					answer:
+						"Yes. Each brand can send its events to a workflow tool by webhook: new content opportunities, daily updates, tasks and finished pages. It works with n8n, Make, Zapier or any tool that takes one. Every plan includes webhooks.",
+				},
+				{
+					question: "Which integrations are available?",
+					answer: `Search Console, Google Analytics, WordPress, Webflow, Wix, Framer, Slack and webhooks connect on every plan. Shops connect through WooCommerce, BigCommerce or a product feed. HubSpot is part of the ${GROWTH} plan.`,
+				},
+			),
+		},
 		closing: {
 			title: "Connect your first tool",
 			text: "Add your website, create a key and read your first answers.",
@@ -724,76 +1374,107 @@ const teamSolutions: TeamSolution[] = [
 		kind: "team",
 		slug: "agencies",
 		name: "Agencies",
+		audience: "For agencies",
 		title: "AI visibility for every client",
+		mark: "every client",
 		metaTitle: "AI Visibility Software for Agencies · CiteRank.com",
 		metaDescription:
 			"Run each client as its own brand, report what changed under your own logo, and let agents draft the work your team approves.",
 		lede: "Run each client as its own brand, show what changed under your logo, and let agents draft the work your team approves.",
 		summary: "A brand for each client, reports under your logo, and drafts your team approves.",
-		prompts: [
-			"What are the best accounting firms for startups?",
-			"Which meal kit delivery is the best value?",
-			"Who is the best family dentist in Leeds?",
-		],
+		hero: {
+			screen: "reports",
+			notes: [
+				{ title: "Reports under your name", text: `With your logo, on ${GROWTH}` },
+				{ title: "Unlimited team members", text: "On every plan" },
+			],
+		},
 		outcomes: {
 			title: "What an agency needs",
+			lede: "Three screens that turn AI search into a service you can sell.",
 			cards: [
 				{
-					title: "A brand for each client",
-					text: `${TOP_PLAN.name} holds ${TOP_PLAN.brands} brands${EXTRA_BRAND_LINE}.`,
-				},
-				{
 					title: "Reports under your name",
-					text: `On ${TOP_PLAN.name}, your logo, colour and company name go on what you send, with a logo for each client.`,
+					text: `On ${GROWTH}, your logo, colour and company name go on what you send, with a logo for each client.`,
+					screen: "reports",
+					link: PAGE.agents,
 				},
 				{
-					title: "Everyone on the team",
-					text: "Unlimited team members, each given the brands they work on.",
+					title: "A comparison for every pitch",
+					text: "Each client's rivals, suggested from its market and tracked beside it.",
+					screen: "competitors",
+					link: PAGE.competitors,
+				},
+				{
+					title: "Work you can hand over",
+					text: "A ranked list of what to do for each client, with the answers behind every item.",
+					screen: "actions",
+					link: PAGE.actions,
 				},
 			],
 		},
-		action: {
+		flow: {
+			label: "From a pitch to a retainer",
 			title: "Show each client the whole picture",
 			lede: "The same screens for every client, so every review follows one format.",
-			rows: [
+			steps: [
 				{
-					title: "Visibility, mentions and citations",
-					text: "How often the client is named, what is said and which pages are quoted.",
+					title: "Pitch",
+					text: "Run the free AI visibility report on a prospect's website, then compare them with their rivals.",
+					screen: "competitors",
+					link: PAGE.report,
 				},
 				{
-					title: "Competitors",
-					text: "Each client's rivals, suggested from its market and tracked beside it.",
-				},
-				{ title: "Site audit", text: "A scored list of fixes for any page, ready to hand over." },
-				{
-					title: "Snapshot reports",
-					text: "A report fixed on the day you make it, for the monthly review.",
-				},
-			],
-		},
-		content: {
-			title: "Deliver the work, not only the numbers",
-			blocks: [
-				{
-					title: "Opportunities for each client",
-					text: "A list of pages worth writing, tied to the answers that show the gap.",
+					title: "Deliver",
+					text: "A content plan, drafts and site fixes for each client.",
+					screen: "plan",
+					link: PAGE.plan,
 				},
 				{
-					title: "Briefs and drafts, faster",
-					text: "A brief and an agent's draft give your writers a start, and the editor scores the result.",
+					title: "Automate",
+					text: "A ready-made agent writes one report for each brand on the 1st of the month.",
+					screen: "agents",
+					link: PAGE.agents,
+				},
+				{
+					title: "Prove",
+					text: "Show visibility, citations and visits from AI before and after the work.",
+					screen: "traffic",
+					link: PAGE.traffic,
 				},
 			],
 		},
-		builtFor: {
+		needs: {
+			label: "For agency teams",
 			title: "Built for agencies",
-			items: builtFor(
+			lede: `${GROWTH} holds ${TOP_PLAN.brands} brands${EXTRA_BRAND_LINE}.`,
+			tools: tools("whiteLabel", "roles", "reports", "agents", "editor", "audit", "api", "mcp"),
+		},
+		faq: {
+			title: "What agencies ask us",
+			items: faqs(
 				{
-					title: "Any number of clients",
-					text: `${TOP_PLAN.brands} brands on ${TOP_PLAN.name}, more as add-ons, and larger accounts by contract.`,
+					question: "Can we manage several clients in one account?",
+					answer: `Yes. Each client is its own brand, with separate questions, competitors and reports. ${GROWTH} includes ${TOP_PLAN.brands} brands${EXTRA_BRAND_LINE}. You switch between clients inside one workspace, with one sign-in.`,
 				},
 				{
-					title: "Your whole agency",
-					text: "Unlimited team members on every plan, each with a role and their own clients.",
+					question: "Are the reports white-label?",
+					answer: `Yes. On ${GROWTH}, your logo, colour and company name go on the reports you send, with a logo for each client. A snapshot report stays fixed on the day you make it. That suits a monthly review, since the numbers no longer move.`,
+				},
+				{
+					question: "Can clients log in themselves?",
+					answer:
+						"Yes. Every plan has unlimited team members, so a client can have a seat of their own at no extra cost. Each person gets a role that sets what they can change. You also choose which brands each person can open.",
+				},
+				{
+					question: "How can we use it to win new clients?",
+					answer:
+						"Run the free AI visibility report on a prospect's website. It shows how often ChatGPT, Gemini and Google's AI name the company, in a four-page PDF. A competitor comparison then shows who is named in their place.",
+				},
+				{
+					question: "How many team members can we add?",
+					answer:
+						"As many as your agency needs. Every plan has unlimited team members at no extra cost, and each one gets a role. Agents take on the routine work, such as writing a report for each client at the start of the month.",
 				},
 			),
 		},
@@ -988,7 +1669,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			{
 				question: "Can I see why a competitor is recommended?",
 				answer:
-					"Yes. Each answer lists the pages it cited, so you can read what those pages say. Competitor gaps then list the sites that cite a rival and never mention you. That list is usually where the outreach and writing start.",
+					"Yes, each answer lists the pages it cited, so you can read what those pages say. Competitor gaps then list the sites that cite a rival and never mention you. That list is usually where the outreach and writing start.",
 			},
 			{
 				question: "Does it work for every AI tool?",
@@ -1077,7 +1758,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 		faqs: [
 			{
 				question: "Can an agency use CiteRank.com for several clients?",
-				answer: `Yes. Each client is its own brand, with separate questions, competitors, reports and access. ${TOP_PLAN.name} includes ${TOP_PLAN.brands} brands for ${usd(TOP_PLAN.monthlyUsd)} a month. More brands can be added to the same workspace as you need them, one at a time.`,
+				answer: `Yes, each client is its own brand, with separate questions, competitors, reports and access. ${TOP_PLAN.name} includes ${TOP_PLAN.brands} brands for ${usd(TOP_PLAN.monthlyUsd)} a month. More brands can be added to the same workspace as you need them, one at a time.`,
 			},
 			{
 				question: "Are the reports white-label?",
@@ -1086,7 +1767,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			{
 				question: "Is there a partner programme for agencies?",
 				answer:
-					"No. There is no partner programme, directory or reseller price list. Agencies buy the same plans as everyone else. Growth adds reports under your own logo, and extra brands can be bought one by one as you need them.",
+					"No, there is no partner programme, directory or reseller price list. Agencies buy the same plans as everyone else. Growth adds reports under your own logo, and extra brands can be bought one by one as you need them.",
 			},
 			{
 				question: "How many team members can we add?",
@@ -1275,12 +1956,12 @@ const useCaseSolutions: UseCaseSolution[] = [
 			},
 			{
 				question: "Can I track answers in different markets?",
-				answer: `Yes. A question can be followed in several countries, US states or cities, each with its own numbers. ${TOP_PLAN.name} covers more than one country. A locations view shows the weakest and the strongest market for each question.`,
+				answer: `Yes, a question can be followed in several countries, US states or cities, each with its own numbers. ${TOP_PLAN.name} covers more than one country. A locations view shows the weakest and the strongest market for each question.`,
 			},
 			{
 				question: "Does the sales team need training to use it?",
 				answer:
-					"No. Chat answers questions in plain words, with the figures behind each one. A daily summary can go to email or to a Slack channel. Every plan has unlimited team members, so the whole team can have its own login.",
+					"No, Chat answers questions in plain words, with the figures behind each one. A daily summary can go to email or to a Slack channel. Every plan has unlimited team members, so the whole team can have its own login.",
 			},
 		],
 		closing: {
@@ -1563,7 +2244,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			{
 				question: "Can I see what ChatGPT searched for?",
 				answer:
-					"Yes. Once a week CiteRank.com records the searches ChatGPT ran before it answered each tracked question. The fan-out view lists them for each question. They show the phrases your pages need to cover to be found and quoted.",
+					"Yes, once a week CiteRank.com records the searches ChatGPT ran before it answered each tracked question. The fan-out view lists them for each question. They show the phrases your pages need to cover to be found and quoted.",
 			},
 			{
 				question: "Is ChatGPT in every plan?",
@@ -1759,7 +2440,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			{
 				question: "Can the team get a regular summary?",
 				answer:
-					"Yes. A short digest goes out after each daily run, by email or to a Slack channel. It lists the headline numbers, what went well and what needs attention. A fixed snapshot report serves the monthly review.",
+					"Yes, a short digest goes out after each daily run, by email or to a Slack channel. It lists the headline numbers, what went well and what needs attention. A fixed snapshot report serves the monthly review.",
 			},
 		],
 		closing: {
@@ -1945,7 +2626,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			{
 				question: "Can I track Google's AI answers by location?",
 				answer:
-					"Yes. A question can be followed in several countries, US states or cities. Each place has its own numbers for visibility and citations. A locations view shows the weakest and the strongest place for every question.",
+					"Yes, a question can be followed in several countries, US states or cities. Each place has its own numbers for visibility and citations. A locations view shows the weakest and the strongest place for every question.",
 			},
 			{
 				question: "Does it replace Google Search Console?",
@@ -2036,7 +2717,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			{
 				question: "Can I track answers city by city?",
 				answer:
-					"Yes. A question can be followed in several countries, US states or cities at once. Each place has its own visibility, position, mentions and citations. One view lays them side by side and marks the weakest place.",
+					"Yes, a question can be followed in several countries, US states or cities at once. Each place has its own visibility, position, mentions and citations. One view lays them side by side and marks the weakest place.",
 			},
 			{
 				question: "Which sources matter for local answers?",
@@ -2045,7 +2726,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			},
 			{
 				question: "Does it work for a business with many branches?",
-				answer: `Yes. You can track the same questions in each place you serve and compare them side by side. ${TOP_PLAN.name} covers more than one country and ${TOP_PLAN.brands} brands, with unlimited team members. Larger groups can ask for a custom plan by contract.`,
+				answer: `Yes, you can track the same questions in each place you serve and compare them side by side. ${TOP_PLAN.name} covers more than one country and ${TOP_PLAN.brands} brands, with unlimited team members. Larger groups can ask for a custom plan by contract.`,
 			},
 		],
 		closing: {

@@ -1,24 +1,14 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { IndustryPage } from "@/components/industries/pages";
-import { getIndustry, type Industry, industries } from "@/data/industries";
+import { getIndustry, type Industry } from "@/data/industries";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, howToJsonLd, ogMeta } from "@/lib/seo";
-
-interface PageLink {
-	href: string;
-	title: string;
-}
 
 export const Route = createFileRoute("/industries/$slug")({
 	loader: ({ params }) => {
 		const industry = getIndustry(params.slug);
 		if (!industry) throw notFound();
 		/* The head reads this so the industry data stays out of the client entry bundle. */
-		return {
-			industry,
-			others: industries
-				.filter((entry) => entry.slug !== industry.slug)
-				.map((entry): PageLink => ({ href: `/industries/${entry.slug}`, title: entry.name })),
-		};
+		return { industry };
 	},
 	head: ({ loaderData }) => {
 		if (!loaderData) return {};
@@ -50,6 +40,6 @@ export const Route = createFileRoute("/industries/$slug")({
 });
 
 function IndustryRoute() {
-	const { industry, others } = Route.useLoaderData() as { industry: Industry; others: PageLink[] };
-	return <IndustryPage industry={industry} others={others} />;
+	const { industry } = Route.useLoaderData() as { industry: Industry };
+	return <IndustryPage industry={industry} />;
 }

@@ -1,7 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { LinkCards } from "@/components/citerank/v2/kit";
 import { PageShell } from "@/components/citerank/v2/shell";
-import { CtaBand, Explainer, PointCards, Section, SolutionHero } from "@/components/solutions/parts";
+import { ClosingBand } from "@/components/site-page-kit";
+import {
+	type HubCard,
+	HubHero,
+	type HubLink,
+	HubSection,
+	inSentence,
+	LinkRow,
+	NumberedGrid,
+	PlanBand,
+	TagCards,
+} from "@/components/solutions/hub";
 import { industries } from "@/data/industries";
 import type { Point } from "@/data/solutions";
 import { breadcrumbJsonLd, canonicalUrl, itemListJsonLd, ogMeta } from "@/lib/seo";
@@ -10,19 +20,31 @@ const title = "AI Search Visibility by Industry · CiteRank.com";
 const description =
 	"How AI answers shape decisions in your industry, and how to measure them: software, retail, consumer brands, healthcare, finance, legal, education and more.";
 
-interface PageCard {
-	href: string;
-	title: string;
-	body: string;
-}
+/* The few words over each industry's card. */
+const TAGS: Record<string, string> = {
+	"saas-technology": "Software",
+	"ai-startups-companies": "AI products",
+	"ecommerce-retail": "Shops",
+	"consumer-brands-cpg": "Everyday brands",
+	healthcare: "Health",
+	"financial-services-banking": "Money",
+	"legal-services": "Law",
+	"education-edtech": "Learning",
+	"manufacturing-industrial": "Making things",
+	"automotive-mobility": "Getting around",
+	"real-estate": "Homes",
+	"travel-hospitality": "Trips",
+};
 
 export const Route = createFileRoute("/industries/")({
 	loader: () => ({
 		pages: industries.map(
-			(industry): PageCard => ({
+			(industry): HubCard => ({
 				href: `/industries/${industry.slug}`,
+				tag: TAGS[industry.slug] ?? industry.name,
 				title: industry.name,
 				body: industry.summary,
+				more: `Explore ${inSentence(industry.name)}`,
 			}),
 		),
 	}),
@@ -46,8 +68,6 @@ export const Route = createFileRoute("/industries/")({
 	component: IndustriesIndex,
 });
 
-const FROM = "marketing-page-cta";
-
 const READINGS: Point[] = [
 	{ title: "The questions people ask", text: "Suggestions drawn from your own website and market." },
 	{ title: "How often you are named", text: "One score for each AI tool, by topic and by question." },
@@ -57,36 +77,61 @@ const READINGS: Point[] = [
 	{ title: "Where to grow", text: "The topics where a page of yours could be quoted and is not yet." },
 ];
 
-const ACTION = [
-	"Every industry page ends in the same routine: find the real questions, track the answers, close the gaps and watch what changes.",
-	"The Action Center turns each change into a task, and agents draft the pages and fixes for you to approve.",
+const ONWARD: HubLink[] = [
+	{
+		href: "/platform",
+		title: "Platform",
+		text: "Every part of the product: answers, questions, sources, rivals and the work to do.",
+	},
+	{
+		href: "/solutions",
+		title: "Solutions",
+		text: "How SEO, content, brand, growth and agency teams use CiteRank.com.",
+	},
+	{
+		href: "/integration",
+		title: "Integrations",
+		text: "Connect Search Console, Google Analytics, your website and your AI apps.",
+	},
 ];
 
-/* In order: the offer, what can be learned in any field, a page for each industry, the routine, and the sign-up. */
+/* In order: the offer, what can be learned in any field, a page for each industry, the rest of the site, the prices, and the sign-up. */
 function IndustriesIndex() {
-	const { pages } = Route.useLoaderData() as { pages: PageCard[] };
+	const { pages } = Route.useLoaderData() as { pages: HubCard[] };
 	return (
 		<PageShell>
-			<SolutionHero
-				title="AI search visibility for your industry"
-				lede="The questions differ from one field to the next. The way to measure the answers does not. Pick your industry."
-				from={FROM}
+			<HubHero
+				label="Industries"
+				title="AI search visibility for every industry"
+				lede={`CiteRank.com tracks how AI tools answer buyers' questions in ${pages.length} industries, from healthcare and software to shops and travel. Pick yours.`}
 			/>
-			<Section title="What you can learn in any industry" lede="Six readings, taken every day.">
-				<PointCards points={READINGS} />
-			</Section>
-			<Section
-				title="See how AI answers work in your field"
-				lede="Each page starts from the questions people ask there."
+			<HubSection
+				label="In any industry"
+				title="See how AI shapes choices in your market"
+				lede="People now ask AI what to buy and who to trust. These six readings show what it tells them about you."
+				ruled
 			>
-				<LinkCards className="lg:grid-cols-3" items={pages} />
-			</Section>
-			<Explainer title="From insight to action" paragraphs={ACTION} />
-			<CtaBand
-				title="See what AI says in your industry"
-				text="Add your website and read your first answers the same day."
-				from={FROM}
+				<NumberedGrid points={READINGS} />
+			</HubSection>
+			<HubSection
+				label="By industry"
+				title="See how AI answers work in your field"
+				lede="Each page starts from the questions people ask there, and the sources AI quotes for them."
+			>
+				<TagCards cards={pages} />
+			</HubSection>
+			<HubSection
+				label="Explore CiteRank.com"
+				title="From what you learn to what you do"
+				lede="See the whole product, find the page for your team, or connect the data you already have."
+			>
+				<LinkRow links={ONWARD} />
+			</HubSection>
+			<PlanBand
+				title="Track AI answers in your industry"
+				text="Measure how your brand, your rivals and your market appear in AI answers, and turn what changes into work."
 			/>
+			<ClosingBand />
 		</PageShell>
 	);
 }

@@ -9,6 +9,11 @@ import type { FaqItem } from "@/lib/faqs";
  * is read from data/product.ts.
  */
 
+/** A kind of organisation in the field: who it is, on the pill, over what the product does for it. */
+export interface Segment extends Point {
+	tag: string;
+}
+
 export interface Industry {
 	slug: string;
 	/** Short name for cards, lists and breadcrumbs. */
@@ -23,9 +28,11 @@ export interface Industry {
 	/** Example questions people in this field ask AI. */
 	prompts: string[];
 	promptsLabel: string;
+	/** The three kinds of source AI answers quote in this field, for the picture beside the head. */
+	sources: string[];
 	why: { title: string; lede: string; cards: Point[] };
 	measure: { title: string; lede: string; cards: Point[] };
-	segments: { title: string; lede: string; cards: Point[] };
+	segments: { title: string; lede: string; cards: Segment[] };
 	workflow: { title: string; steps: Point[] };
 	closing: { title: string; text: string };
 	faqs: FaqItem[];
@@ -128,6 +135,7 @@ export const industries: Industry[] = [
 			"Does Asana work with Slack?",
 		],
 		promptsLabel: "Questions a software company might track",
+		sources: ["Review sites", "Comparisons", "Docs"],
 		why: {
 			title: "AI answers shape the software shortlist",
 			lede: "A buyer can reach a decision before visiting a single vendor's site.",
@@ -160,17 +168,24 @@ export const industries: Industry[] = [
 			title: "One platform for different software companies",
 			lede: "The screens are the same, and the questions are yours.",
 			cards: [
-				{ title: "B2B software", text: "Follow category and 'best for' questions and see who is named." },
 				{
-					title: "Developer tools",
+					tag: "B2B software",
+					title: "Be named in 'best for' answers",
+					text: "Follow category and 'best for' questions and see who is named.",
+				},
+				{
+					tag: "Developer tools",
+					title: "Get your docs quoted",
 					text: "Follow the how-to and comparison questions developers ask, and the docs AI quotes.",
 				},
 				{
-					title: "New categories",
+					tag: "New categories",
+					title: "Shape how a young category is described",
 					text: "See how AI defines a young category and whether it names you in it.",
 				},
 				{
-					title: "Self-serve products",
+					tag: "Self-serve products",
+					title: "Follow a visit to a sign-up",
 					text: "Follow a visitor from an AI tool to a sign-up, once conversions are switched on.",
 				},
 			],
@@ -230,6 +245,7 @@ export const industries: Industry[] = [
 			"Which new startups make AI meeting notes?",
 		],
 		promptsLabel: "Questions an AI company might track",
+		sources: ["Docs", "Benchmarks", "Community threads"],
 		why: {
 			title: "Your market asks AI about AI",
 			lede: "The people who buy AI products are quick to ask an AI tool what to buy.",
@@ -263,16 +279,23 @@ export const industries: Industry[] = [
 			lede: "From a model provider to a single app.",
 			cards: [
 				{
-					title: "Model and API providers",
+					tag: "Model and API providers",
+					title: "Be the model developers pick",
 					text: "Follow the questions developers ask when they choose a model or an API.",
 				},
-				{ title: "AI applications", text: "Follow the 'best AI tool for' questions in your use case." },
 				{
-					title: "Agents and automation",
+					tag: "AI applications",
+					title: "Win the 'best AI tool for' questions",
+					text: "Follow the 'best AI tool for' questions in your use case.",
+				},
+				{
+					tag: "Agents and automation",
+					title: "Be recommended for the task",
 					text: "See whether answers recommend you for a task, and which docs they quote.",
 				},
 				{
-					title: "Open-source projects",
+					tag: "Open-source projects",
+					title: "Stand beside the paid tools",
 					text: "See how answers describe your project beside commercial tools.",
 				},
 			],
@@ -332,6 +355,7 @@ export const industries: Industry[] = [
 			"Where can I buy trail running shoes online?",
 		],
 		promptsLabel: "Questions a shop might track",
+		sources: ["Review sites", "Guides", "Shops"],
 		why: {
 			title: "AI answers now stand between the shopper and the shop",
 			lede: "The first list of products a shopper sees may be written by an AI tool.",
@@ -368,19 +392,23 @@ export const industries: Industry[] = [
 			lede: "From one brand's own shop to a large catalog.",
 			cards: [
 				{
-					title: "Online shops",
+					tag: "Online shops",
+					title: "Follow every category you sell in",
 					text: "Connect your catalog and follow the questions shoppers ask in each category.",
 				},
 				{
-					title: "Multi-brand retailers",
+					tag: "Multi-brand retailers",
+					title: "See which brands are named",
 					text: "Follow each category and see which brands the answers name.",
 				},
 				{
-					title: "Brands that sell direct",
+					tag: "Brands that sell direct",
+					title: "Be the product, not the look-alike",
 					text: "See whether answers recommend your product or a look-alike.",
 				},
 				{
-					title: "Shops with stores",
+					tag: "Shops with stores",
+					title: "Track the answers place by place",
 					text: "Follow a question by country, US state or city.",
 				},
 			],
@@ -439,6 +467,7 @@ export const industries: Industry[] = [
 			"What is a good healthy snack for kids?",
 		],
 		promptsLabel: "Questions a consumer brand might track",
+		sources: ["Retailers", "Reviewers", "Publishers"],
 		why: {
 			title: "The recommendation happens before the shelf",
 			lede: "A shopper can arrive at the shop with the choice already made.",
@@ -471,14 +500,24 @@ export const industries: Industry[] = [
 			title: "One platform for different consumer brands",
 			lede: "Whatever is on the label, the questions are asked the same way.",
 			cards: [
-				{ title: "Food and drink", text: "Follow questions about taste, diet and ingredients." },
 				{
-					title: "Beauty and personal care",
+					tag: "Food and drink",
+					title: "Be named for taste and diet",
+					text: "Follow questions about taste, diet and ingredients.",
+				},
+				{
+					tag: "Beauty and personal care",
+					title: "Be named for each skin type",
 					text: "Follow questions about skin types, routines and ingredients.",
 				},
-				{ title: "Household goods", text: "Follow 'which is best for' questions around the home." },
 				{
-					title: "Challenger brands",
+					tag: "Household goods",
+					title: "Win 'which is best for' at home",
+					text: "Follow 'which is best for' questions around the home.",
+				},
+				{
+					tag: "Challenger brands",
+					title: "Stand beside the known names",
 					text: "See whether answers name you beside the brands people already know.",
 				},
 			],
@@ -538,6 +577,7 @@ export const industries: Industry[] = [
 			"Which hospitals near me have an emergency department?",
 		],
 		promptsLabel: "Questions a healthcare organisation might track",
+		sources: ["Health publishers", "Directories", "Review sites"],
 		why: {
 			title: "AI answers can shape trust before a visit",
 			lede: "Someone may read about you in an answer before they see your website.",
@@ -571,15 +611,25 @@ export const industries: Industry[] = [
 			lede: "From one clinic to a group with many sites.",
 			cards: [
 				{
-					title: "Hospitals and health systems",
+					tag: "Hospitals and health systems",
+					title: "See each service, place by place",
 					text: "Follow questions about services and locations, place by place.",
 				},
-				{ title: "Clinics and practices", text: "See whether answers in your area name you." },
 				{
-					title: "Health software and devices",
+					tag: "Clinics and practices",
+					title: "Be named in your area",
+					text: "See whether answers in your area name you.",
+				},
+				{
+					tag: "Health software and devices",
+					title: "Win the 'best platform for' questions",
 					text: "Follow the 'best platform for' questions buyers ask.",
 				},
-				{ title: "Health publishers", text: "See which of your pages are quoted, and for which questions." },
+				{
+					tag: "Health publishers",
+					title: "See which pages are quoted",
+					text: "See which of your pages are quoted, and for which questions.",
+				},
 			],
 		},
 		workflow: {
@@ -637,6 +687,7 @@ export const industries: Industry[] = [
 			"What is the best car insurance for new drivers?",
 		],
 		promptsLabel: "Questions a financial company might track",
+		sources: ["Comparison sites", "Publishers", "Review sites"],
 		why: {
 			title: "AI answers compare providers for the customer",
 			lede: "The comparison is made before anyone opens your website.",
@@ -670,16 +721,23 @@ export const industries: Industry[] = [
 			lede: "The same readings for a bank and for a new app.",
 			cards: [
 				{
-					title: "Banks and credit unions",
+					tag: "Banks and credit unions",
+					title: "Be named for accounts, cards and loans",
 					text: "Follow the questions people ask about accounts, cards and loans.",
 				},
 				{
-					title: "Fintech and payments",
+					tag: "Fintech and payments",
+					title: "Win the 'best app for' questions",
 					text: "Follow 'best app for' questions and comparisons with named rivals.",
 				},
-				{ title: "Insurance", text: "Follow questions about cover, claims and price, place by place." },
 				{
-					title: "Wealth and advice",
+					tag: "Insurance",
+					title: "Track cover and price by place",
+					text: "Follow questions about cover, claims and price, place by place.",
+				},
+				{
+					tag: "Wealth and advice",
+					title: "Be the firm people are told to trust",
 					text: "See whether answers name your firm when people ask who to trust.",
 				},
 			],
@@ -739,6 +797,7 @@ export const industries: Industry[] = [
 			"Which law firms near me have the best reviews?",
 		],
 		promptsLabel: "Questions a law firm might track",
+		sources: ["Directories", "Review sites", "Articles"],
 		why: {
 			title: "AI answers name the firms people call",
 			lede: "A client may have a shortlist before they search for you.",
@@ -772,16 +831,23 @@ export const industries: Industry[] = [
 			lede: "From one office to a firm in many cities.",
 			cards: [
 				{
-					title: "Law firms",
+					tag: "Law firms",
+					title: "Compare each city and practice area",
 					text: "Follow each practice area in each city, and compare the places.",
 				},
-				{ title: "Solo and small practices", text: "See whether answers in your area name you." },
 				{
-					title: "Legal technology",
+					tag: "Solo and small practices",
+					title: "Be the practice named nearby",
+					text: "See whether answers in your area name you.",
+				},
+				{
+					tag: "Legal technology",
+					title: "Win the 'best tool for' questions",
 					text: "Follow the 'best tool for' questions legal teams ask.",
 				},
 				{
-					title: "Legal publishers and directories",
+					tag: "Legal publishers and directories",
+					title: "See which of your pages are quoted",
 					text: "See which of your pages are quoted, and for which questions.",
 				},
 			],
@@ -841,6 +907,7 @@ export const industries: Industry[] = [
 			"What is the best app for learning Spanish?",
 		],
 		promptsLabel: "Questions an education provider might track",
+		sources: ["Rankings", "Guides", "Forums"],
 		why: {
 			title: "AI answers guide a big decision",
 			lede: "A choice of course or school can begin with one question.",
@@ -874,15 +941,25 @@ export const industries: Industry[] = [
 			lede: "From a university to a learning app.",
 			cards: [
 				{
-					title: "Universities and colleges",
+					tag: "Universities and colleges",
+					title: "Be named for each program",
 					text: "Follow the questions people ask about each program and subject.",
 				},
 				{
-					title: "Online course providers",
+					tag: "Online course providers",
+					title: "Win the 'best course for' questions",
 					text: "Follow 'best course for' questions and comparisons with others.",
 				},
-				{ title: "Edtech products", text: "Follow the questions teachers and schools ask before they buy." },
-				{ title: "Schools and tutoring", text: "See whether answers in your area name you." },
+				{
+					tag: "Edtech products",
+					title: "Be the product schools hear about",
+					text: "Follow the questions teachers and schools ask before they buy.",
+				},
+				{
+					tag: "Schools and tutoring",
+					title: "Be the school named nearby",
+					text: "See whether answers in your area name you.",
+				},
 			],
 		},
 		workflow: {
@@ -939,6 +1016,7 @@ export const industries: Industry[] = [
 			"Which suppliers make food-grade conveyor belts?",
 		],
 		promptsLabel: "Questions a manufacturer might track",
+		sources: ["Directories", "Distributors", "Trade publishers"],
 		why: {
 			title: "AI answers have joined supplier search",
 			lede: "A buyer can ask for suppliers by specification and get names back.",
@@ -972,16 +1050,23 @@ export const industries: Industry[] = [
 			lede: "From one product line to a full catalog.",
 			cards: [
 				{
-					title: "Component makers",
+					tag: "Component makers",
+					title: "Be found by part and standard",
 					text: "Follow the questions buyers ask by part, material and standard.",
 				},
 				{
-					title: "Industrial equipment",
+					tag: "Industrial equipment",
+					title: "Win the machine comparisons",
 					text: "Follow comparisons between machines and between makers.",
 				},
-				{ title: "Distributors", text: "See which brands and suppliers the answers name in each category." },
 				{
-					title: "Contract manufacturers",
+					tag: "Distributors",
+					title: "See which suppliers are named",
+					text: "See which brands and suppliers the answers name in each category.",
+				},
+				{
+					tag: "Contract manufacturers",
+					title: "Answer the 'who can make' questions",
 					text: "Follow the 'who can make' questions for your processes.",
 				},
 			],
@@ -1040,6 +1125,7 @@ export const industries: Industry[] = [
 			"Where can I service a hybrid near me?",
 		],
 		promptsLabel: "Questions a car brand or dealer might track",
+		sources: ["Review sites", "Guides", "Forums"],
 		why: {
 			title: "AI answers compare cars before the showroom",
 			lede: "A driver can narrow the choice with a few questions.",
@@ -1072,14 +1158,24 @@ export const industries: Industry[] = [
 			title: "One platform for different automotive businesses",
 			lede: "From a maker to a single dealership.",
 			cards: [
-				{ title: "Car makers", text: "Follow comparison questions for each model, country by country." },
 				{
-					title: "Dealers and dealer groups",
+					tag: "Car makers",
+					title: "Win the model comparisons",
+					text: "Follow comparison questions for each model, country by country.",
+				},
+				{
+					tag: "Dealers and dealer groups",
+					title: "Compare your locations",
 					text: "Follow local questions and compare your locations.",
 				},
-				{ title: "Parts and service", text: "Follow the questions owners ask about repairs and parts." },
 				{
-					title: "Mobility and charging",
+					tag: "Parts and service",
+					title: "Be named for repairs and parts",
+					text: "Follow the questions owners ask about repairs and parts.",
+				},
+				{
+					tag: "Mobility and charging",
+					title: "Be named for charging and sharing",
 					text: "Follow the questions people ask about charging, sharing and subscriptions.",
 				},
 			],
@@ -1139,6 +1235,7 @@ export const industries: Industry[] = [
 			"What are homes selling for in Austin?",
 		],
 		promptsLabel: "Questions an agent or brokerage might track",
+		sources: ["Portals", "Directories", "Local guides"],
 		why: {
 			title: "AI answers recommend agents and areas",
 			lede: "A move can begin with a question about a neighbourhood.",
@@ -1172,16 +1269,23 @@ export const industries: Industry[] = [
 			lede: "From one agent to a national portal.",
 			cards: [
 				{
-					title: "Agents and brokerages",
+					tag: "Agents and brokerages",
+					title: "Be the agent named in each area",
 					text: "Follow the 'best agent in' questions for each area you cover.",
 				},
 				{
-					title: "Developers and builders",
+					tag: "Developers and builders",
+					title: "Be named for new homes",
 					text: "Follow the questions people ask about new homes in each place.",
 				},
-				{ title: "Property portals", text: "See which of your pages are quoted, and for which areas." },
 				{
-					title: "Property management",
+					tag: "Property portals",
+					title: "See which pages are quoted, by area",
+					text: "See which of your pages are quoted, and for which areas.",
+				},
+				{
+					tag: "Property management",
+					title: "Be named in your cities",
 					text: "Follow the questions landlords and tenants ask in your cities.",
 				},
 			],
@@ -1241,6 +1345,7 @@ export const industries: Industry[] = [
 			"Is a boutique hotel worth the price?",
 		],
 		promptsLabel: "Questions a hotel or tour company might track",
+		sources: ["Review sites", "Guides", "Booking sites"],
 		why: {
 			title: "AI answers plan the trip",
 			lede: "A traveller can get a whole itinerary from one conversation.",
@@ -1274,19 +1379,23 @@ export const industries: Industry[] = [
 			lede: "From one property to a whole destination.",
 			cards: [
 				{
-					title: "Hotels and resorts",
+					tag: "Hotels and resorts",
+					title: "Be in the 'where to stay' answers",
 					text: "Follow the 'where to stay in' questions for your destination.",
 				},
 				{
-					title: "Tours and activities",
+					tag: "Tours and activities",
+					title: "Be in the 'what to do' answers",
 					text: "Follow the 'what to do in' questions and see who is named.",
 				},
 				{
-					title: "Destinations and tourism boards",
+					tag: "Destinations and tourism boards",
+					title: "See how your region is described",
 					text: "See how answers describe your region, country by country.",
 				},
 				{
-					title: "Travel companies",
+					tag: "Travel companies",
+					title: "Win the booking comparisons",
 					text: "Follow comparisons between ways to book and between providers.",
 				},
 			],
