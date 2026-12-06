@@ -30,12 +30,6 @@ export const Route = createFileRoute("/ai-visibility-glossary/")({
 					{ name: "Home", path: "/" },
 					{ name: NAME, path: GLOSSARY_PATH },
 				]),
-				definedTermSetJsonLd({
-					name: NAME,
-					description,
-					path: GLOSSARY_PATH,
-					terms: cards.map((card) => ({ term: card.term, definition: card.short, url: glossaryPath(card.slug) })),
-				}),
 			],
 		};
 	},
@@ -44,5 +38,17 @@ export const Route = createFileRoute("/ai-visibility-glossary/")({
 
 function GlossaryIndexRoute() {
 	const { cards, topics, compare } = Route.useLoaderData() as GlossaryIndexData & { compare: CompareBandData };
-	return <GlossaryIndexPage cards={cards} topics={topics} compare={compare} />;
+	const termSet = definedTermSetJsonLd({
+		name: NAME,
+		description,
+		path: GLOSSARY_PATH,
+		terms: cards.map((card) => ({ term: card.term, definition: card.short, url: glossaryPath(card.slug) })),
+	});
+	return (
+		<>
+			<GlossaryIndexPage cards={cards} topics={topics} compare={compare} />
+			{/* Every term's definition makes this block large. Under the page it does not hold up the first paint, as it would in the head. */}
+			<script type={termSet.type} dangerouslySetInnerHTML={{ __html: termSet.children.replaceAll("<", "\\u003c") }} />
+		</>
+	);
 }

@@ -1,4 +1,5 @@
-import { ENTRY_PLAN, planTools, TOP_PLAN, toolNames, usd } from "@/data/product";
+import type { AppScreen } from "@/components/app-shot";
+import { type AiTool, ENTRY_PLAN, planTools, TOP_PLAN, toolNames, toolsOnSale, usd } from "@/data/product";
 import type { Point } from "@/data/solutions";
 import type { FaqItem } from "@/lib/faqs";
 
@@ -14,7 +15,25 @@ export interface Segment extends Point {
 	tag: string;
 }
 
-export interface Industry {
+export interface BlockCard extends Point {
+	tag?: string;
+	points?: string[];
+}
+
+/** A section of a long industry page. A fan-out holds one question, and its cards are the searches behind it. */
+export interface IndustryBlock {
+	kind: "numbered" | "steps" | "grid" | "checks" | "fanout" | "shot";
+	label: string;
+	title: string;
+	lede?: string;
+	cards: BlockCard[];
+	figureTitle?: string;
+	figureTag?: string;
+	question?: string;
+	screen?: AppScreen;
+}
+
+interface IndustryBase {
 	slug: string;
 	/** Short name for cards, lists and breadcrumbs. */
 	name: string;
@@ -30,12 +49,42 @@ export interface Industry {
 	promptsLabel: string;
 	/** The three kinds of source AI answers quote in this field, for the picture beside the head. */
 	sources: string[];
+	closing: { title: string; text: string };
+	faqs: FaqItem[];
+}
+
+/** Most industries share one outline of sections. */
+export interface StandardIndustry extends IndustryBase {
 	why: { title: string; lede: string; cards: Point[] };
 	measure: { title: string; lede: string; cards: Point[] };
 	segments: { title: string; lede: string; cards: Segment[] };
 	workflow: { title: string; steps: Point[] };
-	closing: { title: string; text: string };
-	faqs: FaqItem[];
+	/** Sections a field adds straight under the head, and after the routine. */
+	opening?: IndustryBlock[];
+	more?: IndustryBlock[];
+}
+
+/** A field with more to say gets its own run of sections, and the kinds of business it covers under the head. */
+interface LongIndustry extends IndustryBase {
+	audiences: string[];
+	blocks: IndustryBlock[];
+}
+
+export type Industry = StandardIndustry | LongIndustry;
+
+/* Where each AI tool can be followed, read from the plans. */
+function toolPlan(tool: AiTool): string {
+	if (tool.tier === "starter") return "Every plan";
+	if (tool.tier === "growth") return TOP_PLAN.name;
+	return `${TOP_PLAN.name} add-on`;
+}
+
+/** One card for each AI tool named, with what people in the field ask it, and one for the visits AI sends. */
+function toolCards(texts: Record<string, string>, visits: string): BlockCard[] {
+	const cards = toolsOnSale()
+		.filter((tool) => tool.id in texts)
+		.map((tool) => ({ title: tool.label, tag: toolPlan(tool), text: texts[tool.id] ?? "" }));
+	return [...cards, { title: "Visits from AI", tag: "Every plan", text: visits }];
 }
 
 const STARTER_TOOLS = toolNames(planTools(ENTRY_PLAN));
@@ -417,6 +466,59 @@ export const industries: Industry[] = [
 			title: "A routine for shop teams",
 			steps: workflowSteps("shoppers", "the products you sell", "a product page or a buying guide"),
 		},
+		opening: [
+			{
+				kind: "shot",
+				label: "Product visibility",
+				title: "Track the products AI shows your shoppers",
+				lede: `For each shopping question, see which products AI lists, in what order, and which of yours it leaves out, on ${TOP_PLAN.name}.`,
+				cards: [],
+				screen: "shopping",
+			},
+		],
+		more: [
+			{
+				kind: "grid",
+				label: "One place",
+				title: "Everything from the question to the sale",
+				lede: "The tools a shop team needs to be found in AI answers, in one place.",
+				cards: [
+					{
+						title: "Question ideas",
+						text: "Get shopping questions suggested from your website and your product feed.",
+					},
+					{ title: "Daily tracking", text: "Each question is asked every day, and every answer is kept." },
+					{ title: "Content plan", text: "Line up the product pages and buying guides worth writing next." },
+					{ title: "Content editor", text: "Write and improve pages with an AI helper beside you." },
+					{ title: "Site audit", text: "Find what stops AI tools from reading your product pages." },
+					{ title: "Visits from AI", text: "Count shoppers who came from an AI tool and where they landed." },
+					{ title: "Competitors", text: "See how often each rival shop is named next to you." },
+					{ title: "Action list", text: "Each gap becomes a task, ranked by how much it matters." },
+					{ title: "Chat", text: "Ask questions about your own numbers in plain words." },
+				],
+			},
+			{
+				kind: "grid",
+				label: "Connections",
+				title: "Works with your shop and your data",
+				lede: "Bring in your products, your search data and your visits.",
+				cards: [
+					{
+						title: "Shopify",
+						text: "Bring products in from your Shopify feed or a CSV file, and count orders with the Shopify pixel.",
+					},
+					{
+						title: "Google Search Console",
+						text: "Use the searches that already bring people to your shop to suggest questions.",
+					},
+					{ title: "Google Analytics", text: "See what visitors from AI do once they reach your shop." },
+					{
+						title: "Product feed",
+						text: "Read your products from a feed, a CSV file, BigCommerce or WooCommerce.",
+					},
+				],
+			},
+		],
 		closing: {
 			title: "See which products AI recommends",
 			text: "Add your shop's website and read the answers shoppers get.",
@@ -1126,97 +1228,373 @@ export const industries: Industry[] = [
 		],
 		promptsLabel: "Questions a car brand or dealer might track",
 		sources: ["Review sites", "Guides", "Forums"],
-		why: {
-			title: "AI answers compare cars before the showroom",
-			lede: "A driver can narrow the choice with a few questions.",
-			cards: [
-				{
-					title: "Models are set head to head",
-					text: "One answer compares several models on price, range and space.",
-				},
-				{
-					title: "Costs and reliability are repeated",
-					text: "Answers pass on what reviews and owners have written.",
-				},
-				{
-					title: "Local answers name dealers",
-					text: "A question about where to buy or service gets names in that area.",
-				},
-			],
-		},
-		measure: {
-			title: "Turn automotive visibility into numbers",
-			lede: "Five readings, taken every day.",
-			cards: measureCards({
-				askers: "drivers",
-				sources: "review sites, guides and forums",
-				topics: "models and comparisons",
-				fifth: BENCHMARK,
-			}),
-		},
-		segments: {
-			title: "One platform for different automotive businesses",
-			lede: "From a maker to a single dealership.",
-			cards: [
-				{
-					tag: "Car makers",
-					title: "Win the model comparisons",
-					text: "Follow comparison questions for each model, country by country.",
-				},
-				{
-					tag: "Dealers and dealer groups",
-					title: "Compare your locations",
-					text: "Follow local questions and compare your locations.",
-				},
-				{
-					tag: "Parts and service",
-					title: "Be named for repairs and parts",
-					text: "Follow the questions owners ask about repairs and parts.",
-				},
-				{
-					tag: "Mobility and charging",
-					title: "Be named for charging and sharing",
-					text: "Follow the questions people ask about charging, sharing and subscriptions.",
-				},
-			],
-		},
-		workflow: {
-			title: "A routine for automotive teams",
-			steps: workflowSteps("drivers", "cars and services like yours", "a model comparison page"),
-		},
+		audiences: [
+			"Car makers",
+			"Electric cars",
+			"Dealers",
+			"Charging networks",
+			"Mobility services",
+			"Car marketplaces",
+			"Fleets",
+		],
+		blocks: [
+			{
+				kind: "numbered",
+				label: "What has changed",
+				title: "Car shopping now starts with a question",
+				lede: "People tell an AI tool their budget, their family and where they drive, and ask which car fits.",
+				cards: [
+					{
+						title: "Questions are getting more exact",
+						text: "Buyers ask about range, safety, running costs, charging, space and how a car copes day to day.",
+					},
+					{
+						title: "AI picks a few before any visit",
+						text: "An answer can name three models and two dealers before a buyer opens a single website.",
+					},
+					{
+						title: "Old facts cost trust",
+						text: "A price, offer or range figure that is out of date can push an answer towards someone else.",
+					},
+				],
+			},
+			{
+				kind: "steps",
+				label: "The buying journey",
+				title: "Follow each step from first idea to the keys",
+				lede: "Buyers start wide, then compare, check and choose. Track the questions at every step.",
+				cards: [
+					{
+						title: "Look around",
+						text: "People explore kinds of car, brands, electric options and new ways to get about.",
+					},
+					{ title: "Compare", text: "They weigh models, features, prices, offers and what a car costs to own." },
+					{ title: "Check", text: "They read reviews, safety results, reliability and what owners say." },
+					{ title: "Choose", text: "They pick a car, a dealer, a charger, a loan or a service to use." },
+				],
+			},
+			{
+				kind: "grid",
+				label: "How CiteRank.com helps",
+				title: "Turn car answers into numbers you can use",
+				lede: "Questions, answers, sources, rivals, searches and visits, all in one place.",
+				cards: [
+					{
+						title: "Track car questions",
+						text: "Follow the questions people ask about cars, dealers, charging, loans, servicing and getting around.",
+					},
+					{
+						title: "See which models are named",
+						text: "See which brands and models come up for each budget, family size, place and need.",
+					},
+					{
+						title: "Compare with rival brands",
+						text: "Share of voice ranks you against each competitor, by topic and by AI tool.",
+					},
+					{
+						title: "Follow dealers and marketplaces",
+						text: "Track the questions where buyers ask where to buy, and see which dealers and listing sites are named.",
+					},
+					{
+						title: "Read the sources",
+						text: "Citations list the pages each answer quoted: reviews, makers, dealers, forums and more.",
+					},
+					{
+						title: "See the searches behind an answer",
+						text: "Fan-outs show what an AI tool searched for, such as range, price or safety, before it answered.",
+					},
+					{
+						title: "Find the content gaps",
+						text: "Opportunities list the models and comparisons where a competitor is quoted and you are not.",
+					},
+					{
+						title: "Read how your cars are described",
+						text: "Every answer is kept, and sentiment shows whether each mention of your brand is good or bad.",
+					},
+					{
+						title: "Follow Google AI Overviews",
+						text: `See which brands, dealers and sources the Google AI summary names, on ${TOP_PLAN.name}.`,
+					},
+					{
+						title: "Follow Google AI Mode",
+						text: `Track the longer back-and-forth car research people do in Google AI Mode, on ${TOP_PLAN.name}.`,
+					},
+					{
+						title: "Count the visits from AI",
+						text: "One line on your site counts visitors who came from an AI tool and the pages they landed on.",
+					},
+					{
+						title: "Compare countries",
+						text: `Ask the same questions in more than one country and language, on ${TOP_PLAN.name}.`,
+					},
+				],
+			},
+			{
+				kind: "checks",
+				label: "Where you stand",
+				title: "See where your brand wins and where it drops out",
+				lede: "Use the answers to sharpen your models, your place against rivals and your dealers.",
+				cards: [
+					{
+						title: "See which cars make the shortlist",
+						text: "Follow questions by price, range, safety, family size, fuel and place.",
+						points: ["How often each model is named", "Which questions name it", "Topics where it is missing"],
+					},
+					{
+						title: "Learn why a rival is named more",
+						text: "Compare how often each brand is named, the sources behind it and the words used.",
+						points: ["Share of voice by topic", "The sources behind each rival", "Topics where only a rival is quoted"],
+					},
+					{
+						title: "Follow ready-to-buy questions",
+						text: "Track the questions people ask when they are close to buying, near home.",
+						points: ["Dealers named in local answers", "Stock and offer pages that are quoted", "Results by country"],
+					},
+					{
+						title: "Write for real buyer questions",
+						text: "Turn questions, sources and searches into model pages, comparisons, guides and answers.",
+						points: [
+							"Gaps in your model pages",
+							"Briefs and drafts to start from",
+							"Tasks ranked by how much they matter",
+						],
+					},
+				],
+			},
+			{
+				kind: "fanout",
+				label: "Behind one answer",
+				title: "See the hidden searches behind a car answer",
+				lede: "Before it answers, an AI tool may look up price, safety, charging and running costs.",
+				figureTitle: "One buyer question",
+				figureTag: "Ready to buy",
+				question: "Which electric SUV suits a family in a cold place?",
+				cards: [
+					{ title: "Best electric SUVs for families", tag: "Kind of car" },
+					{ title: "Electric SUV range in winter", tag: "Range" },
+					{ title: "Electric SUV safety results", tag: "Safety" },
+					{ title: "Charging speed in the cold", tag: "Charging" },
+					{ title: "Boot and back seat space", tag: "Space" },
+					{ title: "Five-year cost of an electric car", tag: "Cost" },
+					{ title: "Local grants and stock", tag: "Place" },
+				].map((search) => ({ ...search, text: "" })),
+			},
+			{
+				kind: "grid",
+				label: "Sources AI quotes",
+				title: "Know who shapes the car answers",
+				lede: "AI tools lean on a few kinds of site when they compare cars, dealers and services.",
+				cards: [
+					{
+						tag: "Makers",
+						title: "Car maker websites",
+						text: "Specs, trims, prices, features and safety from the maker itself.",
+					},
+					{ tag: "Reviews", title: "Car reviews", text: "Road tests, comparisons and long-term reports by experts." },
+					{ tag: "Dealers", title: "Dealers", text: "Local stock, prices, offers and test drive details." },
+					{
+						tag: "Listings",
+						title: "Car marketplaces",
+						text: "New and used listings, price guides and side-by-side views.",
+					},
+					{
+						tag: "Official",
+						title: "Government sites",
+						text: "Safety ratings, grants, rules, fuel use and emissions.",
+					},
+					{
+						tag: "Owners",
+						title: "Owner forums",
+						text: "Real stories about reliability, charging, repairs and daily use.",
+					},
+				],
+			},
+			{
+				kind: "grid",
+				label: "What you can improve",
+				title: "Show up better at every step of the buying journey",
+				lede: "Turn the answers into clear jobs for marketing, content, sales and product.",
+				cards: [
+					{
+						title: "Be named more often",
+						text: "Give AI tools the facts and trusted sources they need to put your models on a list.",
+					},
+					{
+						title: "Keep prices and facts right",
+						text: "Read what answers say about your prices, offers and range, and fix the pages behind old facts.",
+					},
+					{
+						title: "Help buyers find your dealers",
+						text: "See where your dealers and stock pages come up in local, ready-to-buy questions.",
+					},
+					{
+						title: "Work on what matters first",
+						text: "Start with the questions, comparisons and topics that shape the most answers.",
+					},
+					{ title: "Find open ground", text: "Spot the kinds of car, buyers and places where no rival is named yet." },
+					{
+						title: "Link answers to visits",
+						text: "See which model, dealer and comparison pages bring visitors from AI.",
+					},
+				],
+			},
+			{
+				kind: "steps",
+				label: "From questions to action",
+				title: "A routine that turns buyer questions into results",
+				cards: [
+					{ tag: "Find", title: "Follow the questions", text: "Track how people research cars and services." },
+					{ tag: "Track", title: "Count the mentions", text: "See where brands, models and dealers are named." },
+					{ tag: "Read", title: "Read sources and searches", text: "See the pages and searches behind each answer." },
+					{ tag: "Close", title: "Find the gaps", text: "Spot missing model facts and thin topics." },
+					{ tag: "Watch", title: "Improve and check", text: "Fix your pages and watch mentions and visits move." },
+				],
+			},
+			{
+				kind: "grid",
+				label: "For every team",
+				title: "Give each team the same view of AI answers",
+				lede: "Brand, sales, content, research and data teams work from the same answers.",
+				cards: [
+					{
+						title: "Brand and marketing",
+						text: "See how AI tools describe your brand, your cars and what you stand for.",
+					},
+					{ title: "Dealer and sales teams", text: "Follow local questions and which stock pages are quoted." },
+					{
+						title: "Search and content",
+						text: "Turn questions and sources into stronger model pages, guides and comparisons.",
+					},
+					{ title: "Customer research", text: "Learn what buyers care about and how their questions change." },
+					{ title: "PR and press", text: "See which magazines and sites shape what AI says about cars." },
+					{
+						title: "Data and digital",
+						text: "Pull the numbers into your own tools with the API, MCP, webhooks and exports.",
+					},
+				],
+			},
+			{
+				kind: "checks",
+				label: "Who it is for",
+				title: "For car makers, dealers and mobility brands",
+				lede: "Set up tracking for a maker, a dealer group, a charging network or a service.",
+				cards: [
+					{
+						tag: "Car makers",
+						title: "Track models in ready-to-buy questions",
+						text: "Follow each model by kind of car, price, fuel and use.",
+						points: ["Mentions for each model", "Rival brands side by side", "How answers describe you"],
+					},
+					{
+						tag: "Dealers",
+						title: "Be found when buyers look nearby",
+						text: "Follow local questions about where to buy, test drive or service a car.",
+						points: ["Dealers named in local answers", "Stock pages that are quoted", "Rivals in the same area"],
+					},
+					{
+						tag: "Electric and charging",
+						title: "Follow electric car questions",
+						text: "Track questions about range, charging speed, chargers nearby, grants and cost.",
+						points: ["Charging networks that are named", "Electric car comparisons", "Results by country"],
+					},
+					{
+						tag: "Mobility services",
+						title: "Be named for services as well as cars",
+						text: "Follow questions about used cars, leasing, hire, fleets, subscriptions and car sharing.",
+						points: ["Marketplaces that are named", "Services compared side by side", "Questions fleets ask"],
+					},
+				],
+			},
+			{
+				kind: "grid",
+				label: "AI tools",
+				title: "Follow car questions across the AI tools people use",
+				lede: "See how your cars, dealers and services come up in each one.",
+				cards: toolCards(
+					{
+						chatgpt: "Car comparisons, picks and the pages quoted.",
+						"google-ai-overviews": "The summary at the top of Google results, and its sources.",
+						"google-ai-mode": "Longer research with follow-up questions.",
+						gemini: "Car research, comparisons and picks.",
+						perplexity: "Answers that lead with the sources they quote.",
+						claude: "Careful comparisons and running-cost questions.",
+						copilot: "Search answers in Bing and Windows.",
+						grok: "Brand talk and car chat.",
+					},
+					"Visitors who came to your site from an AI answer.",
+				),
+			},
+			{
+				kind: "grid",
+				label: "What you get",
+				title: "Build a stronger place in car answers",
+				lede: "Use what the answers show to decide what to do next.",
+				cards: [
+					{ title: "More mentions", text: "Add the facts and sources AI tools rely on." },
+					{ title: "Right facts about your cars", text: "Catch old prices, offers and range figures in answers." },
+					{ title: "Dealers that get found", text: "Do better in local and ready-to-buy questions." },
+					{ title: "Pages worth writing", text: "Put model, comparison, charging and ownership pages first." },
+					{ title: "New buyers and places", text: "Find the people, places and kinds of car rivals miss." },
+					{ title: "Visits you can count", text: "See which car pages bring visitors from AI." },
+				],
+			},
+		],
 		closing: {
 			title: "See whether AI recommends your models",
 			text: "Add your website and read what drivers are told before they visit.",
 		},
 		faqs: [
 			{
-				question: "What is AI visibility for automotive brands?",
+				question: "What is AI visibility for car brands?",
 				answer:
-					"It is how often AI tools name your brand, model or dealership when drivers ask what to buy or where to go. CiteRank.com asks those questions every day. You see where you are named, what is said and which pages are quoted.",
+					"It is how often AI tools name your brand, your models or your dealers when people ask which car to buy. CiteRank.com asks those questions every day. You see where you are named, what is said and which pages are quoted.",
 			},
 			{
-				question: "Why does AI visibility matter for automotive companies?",
+				question: "How can a car brand see which models AI recommends?",
 				answer:
-					"Drivers ask an AI tool to compare models and costs before they visit a showroom, and the answer names a few. Local questions name dealers. Tracking the answers shows where you are recommended and where you are not.",
+					"Track the questions buyers ask, such as the best family SUV at a set price. Each answer is kept with the models it names and the order they come in. You can then compare your models with rival ones by topic.",
 			},
 			{
-				question: "Which questions should a car brand or dealer track?",
-				answer:
-					"Track comparison questions for your models, questions about cost and reliability, and local questions about where to buy or service. CiteRank.com suggests them from your website. You can add your own at any time.",
-			},
-			sourcesFaq("car", "review sites, guides and owner forums", "model pages"),
-			{
-				question: "How does CiteRank.com help an automotive company improve?",
-				answer:
-					"It turns each gap into work you can approve. A brief sets out the comparison page a missing answer needs. A site audit lists what stops AI tools from reading your pages, and each fix can become a task for the team.",
+				question: "Can CiteRank.com follow Google AI Overviews for car searches?",
+				answer: `Yes, on ${TOP_PLAN.name}. It records the brands, models, dealers and sites that the summary at the top of Google results names. Each one is kept with the pages it quotes, so you can see who shapes the answer you get.`,
 			},
 			{
-				question: "Can a dealer group track each location?",
+				question: "What is a fan-out in a car search?",
 				answer:
-					"Yes. A question can be followed in several countries, US states or cities. Each place has its own numbers, and one view compares them and marks the weakest. A group can also keep each dealership as its own brand.",
+					"A fan-out is a search an AI tool runs before it answers. For one car question it may look up range, price, safety, charging and resale value. Seeing those searches tells you which facts your pages should cover well.",
 			},
-			agencyFaq("automotive"),
-			planFaq("a car brand or dealer"),
+			{
+				question: "Can CiteRank.com follow dealers and local car questions?",
+				answer:
+					"Yes. Add questions about where to buy, test drive or service a car near a place. You see which dealers each answer names and which stock pages it quotes, so you know where your own dealers are being left out.",
+			},
+			{
+				question: "How can a car brand be named more often by AI?",
+				answer:
+					"Keep model facts, prices and offers clear and current on your own pages. Write comparisons and answers to the questions buyers ask. Earn mentions on the review sites, forums and dealer pages that AI tools quote.",
+			},
+			{
+				question: "How does CiteRank.com help a car brand improve?",
+				answer:
+					"It shows where your cars are named, which sources are quoted and where a rival wins instead. The action list turns each gap into a task. A brief or a draft gives the team a page to start from for each one.",
+			},
+			{
+				question: "Can dealer groups and agencies track several brands?",
+				answer: `Yes. ${TOP_PLAN.name} includes ${TOP_PLAN.brands} brands and tracking in more than one country, and extra brands can be added one by one. Agencies can send reports under their own name, so each client sees only its own brand's numbers.`,
+			},
+			{
+				question: "What should a car dealer look for in AI tracking?",
+				answer: `A dealer needs local questions, such as the best SUV dealer in a town, asked every day. ${TOP_PLAN.name} tracks them in more than one country. It also shows which dealers and car listing sites each answer names and quotes.`,
+			},
+			{
+				question: "How do I see how AI compares car models?",
+				answer:
+					"Track comparison questions, such as the best electric SUV under a set price. Each answer is kept with the models it picks and the pages it quotes. Over time you see which models gain ground and which ones fall away.",
+			},
+			{
+				question: "Can I compare dealer results across countries?",
+				answer: `Yes, on ${TOP_PLAN.name}. The same questions can be asked in more than one country, each with its own numbers. A car maker can then compare how its dealers are named market by market and spot the weakest ones quickly.`,
+			},
 		],
 	},
 	{
@@ -1439,6 +1817,13 @@ export const industries: Industry[] = [
 		],
 	},
 ];
+
+/** The routine a page sets out, for the how-to markup: a long page's last run of steps. */
+export function industryRoutine(industry: Industry): { title: string; steps: Point[] } {
+	if ("workflow" in industry) return industry.workflow;
+	const block = industry.blocks.filter((entry) => entry.kind === "steps").at(-1);
+	return { title: block?.title ?? industry.title, steps: block?.cards ?? [] };
+}
 
 export function getIndustry(slug: string): Industry | undefined {
 	return industries.find((industry) => industry.slug === slug);

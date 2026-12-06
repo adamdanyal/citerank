@@ -67,16 +67,37 @@ export const Route = createFileRoute("/solutions/")({
 	component: SolutionsIndex,
 });
 
-const CAPABILITIES: Point[] = [
-	{ title: "Visibility tracking", text: "How often each AI tool names you, by topic and by question." },
+const CAPABILITIES: (Point & { href: string })[] = [
 	{
+		href: "/features/answer-engine-insights",
+		title: "Visibility tracking",
+		text: "How often each AI tool names you, by topic and by question.",
+	},
+	{
+		href: "/features/prompt-monitoring-volumes",
 		title: "Questions and demand",
 		text: "Suggested questions, the searches behind an answer, and an estimate of how often each is asked.",
 	},
-	{ title: "Citations", text: "The pages and sites each answer quoted, yours and other people's." },
-	{ title: "Competitors", text: "Who is named beside you, and their share of the answers." },
-	{ title: "Site audit", text: "Any page scored against 49 checks for AI search, with the fixes written out." },
-	{ title: "Visits from AI", text: "Visitors who came from an AI tool, and the pages they landed on." },
+	{
+		href: "/features/citations-monitoring",
+		title: "Citations",
+		text: "The pages and sites each answer quoted, yours and other people's.",
+	},
+	{
+		href: "/features/competitor-tracking-benchmarking",
+		title: "Competitors",
+		text: "Who is named beside you, and their share of the answers.",
+	},
+	{
+		href: "/features/site-audit",
+		title: "Site audit",
+		text: "Any page scored against 49 checks for AI search, with the fixes written out.",
+	},
+	{
+		href: "/features/ai-traffic-analytics",
+		title: "Visits from AI",
+		text: "Visitors who came from an AI tool, and the pages they landed on.",
+	},
 ];
 
 const ONWARD: HubLink[] = [

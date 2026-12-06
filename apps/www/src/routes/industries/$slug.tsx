@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { IndustryPage } from "@/components/industries/pages";
-import { getIndustry, type Industry } from "@/data/industries";
+import { getIndustry, type Industry, industryRoutine } from "@/data/industries";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, howToJsonLd, ogMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/industries/$slug")({
@@ -29,9 +29,9 @@ export const Route = createFileRoute("/industries/$slug")({
 				]),
 				faqJsonLd(industry.faqs),
 				howToJsonLd({
-					name: industry.workflow.title,
+					name: industryRoutine(industry).title,
 					description: industry.summary,
-					steps: industry.workflow.steps.map((step) => ({ name: step.title, text: step.text })),
+					steps: industryRoutine(industry).steps.map((step) => ({ name: step.title, text: step.text })),
 				}),
 			],
 		};

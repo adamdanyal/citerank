@@ -75,22 +75,40 @@ export function HubIntro({ label, title, lede }: { label: string; title: string;
 	);
 }
 
-/** Six numbered readings in one ruled table, three to a row from a wide screen up. */
-export function NumberedGrid({ points }: { points: Point[] }) {
+/** Six numbered readings in one ruled table, three to a row from a wide screen up. A reading with an address opens its feature page. */
+export function NumberedGrid({ points }: { points: (Point & { href?: string })[] }) {
 	return (
 		<ol className="mt-10 grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[18px] bg-white ring-1 ring-zinc-200 md:grid-cols-2 lg:mt-12 lg:grid-cols-3">
-			{points.map((point, index) => (
-				<li
-					key={point.title}
-					className="border-zinc-200 p-6 max-md:border-b max-md:last:border-b-0 md:max-lg:odd:border-r md:max-lg:[&:nth-last-child(n+3)]:border-b sm:p-7 lg:min-h-[13rem] lg:[&:nth-child(-n+3)]:border-b lg:[&:not(:nth-child(3n))]:border-r"
-				>
-					<p aria-hidden="true" className="text-[0.75rem] leading-4 text-zinc-600 tabular-nums">
-						{String(index + 1).padStart(2, "0")}
-					</p>
-					<h3 className="mt-6 text-[1.1875rem] leading-6 font-semibold text-ink lg:mt-10">{point.title}</h3>
-					<p className="mt-2.5 text-[0.9375rem] leading-[1.55] text-pretty text-zinc-600">{point.text}</p>
-				</li>
-			))}
+			{points.map((point, index) => {
+				const body = (
+					<>
+						<p aria-hidden="true" className="text-[0.75rem] leading-4 text-zinc-600 tabular-nums">
+							{String(index + 1).padStart(2, "0")}
+						</p>
+						<h3 className="mt-6 text-[1.1875rem] leading-6 font-semibold text-ink transition-colors duration-200 group-hover:text-rust motion-reduce:transition-none lg:mt-10">
+							{point.title}
+						</h3>
+						<p className="mt-2.5 text-[0.9375rem] leading-[1.55] text-pretty text-zinc-600">{point.text}</p>
+					</>
+				);
+				return (
+					<li
+						key={point.title}
+						className="flex border-zinc-200 max-md:border-b max-md:last:border-b-0 md:max-lg:odd:border-r md:max-lg:[&:nth-last-child(n+3)]:border-b lg:min-h-[13rem] lg:[&:nth-child(-n+3)]:border-b lg:[&:not(:nth-child(3n))]:border-r"
+					>
+						{point.href ? (
+							<a
+								href={point.href}
+								className={`group block w-full p-6 transition-colors duration-200 hover:bg-paper motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-rust sm:p-7`}
+							>
+								{body}
+							</a>
+						) : (
+							<div className="w-full p-6 sm:p-7">{body}</div>
+						)}
+					</li>
+				);
+			})}
 		</ol>
 	);
 }
@@ -110,17 +128,17 @@ export function TagCards({ cards }: { cards: HubCard[] }) {
 							href={card.href}
 							className={`group flex w-full flex-col rounded-[18px] bg-white p-6 ring-1 ring-zinc-200 transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-24px_rgb(26_25_23/0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7 ${FOCUS} ${wide ? "lg:flex-row lg:items-end lg:justify-between lg:gap-10" : ""}`}
 						>
-							<span className="min-w-0">
+							<div className="min-w-0">
 								<span className="block text-[0.75rem] leading-4 font-medium text-zinc-600">{card.tag}</span>
-								<span className="mt-6 block font-heading text-[1.375rem] leading-[1.25] font-semibold text-ink">
+								<h3 className="mt-6 font-heading text-[1.375rem] leading-[1.25] font-semibold text-ink">
 									{card.title}
-								</span>
+								</h3>
 								<span
 									className={`mt-2.5 block text-[0.9375rem] leading-[1.55] text-pretty text-zinc-600 ${wide ? "lg:max-w-[34rem]" : ""}`}
 								>
 									{card.body}
 								</span>
-							</span>
+							</div>
 							<span className={`${MORE} mt-6 ${wide ? "lg:shrink-0" : ""}`}>
 								{card.more}
 								<ArrowRight

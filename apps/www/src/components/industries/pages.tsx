@@ -29,9 +29,10 @@ import {
 import { PageShell } from "@/components/citerank/v2/shell";
 import { ClosingBand, HeroActions, PillLabel, ToolStrip, TrialLink } from "@/components/site-page-kit";
 import { Eyebrow, Marked } from "@/components/solutions/blocks";
-import type { Industry } from "@/data/industries";
+import type { Industry, StandardIndustry } from "@/data/industries";
 import type { FaqItem } from "@/lib/faqs";
 import { TRIAL_NOTE } from "@/lib/sign-up";
+import { IndustryBlocks } from "./blocks";
 import { IndustryVisual } from "./visual";
 
 const FROM = "marketing-page-cta";
@@ -77,7 +78,7 @@ function FaqColumn({ items }: { items: FaqItem[] }) {
 							className="group rounded-[10px] bg-white px-5 py-5 ring-1 ring-zinc-200 sm:px-6"
 						>
 							<summary className={SUMMARY}>
-								{item.question}
+								<h3 className="min-w-0">{item.question}</h3>
 								<span
 									aria-hidden="true"
 									className="grid size-6 shrink-0 place-items-center rounded-full text-zinc-700 ring-1 ring-zinc-400"
@@ -118,11 +119,65 @@ export function IndustryPage({ industry }: { industry: Industry }) {
 						<div className="mt-8">
 							<HeroActions from={FROM} quiet={{ href: "/support", label: "Contact us" }} />
 						</div>
+						{"audiences" in industry ? (
+							<ul aria-label="Who it is for" className="mt-8 flex flex-wrap gap-2">
+								{industry.audiences.map((audience) => (
+									<li
+										key={audience}
+										className="rounded-full bg-white px-3 py-1.5 text-[0.8125rem] leading-4 text-zinc-700 ring-1 ring-zinc-200"
+									>
+										{audience}
+									</li>
+								))}
+							</ul>
+						) : null}
 					</div>
 					<IndustryVisual industry={industry} />
 				</Page>
 			</section>
 
+			{"blocks" in industry ? <IndustryBlocks blocks={industry.blocks} /> : <StandardSections industry={industry} />}
+
+			<section className={`${PANEL_TINT} ${BAND_PAD}`}>
+				<Page>
+					<div className="grid grid-cols-[minmax(0,1fr)] gap-8 rounded-[26px] bg-white p-7 shadow-[0_20px_55px_rgb(26_25_23/0.07)] ring-1 ring-zinc-200 sm:p-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-10 lg:p-13">
+						<div className="min-w-0">
+							<PillLabel>{industry.name}</PillLabel>
+							<h2 className={`${HEADING} mt-5 max-w-[24ch] text-ink`}>{industry.closing.title}</h2>
+							<p className={`${LEAD} mt-4 max-w-[43rem] text-zinc-600`}>{industry.closing.text}</p>
+						</div>
+						<div className="min-w-0">
+							<div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+								<TrialLink from={FROM} />
+								<Link to="/pricing" className={ACTION_QUIET}>
+									See pricing
+								</Link>
+							</div>
+							<p className={`${SMALL} mt-3 text-zinc-600 max-sm:text-center`}>{TRIAL_NOTE}</p>
+						</div>
+					</div>
+				</Page>
+			</section>
+
+			{"blocks" in industry ? null : <ToolStrip />}
+
+			<section className={`${PANEL} ${PANEL_PAD}`}>
+				<Page>
+					<GrowthPanel from={FROM} />
+				</Page>
+			</section>
+
+			<FaqColumn items={industry.faqs} />
+			<ClosingBand from={FROM} />
+		</PageShell>
+	);
+}
+
+/* The outline most industries share: why it matters, what is measured, who it is for and the routine. */
+function StandardSections({ industry }: { industry: StandardIndustry }) {
+	return (
+		<>
+			{industry.opening ? <IndustryBlocks blocks={industry.opening} /> : null}
 			<section className={`${PANEL} ${PANEL_PAD}`}>
 				<Page>
 					<Intro label="What has changed" title={industry.why.title} lede={industry.why.lede} />
@@ -216,38 +271,7 @@ export function IndustryPage({ industry }: { industry: Industry }) {
 					</ol>
 				</Page>
 			</section>
-
-			<section className={`${PANEL_TINT} ${BAND_PAD}`}>
-				<Page>
-					<div className="grid grid-cols-[minmax(0,1fr)] gap-8 rounded-[26px] bg-white p-7 shadow-[0_20px_55px_rgb(26_25_23/0.07)] ring-1 ring-zinc-200 sm:p-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-10 lg:p-13">
-						<div className="min-w-0">
-							<PillLabel>{industry.name}</PillLabel>
-							<h2 className={`${HEADING} mt-5 max-w-[24ch] text-ink`}>{industry.closing.title}</h2>
-							<p className={`${LEAD} mt-4 max-w-[43rem] text-zinc-600`}>{industry.closing.text}</p>
-						</div>
-						<div className="min-w-0">
-							<div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-								<TrialLink from={FROM} />
-								<Link to="/pricing" className={ACTION_QUIET}>
-									See pricing
-								</Link>
-							</div>
-							<p className={`${SMALL} mt-3 text-zinc-600 max-sm:text-center`}>{TRIAL_NOTE}</p>
-						</div>
-					</div>
-				</Page>
-			</section>
-
-			<ToolStrip />
-
-			<section className={`${PANEL} ${PANEL_PAD}`}>
-				<Page>
-					<GrowthPanel from={FROM} />
-				</Page>
-			</section>
-
-			<FaqColumn items={industry.faqs} />
-			<ClosingBand from={FROM} />
-		</PageShell>
+			{industry.more ? <IndustryBlocks blocks={industry.more} /> : null}
+		</>
 	);
 }
