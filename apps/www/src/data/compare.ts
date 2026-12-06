@@ -1,3 +1,4 @@
+import { PLANS_READ_ON, RIVAL_MORE, type RivalPlan, type WorkFeature } from "@/data/compare-plans";
 import { MARKET_READ_IN, MARKET_TOOLS, marketAnswersPerMonth, marketUsdPerThousand } from "@/data/market-costs";
 import {
 	type AiTool,
@@ -864,12 +865,16 @@ export function checkedOn(rival: Rival): string {
 	return LONG_DATE.format(new Date(`${rival.checkedAt}T00:00:00Z`));
 }
 
+/** The day the plan, team and work rows were read. */
+export const PLANS_CHECKED_ON = LONG_DATE.format(new Date(`${PLANS_READ_ON}T00:00:00Z`));
+
 /* British lists, with no comma before "and", to match the sentences written by hand here. */
 const LIST = new Intl.ListFormat("en-GB", { style: "long", type: "conjunction" });
 const EITHER = new Intl.ListFormat("en-GB", { style: "long", type: "disjunction" });
 const named = (tools: AiTool[]) => LIST.format(tools.map((tool) => tool.label));
 
 const AUDIT_CHECKS = 49;
+const APP_LANGUAGES = 13;
 const STARTER_TOOLS = named(planTools(ENTRY_PLAN));
 const GROWTH_ONLY_TOOLS = named(planTools(TOP_PLAN).filter((tool) => tool.tier === "growth"));
 const GROWTH_TOOL_COUNT = planTools(TOP_PLAN).length;
@@ -900,26 +905,85 @@ const CAPABILITIES: Record<Capability, { label: string; ours: string; phrase: st
 	dataStudio: { label: "Looker Studio or Data Studio connector", ours: "No", phrase: "a Looker Studio connector" },
 };
 
+const NOT_SEEN = "Not seen";
+const NOT_STATED = "Not stated";
+const count = (value: number) => value.toLocaleString("en-US");
+
 function capabilityRow(rival: Rival, key: Capability): CompareRow {
 	const note = rival.lists[key];
-	const theirs = note === undefined ? "Not seen" : note ? `Listed: ${note}` : "Listed";
+	const theirs = note === undefined ? NOT_SEEN : note ? `Listed: ${note}` : "Listed";
 	return { label: CAPABILITIES[key].label, ours: CAPABILITIES[key].ours, theirs };
 }
 
+const WORK_FEATURES: Record<WorkFeature, { label: string; ours: string }> = {
+	actions: { label: "Actions from what changed", ours: "Yes, a ranked list each day" },
+	suggestions: { label: "Question suggestions", ours: "Yes" },
+	publishing: { label: "Publishing to your CMS", ours: "Yes, to WordPress, Webflow, Framer and Wix" },
+	agents: { label: "Chat and AI agents", ours: "Yes, on every plan" },
+	integrations: {
+		label: "Integrations",
+		ours: "Google Analytics, Search Console, Slack, HubSpot and four CMSs",
+	},
+};
+
+function workRow(rival: Rival, key: WorkFeature): CompareRow {
+	const name = RIVAL_MORE[rival.slug]?.names[key];
+	return { ...WORK_FEATURES[key], theirs: name ? `Listed: ${name}` : NOT_SEEN };
+}
+
+/** The plan a rival is compared on: the cost table's where it has one, so the two never disagree. */
+function rivalPlan(rival: Rival): RivalPlan | undefined {
+	const market = MARKET_TOOLS.find((entry) => entry.tool === rival.name)?.plan;
+	if (!market) return RIVAL_MORE[rival.slug]?.plan;
+	return {
+		name: market.name,
+		monthly: market.monthlyUsd,
+		currency: "$",
+		prompts: market.prompts ? count(market.prompts) : "Sold by answers, with no count of questions",
+		answers: marketAnswersPerMonth(market),
+	};
+}
+
+function planRows(rival: Rival): { middle: CompareRow; tracking: CompareRow[] } {
+	const plan = rivalPlan(rival);
+	const none = RIVAL_MORE[rival.slug]?.noPlan ?? (rival.price.byQuote ? "By quote only" : NOT_STATED);
+	const terms = plan?.terms ? `, ${plan.terms}` : "";
+	return {
+		middle: {
+			label: "Middle plan",
+			ours: `${usd(TOP_PLAN.monthlyUsd)} a month (${TOP_PLAN.name})`,
+			theirs: plan ? `${plan.currency}${count(plan.monthly)} a month (${plan.name})${terms}` : none,
+		},
+		tracking: [
+			{
+				label: "Questions on the middle plan",
+				ours: count(TOP_PLAN.prompts),
+				theirs: plan ? (plan.prompts ?? NOT_STATED) : none,
+			},
+			{
+				label: "AI answers a month on the middle plan",
+				ours: count(answersPerMonth(TOP_PLAN)),
+				theirs: plan?.answers ? `${count(plan.answers)}${plan.unit ? ` ${plan.unit}` : ""}` : plan ? NOT_STATED : none,
+			},
+			{
+				label: "Cost of 1,000 AI answers",
+				ours: `$${usdPerThousandAnswers(TOP_PLAN).toFixed(2)}`,
+				theirs: plan?.answers
+					? `${plan.currency}${((plan.monthly / plan.answers) * 1000).toFixed(2)}${terms}`
+					: plan
+						? "Cannot be worked out from its page"
+						: none,
+			},
+		],
+	};
+}
+
+/* The rows run as a buyer weighs a tool: what it tracks, what it finds, the work it does, what it plugs into, and the price. */
 function compareGroups(rival: Rival): CompareGroup[] {
 	const rows = (...keys: Capability[]) => keys.map((key) => capabilityRow(rival, key));
+	const more = RIVAL_MORE[rival.slug];
+	const plan = planRows(rival);
 	return [
-		{
-			label: "Price",
-			rows: [
-				{ label: "Entry plan", ours: `${ENTRY_PRICE} (${ENTRY_PLAN.name})`, theirs: rival.price.cell },
-				{
-					label: "Free plan or trial",
-					ours: `${TRIAL.days}-day free trial, card required`,
-					theirs: rival.trial.cell,
-				},
-			],
-		},
 		{
 			label: "Tracking",
 			rows: [
@@ -928,11 +992,46 @@ function compareGroups(rival: Rival): CompareGroup[] {
 					ours: `${STARTER_TOOLS} on ${ENTRY_PLAN.name}; ${GROWTH_ONLY_TOOLS} added on ${TOP_PLAN.name}; ${ADD_ON_TOOLS} as add-ons on ${TOP_PLAN.name}`,
 					theirs: rival.tools.cell,
 				},
-				...rows("promptVolumes", "sentiment", "shopping", "botAnalytics"),
+				...plan.tracking,
+				workRow(rival, "actions"),
+				...rows("sentiment", "shopping", "botAnalytics"),
 			],
 		},
-		{ label: "Work", rows: rows("siteAudit", "content") },
-		{ label: "Platform", rows: rows("mcp", "api", "whiteLabel", "dataStudio") },
+		{ label: "Discovery", rows: [workRow(rival, "suggestions"), ...rows("promptVolumes")] },
+		{
+			label: "Work",
+			rows: [
+				...rows("siteAudit", "content"),
+				{
+					label: "Content included a month",
+					ours: `${ENTRY_PLAN.contentBriefsPerMonth} to ${TOP_PLAN.contentBriefsPerMonth} content briefs`,
+					theirs: more?.pages ?? NOT_STATED,
+				},
+				workRow(rival, "publishing"),
+				workRow(rival, "agents"),
+			],
+		},
+		{
+			label: "Platform",
+			rows: [
+				{ label: "Languages of the app", ours: String(APP_LANGUAGES), theirs: NOT_STATED },
+				workRow(rival, "integrations"),
+				...rows("mcp", "api", "whiteLabel", "dataStudio"),
+				{ label: "Team members", ours: "Unlimited on every plan", theirs: more?.seats ?? NOT_STATED },
+			],
+		},
+		{
+			label: "Price",
+			rows: [
+				{ label: "Entry plan", ours: `${ENTRY_PRICE} (${ENTRY_PLAN.name})`, theirs: rival.price.cell },
+				plan.middle,
+				{
+					label: "Free plan or trial",
+					ours: `${TRIAL.days}-day free trial, card required`,
+					theirs: rival.trial.cell,
+				},
+			],
+		},
 	];
 }
 
@@ -1108,6 +1207,8 @@ export interface ComparePageData {
 	rival: Rival;
 	path: string;
 	checked: string;
+	/** The day the plan, team and work rows were read. */
+	plansChecked: string;
 	lede: string;
 	shortAnswer: string;
 	differences: Point[];
@@ -1128,6 +1229,7 @@ export function comparePage(pageSlug: string): ComparePageData | undefined {
 		rival,
 		path: comparePath(rival),
 		checked: checkedOn(rival),
+		plansChecked: PLANS_CHECKED_ON,
 		lede: `${rival.about} Here is how it sits beside CiteRank.com on price, trial, AI tools and features.`,
 		shortAnswer: `CiteRank.com asks your questions on each AI tool once a day, keeps every answer, and adds a site audit, a content editor and AI agents on every plan. ${rival.price.sentence} ${rival.trial.sentence}`,
 		differences: differences(rival),
@@ -1297,8 +1399,28 @@ export interface CostMatrix {
 }
 
 const NOT_SHOWN = "Not shown";
-const count = (value: number) => value.toLocaleString("en-US");
 const dollars = (value: number) => `$${value.toFixed(2)}`;
+
+const marketRival = (tool: string) => rivals.find((rival) => rival.name === tool);
+
+function matrixRow(label: string, ours: string, cell: (rival: Rival) => string): CostMatrix["rows"][number] {
+	return {
+		label,
+		cells: [
+			...MARKET_TOOLS.map(({ tool }) => {
+				const rival = marketRival(tool);
+				return rival ? cell(rival) : NOT_SHOWN;
+			}),
+			ours,
+		],
+	};
+}
+
+const featureRow = (key: WorkFeature) =>
+	matrixRow(WORK_FEATURES[key].label, "Yes", (rival) => (RIVAL_MORE[rival.slug]?.names[key] ? "Listed" : NOT_SEEN));
+
+const capabilityCells = (key: Capability) =>
+	matrixRow(CAPABILITIES[key].label, "Yes", (rival) => (rival.lists[key] === undefined ? NOT_SEEN : "Listed"));
 
 export const COST_MATRIX: CostMatrix = {
 	tools: [...MARKET_TOOLS.map(({ tool }) => ({ name: tool })), { name: "CiteRank.com", ours: true as const }],
@@ -1339,6 +1461,18 @@ export const COST_MATRIX: CostMatrix = {
 				COST_PER_THOUSAND,
 			],
 		},
+		matrixRow("Entry plan", `${ENTRY_PRICE} (${ENTRY_PLAN.name})`, (rival) => rival.price.cell),
+		matrixRow("Free plan or trial", `${TRIAL.days}-day free trial`, (rival) => rival.trial.cell),
+		matrixRow("Team members", "Unlimited", (rival) => RIVAL_MORE[rival.slug]?.seats ?? NOT_STATED),
+		featureRow("actions"),
+		featureRow("suggestions"),
+		capabilityCells("siteAudit"),
+		capabilityCells("content"),
+		featureRow("publishing"),
+		featureRow("agents"),
+		capabilityCells("botAnalytics"),
+		capabilityCells("mcp"),
+		capabilityCells("api"),
 	],
 };
 

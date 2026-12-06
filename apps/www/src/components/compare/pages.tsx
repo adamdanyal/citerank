@@ -55,7 +55,7 @@ export function ComparePage({ page }: { page: ComparePageData }) {
 			<GivesCards points={WHY_US} />
 			<EveryPlanPanel lede={EVERY_PLAN_LEDE} items={EVERY_PLAN} />
 			<DifferenceCards rival={rival} points={page.differences} />
-			<SideBySide rival={rival} groups={page.groups} checked={page.checked} />
+			<SideBySide rival={rival} groups={page.groups} checked={page.checked} plansChecked={page.plansChecked} />
 			<SoonBanner tools={SOON_TOOLS} />
 			<CostSection
 				rows={COST_ROWS}

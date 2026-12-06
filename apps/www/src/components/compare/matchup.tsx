@@ -190,12 +190,24 @@ function OurCell({ value }: { value: string }) {
 	);
 }
 
+const UNKNOWN = new Set(["Not seen", "Not stated"]);
+
 /*
  * Both products row by row, on one card. From sm it is a three-column table
  * with our column tinted. On a phone a row becomes a block: the feature, then
  * the two answers one under the other.
  */
-export function SideBySide({ rival, groups, checked }: { rival: Rival; groups: CompareGroup[]; checked: string }) {
+export function SideBySide({
+	rival,
+	groups,
+	checked,
+	plansChecked,
+}: {
+	rival: Rival;
+	groups: CompareGroup[];
+	checked: string;
+	plansChecked: string;
+}) {
 	return (
 		<Block>
 			<h2 className={`${HEADING} text-ink`}>CiteRank.com vs {rival.name}, side by side</h2>
@@ -235,7 +247,7 @@ export function SideBySide({ rival, groups, checked }: { rival: Rival; groups: C
 										<span className={CELL_OWNER}>CiteRank.com</span>
 										<OurCell value={row.ours} />
 									</td>
-									<td className={`${ANSWER} ${row.theirs === "Not seen" ? "text-zinc-500" : "text-zinc-700"}`}>
+									<td className={`${ANSWER} ${UNKNOWN.has(row.theirs) ? "text-zinc-500" : "text-zinc-700"}`}>
 										<span className={CELL_OWNER}>{rival.name}</span>
 										<span className="min-w-0">{row.theirs}</span>
 									</td>
@@ -246,8 +258,10 @@ export function SideBySide({ rival, groups, checked }: { rival: Rival; groups: C
 				</table>
 			</div>
 			<p className={`${SMALL} mt-4 max-w-[86ch] text-zinc-600`}>
-				The {rival.name} side was read on <RivalSite rival={rival} /> on {checked}. “Listed” means its own site names
-				the feature. “Not seen” means we found no mention of it on the pages we read. We did not test {rival.name}.
+				The {rival.name} side was read on <RivalSite rival={rival} /> on {checked}, and its plan, team and work rows on{" "}
+				{plansChecked}. “Listed” means its own site names the feature. “Not seen” means we found no mention of it on the
+				pages we read, and “Not stated” that they gave no figure. AI answers a month are the figure its own pricing page
+				gives, and prices are in the currency it showed us. We did not test {rival.name}.
 			</p>
 			<p className="mt-5">
 				<a href="/pricing" className={ARROW_LINK}>
