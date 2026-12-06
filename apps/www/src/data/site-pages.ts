@@ -62,6 +62,10 @@ export const whyPage: SitePage = {
 					"Yes, every score opens the answers it was counted from. Each answer shows its AI tool, its date, whether it names you and the pages it cites. A button beside the score opens its formula and its answer count.",
 			},
 			{
+				question: "Which AI tools does CiteRank.com track?",
+				answer: `${STARTER} follows ChatGPT and Gemini. ${GROWTH} follows ${GROWTH_TOOL_COUNT} AI tools, adding Google AI Overviews, Google AI Mode and Bing AI Mode. Each question is asked once a day on every AI tool in your plan, and more tools can be added.`,
+			},
+			{
 				question: "How do I know what to work on first?",
 				answer:
 					"Every action carries a priority score from 0 to 100. The score weighs how much the action could matter against the evidence behind it. One sentence on the action says what changed, how recently and why it matters.",
@@ -70,6 +74,10 @@ export const whyPage: SitePage = {
 				question: "How do I know my work paid off?",
 				answer:
 					"A completed action is measured 7, 14 and 30 days after it closed, against the week before it was raised. Its change is shown beside the questions it did not touch. The result is a measurement, not proof of cause.",
+			},
+			{
+				question: "Will CiteRank.com change my website on its own?",
+				answer: `No, nothing reaches your site unless you send it. A page from the content editor arrives in your CMS as a draft, and you publish it there. On ${GROWTH}, an admin can let chosen agents publish for you, one agent at a time.`,
 			},
 			{
 				question: "What does CiteRank.com cost?",

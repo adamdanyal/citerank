@@ -2,7 +2,7 @@ import { Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import { externalRel } from "@/lib/external-link";
 import type { FaqItem } from "@/lib/faqs";
-import { BODY, LINK, PANEL, PANEL_PAD, Page, PanelHead } from "./kit";
+import { BODY, CARD_LIFT, HEADING, LINK, PANEL, PANEL_PAD, Page, PanelHead } from "./kit";
 
 /*
  * Every answer stands open under its question from the start, and a visitor
@@ -36,6 +36,45 @@ export function Faq({ items, title = "Frequently asked questions" }: { items: Fa
 								/>
 							</summary>
 							<p className={`${BODY} max-w-[66ch] pb-7 text-zinc-600`}>
+								<Answer item={item} />
+							</p>
+						</details>
+					))}
+				</div>
+			</Page>
+		</section>
+	);
+}
+
+/*
+ * The same questions for a page that closes on them: a centred head over one
+ * narrow column of white cards, each answer folded under its question. The
+ * answers are in the page as sent, so they are read with scripting off.
+ */
+export function FaqFolded({ items }: { items: FaqItem[] }) {
+	if (items.length === 0) return null;
+	return (
+		<section id="questions" className={`${PANEL} ${PANEL_PAD}`}>
+			<Page>
+				<div className="text-center">
+					<h2 className={`${HEADING} text-ink`}>FAQ</h2>
+					<p className={`${BODY} mt-3 text-zinc-600`}>Frequently asked questions.</p>
+				</div>
+				<div className="mx-auto mt-10 flex max-w-[40rem] flex-col gap-4">
+					{items.map((item) => (
+						<details key={item.question} className={`group ${CARD_LIFT}`}>
+							<summary className="flex cursor-pointer list-none items-center justify-between gap-6 rounded-card py-4 pr-5 pl-6 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust [&::-webkit-details-marker]:hidden">
+								<h3 className="font-sans text-[1.0625rem] leading-7 font-medium tracking-normal text-pretty text-ink">
+									{item.question}
+								</h3>
+								<span
+									aria-hidden="true"
+									className="grid size-7 shrink-0 place-items-center rounded-full bg-rust text-white transition-transform duration-200 ease-out group-open:rotate-45 motion-reduce:transition-none"
+								>
+									<Plus className="size-4" strokeWidth={2.5} />
+								</span>
+							</summary>
+							<p className={`${BODY} max-w-[60ch] pr-12 pb-5 pl-6 text-zinc-600`}>
 								<Answer item={item} />
 							</p>
 						</details>
