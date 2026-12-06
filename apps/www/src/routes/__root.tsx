@@ -17,13 +17,13 @@ import { getConsentRegion } from "@/lib/consent-region";
 import { initCrisp } from "@/lib/crisp";
 import { initGoogleAnalytics } from "@/lib/google-analytics";
 import { initAnalytics } from "@/lib/posthog";
-import { organizationJsonLd, SITE_DESCRIPTION, SITE_NAME, SITE_URL, websiteJsonLd } from "@/lib/seo";
+import { BRAND_SHARE_IMAGE, organizationJsonLd, SITE_DESCRIPTION, SITE_NAME, SITE_URL, websiteJsonLd } from "@/lib/seo";
 import { getSiteMenu } from "@/lib/site-menu";
 import appCss from "../styles.css?url";
 
 const ROOT_TITLE = `${SITE_NAME} · AI Visibility Tracker`;
 /* The designed brand card; pages with their own title still get a generated card from /og.png. */
-const ROOT_OG_IMAGE = `${SITE_URL}/og-cover.jpg`;
+const ROOT_OG_IMAGE = `${SITE_URL}${BRAND_SHARE_IMAGE}`;
 
 export const Route = createRootRoute({
 	notFoundComponent: NotFound,

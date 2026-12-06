@@ -24,6 +24,7 @@ import { ENTRY_PLAN, toolsOnSale } from "@/data/product";
 import { useAiReferral } from "@/lib/ai-referral";
 import { HOME_FAQS } from "@/lib/faqs";
 import {
+	BRAND_SHARE_IMAGE,
 	canonicalUrl,
 	faqJsonLd,
 	homePageJsonLd,
@@ -54,7 +55,7 @@ export const Route = createFileRoute("/")({
 				title,
 				description,
 				path: "/",
-				image: "/og-cover.jpg",
+				image: BRAND_SHARE_IMAGE,
 				imageHeight: 628,
 			}),
 		],
