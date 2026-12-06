@@ -4156,8 +4156,8 @@ export const platformPage: ProductFeature = {
 	title: "One place for your brand in AI answers",
 	metaTitle: "The AI Visibility Platform · CiteRank.com",
 	metaDescription:
-		"CiteRank.com asks AI tools your buyers’ questions, shows where you are named and cited, ranks what to do next, and AI agents write new pages for your site.",
-	lede: "CiteRank.com asks the AI tools your buyers use the questions they ask. It shows where you are named and cited, turns each change into ranked work, and gives you AI agents that write new pages for your site.",
+		"CiteRank.com asks AI tools your buyers’ questions, shows where you are named and cited, ranks what to do next, and our AI agents write and update your pages.",
+	lede: "CiteRank.com asks the AI tools your buyers use the questions they ask. It shows where you are named and cited, turns each change into ranked work, and gives you AI agents that write and update pages for your site.",
 	summary: "Tracking, analytics, ranked work and agents for your brand in AI answers.",
 	graphic: "workspace",
 	look: "platform",

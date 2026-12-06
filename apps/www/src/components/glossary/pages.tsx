@@ -481,7 +481,7 @@ const ADVANTAGE = [
 	{ text: "Measure the visits AI tools send to your site" },
 	{ text: "Get a ranked list of what to do next" },
 	{ text: "Find what on your site stops AI tools reading it" },
-	{ text: "Have AI agents write new pages for your site" },
+	{ text: "Have our AI agents write and update your pages" },
 ];
 
 function letterOf(card: GlossaryCard): string {

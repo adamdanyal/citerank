@@ -123,7 +123,7 @@ function RotatingTool() {
 }
 
 const DEFAULT_LEDE =
-	"See what ChatGPT, Gemini and Google’s AI say about you, get a list of what to fix, and let AI agents write new pages for your site. You approve every change.";
+	"See what ChatGPT, Gemini and Google’s AI say about you, get a list of fixes, and let our AI agents write and update pages for your site. You approve every change.";
 
 /* Title, lede and source are overridden when a visitor arrives from an AI assistant, or on a tested variant. Without a title the headline is the standing one, whose last line changes. */
 export function Hero({
@@ -169,7 +169,7 @@ export function Hero({
 							))}
 						</h1>
 					)}
-					<p data-speakable className="mt-6 max-w-[60ch] text-balance text-[17px]/7 text-zinc-600 md:text-xl/8">
+					<p data-speakable className="mt-6 max-w-[64ch] text-balance text-[17px]/7 text-zinc-600 md:text-xl/8">
 						{lede}
 					</p>
 					<div className="mt-9 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center">

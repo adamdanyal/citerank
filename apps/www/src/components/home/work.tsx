@@ -62,7 +62,7 @@ const WAYS: Way[] = [
 	{
 		title: "Hand the work to an agent",
 		name: "Agents",
-		body: "Agents write your new pages and fix audit findings, then wait for your OK.",
+		body: "Agents write and update your pages and fix audit findings, then wait for your OK.",
 		href: "/features/agent-center",
 		graphic: <AgentsGraphic />,
 	},

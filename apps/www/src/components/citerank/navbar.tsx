@@ -42,7 +42,7 @@ const WHY_POINTS: MenuLink[] = [
 	{
 		href: "/actionable-ai-visibility",
 		label: "A list of what to do",
-		about: "Ranked actions, and pages written by AI agents.",
+		about: "Ranked actions, and pages written by our AI agents.",
 	},
 	{
 		href: "/ai-visibility-results",

@@ -15,7 +15,7 @@ const FROM = "marketing-page-cta";
 export const SOLUTION_STEPS = [
 	{ title: "Find the questions", body: "Find the questions your buyers ask AI tools." },
 	{ title: "Track the answers", body: "Track the answers every day, on every AI tool in your plan." },
-	{ title: "Do the work", body: "Do the work: an AI agent writes the new page, and you approve it." },
+	{ title: "Do the work", body: "Do the work: our AI agents write or update the page, and you approve it." },
 ];
 
 const BRAND = "Brewline Coffee";
