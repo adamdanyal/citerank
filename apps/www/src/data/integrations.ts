@@ -588,7 +588,7 @@ export const integrations: Integration[] = [
 			{
 				question: "Can each brand use a different property?",
 				answer:
-					"Yes. You pick one Google Analytics property for each brand. A brand can use the workspace's Google account, another brand's or its own. If Google shows no properties, connect again and tick every box Google shows.",
+					"Yes, you pick one Google Analytics property for each brand. A brand can use the workspace's Google account, another brand's or its own. If Google shows no properties, connect again and tick every box Google shows.",
 			},
 		],
 		closing: {

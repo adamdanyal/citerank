@@ -967,7 +967,7 @@ export const industries: Industry[] = [
 			{
 				question: "Does CiteRank.com give medical advice or check clinical accuracy?",
 				answer:
-					"No. It reports what AI tools say and which pages they quote, and nothing more. Your own clinical and compliance teams decide what is correct. Brand facts let you record the wording those teams have approved.",
+					"No. It reports what AI tools say about you and which pages they quote, and nothing more. Your own clinical and compliance teams decide what is correct. Brand facts let you record the wording those teams have approved.",
 			},
 			{
 				question: "How do health systems track many places and specialties?",
@@ -1086,7 +1086,7 @@ export const industries: Industry[] = [
 			{
 				question: "Does CiteRank.com give financial advice or check compliance?",
 				answer:
-					"No. It reports what AI tools say about you and which pages they quote. Your own compliance team decides what may be published. Every draft waits for approval, so nothing reaches your site without that review.",
+					"No. It reports what AI tools say about you and which pages they quote. Your own compliance team decides what may be published. Every draft waits for approval first, so nothing reaches your site without that review.",
 			},
 			fanOutFaq("money", "rates, fees, reviews and the rules that apply"),
 			agencyFaq("financial services"),
@@ -1781,7 +1781,7 @@ export const industries: Industry[] = [
 			{
 				question: "Can CiteRank.com follow dealers and local car questions?",
 				answer:
-					"Yes. Add questions about where to buy, test drive or service a car near a place. You see which dealers each answer names and which stock pages it quotes, so you know where your own dealers are being left out.",
+					"Yes. Add questions about where to buy, test drive or service a car near a place. You see which dealers each answer names and which stock pages it quotes. That shows you where your own dealers are being left out.",
 			},
 			{
 				question: "How can a car brand be named more often by AI?",
@@ -1795,7 +1795,7 @@ export const industries: Industry[] = [
 			},
 			{
 				question: "Can dealer groups and agencies track several brands?",
-				answer: `Yes. ${TOP_PLAN.name} includes ${TOP_PLAN.brands} brands and tracking in more than one country, and extra brands can be added one by one. Agencies can send reports under their own name, so each client sees only its own brand's numbers.`,
+				answer: `Yes. ${TOP_PLAN.name} includes ${TOP_PLAN.brands} brands and tracking in more than one country. Extra brands can be added to the plan one by one. Agencies can send reports under their own name, so each client sees only its own brand's numbers.`,
 			},
 			{
 				question: "What should a car dealer look for in AI tracking?",
@@ -1916,7 +1916,7 @@ export const industries: Industry[] = [
 			{
 				question: "Can I track answers area by area?",
 				answer:
-					"Yes. A question can be followed in several countries, US states or cities. Each place has its own numbers, and one view compares them and marks the weakest. That shows which area needs a page or a listing.",
+					"Yes. A question can be followed in several countries, US states or cities. Each place has its own numbers, and one view compares them and marks the weakest. That shows which area needs a new page or a listing first.",
 			},
 			fanOutFaq("property", "prices, schools, transport and local agents"),
 			severalFaq("Can I track several projects or brands?", "project or brand"),
@@ -2027,7 +2027,7 @@ export const industries: Industry[] = [
 			},
 			{
 				question: "Can I track answers for travellers in different countries?",
-				answer: `Yes. A question can be followed in several countries, US states or cities, each with its own numbers. ${TOP_PLAN.name} covers more than one country. That shows how the plan AI writes differs by where the traveller is.`,
+				answer: `Yes. A question can be followed in several countries, US states or cities, each with its own numbers. ${TOP_PLAN.name} covers more than one country. That shows how the trip plan AI writes differs by where the traveller is.`,
 			},
 			fanOutFaq("travel", "prices, reviews, weather and things to do"),
 			severalFaq("Can hotel groups track several properties?", "property"),
