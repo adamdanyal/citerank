@@ -40,7 +40,7 @@ const halfPrice = (monthlyUsd: number) => `$${((monthlyUsd * (100 - FIRST_MONTH_
 export const HOME_FAQS: FaqItem[] = [
 	{
 		question: "What is CiteRank.com?",
-		answer: `CiteRank.com is an AI visibility platform. It shows how ChatGPT, Gemini and Google’s AI mention your brand, then turns what it finds into a short list of actions and drafts the pages. Plans start at $${ENTRY_PLAN.monthlyUsd} a month, with no sales call.`,
+		answer: `CiteRank.com is an AI visibility platform. It shows how ChatGPT, Gemini and Google’s AI mention your brand, lists what to fix and has AI agents write new pages for your site. Plans start at $${ENTRY_PLAN.monthlyUsd} a month, with no sales call.`,
 	},
 	{
 		question: "What is answer engine optimization (AEO)?",
@@ -95,7 +95,7 @@ export const PRICING_FAQS: FaqItem[] = [
 	},
 	{
 		question: "What makes CiteRank.com different?",
-		answer: `CiteRank.com shows the real answers behind every figure, asked once a day in each AI tool itself. It then turns what changed into a ranked list of actions and drafts the pages. ${TOP_PLAN.name} works out to $${usdPerThousandAnswers(TOP_PLAN).toFixed(2)} for every 1,000 answers.`,
+		answer: `CiteRank.com shows the real answers behind every figure, asked once a day in each AI tool itself. It then ranks what to fix each day, and AI agents write new pages for your site. ${TOP_PLAN.name} works out to $${usdPerThousandAnswers(TOP_PLAN).toFixed(2)} for every 1,000 answers.`,
 	},
 	{
 		question: "Is CiteRank.com free?",

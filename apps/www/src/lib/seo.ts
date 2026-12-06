@@ -142,7 +142,7 @@ export function softwareApplicationJsonLd() {
 			"Asks every question once a day and keeps every answer in full",
 			"Visibility score, share of voice, tone and position against competitors",
 			"Citation analysis: which sites and pages each AI tool quotes",
-			"A daily list of ranked actions, and AI agents that draft pages for approval",
+			"A daily list of ranked actions, and AI agents that write new pages for your site, for you to approve",
 			"Unlimited users, an API and an MCP server on every plan",
 		],
 		offers: {

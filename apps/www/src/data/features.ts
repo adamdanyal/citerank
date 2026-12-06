@@ -3802,7 +3802,7 @@ function trackerFaqs(tool: AiTool, label: string): FaqItem[] {
 		{
 			question: `How can I improve my visibility in ${label}?`,
 			answer:
-				"Start with the questions where a competitor is named and you are not, and the pages cited there. The Action Center turns those gaps into ranked tasks. Agents can draft the pages and fixes for you to approve.",
+				"Start with the questions where a competitor is named and you are not, and the pages cited there. The Action Center turns those gaps into ranked tasks. Agents can write the new pages and fixes for your site, for you to approve.",
 		},
 		{ question: `Which plans include ${label}?`, answer: trackerPlanAnswer(tool) },
 		{
@@ -4156,8 +4156,8 @@ export const platformPage: ProductFeature = {
 	title: "One place for your brand in AI answers",
 	metaTitle: "The AI Visibility Platform · CiteRank.com",
 	metaDescription:
-		"CiteRank.com asks the AI tools your buyers use the questions they ask, shows where you are named and cited, ranks what to do next and drafts the pages.",
-	lede: "CiteRank.com asks the AI tools your buyers use the questions they ask. It shows where you are named and cited, turns each change into ranked work, and gives you agents that draft the pages.",
+		"CiteRank.com asks AI tools your buyers’ questions, shows where you are named and cited, ranks what to do next, and AI agents write new pages for your site.",
+	lede: "CiteRank.com asks the AI tools your buyers use the questions they ask. It shows where you are named and cited, turns each change into ranked work, and gives you AI agents that write new pages for your site.",
 	summary: "Tracking, analytics, ranked work and agents for your brand in AI answers.",
 	graphic: "workspace",
 	look: "platform",
@@ -4339,7 +4339,7 @@ export const platformPage: ProductFeature = {
 			label: "04 · Content",
 			title: "Create the pages AI cites",
 			intro:
-				"CiteRank.com turns the gaps it finds into a content plan, drafts the pages with an agent and sends the ones you approve to your CMS as drafts.",
+				"CiteRank.com turns the gaps it finds into a content plan, writes those pages with an agent and sends the ones you approve to your CMS as drafts.",
 			columns: 4,
 			items: [
 				{

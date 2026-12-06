@@ -11,7 +11,7 @@ const STEPS = [
 	"Count the visits AI sends",
 	"Get a ranked list of actions",
 	"Audit your pages and fix them",
-	"Let AI agents draft the work",
+	"Let AI agents write new pages",
 ];
 
 /*

@@ -38,7 +38,7 @@ const title = `${SITE_NAME} · AI Visibility Platform`;
 // The shared SITE_DESCRIPTION is a terse fallback for pages without their own
 // copy. The homepage takes the largest share of search clicks and is the page
 // answer engines cite most, so it gets a full-width description of its own.
-const description = `CiteRank.com is an AEO platform: track your brand in ChatGPT, Gemini and Google’s AI, see what to do next, and let AI agents draft the pages. Plans from $${ENTRY_PLAN.monthlyUsd}/mo.`;
+const description = `CiteRank.com is an AEO platform: track your brand in ChatGPT, Gemini and Google’s AI, see what to fix, and let AI agents write your new pages. From $${ENTRY_PLAN.monthlyUsd}/mo.`;
 
 const ENGINES = toolsOnSale().map((tool) => ({ model: tool.icon ?? tool.id, label: tool.label }));
 

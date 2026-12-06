@@ -1287,7 +1287,7 @@ export const WHY_US: Point[] = [
 	},
 	{
 		title: "Work, not only numbers",
-		text: "A ranked list of actions each day, and AI agents that draft pages for your approval.",
+		text: "A ranked list of actions each day, and AI agents that write new pages for your site, for you to approve.",
 	},
 	{
 		title: "No seat limits",

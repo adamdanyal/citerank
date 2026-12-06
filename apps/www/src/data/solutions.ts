@@ -776,7 +776,7 @@ const teamSolutions: TeamSolution[] = [
 				{
 					question: "How much time does it take each week?",
 					answer:
-						"A few minutes on most weeks. The Action Center lists what changed and what to do, most important first. Agents draft the pages and the fixes, and each draft waits for your approval before anything is published.",
+						"A few minutes on most weeks. The Action Center lists what changed and what to do, most important first. Agents write the new pages and the fixes for your site, and each draft waits for your approval before anything is published.",
 				},
 				{
 					question: "Do I need a developer or an SEO team?",

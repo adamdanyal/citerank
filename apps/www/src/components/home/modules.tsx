@@ -229,7 +229,7 @@ const MODULES: Module[] = [
 	{
 		question: "What should the page say?",
 		name: "Content editor",
-		body: "An AI agent drafts from your questions and the pages AI quotes. You accept each change.",
+		body: "An AI agent writes the page from your questions and the pages AI quotes. You accept each change.",
 		href: "/features/agentic-content-editor",
 		span: "lg:col-span-2",
 		graphic: <EditorGraphic />,

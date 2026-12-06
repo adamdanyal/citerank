@@ -123,7 +123,7 @@ function RotatingTool() {
 }
 
 const DEFAULT_LEDE =
-	"See what ChatGPT, Gemini and Google’s AI say about you, get a short list of what to do next, and let AI agents draft the pages. You approve every change.";
+	"See what ChatGPT, Gemini and Google’s AI say about you, get a list of what to fix, and let AI agents write new pages for your site. You approve every change.";
 
 /* Title, lede and source are overridden when a visitor arrives from an AI assistant, or on a tested variant. Without a title the headline is the standing one, whose last line changes. */
 export function Hero({
