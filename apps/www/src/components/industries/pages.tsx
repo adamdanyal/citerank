@@ -119,7 +119,7 @@ export function IndustryPage({ industry }: { industry: Industry }) {
 						<div className="mt-8">
 							<HeroActions from={FROM} quiet={{ href: "/support", label: "Contact us" }} />
 						</div>
-						{"audiences" in industry ? (
+						{"audiences" in industry && industry.audiences.length > 0 ? (
 							<ul aria-label="Who it is for" className="mt-8 flex flex-wrap gap-2">
 								{industry.audiences.map((audience) => (
 									<li

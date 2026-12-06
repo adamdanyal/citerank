@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ACTION_QUIET, HEADING, LEAD, LINK, PANEL, PANEL_PAD, Page, SMALL } from "@/components/citerank/v2/kit";
 import { PageShell } from "@/components/citerank/v2/shell";
 import { ClosingBand } from "@/components/site-page-kit";
 import {
@@ -131,6 +132,23 @@ function IndustriesIndex() {
 				title="Track AI answers in your industry"
 				text="Measure how your brand, your rivals and your market appear in AI answers, and turn what changes into work."
 			/>
+			<section className={`${PANEL} ${PANEL_PAD}`}>
+				<Page>
+					<h2 className={`${HEADING} max-w-[16ch] text-ink`}>Scores you can check, not a black box</h2>
+					<p className={`${LEAD} mt-5 max-w-[36rem] text-zinc-600`}>
+						Every score opens the answers and the working behind it. See how CiteRank.com compares with other tools.
+					</p>
+					<a href="/compare" className={`${ACTION_QUIET} mt-8`}>
+						Compare
+					</a>
+					<p className={`${SMALL} mt-10 text-zinc-600`}>
+						Further reading:{" "}
+						<a href="https://arxiv.org/abs/2311.09735" className={LINK}>
+							Aggarwal and others, “GEO: Generative Engine Optimization”
+						</a>
+					</p>
+				</Page>
+			</section>
 			<ClosingBand />
 		</PageShell>
 	);

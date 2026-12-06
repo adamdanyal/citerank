@@ -18,14 +18,16 @@ export interface Segment extends Point {
 export interface BlockCard extends Point {
 	tag?: string;
 	points?: string[];
+	href?: string;
 }
 
 /** A section of a long industry page. A fan-out holds one question, and its cards are the searches behind it. */
 export interface IndustryBlock {
-	kind: "numbered" | "steps" | "grid" | "checks" | "fanout" | "shot";
+	kind: "numbered" | "steps" | "grid" | "checks" | "fanout" | "shot" | "answer";
 	label: string;
 	title: string;
 	lede?: string;
+	text?: string;
 	cards: BlockCard[];
 	figureTitle?: string;
 	figureTag?: string;
@@ -164,6 +166,28 @@ function planFaq(who: string): FaqItem {
 	return {
 		question: `Which plan fits ${who}?`,
 		answer: `${ENTRY_PLAN.name}, at ${usd(ENTRY_PLAN.monthlyUsd)} a month, covers one brand and ${ENTRY_PLAN.prompts} questions on ${STARTER_TOOLS}. ${TOP_PLAN.name} adds ${MORE_TOOLS} more AI tools, ${TOP_PLAN.brands} brands and tracking in more than one country. Both start with a 7-day free trial, and a card is required.`,
+	};
+}
+
+function fanOutFaq(field: string, searches: string): FaqItem {
+	return {
+		question: `What is a fan-out in a ${field} search?`,
+		answer: `A fan-out is a search an AI tool runs before it answers. For one ${field} question it may look up ${searches}. Seeing those searches tells you which facts your own pages should cover well.`,
+	};
+}
+
+function severalFaq(question: string, each: string): FaqItem {
+	return {
+		question,
+		answer: `Yes. ${TOP_PLAN.name} includes ${TOP_PLAN.brands} brands, so each ${each} can have its own questions, rivals and reports. Extra brands can be added one by one as you grow. Each one is asked about every day on each of the AI tools in your plan.`,
+	};
+}
+
+function toolChoiceFaq(who: string): FaqItem {
+	return {
+		question: `What should ${who} look for in an AI visibility tool?`,
+		answer:
+			"Look for daily answers from the AI tools people use, the pages each answer quotes and a way to compare yourself with rivals. CiteRank.com does all three. It also turns each gap into a task, so the team knows what to do next.",
 	};
 }
 
@@ -384,6 +408,15 @@ export const industries: Industry[] = [
 				answer:
 					"Yes. Every plan includes an API and an MCP server. You can read your numbers from code, or connect Claude or ChatGPT and ask in plain words. A webhook can send finished drafts on to your own systems as soon as they are ready.",
 			},
+			fanOutFaq("AI product", "benchmarks, prices, docs and model limits"),
+			{
+				question: "Can I see how AI tools describe my AI company?",
+				answer: `Yes. Mentions quote the sentences written about you, and each one is marked positive, neutral or negative. Brand perception groups the themes that come up. You can see whether answers get your product and its limits right.`,
+			},
+			{
+				question: "Can an open-source AI project use CiteRank.com?",
+				answer: `Yes. An open-source project is set up like any other brand, with its own questions and rivals. You see whether answers name it and quote its docs. You also see when they send people to a paid tool in its place.`,
+			},
 			agencyFaq("AI company"),
 			planFaq("an AI company"),
 		],
@@ -549,6 +582,16 @@ export const industries: Industry[] = [
 				question: "Can I see my products in ChatGPT's shopping answers?",
 				answer: `Yes, on ${TOP_PLAN.name}. Product visibility shows which of your products appear, how often and for which shoppers' questions. You connect a product feed or your shop once, and the catalog is read again every day after that.`,
 			},
+			fanOutFaq("shopping", "prices, sizes, reviews and which shops have stock"),
+			{
+				question: "How can I compare my shop with rival shops?",
+				answer: `Share of voice ranks you against each rival shop or brand, by topic and by AI tool. Citations show the pages behind each rival's mentions. Opportunities list the categories where a rival is quoted and you are not.`,
+			},
+			{
+				question: "Can I see which shops AI recommends?",
+				answer: `Yes. Each answer is kept with the shops and products it names, in the order they come. On ${TOP_PLAN.name}, product visibility also shows the shops each product was offered from. Resellers that sell your goods for less are shown too.`,
+			},
+			toolChoiceFaq("a shop"),
 			agencyFaq("e-commerce"),
 			planFaq("a shop"),
 		],
@@ -567,67 +610,189 @@ export const industries: Industry[] = [
 			"What is the best laundry detergent for sensitive skin?",
 			"Which sunscreen is best for everyday use?",
 			"What is a good healthy snack for kids?",
+			"Which dog food is gentle on the stomach?",
 		],
 		promptsLabel: "Questions a consumer brand might track",
 		sources: ["Retailers", "Reviewers", "Publishers"],
-		why: {
-			title: "The recommendation happens before the shelf",
-			lede: "A shopper can arrive at the shop with the choice already made.",
-			cards: [
-				{
-					title: "One answer compares the choices",
-					text: "A shopper asks which is better and gets a verdict.",
-				},
-				{
-					title: "Ingredients and claims are repeated",
-					text: "Answers pass on what they have read about what is in a product.",
-				},
-				{
-					title: "Others speak for you",
-					text: "Much of what an answer quotes sits on retailers' and reviewers' sites.",
-				},
-			],
-		},
-		measure: {
-			title: "Turn brand visibility into numbers",
-			lede: "Five readings, taken every day.",
-			cards: measureCards({
-				askers: "shoppers",
-				sources: "retailers, reviewers and publishers",
-				topics: "product types and needs",
-				fifth: VISITS,
-			}),
-		},
-		segments: {
-			title: "One platform for different consumer brands",
-			lede: "Whatever is on the label, the questions are asked the same way.",
-			cards: [
-				{
-					tag: "Food and drink",
-					title: "Be named for taste and diet",
-					text: "Follow questions about taste, diet and ingredients.",
-				},
-				{
-					tag: "Beauty and personal care",
-					title: "Be named for each skin type",
-					text: "Follow questions about skin types, routines and ingredients.",
-				},
-				{
-					tag: "Household goods",
-					title: "Win 'which is best for' at home",
-					text: "Follow 'which is best for' questions around the home.",
-				},
-				{
-					tag: "Challenger brands",
-					title: "Stand beside the known names",
-					text: "See whether answers name you beside the brands people already know.",
-				},
-			],
-		},
-		workflow: {
-			title: "A routine for brand teams",
-			steps: workflowSteps("shoppers", "products like yours", "a product page or an ingredients page"),
-		},
+		audiences: [],
+		blocks: [
+			{
+				kind: "answer",
+				label: "Quick answer",
+				title: "How can a consumer brand get named more often by AI?",
+				lede: "Learn what shoppers ask, see where you and your rivals are named, read the pages the answers quote, and improve the pages behind them.",
+				text: "Rankings are only part of it. What is in a product, what it is for, how it compares, what reviewers say and what shops show all shape the answer. Tracking these questions every day shows the gaps and what to fix first.",
+				cards: [
+					{
+						title: "Track shopper questions",
+						text: "Follow the questions people ask before they buy.",
+						href: "/features/prompt-monitoring-volumes",
+					},
+					{
+						title: "Read the sources",
+						text: "See which pages shape the products AI picks.",
+						href: "/features/citations-monitoring",
+					},
+					{
+						title: "Compare with rival brands",
+						text: "See where another brand is named more than you.",
+						href: "/features/competitor-tracking-benchmarking",
+					},
+					{
+						title: "Find what to write",
+						text: "Turn each gap into a product or category page.",
+						href: "/features/content-intelligence-optimization",
+					},
+				],
+			},
+			{
+				kind: "checks",
+				label: "Where you stand",
+				title: "See where your products win and where they drop out",
+				lede: "Follow how shoppers find, compare and choose products in AI answers.",
+				cards: [
+					{
+						tag: "Finding products",
+						title: "See which products AI picks for a need",
+						text: "Follow questions by kind of product, who it is for, ingredients, use, price and values.",
+						points: [
+							"Which of your products are named",
+							"Which questions name each one",
+							"Topics where you are missing",
+						],
+					},
+					{
+						tag: "Rival brands",
+						title: "Learn why another brand is named more",
+						text: "Compare how often each brand is named, the sources behind it and how it is described.",
+						points: ["Share of voice by topic", "The sources behind each rival", "Topics where only a rival is named"],
+					},
+					{
+						tag: "Content",
+						title: "Write for the questions shoppers ask",
+						text: "Use questions, fan-outs and quoted pages to improve product pages, guides and comparisons.",
+						points: [
+							"Questions your pages do not answer",
+							"Briefs and drafts to start from",
+							"Tasks ranked by what matters",
+						],
+					},
+					{
+						tag: "New markets",
+						title: "Compare countries before you launch",
+						text: `On ${TOP_PLAN.name}, ask the same questions in more than one country and compare the answers.`,
+						points: ["Results country by country", "Rivals in each market", "Sources quoted in each market"],
+					},
+				],
+			},
+			{
+				kind: "steps",
+				label: "From questions to action",
+				title: "Go from shopper questions to results you can measure",
+				lede: "One routine, from what people ask to what changes on your site.",
+				cards: [
+					{
+						title: "Follow what shoppers ask",
+						text: "Track the questions people use to find and compare products.",
+						points: ["Shopping questions", "Category questions", "Ingredients", "Needs", "Ready to buy"],
+					},
+					{
+						title: "Count where you are named",
+						text: "See where your brand and products come up in answers.",
+						points: ["Mentions", "Products named", "Share of voice", "Position", "Tone"],
+					},
+					{
+						title: "Read sources and searches",
+						text: "See the pages and hidden searches behind each answer.",
+						points: ["Shops quoted", "Publishers", "Reviews", "Fan-outs", "What is compared"],
+					},
+					{
+						title: "Find the gaps",
+						text: "Spot what is missing before AI will name you.",
+						points: ["Product facts", "Thin categories", "Outside sources", "Comparisons", "Briefs"],
+					},
+					{
+						title: "Improve and check",
+						text: "Fix your pages, then watch mentions and visits move.",
+						points: ["Page fixes", "Trends", "More mentions", "Visits from AI", "Landing pages"],
+					},
+				],
+			},
+			{
+				kind: "grid",
+				label: "For every team",
+				title: "One view of AI answers for every team",
+				lede: "Brand, shop, content, research, press and data teams work from the same answers.",
+				cards: [
+					{
+						title: "Brand and marketing",
+						text: "See whether AI describes your brand, its benefits and who it is for the right way.",
+					},
+					{
+						title: "Shop and retail teams",
+						text: "See which products are named, which shops are quoted and where AI visits land.",
+					},
+					{
+						title: "Search and content",
+						text: "Turn questions, sources and fan-outs into better product pages, guides and comparisons.",
+					},
+					{
+						title: "Shopper research",
+						text: "Learn what shoppers care about, how they compare brands and how that differs by place.",
+					},
+					{ title: "PR and press", text: "See which publishers, reviewers and forums shape what AI says about you." },
+					{
+						title: "Data and digital",
+						text: "Pull the numbers into your own tools with the API, MCP, webhooks and exports.",
+					},
+				],
+			},
+			{
+				kind: "numbered",
+				label: "What you get",
+				title: "Build a stronger place wherever AI helps people choose",
+				lede: "Use what the answers show to decide what to do next.",
+				cards: [
+					{
+						title: "More product mentions",
+						text: "Add the facts and sources AI tools need before they name your products.",
+					},
+					{
+						title: "Right facts about your brand",
+						text: "Read what answers say about your products, and fix the pages behind any mistake.",
+					},
+					{
+						title: "Work on what matters first",
+						text: "Put the questions, needs and comparisons that move mentions at the top of the list.",
+					},
+					{
+						title: "Stronger outside sources",
+						text: "See which shops, publishers, reviewers and forums are worth earning a place on.",
+					},
+					{ title: "Open ground", text: "Spot the needs, shoppers and places where no rival is named yet." },
+					{ title: "Visits you can count", text: "See which product and guide pages bring visitors from AI." },
+				],
+			},
+			{
+				kind: "grid",
+				label: "AI tools",
+				title: "Follow shopper questions across the AI tools people use",
+				lede: "See how your brand and products come up in each one.",
+				cards: toolCards(
+					{
+						chatgpt: "Brand picks, comparisons and the pages quoted.",
+						"google-ai-overviews": "The summary at the top of Google results, and its sources.",
+						"google-ai-mode": "Longer product research with follow-up questions.",
+						gemini: "Product picks, comparisons and the sources used.",
+						perplexity: "Answers that lead with the sources they quote.",
+						claude: "Careful product comparisons and longer answers.",
+						copilot: "Search answers in Bing and Windows.",
+						grok: "Brand talk and product chat.",
+					},
+					"Shoppers who came to your site from an AI answer.",
+				),
+			},
+		],
 		closing: {
 			title: "See whether AI recommends your brand",
 			text: "Add your website and read what shoppers are told.",
@@ -658,6 +823,41 @@ export const industries: Industry[] = [
 				question: "Can I see how AI describes my products?",
 				answer:
 					"Yes. Mentions quote the sentences written about you, and each one is marked positive, neutral or negative. Brand perception groups the themes that come up. You can send any mention to the Action Center as a task.",
+			},
+			{
+				question: "Can I see my products in ChatGPT Shopping?",
+				answer: `Yes, on ${TOP_PLAN.name}. Turn on shopping mode and ChatGPT Shopping is added to your questions. Product visibility then shows which of your products make the shelf, which rival products do, and where yours are missing.`,
+			},
+			{
+				question: "Can CiteRank.com follow Google AI Overviews for product searches?",
+				answer: `Yes, on ${TOP_PLAN.name}. It records the brands and products that the summary at the top of Google results names. Each answer is kept with the pages it quotes, so you can see which sites shape what shoppers are told.`,
+			},
+			{
+				question: "How does CiteRank.com compare my brand with rivals?",
+				answer: `Share of voice ranks you against each rival brand, by topic and by AI tool. Citations show the sources behind each rival's mentions. Opportunities list the topics where a rival is quoted and your brand is not.`,
+			},
+			fanOutFaq("product", "ingredients, prices, reviews and where to buy"),
+			severalFaq("Can I track several brands and product lines?", "brand or product line"),
+			{
+				question: "Can I count the visits that come from AI?",
+				answer: `Yes. One line added to your own site counts all the visitors who came from an AI tool. You see which tool sent each visit and the page it landed on. That shows which product and guide pages AI tools send shoppers to.`,
+			},
+			{
+				question: "Which teams use CiteRank.com at a consumer brand?",
+				answer: `Brand, shop, content, research, press and data teams all work from the same answers. Every plan includes unlimited users, so nobody waits for a copy. Each team reads the same questions, sources and open tasks.`,
+			},
+			{
+				question: "Which kinds of consumer brand can CiteRank.com track?",
+				answer: `Any brand that people ask AI about, such as food, drink, beauty, baby care, pet care and household goods. You track the questions asked in your own category. Your rivals and the sources quoted are tracked beside you.`,
+			},
+			{
+				question: "How do AI tools decide which product to recommend?",
+				answer: `They read pages about the product, such as your own site, shops, reviews and news. Clear facts on ingredients, uses, prices and comparisons help. Fan-outs and citations show which of those pages each answer used.`,
+			},
+			toolChoiceFaq("a consumer brand"),
+			{
+				question: "Can CiteRank.com help with product data for AI shopping?",
+				answer: `Yes, on ${TOP_PLAN.name}. Connect a product feed and the readiness view checks your catalog against what AI shopping needs. It shows which products are ready, and it lists what to fix for each of the ones that are not.`,
 			},
 			agencyFaq("consumer brand"),
 			planFaq("a consumer brand"),
@@ -769,6 +969,15 @@ export const industries: Industry[] = [
 				answer:
 					"No. It reports what AI tools say and which pages they quote, and nothing more. Your own clinical and compliance teams decide what is correct. Brand facts let you record the wording those teams have approved.",
 			},
+			{
+				question: "How do health systems track many places and specialties?",
+				answer: `Add questions for each specialty, and on ${TOP_PLAN.name} track them in each country, US state or city. Every place gets its own figures. You can then see where your clinics are named and where a rival is named instead.`,
+			},
+			{
+				question: "How do I get my healthcare organisation named by AI?",
+				answer: `Keep services, doctors, places and opening hours clear on your own pages. Answer the questions patients ask in plain words. Earn mentions on the directories, review sites and publishers that AI tools quote.`,
+			},
+			toolChoiceFaq("a hospital"),
 			agencyFaq("healthcare"),
 			planFaq("a healthcare organisation"),
 		],
@@ -879,6 +1088,7 @@ export const industries: Industry[] = [
 				answer:
 					"No. It reports what AI tools say about you and which pages they quote. Your own compliance team decides what may be published. Every draft waits for approval, so nothing reaches your site without that review.",
 			},
+			fanOutFaq("money", "rates, fees, reviews and the rules that apply"),
 			agencyFaq("financial services"),
 			planFaq("a financial company"),
 		],
@@ -989,6 +1199,7 @@ export const industries: Industry[] = [
 				answer:
 					"Yes. A question can be followed in several countries, US states or cities. Each place has its own numbers, and one view compares them and marks the weakest. That shows which office or practice area needs the work.",
 			},
+			fanOutFaq("legal", "fees, reviews, local rules and nearby firms"),
 			agencyFaq("legal"),
 			planFaq("a law firm"),
 		],
@@ -1098,6 +1309,8 @@ export const industries: Industry[] = [
 				question: "Can I track answers in different countries?",
 				answer: `Yes. A question can be followed in several countries, US states or cities, each with its own numbers. ${TOP_PLAN.name} covers more than one country. That suits an institution that recruits students from abroad as well as at home.`,
 			},
+			fanOutFaq("course", "fees, rankings, entry rules and jobs after"),
+			severalFaq("Can a university track several campuses or brands?", "campus or school"),
 			agencyFaq("education"),
 			planFaq("an education provider"),
 		],
@@ -1207,6 +1420,8 @@ export const industries: Industry[] = [
 				question: "Can I track answers in the countries we export to?",
 				answer: `Yes. A question can be followed in several countries, US states or cities, each with its own numbers. ${TOP_PLAN.name} covers more than one country. One view compares the places side by side and marks the weakest market.`,
 			},
+			fanOutFaq("industrial", "specs, standards, suppliers and prices"),
+			severalFaq("Can I track several brands and product lines?", "brand or product line"),
 			agencyFaq("manufacturing"),
 			planFaq("a manufacturer"),
 		],
@@ -1703,6 +1918,8 @@ export const industries: Industry[] = [
 				answer:
 					"Yes. A question can be followed in several countries, US states or cities. Each place has its own numbers, and one view compares them and marks the weakest. That shows which area needs a page or a listing.",
 			},
+			fanOutFaq("property", "prices, schools, transport and local agents"),
+			severalFaq("Can I track several projects or brands?", "project or brand"),
 			agencyFaq("real estate"),
 			planFaq("an agent or brokerage"),
 		],
@@ -1811,6 +2028,20 @@ export const industries: Industry[] = [
 			{
 				question: "Can I track answers for travellers in different countries?",
 				answer: `Yes. A question can be followed in several countries, US states or cities, each with its own numbers. ${TOP_PLAN.name} covers more than one country. That shows how the plan AI writes differs by where the traveller is.`,
+			},
+			fanOutFaq("travel", "prices, reviews, weather and things to do"),
+			severalFaq("Can hotel groups track several properties?", "property"),
+			{
+				question: "How is a hotel's AI visibility measured?",
+				answer: `Each tracked question is asked every day, and every answer is kept. You see how often your hotel is named, where it comes in the list and how it is described. The pages each answer quotes are kept as well.`,
+			},
+			{
+				question: "How is share of voice measured for travel brands?",
+				answer: `Share of voice is your share of the brand mentions in the answers you track. It is ranked against each rival, by topic and by AI tool. You can watch it move day by day as your own pages and outside sources change.`,
+			},
+			{
+				question: "Does press coverage help a travel brand in AI answers?",
+				answer: `It can, because AI tools quote travel guides, magazines and news sites. Citations show which of those sites come up for your questions. That tells you which writers and publishers are worth reaching first.`,
 			},
 			agencyFaq("travel"),
 			planFaq("a hotel or tour company"),

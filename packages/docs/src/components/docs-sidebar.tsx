@@ -18,7 +18,7 @@ function SidebarItem({ item }: { item: Item }) {
 			className={cn(
 				"block rounded-md px-3 py-1.5 text-sm transition-colors",
 				active
-					? "bg-primary/10 font-medium text-primary"
+					? "bg-primary/10 font-medium text-foreground"
 					: "text-muted-foreground hover:bg-muted hover:text-foreground",
 			)}
 		>
@@ -75,7 +75,7 @@ function SidebarNodes({ nodes }: { nodes: Node[] }) {
 					return (
 						<div
 							key={node.$id ?? i}
-							className="pt-5 pb-1 px-3 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/70"
+							className="pt-5 pb-1 px-3 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground"
 						>
 							{node.name}
 						</div>
