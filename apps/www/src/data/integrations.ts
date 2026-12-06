@@ -1,3 +1,4 @@
+import type { AppScreen } from "@/components/app-shot";
 import type { IndexCard } from "@/data/compare";
 import { TOP_PLAN } from "@/data/product";
 import type { Point } from "@/data/solutions";
@@ -36,8 +37,25 @@ export interface Integration {
 	lede: string;
 	/** One sentence for the index card and the at-a-glance section. */
 	summary: string;
-	does: { title: string; cards: Point[] };
-	flow: { title: string; lede: string; steps: Point[] };
+	does: {
+		title: string;
+		cards: Point[];
+		/** What is read through the connection, a line each, under the cards. */
+		reads?: { lede: string; items: Point[] };
+		/** One more head and its text, closing the section. */
+		after?: Point;
+	};
+	flow: {
+		title: string;
+		lede: string;
+		steps: Point[];
+		/** The app screen pictured over the steps. */
+		screen?: AppScreen;
+		/** The clicks from the settings to a working connection, in order. */
+		path?: string[];
+		/** The help page with the whole set-up. */
+		guide?: { label: string; href: string };
+	};
 	glance: GlanceRow[];
 	faqs: FaqItem[];
 	closing: { title: string; text: string };
@@ -386,6 +404,35 @@ export const integrations: Integration[] = [
 					text: "A brand uses the workspace's Google account, another brand's, or one of its own, a client's for example.",
 				},
 			],
+			reads: {
+				lede: "Once a property is picked, Search Console data shows up in five places:",
+				items: [
+					{
+						title: "Clicks and impressions",
+						text: "For each tracked question, the Google queries that match it over the last 28 days.",
+					},
+					{
+						title: "Pages losing clicks",
+						text: "Pages where an AI answer may be taking the clicks Google used to send you.",
+					},
+					{
+						title: "Queries you do not track",
+						text: "Google queries that bring you visitors and are not among your tracked questions.",
+					},
+					{
+						title: "Sources for a draft",
+						text: "A page written in the content editor can use your Search Console queries as a source.",
+					},
+					{
+						title: "Signals",
+						text: "The Action Center raises signals from Search Console beside those from AI answers.",
+					},
+				],
+			},
+			after: {
+				title: "Search demand beside AI answers",
+				text: "Search Console shows what people type into Google and which of your pages they reach. CiteRank.com sets that beside what AI tools answer, so you know which questions to track and which pages to defend.",
+			},
 		},
 		flow: {
 			title: "Three steps to your first numbers",
@@ -395,6 +442,8 @@ export const integrations: Integration[] = [
 				{ title: "Pick the property", text: "Choose the Search Console property for each brand." },
 				{ title: "Read the numbers", text: "The first ones can take up to 48 hours to arrive." },
 			],
+			screen: "settings",
+			path: ["Settings", "Integrations", "Google Search Console", "Connect", "Pick a property"],
 		},
 		glance: [
 			{ label: "Kind", value: GROUP_LABELS.analytics },
@@ -460,6 +509,47 @@ export const integrations: Integration[] = [
 					text: "Up to 14 months of history is read once you have picked a property.",
 				},
 			],
+			reads: {
+				lede: "What you see depends on what your property records. It can include:",
+				items: [
+					{
+						title: "AI visits",
+						text: "Sessions an AI tool sent, on the days the tracking snippet counted none.",
+					},
+					{
+						title: "Engaged visits",
+						text: "The AI visits that stayed, as Google Analytics counts engagement.",
+					},
+					{
+						title: "Key events",
+						text: "How many AI visits reached one of the key events you set up.",
+					},
+					{
+						title: "Revenue",
+						text: "Purchases and revenue from AI visits, once your property records the purchase event.",
+					},
+					{
+						title: "Revenue per session",
+						text: "What an AI visit is worth, beside a visit from Google search on the same days.",
+					},
+					{
+						title: "AI's share of traffic",
+						text: "AI visits as a part of all the traffic your site gets.",
+					},
+					{
+						title: "Each AI tool",
+						text: "Visits, engaged visits and key events for every AI tool that sent them.",
+					},
+					{
+						title: "Pages with no AI visits",
+						text: "Pages that get traffic in Google Analytics and none from AI tools.",
+					},
+				],
+			},
+			after: {
+				title: "From visibility to revenue",
+				text: "Visibility says how often AI tools name you. Google Analytics says what those visitors did next, so you can see which AI tools and pages bring sign-ups and sales.",
+			},
 		},
 		flow: {
 			title: "Three steps to your first numbers",
@@ -469,6 +559,8 @@ export const integrations: Integration[] = [
 				{ title: "Pick the property", text: "Choose the Google Analytics property for each brand." },
 				{ title: "Read the numbers", text: "History follows, and can take up to 24 hours." },
 			],
+			screen: "settings",
+			path: ["Settings", "Integrations", "Google Analytics", "Connect", "Pick a property"],
 		},
 		glance: [
 			{ label: "Kind", value: GROUP_LABELS.analytics },
@@ -1256,6 +1348,10 @@ export const integrations: Integration[] = [
 					text: "A key or an app acts as the person who made it, with their role and their brands.",
 				},
 			],
+			after: {
+				title: "For developers and data teams",
+				text: "The Metrics API reads the same figures over HTTPS, for your own dashboards and scripts. It is on every plan.",
+			},
 		},
 		flow: {
 			title: "Connect an AI assistant",
@@ -1266,6 +1362,7 @@ export const integrations: Integration[] = [
 				{ title: "Allow the app", text: "Choose read only, or the changes you ask for." },
 				{ title: "Ask a question", text: "Start by asking it to list your brands." },
 			],
+			guide: { label: "Read the MCP server guide", href: "/docs/api/mcp" },
 		},
 		glance: [
 			{ label: "Kind", value: GROUP_LABELS.workflow },

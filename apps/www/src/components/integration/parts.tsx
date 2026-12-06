@@ -1,6 +1,8 @@
-import type { ReferralSource } from "@workspace/config/referrals";
+import { CLOUD_APP_URL, type ReferralSource } from "@workspace/config/referrals";
 import { ChevronRight } from "lucide-react";
-import { BODY, FOCUS, HEADING, LEAD, PANEL, SMALL } from "@/components/citerank/v2/kit";
+import { Fragment } from "react";
+import { APP_SCREENS } from "@/components/app-shot";
+import { BODY, FOCUS, HEADING, LEAD, LINK, PANEL, SMALL } from "@/components/citerank/v2/kit";
 import { ACTION_WHITE, PillLabel, TITLE, TrialLink, WRAP_WIDE } from "@/components/site-page-kit";
 import type { Integration, IntegrationCard, NotConnected } from "@/data/integrations";
 import { TRIAL_NOTE } from "@/lib/sign-up";
@@ -155,6 +157,10 @@ const ARTICLE_HEAD =
 const ARTICLE_HEAD_S =
 	"font-heading text-[clamp(1.5rem,1.2vw+1.1rem,2rem)] leading-[1.2] font-bold tracking-[-0.02em] text-ink";
 const ARTICLE_TEXT = "text-[0.9375rem] leading-[1.75] text-zinc-700";
+const ARTICLE_SUBHEAD = "mt-6 font-sans text-[1.25rem] leading-[1.4] font-semibold tracking-normal text-ink";
+const SETTINGS_PATH = "/dashboard/settings/integrations";
+/* The address as it is read, in the parts a narrow screen may break it at. */
+const SETTINGS_LABEL = `${CLOUD_APP_URL.replace(/^https?:\/\//, "")}${SETTINGS_PATH}`.split("/");
 
 /**
  * An integration's own text on one tinted sheet, as an article: what it does
@@ -171,15 +177,47 @@ export function Article({ integration }: { integration: Integration }) {
 					<p className={`${ARTICLE_TEXT} mt-3`}>{integration.summary}</p>
 					{does.cards.map((card) => (
 						<div key={card.title}>
-							<h3 className="mt-6 font-sans text-[1.25rem] leading-[1.4] font-semibold tracking-normal text-ink">
-								{card.title}
-							</h3>
+							<h3 className={ARTICLE_SUBHEAD}>{card.title}</h3>
 							<p className={`${ARTICLE_TEXT} mt-2`}>{card.text}</p>
 						</div>
 					))}
+					{does.reads ? (
+						<>
+							<p className={`${ARTICLE_TEXT} mt-5`}>{does.reads.lede}</p>
+							<ul className={`${ARTICLE_TEXT} mt-3 space-y-2`}>
+								{does.reads.items.map((item) => (
+									<li key={item.title}>
+										<strong className="font-semibold text-ink">{item.title}.</strong> {item.text}
+									</li>
+								))}
+							</ul>
+						</>
+					) : null}
+					{does.after ? (
+						<>
+							<h3 className={ARTICLE_SUBHEAD}>{does.after.title}</h3>
+							<p className={`${ARTICLE_TEXT} mt-2`}>{does.after.text}</p>
+						</>
+					) : null}
 
 					<h2 className={`${ARTICLE_HEAD} mt-10`}>{flow.title}</h2>
-					<p className={`${ARTICLE_TEXT} mt-3`}>{flow.lede}</p>
+					{flow.screen ? (
+						<figure className="mt-5 overflow-hidden rounded-lg bg-white ring-1 ring-zinc-200">
+							{/* The wide photo at every width: the phone-shaped one shows the settings menu, not the connections. */}
+							<img
+								src={`/product/${flow.screen}-1440.webp`}
+								srcSet={[780, 1440, 2160].map((width) => `/product/${flow.screen}-${width}.webp ${width}w`).join(", ")}
+								sizes="(min-width: 1024px) 840px, 94vw"
+								width={1440}
+								height={900}
+								alt={APP_SCREENS[flow.screen]}
+								loading="lazy"
+								decoding="async"
+								className="block aspect-[8/5] h-auto w-full"
+							/>
+						</figure>
+					) : null}
+					<p className={`${ARTICLE_TEXT} ${flow.screen ? "mt-5" : "mt-3"}`}>{flow.lede}</p>
 					<ol className={`${ARTICLE_TEXT} mt-3 list-decimal space-y-1.5 pl-5 marker:font-medium marker:text-zinc-600`}>
 						{flow.steps.map((step) => (
 							<li key={step.title} className="pl-1">
@@ -187,6 +225,38 @@ export function Article({ integration }: { integration: Integration }) {
 							</li>
 						))}
 					</ol>
+					{flow.path ? (
+						<>
+							<p className={`${ARTICLE_TEXT} mt-5`}>
+								<strong className="font-semibold text-ink">{integration.name} connection path:</strong>
+								<br />
+								{flow.path.join(" › ")}
+							</p>
+							<p className={`${ARTICLE_TEXT} mt-3`}>
+								<strong className="font-semibold text-ink">Open settings:</strong>
+								<br />
+								<a href={`${CLOUD_APP_URL}${SETTINGS_PATH}`} className={`${LINK} text-ink`}>
+									{SETTINGS_LABEL.map((part, index) => (
+										<Fragment key={part}>
+											{index > 0 ? (
+												<>
+													/<wbr />
+												</>
+											) : null}
+											{part}
+										</Fragment>
+									))}
+								</a>
+							</p>
+						</>
+					) : null}
+					{flow.guide ? (
+						<p className={`${ARTICLE_TEXT} mt-5`}>
+							<a href={flow.guide.href} className={`${LINK} font-medium text-ink`}>
+								{flow.guide.label}
+							</a>
+						</p>
+					) : null}
 
 					<h2 className={`${ARTICLE_HEAD_S} mt-14`}>At a glance</h2>
 					<p className={`${ARTICLE_TEXT} mt-3`}>{integration.lede}</p>
