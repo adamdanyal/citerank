@@ -12,7 +12,7 @@ export const SITE_DESCRIPTION =
 	"Answer engine optimization (AEO) platform: track how AI answers mention and cite your brand.";
 const SITE_LOGO_URL = `${SITE_URL}/brand/icons/citerank-icon-512.png`;
 /* The designed brand card. Networks and our own edge keep the file for hours, so the number goes up with each new picture and they fetch it again. */
-export const BRAND_SHARE_IMAGE = "/og-cover.jpg?v=2";
+export const BRAND_SHARE_IMAGE = "/og-cover.jpg?v=3";
 
 export function canonicalUrl(path: string): string {
 	return `${SITE_URL}${path}`;
