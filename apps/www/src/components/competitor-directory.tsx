@@ -6,7 +6,7 @@ import { CATEGORY_LABELS, type CompetitorCategory, ENTRY_PRICE, isRetired, sorte
 import { trackEvent } from "@/lib/posthog";
 import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 import { ACTION, ACTION_QUIET, BODY, CARD, CARD_LIFT, LINK, PANEL, Page, SMALL } from "./citerank/v2/kit";
-import { DirectoryHero, FOCUS } from "./directory-shell";
+import { DirectoryHero, DirectoryUpdated, FOCUS } from "./directory-shell";
 import { ToolGrid } from "./tool-list";
 
 const FROM = "marketing-page-cta";
@@ -67,7 +67,9 @@ export function CompetitorDirectory() {
 						</div>
 					</div>
 				}
-			/>
+			>
+				<DirectoryUpdated />
+			</DirectoryHero>
 
 			<section className={`${PANEL} pt-6 pb-9 sm:pt-8 sm:pb-12 lg:pb-18`}>
 				<Page>

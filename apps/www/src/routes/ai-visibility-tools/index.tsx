@@ -6,9 +6,17 @@ import { PageShell } from "@/components/citerank/v2/shell";
 import { CompetitorDirectory } from "@/components/competitor-directory";
 import { FOCUS } from "@/components/directory-shell";
 import { Faq } from "@/components/faq";
-import { getComparisonSlug, isLowDR, isRetired, sortedCompetitors } from "@/lib/competitors";
+import { DIRECTORY_UPDATED, getComparisonSlug, isLowDR, isRetired, sortedCompetitors } from "@/lib/competitors";
 import { DIRECTORY_FAQS } from "@/lib/faqs";
-import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, itemListJsonLd, ogMeta } from "@/lib/seo";
+import {
+	breadcrumbJsonLd,
+	canonicalUrl,
+	collectionPageJsonLd,
+	faqJsonLd,
+	itemListJsonLd,
+	modifiedTimeMeta,
+	ogMeta,
+} from "@/lib/seo";
 
 const title = "Compare 100+ AI Visibility Tools · CiteRank.com";
 const description =
@@ -39,10 +47,12 @@ export const Route = createFileRoute("/ai-visibility-tools/")({
 				description,
 				path: "/ai-visibility-tools",
 			}),
+			...modifiedTimeMeta(DIRECTORY_UPDATED),
 		],
 		links: [{ rel: "canonical", href: canonicalUrl("/ai-visibility-tools") }],
 		scripts: [
 			faqJsonLd(DIRECTORY_FAQS),
+			collectionPageJsonLd({ title, description, path: "/ai-visibility-tools", dateModified: DIRECTORY_UPDATED }),
 			itemListJsonLd(loaderData?.directoryItems ?? []),
 			breadcrumbJsonLd([
 				{ name: "Home", path: "/" },

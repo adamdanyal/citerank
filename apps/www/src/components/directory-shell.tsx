@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { cloudSignupUrl } from "@workspace/config/referrals";
 import { Fragment, type ReactNode } from "react";
+import { DIRECTORY_UPDATED } from "@/lib/competitors/updated";
+import { formatPostDate } from "@/lib/format";
 import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 import { Closing } from "./citerank/v2/closing";
 import {
@@ -176,6 +178,15 @@ export function DirectoryCiteRankBanner({
 }
 
 /** A directory page ends as every page does: the founders' quotes, then the panel with the two actions. */
+/** The day the directory's data last changed, for the hero of a directory page. */
+export function DirectoryUpdated() {
+	return (
+		<p className={`${SMALL} text-zinc-600`}>
+			Last updated: <time dateTime={DIRECTORY_UPDATED}>{formatPostDate(DIRECTORY_UPDATED)}</time>
+		</p>
+	);
+}
+
 export function CiteRankCta() {
 	return <Closing from="marketing-page-cta" />;
 }

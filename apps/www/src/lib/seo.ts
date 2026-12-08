@@ -305,6 +305,36 @@ export function itemListJsonLd(items: { name: string; path?: string; url?: strin
 	});
 }
 
+/** A page that lists other pages, with the day its data last changed. */
+export function collectionPageJsonLd({
+	title,
+	description,
+	path,
+	dateModified,
+}: {
+	title: string;
+	description: string;
+	path: string;
+	dateModified: string;
+}) {
+	return jsonLd({
+		"@type": "CollectionPage",
+		name: title,
+		description,
+		url: canonicalUrl(path),
+		dateModified,
+		isPartOf: { "@id": `${SITE_URL}/#website` },
+	});
+}
+
+/** The same day as meta tags, for readers of the head that skip structured data. */
+export function modifiedTimeMeta(date: string) {
+	return [
+		{ property: "article:modified_time", content: date },
+		{ property: "og:updated_time", content: date },
+	];
+}
+
 /** CiteRank.com's entry for a comparison ItemList. */
 export const ELMO_LISTING = { name: SITE_NAME, url: SITE_URL };
 

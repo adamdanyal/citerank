@@ -52,8 +52,8 @@ const UNDER = "border-b border-zinc-200";
 /* From lg the table fits its frame, so the frame stops scrolling and the column heads can hold under the nav while the rows pass. */
 const HEAD = `${UNDER} ${SMALL} bg-paper py-4 align-bottom font-medium text-ink lg:sticky lg:top-18 lg:z-20`;
 
-/** Every feature as a row and every tool as a column, grouped as the feature list is. */
-export function FeatureTable({ columns }: { columns: FeatureColumn[] }) {
+/** Every feature as a row and every tool as a column, grouped as the feature list is. `groups` keeps only the named ones. */
+export function FeatureTable({ columns, groups }: { columns: FeatureColumn[]; groups?: string[] }) {
 	const many = columns.length > 3;
 	const pinned = columns.length < 3 ? PINNED : `${PINNED} ${many ? PINNED_EDGE_NARROW : PINNED_EDGE_PHONE}`;
 	const width = many ? "w-24 min-w-24 xl:w-32" : "w-24 min-w-24 sm:w-36";
@@ -74,34 +74,36 @@ export function FeatureTable({ columns }: { columns: FeatureColumn[] }) {
 						))}
 					</tr>
 				</thead>
-				{Object.entries(FEATURE_CATEGORIES).map(([groupKey, group]) => (
-					<tbody key={groupKey}>
-						<tr>
-							<th
-								scope="rowgroup"
-								className={`${pinned} ${UNDER} ${SMALL} pt-8 pr-4 pb-3 text-left font-medium text-ink`}
-							>
-								{group.label}
-							</th>
-							<td colSpan={columns.length} className={UNDER} />
-						</tr>
-						{(Object.keys(group.features) as FeatureKey[]).map((key) => (
-							<tr key={key}>
+				{Object.entries(FEATURE_CATEGORIES)
+					.filter(([groupKey]) => !groups || groups.includes(groupKey))
+					.map(([groupKey, group]) => (
+						<tbody key={groupKey}>
+							<tr>
 								<th
-									scope="row"
-									className={`${pinned} ${UNDER} py-3 pr-4 text-left text-[0.875rem] leading-[1.5] font-normal text-zinc-700 sm:text-[1rem]`}
+									scope="rowgroup"
+									className={`${pinned} ${UNDER} ${SMALL} pt-8 pr-4 pb-3 text-left font-medium text-ink`}
 								>
-									{group.features[key].label}
+									{group.label}
 								</th>
-								{columns.map((column) => (
-									<td key={column.id} className={`${UNDER} px-2 py-3 ${column.marked?.(key) ? "bg-blue-50" : ""}`}>
-										<FeatureMark has={column.has(key)} />
-									</td>
-								))}
+								<td colSpan={columns.length} className={UNDER} />
 							</tr>
-						))}
-					</tbody>
-				))}
+							{(Object.keys(group.features) as FeatureKey[]).map((key) => (
+								<tr key={key}>
+									<th
+										scope="row"
+										className={`${pinned} ${UNDER} py-3 pr-4 text-left text-[0.875rem] leading-[1.5] font-normal text-zinc-700 sm:text-[1rem]`}
+									>
+										{group.features[key].label}
+									</th>
+									{columns.map((column) => (
+										<td key={column.id} className={`${UNDER} px-2 py-3 ${column.marked?.(key) ? "bg-blue-50" : ""}`}>
+											<FeatureMark has={column.has(key)} />
+										</td>
+									))}
+								</tr>
+							))}
+						</tbody>
+					))}
 			</table>
 		</div>
 	);

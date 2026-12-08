@@ -59,3 +59,4 @@ export {
 	isLowDR,
 	isRetired,
 } from "./types";
+export { DIRECTORY_UPDATED } from "./updated";

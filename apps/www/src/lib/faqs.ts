@@ -189,6 +189,34 @@ export const ABOUT_FAQS: FaqItem[] = [
 ];
 
 // AI Visibility Tool Directory FAQ.
+export const COMPARE_FAQS: FaqItem[] = [
+	{
+		question: "How do AI visibility tools differ?",
+		answer:
+			"Mostly in four things: which AI engines they track, how often they run your questions, whether they keep each full answer and its cited sources, and whether they only measure or also help you act on what they find. The comparisons on this page set the tools side by side on each.",
+	},
+	{
+		question: "Which AI engines do these tools track?",
+		answer:
+			"It depends on the tool, and often on the plan. The table on this page shows which of ten AI engines, among them ChatGPT, Gemini, Perplexity and Google AI Overviews, each of the most-compared tools tracks.",
+	},
+	{
+		question: "Do SEO suites such as Semrush and Ahrefs track AI answers?",
+		answer:
+			"Yes. Semrush and Ahrefs have both added AI visibility features to their suites, and each has a comparison here. They suit teams already paying for the suite. A dedicated tracker is built only for AI answers, so compare the engines covered and the detail kept for each answer.",
+	},
+	{
+		question: "Is CiteRank.com included in every comparison?",
+		answer:
+			"Yes. Each comparison adds CiteRank.com as one more column, measured on the same feature list as the others, so you can see where it is ahead and where it is not.",
+	},
+	{
+		question: "How current are these comparisons?",
+		answer:
+			"The day this directory was last updated is shown at the top of the page. Tools change their features and plans often, so check a maker's own site before you buy.",
+	},
+];
+
 export const DIRECTORY_FAQS: FaqItem[] = [
 	{
 		question: "What is an AI visibility tool?",
