@@ -84,19 +84,54 @@ const RULES = [
 	["company", /Empler AI,? Inc\.?|Empler AI(?! (?:offers|leads|is)\b)/g, brand.company],
 ];
 
-// The nickname an AI app gives the connection, in the set-up texts people
-// copy. It is lowercase, so the name rules above pass it by, and the same
-// lowercase word is code everywhere else, so each rule names its files.
-const SETUP_TEXTS = /(?:^|\/)src\/lib\/mcp\/(?:connect-snippets|client-setup)\.ts$/;
-const CONNECTION_RULES = [
-	[SETUP_TEXTS, "connection key variable", /ANSVISOR_TOKEN/g, `${brand.connection.toUpperCase()}_TOKEN`],
-	[SETUP_TEXTS, "connection name", new RegExp(`(?<![${CODE_CHAR}])ansvisor(?![${CODE_CHAR}])`, "g"), brand.connection],
-	[/(?:^|\/)src\/lib\/mcp\/server\.ts$/, "connection name", /name: 'ansvisor'/g, `name: '${brand.connection}'`],
-	[/(?:^|\/)messages\/[A-Za-z-]+\.json$/, "connection name", /<b>ansvisor<\/b>/g, `<b>${brand.connection}</b>`],
+// The forms the name rules above pass by, wherever a person meets them: text
+// they read or copy, files they download, and what the product leaves on their
+// site, in their browser, in their CRM and in their server logs. The lowercase
+// word is also code and stored data (the ansvisor_data column, origin
+// 'ansvisor'), so every rule is an exact form or names its files.
+const lower = brand.connection;
+const upper = lower.toUpperCase();
+const NOT_CODE = `(?![${CODE_CHAR}])`;
+const WORD = new RegExp(`(?<![${CODE_CHAR}])ansvisor${NOT_CODE}`, "g");
+// In a file name the word is followed by an underscore.
+const FILE_WORD = new RegExp(`(?<![${CODE_CHAR}])ansvisor(?![A-Za-z0-9$])`, "g");
+const anyFile = /^/;
+const files_ = (...paths) => new RegExp(`(?:^|/)(?:${paths.join("|")})$`);
+const VISIBLE_RULES = [
+	[anyFile, "name after a line break", new RegExp(`(?<=\\\\n)Ansvisor${NOT_CODE}`, "g"), brand.name],
+	[anyFile, "Slack name", new RegExp(`@Ansvisor${NOT_CODE}`, "g"), `@${brand.shortName}`],
+	[anyFile, "key variable", /ANSVISOR_(?=TOKEN|BOT_SECRET)/g, `${upper}_`],
+	[anyFile, "visit tag", new RegExp(`(?<=window\\.|data-|\\(\\))ansvisor${NOT_CODE}|(?<![${CODE_CHAR}.])ansvisor(?=\\.q\\b|\\(|_v${NOT_CODE})`, "g"), lower],
+	[anyFile, "request header", /x-ansvisor-/g, `x-${lower}-`],
+	[anyFile, "sign-in realm", /realm="ansvisor"/g, `realm="${lower}"`],
+	[anyFile, "published block class", /ansvisor-product/g, `${lower}-product`],
+	[anyFile, "CRM property", new RegExp(`(?<![${CODE_CHAR}])ansvisor_(?=ai_|brand)`, "g"), `${lower}_`],
+	[files_("src/lib/hubspot/properties\\.js"), "CRM property", new RegExp(`name: 'ansvisor'|(?<![${CODE_CHAR}])ansvisor(?=_)`, "g"), (match) => match.replace("ansvisor", lower)],
+	[anyFile, "cookie or stored key", new RegExp(`(?<![${CODE_CHAR}])ansvisor(?=_active_brand|_ui_locale|_setup_deferred|\\.chat|:plan-started|:action-run-started|-prompts-guide)`, "g"), lower],
+	[anyFile, "crawler name", /Ansvisor(?=SiteAudit|Catalog\/)/g, brand.shortName],
+	[anyFile, "crawler name", /ansvisorbot/g, brand.bot.toLowerCase()],
+	[anyFile, "page address", /(?<=what-|data-slot="why-)ansvisor(?=-did|")/g, lower],
+	[files_("src/lib/mcp/(?:connect-snippets|client-setup)\\.ts"), "connection name", WORD, lower],
+	[files_("src/lib/mcp/server\\.ts"), "connection name", /name: 'ansvisor'/g, `name: '${lower}'`],
+	[files_("messages/[A-Za-z-]+\\.json"), "connection name", /<b>ansvisor<\/b>/g, `<b>${lower}</b>`],
+	[
+		files_(
+			"src/components/reports/impact-report\\.tsx",
+			"src/lib/(?:traffic|mentions)-export\\.ts",
+			"src/lib/white-label/kit\\.ts",
+			"src/lib/content/(?:draft|opportunity)-export\\.ts",
+			"src/lib/report-card/deliver\\.js",
+		),
+		"download name",
+		FILE_WORD,
+		lower,
+	],
+	[files_("src/lib/help/approved-articles\\.json", "src/lib/help/search\\.ts"), "help search word", WORD, lower],
+	[files_("dashboard/chat/preview/_card-samples\\.ts"), "sample text", WORD, lower],
 ];
 const rulesFor = (path) => [
 	...RULES,
-	...CONNECTION_RULES.filter(([file]) => file.test(path)).map(([, ...rule]) => rule),
+	...VISIBLE_RULES.filter(([file]) => file.test(path)).map(([, ...rule]) => rule),
 ];
 
 function* files(folder) {
@@ -114,6 +149,14 @@ function* files(folder) {
 		}
 	}
 }
+
+// Every form of the name that stays in the copy is listed in
+// internal-names.json: code names and stored values no person meets. One that
+// is not listed came with a new release, so the build stops until it has a
+// rule above or a line in that file.
+const internal = JSON.parse(readFileSync(join(here, "internal-names.json"), "utf8"));
+const internalForms = new Set(internal.forms);
+const unaccounted = new Map();
 
 const totals = new Map();
 const leftovers = [];
@@ -140,6 +183,15 @@ for (const root of roots) {
 				leftovers.push(`${path}: ${line.trim().slice(0, 140)}`);
 			}
 		}
+		if (!path.includes("__fixtures__")) {
+			for (const { 0: form, index } of after.matchAll(/[A-Za-z0-9_$-]*(?:ansvisor|empler)[A-Za-z0-9_$-]*/gi)) {
+				const plain = form === "ansvisor";
+				// In the message files the plain word may only be a key, never text.
+				const key = path.startsWith("messages/") && after.startsWith('":', index + form.length);
+				const known = plain ? key || internal.plainWordIn.some((part) => path.includes(part)) : internalForms.has(form);
+				if (!known) unaccounted.set(plain ? `ansvisor in ${path}` : form, path);
+			}
+		}
 	}
 }
 
@@ -147,3 +199,8 @@ console.log(`${check ? "would change" : "changed"} ${changedFiles} files`);
 for (const [label, count] of [...totals].sort((a, b) => b[1] - a[1])) console.log(`  ${String(count).padStart(5)}  ${label}`);
 console.log(`still naming the platform: ${leftovers.length} lines`);
 for (const line of leftovers.slice(0, 25)) console.log(`  ${line}`);
+if (unaccounted.size > 0) {
+	console.error(`${unaccounted.size} forms of the platform's name are not accounted for:`);
+	for (const [form, path] of unaccounted) console.error(`  ${form}  (${path})`);
+	if (target && !check) process.exit(1);
+}
