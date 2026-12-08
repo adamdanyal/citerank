@@ -5,7 +5,7 @@ import { APP_SCREENS, type AppScreen } from "@/components/app-shot";
 import { AppLogo } from "@/components/citerank/v2/app-logo";
 import { BODY, CARD_LIFT, FOCUS, PANEL_TINT, SMALL } from "@/components/citerank/v2/kit";
 import { ACTION_WHITE_SM, PillLabel, WRAP_HUB } from "@/components/site-page-kit";
-import { type CoverWidth, postCoverPath } from "@/lib/post-cover";
+import { COVER_WIDTHS, type PostCoverRef, postCoverPath } from "@/lib/post-cover";
 import type { CompareBandData } from "@/lib/resource-pages";
 
 export const WRAP = WRAP_HUB;
@@ -62,29 +62,29 @@ export function Cover({
 	);
 }
 
-/** A post's own cover: its title with a few words on a band of tint, beside a card of what it holds. */
+/** A post's own cover: its title alone, large and centred. The words beside it say the same, so it is read out by no one. */
 export function PostCover({
-	slug,
-	version,
-	title,
+	cover,
+	eager = false,
+	sizes = "(min-width: 1024px) 352px, (min-width: 640px) 46vw, 92vw",
 	className = "",
 }: {
-	slug: string;
-	version: string;
-	title: string;
+	cover: PostCoverRef;
+	eager?: boolean;
+	sizes?: string;
 	className?: string;
 }) {
-	const at = (width: CoverWidth) => postCoverPath(slug, width, version);
 	return (
-		<div className={`aspect-[1200/630] overflow-hidden bg-paper-2 ring-1 ring-zinc-200 ${className}`}>
+		<div className={`aspect-[1200/630] overflow-hidden rounded-[14px] bg-paper-2 ring-1 ring-zinc-200 ${className}`}>
 			<img
-				src={at(1600)}
-				srcSet={`${at(800)} 800w, ${at(1600)} 1600w, ${at(2400)} 2400w`}
-				sizes="(min-width: 1280px) 1200px, 94vw"
+				src={postCoverPath(cover, 800)}
+				srcSet={COVER_WIDTHS.map((width) => `${postCoverPath(cover, width)} ${width}w`).join(", ")}
+				sizes={sizes}
 				width={1200}
 				height={630}
-				alt={`Cover of the post: ${title}`}
-				fetchPriority="high"
+				alt=""
+				loading={eager ? undefined : "lazy"}
+				fetchPriority={eager ? "high" : undefined}
 				decoding="async"
 				className="block size-full object-cover"
 			/>

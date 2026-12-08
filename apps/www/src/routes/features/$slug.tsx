@@ -27,7 +27,7 @@ export const Route = createFileRoute("/features/$slug")({
 			meta: [
 				{ title: meta.title },
 				{ name: "description", content: meta.description },
-				...ogMeta({ title: meta.title, description: meta.description, path, label: "Features" }),
+				...ogMeta({ title: meta.title, description: meta.description, path }),
 			],
 			links: [{ rel: "canonical", href: canonicalUrl(path) }],
 			scripts: [

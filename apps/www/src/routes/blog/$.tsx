@@ -2,8 +2,8 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { BlogPostLayout } from "@/components/blog-post-layout";
 import { resolveAuthor } from "@/data/authors";
-import { coverVersion, postCoverData, postCoverPath } from "@/lib/post-cover";
-import { type PostCard, postCategory, postCover, readMinutes } from "@/lib/resource-pages";
+import { postCoverPath, postCoverRef } from "@/lib/post-cover";
+import { type PostCard, postCategory, readMinutes } from "@/lib/resource-pages";
 import {
 	blogPostingJsonLd,
 	breadcrumbJsonLd,
@@ -44,8 +44,6 @@ export interface BlogPostLoaderData {
 	category: string;
 	readMinutes: number;
 	cover: PostCard["cover"];
-	/** Changes whenever the post's own cover would, so its address is never a stale picture's. */
-	coverVersion: string;
 	/** Up to three other posts, on the same topic first. */
 	related: PostCard[];
 }
@@ -75,7 +73,7 @@ export const Route = createFileRoute("/blog/$")({
 		const pageTitle = metaTitle ?? `${title} · ${SITE_NAME}`;
 		const pageDescription = description || `${title}, from the ${SITE_NAME} blog.`;
 		const path = `/blog/${slugs.join("/")}`;
-		const cover = postCoverPath(slugs.join("/"), 1200, data.coverVersion);
+		const cover = postCoverPath(data.cover, 1200);
 		const person = schemaAuthor(author);
 
 		return {
@@ -156,7 +154,7 @@ const serverLoader = createServerFn({ method: "GET" })
 				author: other.data.author,
 				category: postCategory(other.data.tags ?? []),
 				readMinutes: readMinutes(await other.data.getText("processed")),
-				cover: postCover(other.slugs.join("/")),
+				cover: postCoverRef(other),
 			})),
 		);
 
@@ -176,8 +174,7 @@ const serverLoader = createServerFn({ method: "GET" })
 			howTo: page.data.howTo,
 			category,
 			readMinutes: readMinutes(await page.data.getText("processed")),
-			cover: postCover(slugs.join("/")),
-			coverVersion: coverVersion(await postCoverData(page)),
+			cover: postCoverRef(page),
 			related,
 		};
 	});

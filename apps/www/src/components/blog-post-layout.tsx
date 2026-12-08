@@ -15,7 +15,6 @@ import { Closing } from "@/components/home/closing";
 import { DOC_H2, DOC_H3, DOC_TEXT, getDocumentComponents } from "@/components/mdx";
 import {
 	CARD_HEAD_HOVER,
-	Cover,
 	META,
 	PostCover,
 	PreferredSourceCard,
@@ -381,7 +380,7 @@ function RelatedPosts({ posts }: { posts: BlogPostLoaderData["related"] }) {
 					{posts.map((post) => (
 						<li key={post.url} className="min-w-0">
 							<a href={post.url} className={`group block rounded-[14px] ${FOCUS}`}>
-								<Cover screen={post.cover} sizes="(min-width: 640px) 384px, 92vw" />
+								<PostCover cover={post.cover} sizes="(min-width: 640px) 384px, 92vw" />
 								<span className={`${TAG} mt-4`}>{post.category}</span>
 								<h3
 									className={`mt-2.5 font-heading text-[1.25rem] leading-[1.4] font-bold tracking-[-0.01em] text-ink underline decoration-1 underline-offset-[3px] ${CARD_HEAD_HOVER}`}
@@ -415,12 +414,7 @@ export function BlogPostLayout({ data }: { data: BlogPostLoaderData }) {
 				<article>
 					<PostHead data={data} />
 					<div className={`${WRAP_WIDE} rs-rise [--rs-d:0.12s]`}>
-						<PostCover
-							slug={data.slugs.join("/")}
-							version={data.coverVersion}
-							title={data.title}
-							className="rounded-[10px]"
-						/>
+						<PostCover cover={data.cover} eager sizes="(min-width: 1280px) 1200px, 94vw" className="rounded-[10px]" />
 					</div>
 					<section className="bg-paper pt-12 pb-16 sm:pt-16 sm:pb-24">
 						<div className={WRAP_WIDE}>

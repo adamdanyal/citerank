@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import type { AppScreen } from "@/components/app-shot";
+import type { PostCoverRef } from "@/lib/post-cover";
 
 /** A blog post as the index, the related posts and the cards show it. */
 export interface PostCard {
@@ -10,7 +10,7 @@ export interface PostCard {
 	author: string;
 	category: string;
 	readMinutes: number;
-	cover: AppScreen;
+	cover: PostCoverRef;
 }
 
 export interface CompareCard {
@@ -37,25 +37,6 @@ const CATEGORY_BY_TAG: [tags: string[], category: string][] = [
 
 export function postCategory(tags: string[]): string {
 	return CATEGORY_BY_TAG.find(([names]) => names.some((name) => tags.includes(name)))?.[1] ?? "AI visibility";
-}
-
-/* Each post is shown with the screen of the app its subject lives on. */
-const COVER_BY_WORD: [words: string[], screen: AppScreen][] = [
-	[["shopping"], "shopping"],
-	[["traffic", "click", "conversion", "clarity"], "traffic"],
-	[["crawler", "robots", "javascript", "agents-read", "llms-txt", "structured-data", "opt-out"], "audit"],
-	[["sentiment", "fact-checking"], "mentions"],
-	[["competitor", "share-of-voice", "favor-big-brands"], "competitors"],
-	[["prompt", "multi-turn"], "prompts"],
-	[["reporting", "metrics", "scores-differ", "search-console"], "reports"],
-	[["content", "written", "press-releases", "listicles", "page-date", "wikipedia"], "content"],
-	[["citation", "cite", "reddit", "linkedin", "youtube", "sources"], "citations"],
-	[["skill"], "skills"],
-	[["tools", "apis", "vs-"], "competitors"],
-];
-
-export function postCover(slug: string): AppScreen {
-	return COVER_BY_WORD.find(([words]) => words.some((word) => slug.includes(word)))?.[1] ?? "overview";
 }
 
 export function readMinutes(text: string): number {

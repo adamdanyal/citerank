@@ -1,26 +1,26 @@
-import type { PostCoverOptions } from "@workspace/og/cover";
-import { readMinutes } from "@/lib/resource-pages";
+import type { TitleCardOptions } from "@workspace/og/cover";
 
-export const COVER_WIDTHS = [800, 1200, 1600, 2400] as const;
+export const COVER_WIDTHS = [400, 800, 1200, 1600, 2400] as const;
 export type CoverWidth = (typeof COVER_WIDTHS)[number];
 
-/** The post as the cover reads it. */
+/** The post as its cover reads it. */
 export interface CoveredPost {
 	slugs: string[];
-	data: {
-		title: string;
-		description?: string;
-		date: string;
-		updated?: string;
-		mark?: string;
-		itemList?: { name: string }[];
-		getText: (type: "processed") => Promise<string>;
-	};
+	data: { title: string; mark?: string };
 }
+
+/** A post's cover as a card or a page points at it. */
+export interface PostCoverRef {
+	slug: string;
+	/** Changes whenever the cover would, so its address is never a stale picture's. */
+	version: string;
+}
+
+// Raised whenever the cover is drawn differently, so no cached picture outlives its drawing.
+const DRAWING = 2;
 
 const SMALL_WORDS = new Set(["a", "an", "and", "the", "of", "in", "for", "to", "on", "with", "your", "is", "are"]);
 const MARK_WORDS = { least: 2, most: 5 };
-const LIST_HEADINGS = { least: 3 };
 
 const bare = (word: string) => word.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
 const stem = (word: string) => bare(word).replace(/s$/, "");
@@ -56,62 +56,20 @@ export function defaultMark(title: string, slug: string): string | undefined {
 	return best.join(" ").replace(/[,:;.!?]+$/, "");
 }
 
-function firstSentence(text: string): string {
-	const end = text.search(/[.!?](\s|$)/);
-	return end === -1 ? text : text.slice(0, end + 1);
+/** What a post's cover shows: its title, and the words of it to mark. */
+export function postCover(post: CoveredPost): TitleCardOptions {
+	return { title: post.data.title, mark: post.data.mark ?? defaultMark(post.data.title, post.slugs.join("/")) };
 }
 
-/** A post's section heads, as its cover lists them. */
-export function coverHeadings(markdown: string): string[] {
-	return [...markdown.matchAll(/^## +(.+)$/gm)]
-		.map(([, heading]) =>
-			heading
-				.replace(/\s*\[#[^\]]+\]\s*$/, "")
-				.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-				.replace(/[*_`]/g, "")
-				.trim(),
-		)
-		.filter((heading) => heading && !/^frequently asked/i.test(heading));
-}
-
-function monthOf(date: string): string {
-	return new Date(`${date.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-US", {
-		month: "long",
-		year: "numeric",
-		timeZone: "UTC",
-	});
-}
-
-/** What a post's cover shows: its title, the words to mark, its first sentence, and the tools or sections it holds. */
-export async function postCoverData(post: CoveredPost): Promise<PostCoverOptions> {
-	const text = await post.data.getText("processed");
-	const tools = post.data.itemList?.map((item) => item.name) ?? [];
-	const headings = coverHeadings(text);
-	const note = `Updated ${monthOf(post.data.updated ?? post.data.date)}. ${readMinutes(text)} min read.`;
-	const list =
-		tools.length > 0
-			? { title: "On this list", items: tools, note }
-			: headings.length >= LIST_HEADINGS.least
-				? { title: "In this guide", items: headings, note }
-				: undefined;
-	return {
-		title: post.data.title,
-		mark: post.data.mark ?? defaultMark(post.data.title, post.slugs.join("/")),
-		dek: post.data.description ? firstSentence(post.data.description) : undefined,
-		list,
-	};
-}
-
-/** A few letters that change whenever the cover would, so a cached picture is never an old one. */
-export function coverVersion(cover: PostCoverOptions): string {
+export function postCoverRef(post: CoveredPost): PostCoverRef {
 	let hash = 2166136261;
-	for (const letter of JSON.stringify(cover)) {
+	for (const letter of `${DRAWING}${JSON.stringify(postCover(post))}`) {
 		hash ^= letter.codePointAt(0) ?? 0;
 		hash = Math.imul(hash, 16777619);
 	}
-	return (hash >>> 0).toString(36);
+	return { slug: post.slugs.join("/"), version: (hash >>> 0).toString(36) };
 }
 
-export function postCoverPath(slug: string, width: CoverWidth, version: string): string {
-	return `/og/blog/${slug}/cover-${width}.png?v=${version}`;
+export function postCoverPath(cover: PostCoverRef, width: CoverWidth): string {
+	return `/og/blog/${cover.slug}/cover-${width}.png?v=${cover.version}`;
 }

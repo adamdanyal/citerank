@@ -7,15 +7,10 @@ export function getPageImage(slugs: string[]) {
 	};
 }
 
-export function getMarketingOgImage(opts: { title: string; description?: string; label?: string }): string {
-	// The rendered card already shows the CiteRank.com logo, so a "Pricing · CiteRank.com" or
-	// "CiteRank.com · AI Visibility Tracker" title would render the brand
-	// twice. Strip the brand prefix/suffix here. The og:title meta keeps the
-	// full string for crawlers — only the image gets the cleaner version.
-	const cleanTitle = opts.title.replace(/^CiteRank\.com\s*[·\-|:]\s*/i, "").replace(/\s*[·\-|:]\s*CiteRank\.com$/i, "");
-	const params = new URLSearchParams();
-	params.set("title", cleanTitle);
-	if (opts.description) params.set("description", opts.description);
-	if (opts.label) params.set("label", opts.label);
-	return `/og.png?${params.toString()}`;
+export function getMarketingOgImage(title: string): string {
+	// The card already shows the CiteRank.com logo, so a "Pricing · CiteRank.com" or
+	// "CiteRank.com · AI Visibility Tracker" title would show the brand twice.
+	// The og:title meta keeps the full string; only the picture gets the cleaner one.
+	const cleanTitle = title.replace(/^CiteRank\.com\s*[·\-|:]\s*/i, "").replace(/\s*[·\-|:]\s*CiteRank\.com$/i, "");
+	return `/og.png?${new URLSearchParams({ title: cleanTitle }).toString()}`;
 }

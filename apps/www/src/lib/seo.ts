@@ -25,7 +25,6 @@ export function ogMeta({
 	image,
 	imageHeight = 630,
 	type = "website",
-	label,
 }: {
 	title: string;
 	description: string;
@@ -34,11 +33,9 @@ export function ogMeta({
 	/** For an `image` that isn't the generated card's height. */
 	imageHeight?: number;
 	type?: "website" | "article";
-	/** Section shown on the generated share image, e.g. "Blog". Ignored when `image` is given. */
-	label?: string;
 }) {
 	const url = canonicalUrl(path);
-	const resolvedImage = image ?? getMarketingOgImage({ title, description, label });
+	const resolvedImage = image ?? getMarketingOgImage(title);
 	const absoluteImage = resolvedImage.startsWith("http") ? resolvedImage : canonicalUrl(resolvedImage);
 
 	return [

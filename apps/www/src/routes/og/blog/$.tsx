@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { COVER_HEIGHT, COVER_WIDTH, renderPostCover } from "@workspace/og/cover";
+import { COVER_HEIGHT, COVER_WIDTH, renderTitleCard } from "@workspace/og/cover";
 import { OG_FONTS } from "@workspace/og/fonts";
 import { renderOgPng } from "@workspace/og/rasterize";
-import { COVER_WIDTHS, type CoverWidth, postCoverData } from "@/lib/post-cover";
+import { COVER_WIDTHS, type CoverWidth, postCover } from "@/lib/post-cover";
 
 const FILE = /^cover-(\d+)\.png$/;
 const missing = () => new Response("Not found", { status: 404 });
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/og/blog/$")({
 				const page = blogSource.getPage(segments.slice(0, -1));
 				if (!page) return missing();
 
-				const png = await renderOgPng(renderPostCover(await postCoverData(page)), {
+				const png = await renderOgPng(renderTitleCard(postCover(page)), {
 					width: COVER_WIDTH,
 					height: COVER_HEIGHT,
 					fonts: OG_FONTS,

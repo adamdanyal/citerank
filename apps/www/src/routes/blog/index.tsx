@@ -12,6 +12,7 @@ import {
 	PILL_BUTTON,
 	PILL_OFF,
 	PILL_ON,
+	PostCover,
 	PreferredSourceButton,
 	RISE_CSS,
 	SECTION_HEAD,
@@ -24,7 +25,8 @@ import {
 import { ResourceShell } from "@/components/resources/shell";
 import { ACTION_WHITE_SM, ClosingBand, PillLabel, TITLE_L } from "@/components/site-page-kit";
 import { formatPostDate } from "@/lib/format";
-import { loadCompareBand, type PostCard, postCategory, postCover, readMinutes } from "@/lib/resource-pages";
+import { postCoverRef } from "@/lib/post-cover";
+import { loadCompareBand, type PostCard, postCategory, readMinutes } from "@/lib/resource-pages";
 import { breadcrumbJsonLd, canonicalUrl, ogMeta, SITE_NAME } from "@/lib/seo";
 
 const title = "Blog · CiteRank.com";
@@ -55,7 +57,7 @@ const listPosts = createServerFn({ method: "GET" }).handler(async (): Promise<Po
 			author: page.data.author,
 			category: postCategory(page.data.tags ?? []),
 			readMinutes: readMinutes(await page.data.getText("processed")),
-			cover: postCover(page.slugs.join("/")),
+			cover: postCoverRef(page),
 		})),
 	);
 	return posts.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
@@ -71,11 +73,7 @@ const listFeatures = createServerFn({ method: "GET" }).handler(async (): Promise
 
 export const Route = createFileRoute("/blog/")({
 	head: () => ({
-		meta: [
-			{ title },
-			{ name: "description", content: description },
-			...ogMeta({ title, description, path: "/blog", label: "Blog" }),
-		],
+		meta: [{ title }, { name: "description", content: description }, ...ogMeta({ title, description, path: "/blog" })],
 		links: [
 			{ rel: "canonical", href: canonicalUrl("/blog") },
 			{
@@ -112,7 +110,7 @@ function PostTile({ post, held }: { post: PostCard; held: boolean }) {
 	return (
 		<li data-held={held ? "post" : undefined} className={held ? "hidden" : "min-w-0"}>
 			<a href={post.url} className={`group block rounded-[14px] ${FOCUS}`}>
-				<Cover screen={post.cover} className="mb-3.5" />
+				<PostCover cover={post.cover} className="mb-3.5" />
 				<span className={TAG}>{post.category}</span>
 				<h3
 					className={`mt-2.5 mb-1.5 text-[1.09375rem] leading-[1.35] font-medium tracking-[-0.01em] text-ink ${CARD_HEAD_HOVER}`}
@@ -130,7 +128,7 @@ function Featured({ lead, latest }: { lead: PostCard; latest: PostCard[] }) {
 	return (
 		<div className="grid grid-cols-[minmax(0,1fr)] items-start gap-7 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-8">
 			<a href={lead.url} className={`group block rounded-[14px] ${FOCUS}`}>
-				<Cover screen={lead.cover} eager sizes="(min-width: 1024px) 600px, 92vw" className="mb-[1.125rem]" />
+				<PostCover cover={lead.cover} eager sizes="(min-width: 1024px) 600px, 92vw" className="mb-[1.125rem]" />
 				<span className={TAG}>{lead.category}</span>
 				<h2
 					className={`mt-3.5 mb-2.5 font-heading text-[1.5rem] leading-[1.15] font-bold tracking-[-0.02em] text-balance text-ink sm:text-[2rem] ${CARD_HEAD_HOVER}`}
@@ -150,7 +148,7 @@ function Featured({ lead, latest }: { lead: PostCard; latest: PostCard[] }) {
 								href={post.url}
 								className={`group grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-3.5 rounded-[10px] sm:grid-cols-[9.375rem_minmax(0,1fr)] sm:gap-4 ${FOCUS}`}
 							>
-								<Cover screen={post.cover} sizes="150px" className="rounded-[10px]" />
+								<PostCover cover={post.cover} sizes="150px" className="rounded-[10px]" />
 								<div className="min-w-0">
 									<span className={TAG}>{post.category}</span>
 									<h3

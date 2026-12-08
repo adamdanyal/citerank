@@ -16,7 +16,7 @@ export const Route = createFileRoute("/ai-visibility-glossary/$slug")({
 			meta: [
 				{ title },
 				{ name: "description", content: term.short },
-				...ogMeta({ title, description: term.short, path, label: "Glossary" }),
+				...ogMeta({ title, description: term.short, path }),
 			],
 			links: [{ rel: "canonical", href: canonicalUrl(path) }],
 			scripts: [

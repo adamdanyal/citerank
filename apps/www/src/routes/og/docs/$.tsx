@@ -1,9 +1,8 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { DEFAULT_APP_NAME } from "@workspace/config/constants";
+import { COVER_HEIGHT, COVER_WIDTH, renderTitleCard } from "@workspace/og/cover";
 import { OG_FONTS } from "@workspace/og/fonts";
 import { renderOgPng } from "@workspace/og/rasterize";
-import { OG_HEIGHT, OG_WIDTH, renderOgImage } from "@workspace/og/render";
-import { SITE_URL } from "@/lib/seo";
 import { source } from "@/lib/source";
 
 export const Route = createFileRoute("/og/docs/$")({
@@ -14,16 +13,11 @@ export const Route = createFileRoute("/og/docs/$")({
 				const page = source.getPage(slugs);
 				if (!page) throw notFound();
 
-				const png = await renderOgPng(
-					renderOgImage({
-						appName: DEFAULT_APP_NAME,
-						title: page.data.title,
-						description: page.data.description,
-						label: "Docs",
-						url: SITE_URL,
-					}),
-					{ width: OG_WIDTH, height: OG_HEIGHT, fonts: OG_FONTS },
-				);
+				const png = await renderOgPng(renderTitleCard({ title: page.data.title ?? DEFAULT_APP_NAME }), {
+					width: COVER_WIDTH,
+					height: COVER_HEIGHT,
+					fonts: OG_FONTS,
+				});
 
 				return new Response(png, {
 					headers: {
