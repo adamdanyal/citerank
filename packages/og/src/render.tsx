@@ -27,7 +27,7 @@ const SANS = "Inter";
 const MONO = "JetBrains Mono";
 const WORDMARK = "Schibsted Grotesk";
 
-const MARK_DATA_URI = `data:image/svg+xml;base64,${btoa(
+export const MARK_DATA_URI = `data:image/svg+xml;base64,${btoa(
 	'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><circle cx="500" cy="500" r="390" fill="none" stroke="#C6552A" stroke-width="78"/><path d="M 742.2 569.5 A 252 252 0 1 1 742.2 430.5" fill="none" stroke="#C6552A" stroke-width="78"/><circle cx="500" cy="500" r="92" fill="#C6552A"/></svg>',
 )}`;
 

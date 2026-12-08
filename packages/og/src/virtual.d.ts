@@ -33,6 +33,16 @@ declare module "virtual:font/inter-500" {
 	export default data;
 }
 
+declare module "virtual:font/inter-600" {
+	const data: Buffer;
+	export default data;
+}
+
+declare module "virtual:font/schibsted-grotesk-700" {
+	const data: Buffer;
+	export default data;
+}
+
 declare module "virtual:font/jetbrains-mono-400" {
 	const data: Buffer;
 	export default data;

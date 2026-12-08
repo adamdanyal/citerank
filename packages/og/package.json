@@ -9,6 +9,7 @@
 	"type": "module",
 	"exports": {
 		"./render": "./src/render.tsx",
+		"./cover": "./src/cover.tsx",
 		"./fonts": "./src/fonts.ts",
 		"./rasterize": "./src/rasterize.ts",
 		"./vite-plugin": "./src/vite-plugin.ts",
