@@ -1,6 +1,7 @@
 {
 	"name": "CiteRank.com",
 	"shortName": "CiteRank",
+	"connection": "citerank",
 	"company": "Danx Digital Limited",
 	"bot": "CiteRankBot",
 	"site": "https://citerank.com",

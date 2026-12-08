@@ -24,7 +24,7 @@ const args = process.argv.slice(2);
 const check = args.includes("--check");
 const targetAt = args.indexOf("--target");
 const target = targetAt === -1 ? null : args[targetAt + 1];
-const roots = args.filter((arg, index) => !arg.startsWith("--") && index !== targetAt + 1);
+const roots = args.filter((arg, index) => !arg.startsWith("--") && (targetAt === -1 || index !== targetAt + 1));
 if (roots.length === 0) {
 	console.error("usage: apply-brand.mjs [--check] [--target web|server] <folder>...");
 	process.exit(2);
@@ -84,6 +84,21 @@ const RULES = [
 	["company", /Empler AI,? Inc\.?|Empler AI(?! (?:offers|leads|is)\b)/g, brand.company],
 ];
 
+// The nickname an AI app gives the connection, in the set-up texts people
+// copy. It is lowercase, so the name rules above pass it by, and the same
+// lowercase word is code everywhere else, so each rule names its files.
+const SETUP_TEXTS = /(?:^|\/)src\/lib\/mcp\/(?:connect-snippets|client-setup)\.ts$/;
+const CONNECTION_RULES = [
+	[SETUP_TEXTS, "connection key variable", /ANSVISOR_TOKEN/g, `${brand.connection.toUpperCase()}_TOKEN`],
+	[SETUP_TEXTS, "connection name", new RegExp(`(?<![${CODE_CHAR}])ansvisor(?![${CODE_CHAR}])`, "g"), brand.connection],
+	[/(?:^|\/)src\/lib\/mcp\/server\.ts$/, "connection name", /name: 'ansvisor'/g, `name: '${brand.connection}'`],
+	[/(?:^|\/)messages\/[A-Za-z-]+\.json$/, "connection name", /<b>ansvisor<\/b>/g, `<b>${brand.connection}</b>`],
+];
+const rulesFor = (path) => [
+	...RULES,
+	...CONNECTION_RULES.filter(([file]) => file.test(path)).map(([, ...rule]) => rule),
+];
+
 function* files(folder) {
 	if (statSync(folder).isFile()) {
 		yield folder;
@@ -108,7 +123,7 @@ for (const root of roots) {
 	for (const path of files(root)) {
 		const before = readFileSync(path, "utf8");
 		let after = before;
-		for (const [label, pattern, replacement] of RULES) {
+		for (const [label, pattern, replacement] of rulesFor(path)) {
 			after = after.replace(pattern, (...match) => {
 				totals.set(label, (totals.get(label) ?? 0) + 1);
 				return typeof replacement === "function" ? replacement(...match) : replacement;
