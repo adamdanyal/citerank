@@ -128,6 +128,11 @@ const VISIBLE_RULES = [
 	],
 	[files_("src/lib/help/approved-articles\\.json", "src/lib/help/search\\.ts"), "help search word", WORD, lower],
 	[files_("dashboard/chat/preview/_card-samples\\.ts"), "sample text", WORD, lower],
+	// The wording file travels in every page's source, keys included.
+	[anyFile, "wording key", /(?<=keyUse|open)Ansvisor(?=['"])/g, brand.shortName],
+	[files_("messages/[A-Za-z-]+\\.json"), "wording key", /"ansvisor":/g, `"${lower}":`],
+	[files_("src/components/chat/skills/chat-skills\\.tsx", "src/components/chat/agents/agent-form\\.tsx"), "wording key", /'ansvisor'/g, `'${lower}'`],
+	[files_("dashboard/content/editor/\\[draftId\\]/_your-input\\.tsx"), "wording key", /'data\.ansvisor'/g, `'data.${lower}'`],
 ];
 const rulesFor = (path) => [
 	...RULES,
@@ -184,11 +189,9 @@ for (const root of roots) {
 			}
 		}
 		if (!path.includes("__fixtures__")) {
-			for (const { 0: form, index } of after.matchAll(/[A-Za-z0-9_$-]*(?:ansvisor|empler)[A-Za-z0-9_$-]*/gi)) {
+			for (const [form] of after.matchAll(/[A-Za-z0-9_$-]*(?:ansvisor|empler)[A-Za-z0-9_$-]*/gi)) {
 				const plain = form === "ansvisor";
-				// In the message files the plain word may only be a key, never text.
-				const key = path.startsWith("messages/") && after.startsWith('":', index + form.length);
-				const known = plain ? key || internal.plainWordIn.some((part) => path.includes(part)) : internalForms.has(form);
+				const known = plain ? internal.plainWordIn.some((part) => path.includes(part)) : internalForms.has(form);
 				if (!known) unaccounted.set(plain ? `ansvisor in ${path}` : form, path);
 			}
 		}

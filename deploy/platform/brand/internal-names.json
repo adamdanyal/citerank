@@ -23,17 +23,12 @@
 		"ansvisor_open",
 		"ansvisor_reject",
 		"inAnsvisor",
-		"keyUseAnsvisor",
 		"onUseAnsvisorLimit",
-		"openAnsvisor",
 		"useAnsvisorLimit",
 		"why-ansvisor"
 	],
 	"plainWordIn": [
-		"dashboard/content/editor/[draftId]/_your-input.tsx",
-		"src/components/chat/agents/agent-form.tsx",
 		"src/components/chat/chat-thread-view.tsx",
-		"src/components/chat/skills/chat-skills.tsx",
 		"src/config/integrations-soon.ts",
 		"src/lib/audit/fetcher.js",
 		"src/lib/cancel-analysis/index.js",
