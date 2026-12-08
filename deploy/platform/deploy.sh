@@ -27,3 +27,26 @@ fi
 cd "$HERE"
 docker compose build --builder "$BUILDER" "$@"
 docker compose up -d "$@"
+
+# Each deploy leaves the images it replaced and the builder's cache, and a few
+# of them fill the disk. They go once the services have stayed up for half a
+# minute; if one has not, the image it replaced is still there to go back to.
+SERVICES=${*:-$(docker compose config --services)}
+started() {
+	for SERVICE in $SERVICES; do
+		ID=$(docker compose ps -q "$SERVICE")
+		[ -n "$ID" ] || return 1
+		docker inspect -f '{{.State.Status}} {{.State.StartedAt}}' "$ID"
+	done
+}
+sleep 10
+FIRST=$(started) || FIRST=down
+sleep 20
+SECOND=$(started) || SECOND=down
+if [ "$SECOND" = down ] || [ "$FIRST" != "$SECOND" ] || echo "$SECOND" | grep -qv '^running '; then
+	echo "A service did not stay up. The replaced images and the build cache are kept." >&2
+	exit 1
+fi
+docker image prune -af >/dev/null
+docker buildx prune --builder "$BUILDER" -af >/dev/null
+echo "Cleared the replaced images and the build cache."
