@@ -127,7 +127,7 @@ const files_ = (...paths) => new RegExp(`(?:^|/)(?:${paths.join("|")})$`);
 const VISIBLE_RULES = [
 	[anyFile, "name after a line break", new RegExp(`(?<=\\\\n)Ansvisor${NOT_CODE}`, "g"), brand.name],
 	[anyFile, "Slack name", new RegExp(`@Ansvisor${NOT_CODE}`, "g"), `@${brand.shortName}`],
-	[anyFile, "key variable", /ANSVISOR_(?=TOKEN|BOT_SECRET)/g, `${upper}_`],
+	[anyFile, "key variable", /ANSVISOR_(?=TOKEN|BOT_SECRET|TRACK)/g, `${upper}_`],
 	[anyFile, "visit tag", new RegExp(`(?<=window\\.|data-|\\(\\))ansvisor${NOT_CODE}|(?<![${CODE_CHAR}.])ansvisor(?=\\.q\\b|\\(|_v${NOT_CODE})`, "g"), lower],
 	[anyFile, "request header", /x-ansvisor-/g, `x-${lower}-`],
 	[anyFile, "sign-in realm", /realm="ansvisor"/g, `realm="${lower}"`],
