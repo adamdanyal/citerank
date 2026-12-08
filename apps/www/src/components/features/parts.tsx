@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import { type CSSProperties, Fragment, type ReactNode, useEffect, useRef, useState } from "react";
 import { DISPLAY_S, HEADING, LEAD, LINK } from "@/components/citerank/v2/kit";
+import { externalRel } from "@/lib/external-link";
 
 /*
  * What moves on a feature page. Nothing is ever hidden while it waits: a part
@@ -221,7 +222,12 @@ export function Rich({ text }: { text: string }) {
 				const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
 				if (link) {
 					return (
-						<a key={at} href={link[2]} className={`${LINK} text-ink`}>
+						<a
+							key={at}
+							href={link[2]}
+							rel={link[2].startsWith("http") ? externalRel(link[2]) : undefined}
+							className={`${LINK} text-ink`}
+						>
 							{link[1]}
 						</a>
 					);

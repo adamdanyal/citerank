@@ -261,6 +261,8 @@ export type FeatureSection = SectionFrame &
 				loop?: boolean | "relay";
 		  }
 		| { kind: "table"; title: string; intro?: string; columns: string[]; rows: string[][]; note?: string }
+		/** Plain words under a head: paragraphs, then steps in order. Both take links and bold. */
+		| { kind: "prose"; title: string; text: string[]; steps?: string[] }
 		| { kind: "split"; title: string; text: string; points?: string[]; graphic: FeatureGraphicKey }
 		| { kind: "figure"; title: string; intro?: string; figure: FeatureFigure; note?: string }
 		| { kind: "code"; title: string; text: string; code: string; note?: string }
@@ -2499,9 +2501,15 @@ const FEATURES: ProductFeature[] = [
 		metaTitle: "Content Opportunities for AI Search · CiteRank.com",
 		metaDescription:
 			"A list of pages to write or improve so AI answers name you, each built from related questions, with the demand behind it and a brief on request.",
-		lede: "Content intelligence groups your tracked prompts and the searches AI runs for them by topic, and shows which pages to create or improve. Each one becomes a brief, a draft or a task in a click.",
+		lede: "Content intelligence shows teams how to optimize content for LLMs. It groups tracked prompts and the searches AI runs by topic, then ranks the pages to create or improve so AI assistants cite your brand. Each becomes a brief, a draft or a task in a click.",
 		summary: "A list of pages to write or improve, built from the questions where AI does not name you yet.",
 		graphic: "opportunities",
+		counts: [
+			{
+				label:
+					"Built for SEO leads, content marketers and product marketers at B2B SaaS companies whose brand is missing from AI answers for key prompts.",
+			},
+		],
 		sections: [
 			{ kind: "strip", title: "The AI tools tracked today" },
 			{
@@ -2530,11 +2538,25 @@ const FEATURES: ProductFeature[] = [
 				],
 			},
 			{
+				kind: "prose",
+				title: "How do you optimize brand content for LLMs and AI bots?",
+				text: [
+					"Start with the prompts your buyers ask, fix the gaps where AI names someone else, and publish pages built to answer them. Google's [guide to optimizing for generative AI features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) and LinkedIn's [guide to optimizing owned content for AI discovery](https://www.linkedin.com/business/marketing/blog/content-marketing/introducing-a-guide-to-optimizing-your-owned-content-for-ai-discovery) are useful companions to this process.",
+				],
+				steps: [
+					"Track the prompts your buyers ask AI tools.",
+					"Find prompts where a rival is named and you are not.",
+					"Group related prompts so one page answers the whole need.",
+					"Pick the page type that fits the wording of the prompt.",
+					"Review every suggested change, publish, then watch your AI citations and AI visits in [your AI visibility data](/actionable-ai-visibility).",
+				],
+			},
+			{
 				kind: "pair",
 				label: "Opportunity view",
 				title: "What is inside an opportunity?",
 				intro:
-					"One view holds what you need to decide: the pages of yours it touches, what to build, the prompts and searches behind it, and why it scored as it did.",
+					"One view holds what you need to decide: the pages of yours it touches, what to build, the prompts and searches behind it, and why it scored as it did. To choose what to work on first, start at the top of the list: the highest score has the most demand and the widest gap.",
 				figure: "why-score",
 				aside: {
 					kind: "points",
@@ -2681,10 +2703,31 @@ const FEATURES: ProductFeature[] = [
 				items: PAGE_TYPES,
 			},
 			{
+				kind: "table",
+				title: "A simple rule: match the page type to the wording of the prompt",
+				columns: ["Prompt wording", "Page type"],
+				rows: [
+					["How do I…", "Step-by-step guide"],
+					["X vs Y", "Comparison page"],
+					["Alternatives to X", "Alternatives page"],
+					["Best X for…", "Best-of list"],
+					["What is… / Does X…", "FAQ page or feature page"],
+					["How much does X cost", "Pricing page"],
+				],
+			},
+			{
+				kind: "prose",
+				title: "Who should use content intelligence, and when?",
+				text: [
+					"It fits SEO leads, content marketers and product marketers at B2B SaaS companies. It is most useful when your brand is missing from AI answers for key prompts and you need to know which page to write first.",
+					"It is not the right first step if you do not yet track any prompts. Begin with [how answers are collected](/ai-visibility-methodology), then come back. When you are ready, view a sample opportunity in the trial, or check [AI visibility results](/ai-visibility-results) first.",
+				],
+			},
+			{
 				kind: "cta",
 				as: "card",
 				title: "Make every prompt you win count",
-				text: "Each prompt you win brings more mentions, more citations and more buyers. CiteRank.com keeps finding the next one.",
+				text: "Each prompt you win brings more brand mentions in AI, more citations and more buyers. CiteRank.com keeps finding the next one.",
 			},
 		],
 		faqs: [

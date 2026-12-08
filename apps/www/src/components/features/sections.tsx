@@ -747,6 +747,33 @@ function SplitSection({ section, look, tool }: { section: Of<"split">; look: Loo
 	);
 }
 
+function ProseSection({ section, look }: { section: Of<"prose">; look: Look }) {
+	return (
+		<Band frame={section}>
+			<Head look={look === "editorial" ? "product" : look} label={section.label} title={section.title} wide />
+			<div className="mt-5 max-w-[62ch] space-y-4">
+				{section.text.map((paragraph) => (
+					<p key={paragraph} className={`${LEAD} text-zinc-600`}>
+						<Rich text={paragraph} />
+					</p>
+				))}
+			</div>
+			{section.steps ? (
+				<ol className="mt-8 max-w-[70ch] space-y-4">
+					{section.steps.map((step, index) => (
+						<li key={step} className={`${BODY} flex items-center gap-4 text-zinc-700`}>
+							<Count index={index} round />
+							<span className="min-w-0">
+								<Rich text={step} />
+							</span>
+						</li>
+					))}
+				</ol>
+			) : null}
+		</Band>
+	);
+}
+
 function CodeSection({ section, look }: { section: Of<"code">; look: Look }) {
 	return (
 		<Band frame={section}>
@@ -984,6 +1011,8 @@ function Section({ section, look, tool }: { section: ShownSection; look: Look; t
 			);
 		case "split":
 			return <SplitSection section={section} look={look} tool={tool} />;
+		case "prose":
+			return <ProseSection section={section} look={look} />;
 		case "figure":
 			return <FigureSection section={section} look={look} />;
 		case "code":
