@@ -413,9 +413,6 @@ export function BlogPostLayout({ data }: { data: BlogPostLoaderData }) {
 				<style>{RISE_CSS}</style>
 				<article>
 					<PostHead data={data} />
-					<div className={`${WRAP_WIDE} rs-rise [--rs-d:0.12s]`}>
-						<PostCover cover={data.cover} eager sizes="(min-width: 1280px) 1200px, 94vw" className="rounded-[10px]" />
-					</div>
 					<section className="bg-paper pt-12 pb-16 sm:pt-16 sm:pb-24">
 						<div className={WRAP_WIDE}>
 							<Suspense>
