@@ -1,6 +1,12 @@
 {
 	"web": [
 		{
+			"why": "ChatGPT's identity file prefers a signed key but lists the plain method as supported; refusing it for the preference turned every ChatGPT sign-in away",
+			"file": "src/lib/mcp-oauth/cimd.ts",
+			"find": "  const method = doc.token_endpoint_auth_method ?? 'none';\n  if (method !== 'none') return { ok: false, problem: 'auth_method' };\n",
+			"replace": "  const method = doc.token_endpoint_auth_method ?? 'none';\n  // An app may prefer a signed key and still work without one: it says so by\n  // listing \"none\" among the methods it supports. Here it is a public client.\n  const alsoNone =\n    Array.isArray(doc.token_endpoint_auth_methods_supported) &&\n    doc.token_endpoint_auth_methods_supported.includes('none');\n  if (method !== 'none' && !alsoNone) return { ok: false, problem: 'auth_method' };\n"
+		},
+		{
 			"why": "VS Code is retiring .vscode/mcp.json and its prompt for a key; its own docs now give ~/.copilot/mcp-config.json with mcpServers and the key from the environment",
 			"file": "src/lib/mcp/connect-snippets.ts",
 			"find": "/** VS Code, .vscode/mcp.json: VS Code asks for the key and keeps it. */\nexport function vscodeKeySnippet(url: string): string {\n  return JSON.stringify(\n    {\n      inputs: [\n        {\n          type: 'promptString',\n          id: 'ansvisor-token',\n          description: 'Ansvisor API key',\n          password: true,\n        },\n      ],\n      servers: {\n        ansvisor: {\n          type: 'http',\n          url,\n          headers: { Authorization: 'Bearer ${input:ansvisor-token}' },\n        },\n      },\n    },\n",
