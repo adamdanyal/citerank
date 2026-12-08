@@ -111,16 +111,22 @@
 	],
 	"server": [
 		{
-			"why": "one error ended a free report on its first try and the visitor was told at once; it now goes back in the queue for a second try first",
+			"why": "one error ended a free report on its first try; it now goes back in the queue, five and then ten minutes later, before it is given up",
 			"file": "src/lib/report-card/queue.js",
 			"find": "    await store\n      .finishCard(card.id, card.attempts, {\n        status: 'failed',\n        cost_usd: Math.round(meter.total() * 10_000) / 10_000,\n        finished_at: now().toISOString(),\n        error: failureReason(err),\n      })\n",
-			"replace": "    // An error on a try that is not the last puts the card back in the queue:\n    // the next tick takes it again, and the person is told only after the last.\n    await store\n      .finishCard(\n        card.id,\n        card.attempts,\n        card.attempts < MAX_ATTEMPTS\n          ? { status: 'queued', started_at: null, error: failureReason(err) }\n          : {\n              status: 'failed',\n              cost_usd: Math.round(meter.total() * 10_000) / 10_000,\n              finished_at: now().toISOString(),\n              error: failureReason(err),\n            },\n      )\n"
+			"replace": "    // An error on a try that is not the last puts the card back in the queue,\n    // a little later each time: the person only ever hears of a finished card.\n    await store\n      .finishCard(\n        card.id,\n        card.attempts,\n        card.attempts < MAX_ATTEMPTS\n          ? {\n              status: 'queued',\n              started_at: null,\n              run_after: new Date(now().getTime() + card.attempts * 5 * 60 * 1000).toISOString(),\n              error: failureReason(err),\n            }\n          : {\n              status: 'failed',\n              cost_usd: Math.round(meter.total() * 10_000) / 10_000,\n              finished_at: now().toISOString(),\n              error: failureReason(err),\n            },\n      )\n"
 		},
 		{
-			"why": "nobody here heard when a free report failed for good; we now get an e-mail naming the site when the visitor does",
+			"why": "three tries instead of two before a free report is given up",
+			"file": "src/lib/report-card/queue.js",
+			"find": "export const MAX_ATTEMPTS = 2;",
+			"replace": "export const MAX_ATTEMPTS = 3;"
+		},
+		{
+			"why": "a visitor was e-mailed that the report could not be made; now only we are told, with the site, and the visitor gets the report once it has been run again",
 			"file": "src/lib/report-card/deliver.js",
-			"find": "    const status = await send({ to: [request.email], from, replyTo, ...message });\n    await store.markEmailed(request.id, status, now());\n",
-			"replace": "    const status = await send({ to: [request.email], from, replyTo, ...message });\n    await store.markEmailed(request.id, status, now());\n    // A card that failed for good: we hear of it when the person does.\n    if (card.status === 'failed') {\n      await send({\n        to: ['team@citerank.com'],\n        from,\n        subject: `Free report failed: ${card.site}`,\n        html: `<p>The free AI report for ${escapeHtml(card.site)} failed after its last try, and the visitor has been told.</p><p>See it and its error on the staff page: https://app.citerank.com/dashboard/admin/report-cards</p>`,\n      }).catch(() => {});\n    }\n"
+			"find": "    if (card.status === 'failed') {\n      message = renderFailedEmail({\n        firstName: request.first_name,\n        site: card.site,\n        country: request.country,\n        language,\n      });\n    } else {\n",
+			"replace": "    if (card.status === 'failed') {\n      // A card that failed for good: the person is not told. We are, once, and\n      // the request is closed until someone runs the card again.\n      await send({\n        to: ['team@citerank.com'],\n        from,\n        subject: `Free report failed: ${card.site}`,\n        html: `<p>The free AI report for ${escapeHtml(card.site)} failed on every try. The visitor has not been told and is still waiting for it.</p><p>Find the cause and run it again; they get the report when it finishes. Its error is on the staff page: https://app.citerank.com/dashboard/admin/report-cards</p>`,\n      }).catch(() => {});\n      await store.markEmailed(request.id, 'skipped', now());\n      continue;\n    } else {\n"
 		},
 		{
 			"why": "a proof quote longer than 80 characters made the whole answer invalid, so a free report failed for any site with long product names; the quote is only looked up on the page, its length does not matter",
