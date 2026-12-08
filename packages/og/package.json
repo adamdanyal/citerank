@@ -10,6 +10,7 @@
 	"exports": {
 		"./render": "./src/render.tsx",
 		"./cover": "./src/cover.tsx",
+		"./cover-names": "./src/cover-names.ts",
 		"./fonts": "./src/fonts.ts",
 		"./rasterize": "./src/rasterize.ts",
 		"./vite-plugin": "./src/vite-plugin.ts",
@@ -19,7 +20,9 @@
 		"@takumi-rs/core": "catalog:",
 		"@takumi-rs/helpers": "^2.19.0",
 		"@workspace/config": "workspace:*",
-		"react": "catalog:"
+		"lucide-react": "catalog:",
+		"react": "catalog:",
+		"react-icons": "catalog:"
 	},
 	"devDependencies": {
 		"@types/node": "catalog:",

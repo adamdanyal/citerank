@@ -1,4 +1,5 @@
-import type { TitleCardOptions } from "@workspace/og/cover";
+import { shortTitle, type TitleCardOptions } from "@workspace/og/cover";
+import type { CoverGraphic } from "@workspace/og/cover-names";
 
 export const COVER_WIDTHS = [400, 800, 1200, 1600, 2400] as const;
 export type CoverWidth = (typeof COVER_WIDTHS)[number];
@@ -6,7 +7,7 @@ export type CoverWidth = (typeof COVER_WIDTHS)[number];
 /** The post as its cover reads it. */
 export interface CoveredPost {
 	slugs: string[];
-	data: { title: string; mark?: string };
+	data: { title: string; cover?: string; mark?: string; graphic?: CoverGraphic };
 }
 
 /** A post's cover as a card or a page points at it. */
@@ -17,10 +18,10 @@ export interface PostCoverRef {
 }
 
 // Raised whenever the cover is drawn differently, so no cached picture outlives its drawing.
-const DRAWING = 2;
+const DRAWING = 3;
 
 const SMALL_WORDS = new Set(["a", "an", "and", "the", "of", "in", "for", "to", "on", "with", "your", "is", "are"]);
-const MARK_WORDS = { least: 2, most: 5 };
+const MARK_WORDS = { least: 1, most: 2 };
 
 const bare = (word: string) => word.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
 const stem = (word: string) => bare(word).replace(/s$/, "");
@@ -39,8 +40,7 @@ function runEnd(words: string[], start: number, keyed: (word: string) => boolean
 
 /**
  * The words of a title to set on the band of tint when the post names none:
- * its longest run of words that also make up its address, small words between
- * them included.
+ * its longest run of words that also make up its address, two at most.
  */
 export function defaultMark(title: string, slug: string): string | undefined {
 	const keys = new Set(slug.split(/[-/]/).filter(Boolean).map(stem));
@@ -56,9 +56,10 @@ export function defaultMark(title: string, slug: string): string | undefined {
 	return best.join(" ").replace(/[,:;.!?]+$/, "");
 }
 
-/** What a post's cover shows: its title, and the words of it to mark. */
+/** What a post's cover shows: a short title, the words of it to mark, and its graphic. */
 export function postCover(post: CoveredPost): TitleCardOptions {
-	return { title: post.data.title, mark: post.data.mark ?? defaultMark(post.data.title, post.slugs.join("/")) };
+	const title = post.data.cover ?? shortTitle(post.data.title);
+	return { title, mark: post.data.mark ?? defaultMark(title, post.slugs.join("/")), graphic: post.data.graphic };
 }
 
 export function postCoverRef(post: CoveredPost): PostCoverRef {

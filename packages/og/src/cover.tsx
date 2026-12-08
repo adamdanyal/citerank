@@ -1,5 +1,8 @@
 /** @jsxRuntime automatic */
 import { ELMO_BRAND_COLOR } from "@workspace/config/constants";
+import { CoverGraphicTile, GRAPHIC_SIDE } from "./cover-graphics";
+import type { CoverGraphic } from "./cover-names";
+import { measure } from "./cover-type";
 import { MARK_DATA_URI } from "./render";
 
 export const COVER_WIDTH = 1200;
@@ -11,94 +14,154 @@ const BAND = "#faccab";
 const DISPLAY = "Schibsted Grotesk";
 
 const EDGE = 70;
+const FOOT = 26;
+const BRAND = { top: 52, side: 40 };
+const TITLE_LIFT = 30;
 const BAND_PAD = 12;
-const MAX_LINES = 4;
 
-// The display face averages a little over half its size per letter. Rounded up, so a line never reaches the edge.
-const LETTER = 0.56;
+// The title keeps to the left two thirds, clear of the graphic on the right.
+const TITLE_ROOM = 720;
+const SIZES = [104, 96, 88, 80, 72, 66, 60, 54, 48];
+const LINE_HEIGHT = 1.16;
+const MOST_LINES = 4;
+const TITLE_HEIGHT = 380;
+
+const TRACKING = -25;
 
 export interface TitleCardOptions {
 	title: string;
-	/** The words of the title that stand on a band of tint. */
+	/** The one or two words of the title that stand on a band of tint. */
 	mark?: string;
+	/** What stands beside the title. Left out, the brand's own mark does. */
+	graphic?: CoverGraphic;
 }
 
-export interface CoverSegment {
+interface Run {
 	text: string;
 	marked: boolean;
 }
 
-function titleSize(length: number): number {
-	if (length <= 20) return 108;
-	if (length <= 32) return 94;
-	if (length <= 46) return 82;
-	if (length <= 62) return 72;
-	if (length <= 80) return 64;
-	return 56;
-}
+const width = (text: string) => measure(text, TRACKING);
+const SPACE = width(" ");
 
 const bare = (word: string) => word.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
 
-function markedWords(words: string[], mark: string | undefined): Set<number> {
+/** The title as the runs a line may break between: its words, with the marked ones kept together. */
+function runs(title: string, mark: string | undefined): Run[] {
+	const words = title.trim().split(/\s+/).filter(Boolean);
 	const wanted = mark?.trim().split(/\s+/).map(bare).filter(Boolean) ?? [];
-	if (wanted.length === 0) return new Set();
-	const start = words.findIndex((_, at) => wanted.every((word, offset) => bare(words[at + offset] ?? "") === word));
-	return new Set(start === -1 ? [] : wanted.map((_, offset) => start + offset));
+	const start =
+		wanted.length === 0
+			? -1
+			: words.findIndex((_, at) => wanted.every((word, offset) => bare(words[at + offset] ?? "") === word));
+	if (start === -1) return words.map((text) => ({ text, marked: false }));
+	return [
+		...words.slice(0, start).map((text) => ({ text, marked: false })),
+		{ text: words.slice(start, start + wanted.length).join(" "), marked: true },
+		...words.slice(start + wanted.length).map((text) => ({ text, marked: false })),
+	];
 }
 
-function wrap(words: string[], perLine: number): number[][] {
-	const lines: number[][] = [];
-	let length = 0;
-	words.forEach((word, index) => {
+const lineWidth = (line: Run[]) => line.reduce((total, run) => total + width(run.text), (line.length - 1) * SPACE);
+
+function wrap(all: Run[], room: number): Run[][] {
+	const lines: Run[][] = [];
+	for (const run of all) {
 		const line = lines.at(-1);
-		if (line && length + 1 + word.length <= perLine) {
-			line.push(index);
-			length += 1 + word.length;
-		} else {
-			lines.push([index]);
-			length = word.length;
-		}
-	});
+		if (line && lineWidth([...line, run]) <= room) line.push(run);
+		else lines.push([run]);
+	}
 	return lines;
 }
 
-/**
- * The title on lines of about equal length, each cut into runs of plain and
- * marked words. A title too long for its lines ends on an ellipsis.
- */
-export function coverLines(
-	title: string,
-	mark: string | undefined,
-	perLine: number,
-	maxLines = MAX_LINES,
-): CoverSegment[][] {
-	const words = title.trim().split(/\s+/).filter(Boolean);
-	const marked = markedWords(words, mark);
-	let lines = wrap(words, perLine);
-	const longest = Math.max(...words.map((word) => word.length));
-	for (let narrower = perLine - 1; narrower >= longest; narrower--) {
-		const tighter = wrap(words, narrower);
-		if (tighter.length > lines.length) break;
-		lines = tighter;
+/** Every way to set the runs on this many lines. */
+function* settings(all: Run[], count: number): Generator<Run[][]> {
+	if (count === 1) {
+		yield [all];
+		return;
 	}
-	const cut = lines.length > maxLines;
-	return lines.slice(0, maxLines).map((line, at) => {
-		const segments: CoverSegment[] = [];
-		for (const index of line) {
-			const last = segments.at(-1);
-			const isMarked = marked.has(index);
-			if (last && last.marked === isMarked) last.text += ` ${words[index]}`;
-			else segments.push({ text: words[index], marked: isMarked });
+	for (let first = 1; first <= all.length - (count - 1); first++) {
+		for (const rest of settings(all.slice(first), count - 1)) yield [all.slice(0, first), ...rest];
+	}
+}
+
+// A line under this share of the longest one reads as a stray word.
+const STRAY = 0.4;
+
+/** The runs on this many lines of the most even lengths that fit the room, or nothing when every such setting leaves a stray word on a line of its own. */
+function even(all: Run[], count: number, room: number): Run[][] | undefined {
+	let best: Run[][] | undefined;
+	let least = Number.POSITIVE_INFINITY;
+	for (const lines of settings(all, count)) {
+		const widths = lines.map(lineWidth);
+		const longest = Math.max(...widths);
+		if (longest > room || Math.min(...widths) < STRAY * longest) continue;
+		const spread = widths.reduce((total, each) => total + each * each, 0);
+		if (spread < least) {
+			least = spread;
+			best = lines;
 		}
-		if (cut && at === maxLines - 1) segments[segments.length - 1].text += "…";
-		return segments;
-	});
+	}
+	return best;
+}
+
+interface Fitted {
+	fontSize: number;
+	lines: Run[][];
+}
+
+/** The largest type the title takes in its room, and its lines there. A title too long for the smallest ends on an ellipsis. */
+function fit(title: string, mark: string | undefined): Fitted {
+	const all = runs(title, mark);
+	const widest = Math.max(...all.map((run) => width(run.text)));
+	let uneven: Fitted | undefined;
+	for (const fontSize of SIZES) {
+		const room = TITLE_ROOM / fontSize;
+		if (widest > room) continue;
+		const greedy = wrap(all, room);
+		if (greedy.length > Math.min(MOST_LINES, Math.floor(TITLE_HEIGHT / (fontSize * LINE_HEIGHT)))) continue;
+		const lines = even(all, greedy.length, room);
+		if (lines) return { fontSize, lines };
+		uneven ??= { fontSize, lines: greedy };
+	}
+	if (uneven) return uneven;
+	const fontSize = SIZES.at(-1) ?? 48;
+	const lines = wrap(all, TITLE_ROOM / fontSize).slice(0, MOST_LINES);
+	const last = lines.at(-1)?.at(-1);
+	if (last) last.text += "…";
+	return { fontSize, lines };
+}
+
+/** A line's runs as it is drawn: neighbouring plain words in one piece, the marked ones in their own. */
+function pieces(line: Run[]): Run[] {
+	const drawn: Run[] = [];
+	for (const run of line) {
+		const last = drawn.at(-1);
+		if (last && !last.marked && !run.marked) last.text += ` ${run.text}`;
+		else drawn.push({ ...run });
+	}
+	return drawn;
+}
+
+const BREAK = /([.?!])\s+\S|\s*:\s+\S|\s+[–—]\s+\S|\s+\(/;
+const SHORTEST = 8;
+
+/**
+ * A title as its cover carries it: up to its first full stop, question mark,
+ * colon, dash or bracket, when what stands before that says enough.
+ */
+export function shortTitle(title: string): string {
+	const whole = title.trim();
+	const found = BREAK.exec(whole);
+	if (!found) return whole;
+	const head = whole.slice(0, found.index) + (found[1] === "?" || found[1] === "!" ? found[1] : "");
+	return head.length < SHORTEST ? whole : head;
 }
 
 function Brand() {
 	return (
-		<div style={{ display: "flex", alignItems: "center", justifyContent: "center", marginTop: 52 }}>
-			<img src={MARK_DATA_URI} alt="" width={40} height={40} style={{ marginRight: 12 }} />
+		<div style={{ display: "flex", alignItems: "center", marginTop: BRAND.top, marginLeft: EDGE }}>
+			<img src={MARK_DATA_URI} alt="" width={BRAND.side} height={BRAND.side} style={{ marginRight: 12 }} />
 			<div style={{ display: "flex", fontFamily: DISPLAY, fontSize: 28, letterSpacing: -0.35, color: INK }}>
 				<div style={{ fontWeight: 700 }}>CiteRank</div>
 				<div style={{ fontWeight: 600 }}>.com</div>
@@ -107,11 +170,14 @@ function Brand() {
 	);
 }
 
-/** A page's share picture and a post's cover: the brand, then the title alone, large and centred, with a few words on a band of tint. */
-export function renderTitleCard({ title, mark }: TitleCardOptions) {
-	const fontSize = titleSize(title.length);
-	const lineHeight = Math.round(fontSize * 1.16);
-	const lines = coverLines(title, mark, Math.floor((COVER_WIDTH - 2 * EDGE) / (fontSize * LETTER)));
+/**
+ * A page's share picture and a post's cover: the brand, a short title on the
+ * left with a word or two on a band of tint, and one graphic of what the page
+ * is about on the right.
+ */
+export function renderTitleCard({ title, mark, graphic }: TitleCardOptions) {
+	const { fontSize, lines } = fit(title, mark);
+	const lineHeight = Math.round(fontSize * LINE_HEIGHT);
 	return (
 		<div
 			style={{
@@ -123,59 +189,69 @@ export function renderTitleCard({ title, mark }: TitleCardOptions) {
 				color: INK,
 			}}
 		>
-			<Brand />
-			<div
-				style={{
-					display: "flex",
-					flexDirection: "column",
-					flex: 1,
-					alignItems: "center",
-					justifyContent: "center",
-					paddingBottom: 30,
-					fontFamily: DISPLAY,
-					fontWeight: 700,
-					fontSize,
-					letterSpacing: -fontSize * 0.025,
-				}}
-			>
-				{lines.map((line) => (
+			<div style={{ display: "flex", flex: 1 }}>
+				<div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+					<Brand />
 					<div
-						key={line.map((segment) => segment.text).join(" ")}
 						style={{
 							display: "flex",
-							alignItems: "center",
+							flexDirection: "column",
+							flex: 1,
+							alignItems: "flex-start",
 							justifyContent: "center",
-							height: lineHeight,
-							gap: fontSize * 0.24,
+							paddingLeft: EDGE,
+							paddingBottom: TITLE_LIFT,
+							fontFamily: DISPLAY,
+							fontWeight: 700,
+							fontSize,
+							letterSpacing: (fontSize * TRACKING) / 1000,
 						}}
 					>
-						{line.map((segment) => (
+						{lines.map((line) => (
 							<div
-								key={segment.text}
-								style={{
-									display: "flex",
-									alignItems: "center",
-									height: lineHeight,
-									whiteSpace: "nowrap",
-									...(segment.marked
-										? {
-												backgroundColor: BAND,
-												borderRadius: 6,
-												paddingLeft: BAND_PAD,
-												paddingRight: BAND_PAD,
-												marginLeft: -BAND_PAD,
-												marginRight: -BAND_PAD,
-											}
-										: {}),
-								}}
+								key={line.map((run) => run.text).join(" ")}
+								style={{ display: "flex", alignItems: "center", height: lineHeight, gap: fontSize * SPACE }}
 							>
-								{segment.text}
+								{pieces(line).map((piece) => (
+									<div
+										key={piece.text}
+										style={{
+											display: "flex",
+											alignItems: "center",
+											height: lineHeight,
+											whiteSpace: "nowrap",
+											...(piece.marked
+												? {
+														backgroundColor: BAND,
+														borderRadius: 6,
+														paddingLeft: BAND_PAD,
+														paddingRight: BAND_PAD,
+														marginLeft: -BAND_PAD,
+														marginRight: -BAND_PAD,
+													}
+												: {}),
+										}}
+									>
+										{piece.text}
+									</div>
+								))}
 							</div>
 						))}
 					</div>
-				))}
+				</div>
+				<div
+					style={{
+						display: "flex",
+						alignItems: "center",
+						width: GRAPHIC_SIDE + EDGE,
+						// The graphic centres on the title, which starts below the brand.
+						paddingTop: BRAND.top + BRAND.side - TITLE_LIFT,
+					}}
+				>
+					<CoverGraphicTile graphic={graphic} />
+				</div>
 			</div>
-			<div style={{ height: 26, backgroundColor: ELMO_BRAND_COLOR }} />
+			<div style={{ height: FOOT, backgroundColor: ELMO_BRAND_COLOR }} />
 		</div>
 	);
 }
