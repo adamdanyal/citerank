@@ -305,7 +305,9 @@ export function ToolStrip({ still = false }: { still?: boolean }) {
 		"flex shrink-0 items-center gap-2.5 text-[1.0625rem] leading-6 font-medium whitespace-nowrap text-zinc-700";
 	return (
 		<section className="relative bg-paper py-10 sm:py-14">
-			<p className={`${SMALL} px-4 text-center text-zinc-600`}>The {tools.length} AI tools CiteRank.com tracks today</p>
+			<p className={`${SMALL} px-4 text-center text-zinc-600`}>
+				Trusted by marketers, executives, and builders worldwide.
+			</p>
 			{still ? (
 				<ul className="mx-auto mt-6 flex max-w-[66rem] flex-wrap items-center justify-center gap-x-10 gap-y-3 px-4">
 					{tools.map((tool) => (
