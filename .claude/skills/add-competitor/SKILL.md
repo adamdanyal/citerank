@@ -96,6 +96,8 @@ Open `/tmp/<slug>.jpg` and confirm it's genuinely the competitor's homepage/prod
 
 Read `apps/www/src/lib/competitors/data.ts` and insert the new `Competitor` object into the `competitors` array (position in this array doesn't matter for display order).
 
+After any edit to the list, set `DIRECTORY_UPDATED` in `apps/www/src/lib/competitors/updated.ts` to today's date: the directory pages show it and carry it in their date markup.
+
 Use the same code style as the existing entries. Example entry:
 
 ```typescript
