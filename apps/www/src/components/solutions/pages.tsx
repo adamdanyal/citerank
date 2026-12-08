@@ -19,6 +19,7 @@ import {
 	SUBHEAD,
 } from "@/components/citerank/v2/kit";
 import { PageShell } from "@/components/citerank/v2/shell";
+import { Rich } from "@/components/features/parts";
 import { ClosingBand, FaqRows, HeroActions, ToolStrip, TrialLink } from "@/components/site-page-kit";
 import { ENTRY_PLAN, TOOL_COUNT, usd } from "@/data/product";
 import {
@@ -180,6 +181,7 @@ function UseCaseHero({ solution, screen }: { solution: UseCaseSolution; screen: 
 					<p data-speakable className={`${LEAD} mt-6 max-w-[52ch] text-zinc-600`}>
 						{solution.lede}
 					</p>
+					{solution.note ? <p className={`${BODY} mt-4 max-w-[52ch] text-zinc-600`}>{solution.note}</p> : null}
 					<div className="mt-8">
 						<HeroActions from={FROM} quiet={{ href: "/pricing", label: "See pricing" }} arrow />
 					</div>
@@ -218,6 +220,11 @@ function TrackSplit({ solution }: { solution: UseCaseSolution }) {
 			<Page className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16">
 				<div className="min-w-0">
 					<h2 className={`${HEADING} max-w-[18ch] text-ink`}>{solution.workflow.title}</h2>
+					{solution.workflow.intro ? (
+						<p className={`${BODY} mt-4 max-w-[52ch] text-zinc-600`}>
+							<Rich text={solution.workflow.intro} />
+						</p>
+					) : null}
 					<ul className="mt-8 border-b border-zinc-200">
 						{solution.workflow.cards.map((card) => (
 							<li key={card.title} className="border-t border-zinc-200 py-5">
@@ -370,7 +377,7 @@ function UseCasePage({ solution }: { solution: UseCaseSolution }) {
 		<PageShell>
 			<UseCaseHero solution={solution} screen={screen} />
 			<ToolStrip />
-			<Section title={solution.shift.title}>
+			<Section title={solution.shift.title} lede={solution.shift.intro}>
 				<NumberedCards points={solution.shift.cards} />
 			</Section>
 			<TrackSplit solution={solution} />
@@ -387,7 +394,12 @@ function UseCasePage({ solution }: { solution: UseCaseSolution }) {
 				</Page>
 			</section>
 			<AiSearchShift />
-			<ClosingBand from={FROM} title={solution.closing.title} text={solution.closing.text} />
+			<ClosingBand
+				from={FROM}
+				title={solution.closing.title}
+				text={solution.closing.text}
+				steps={solution.closing.steps}
+			/>
 		</PageShell>
 	);
 }

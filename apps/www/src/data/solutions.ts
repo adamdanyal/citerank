@@ -107,7 +107,8 @@ interface SolutionBase {
 	lede: string;
 	/** One sentence for the index card. */
 	summary: string;
-	closing: { title: string; text: string };
+	/** The sign-up band at the foot; `steps` are what a new customer does first, in order. */
+	closing: { title: string; text: string; steps?: string[] };
 }
 
 export interface TeamSolution extends SolutionBase {
@@ -127,8 +128,11 @@ export interface UseCaseSolution extends SolutionBase {
 	kind: "use-case";
 	/** Example questions this audience would track, shown under the hero. */
 	prompts: string[];
-	shift: { title: string; cards: Point[] };
-	workflow: { title: string; cards: Point[] };
+	/** A line under the hero's lede. */
+	note?: string;
+	/** `intro` may carry Markdown links. */
+	shift: { title: string; intro?: string; cards: Point[] };
+	workflow: { title: string; intro?: string; cards: Point[] };
 	agents: { title: string; first: Point; second: Point & { points: string[] } };
 	/** Each title is a question the team asks, each text where the product answers it. */
 	questions: { title: string; items: Point[] };
@@ -2457,6 +2461,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 		metaDescription:
 			"GEO software that measures how generative AI tools name, describe and cite your brand, and gives you the pages, fixes and sources to improve it.",
 		lede: "Measure how generative AI tools name, describe and cite your brand, then work on the pages and sources behind their answers.",
+		note: "In 2026, CiteRank.com asks each question once a day on 13 AI tools and keeps every answer.",
 		summary: "Measure how generative AI names, describes and cites you.",
 		prompts: [
 			"What are the best data science programs?",
@@ -2465,6 +2470,8 @@ const useCaseSolutions: UseCaseSolution[] = [
 		],
 		shift: {
 			title: "Generated answers have their own rules",
+			intro:
+				"Each AI tool writes its own answer from sources, so [GEO differs from traditional SEO](https://online.hbs.edu/blog/post/generative-engine-optimization): you track presence, not rank.",
 			cards: [
 				{ title: "Written, not listed", text: "The tool writes an answer instead of listing pages." },
 				{
@@ -2478,7 +2485,8 @@ const useCaseSolutions: UseCaseSolution[] = [
 			],
 		},
 		workflow: {
-			title: "What GEO takes",
+			title: "How to measure generative engine optimization",
+			intro: "Ask real questions every day and track mentions, citations and share of voice across AI tools.",
 			cards: [
 				{
 					title: "Several AI tools at once",
@@ -2528,12 +2536,12 @@ const useCaseSolutions: UseCaseSolution[] = [
 					"It is the work of being named, described correctly and cited by AI tools that write their answers. You measure it by asking real questions daily. You improve it through your pages and the sources those tools use.",
 			},
 			{
-				question: "How is GEO different from SEO?",
+				question: "How is generative engine optimization (GEO) different from traditional SEO?",
 				answer:
 					"SEO works on where a page ranks in a list of results. GEO works on whether a written answer names you and quotes your pages. The measures are mentions, citations and share of voice instead of position and clicks.",
 			},
 			{
-				question: "Which generative AI tools are covered?",
+				question: "Which AI tools does brand visibility monitoring cover, from ChatGPT to Gemini?",
 				answer: `${ENTRY_PLAN.name} covers ${STARTER_TOOLS}. ${TOP_PLAN.name} adds ${GROWTH_ONLY_TOOLS}. Each question is asked on every tool in the plan once a day, so you can compare how each of them answers the same question.`,
 			},
 			{
@@ -2541,10 +2549,20 @@ const useCaseSolutions: UseCaseSolution[] = [
 				answer:
 					"Each change becomes an action with tasks and the answers attached as evidence. Content opportunities turn into briefs and then drafts. A site audit lists the technical fixes, and every step waits for your approval.",
 			},
+			{
+				question: "How do you measure GEO with AI citations and share of voice?",
+				answer:
+					"Ask the same questions daily and count how often answers name you and which pages they cite. Share of voice compares your presence with other brands over time.",
+			},
 		],
 		closing: {
 			title: "See how generative AI describes you",
 			text: "Add your website and compare the answers from each AI tool.",
+			steps: [
+				"Add your website.",
+				"Review each day's answers across AI tools.",
+				"Act on the tasks and briefs it creates.",
+			],
 		},
 	},
 	{

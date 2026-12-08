@@ -1397,7 +1397,7 @@ const FEATURES: ProductFeature[] = [
 		metaTitle: "AI Citation Monitoring and Competitor Gaps · CiteRank.com",
 		metaDescription:
 			"The sites and pages AI tools cite for your tracked questions, how often, by which tool, and the sources that cite a competitor and not you.",
-		lede: "The Citations tab lists the sites and pages AI tools cited in their answers to your tracked questions, how often, and whether those sources name you or a competitor.",
+		lede: "The Citations tab lists the sites and pages AI tools cited in their answers to your tracked questions. It shows how often, and whether each source names you or a competitor.",
 		summary: "The domains and pages behind AI answers, with the gaps where a competitor is cited and you are not.",
 		graphic: "citations",
 		icon: "quote",
@@ -1430,7 +1430,7 @@ const FEATURES: ProductFeature[] = [
 				label: "Citation discovery",
 				title: "See where AI tools get their answers",
 				intro:
-					"Find out which news sites, forums, review sites, videos and competitor pages AI tools rely on in your market, and which kinds of content they quote most.",
+					"Find out which news sites, forums, review sites, videos and competitor pages AI tools rely on in your market. See which kinds of content they quote most.",
 				figure: "sources",
 			},
 			{
@@ -1493,7 +1493,7 @@ const FEATURES: ProductFeature[] = [
 						name: "Citations on every AI tool",
 						text: "See whether your site is cited by each AI tool in your plan, side by side.",
 					},
-					{ name: "The exact pages", text: "See which of your pages are cited, not only whether your domain appears." },
+					{ name: "The exact pages", text: "See which of your pages are cited, beyond whether your domain appears." },
 					{
 						name: "Tied to questions",
 						text: "See which tracked question each citation came from, and the topics where your pages earn them.",
@@ -1518,6 +1518,22 @@ const FEATURES: ProductFeature[] = [
 				},
 			},
 			{ kind: "strip", title: "The AI tools tracked today" },
+			{
+				kind: "table",
+				title: "Which AI visibility monitoring tools cover ChatGPT, Perplexity and Gemini?",
+				intro: "Compare tools on coverage and whether they show the cited page.",
+				columns: ["Kind", "Coverage", "Cited pages"],
+				rows: [
+					["Manual checks", "A few prompts", "Noted by hand"],
+					["SEO suites", "Mostly search", "Varies"],
+					["CiteRank.com", "13 AI tools, daily", "By question"],
+				],
+			},
+			{
+				kind: "prose",
+				title: "How do you measure generative engine optimization with AI citations?",
+				text: ["Compare how often AI answers cite you and competitors for the same questions, daily."],
+			},
 		],
 		faqs: [
 			{
@@ -1559,6 +1575,15 @@ const FEATURES: ProductFeature[] = [
 				question: "Which kinds of source can I find?",
 				answer:
 					"Each cited site is sorted by kind: your own site, a competitor, a review site, news or a community. You can see how much of what AI cites comes from each kind. The list also shows which of those sites matter most.",
+			},
+			{
+				question: "Which tools monitor brand citations in ChatGPT, Perplexity and Gemini?",
+				answer:
+					"CiteRank.com tracks 13 AI tools daily, ChatGPT, Perplexity and Gemini included, with each cited page by question.",
+			},
+			{
+				question: "How do I measure AI citations and share of voice?",
+				answer: "Track the same questions daily and compare citations by brand.",
 			},
 		],
 	},

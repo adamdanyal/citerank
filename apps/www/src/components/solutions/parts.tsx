@@ -17,6 +17,7 @@ import {
 	SMALL,
 	SUBHEAD,
 } from "@/components/citerank/v2/kit";
+import { Rich } from "@/components/features/parts";
 import { LABEL, PROSE } from "@/components/pillar";
 import { ENTRY_PLAN, planTools, TOP_PLAN, toolNames } from "@/data/product";
 import type { Point } from "@/data/solutions";
@@ -126,7 +127,13 @@ export function Section({ title, lede, children }: { title: string; lede?: strin
 	return (
 		<section className={`${PANEL} ${PANEL_PAD}`}>
 			<Page>
-				<PanelHead title={title}>{lede ? <p className={`${LEAD} text-zinc-600`}>{lede}</p> : null}</PanelHead>
+				<PanelHead title={title}>
+					{lede ? (
+						<p className={`${LEAD} text-zinc-600`}>
+							<Rich text={lede} />
+						</p>
+					) : null}
+				</PanelHead>
 				<div className="mt-10 lg:mt-12">{children}</div>
 			</Page>
 		</section>

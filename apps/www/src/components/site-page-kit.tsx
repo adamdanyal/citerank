@@ -380,10 +380,12 @@ export function ClosingBand({
 	from = "marketing-page-cta",
 	title = "See what AI says about your brand",
 	text = "Add your website and read your first answers the same day.",
+	steps,
 }: {
 	from?: ReferralSource;
 	title?: string;
 	text?: string;
+	steps?: string[];
 }) {
 	const names = toolsOnSale()
 		.filter((tool) => tool.icon)
@@ -423,6 +425,17 @@ export function ClosingBand({
 							{title}
 						</h2>
 						<p className={`${LEAD} mx-auto mt-4 max-w-[40ch] text-zinc-600 xl:max-w-[38rem]`}>{text}</p>
+						{steps?.length ? (
+							<ol
+								className={`${SMALL} mx-auto mt-6 flex max-w-[38rem] flex-col justify-center gap-2 text-zinc-600 sm:flex-row sm:gap-6`}
+							>
+								{steps.map((step, index) => (
+									<li key={step}>
+										<span className="font-semibold text-ink tabular-nums">{index + 1}.</span> {step}
+									</li>
+								))}
+							</ol>
+						) : null}
 						<div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
 							<TrialLink from={from} />
 							<a href="/pricing" className={ACTION_QUIET}>
