@@ -1,7 +1,7 @@
 ---
 title: MCP server
 description: Connect Claude, ChatGPT, Cursor, VS Code and other AI apps to your CiteRank.com data, by signing in or with an API key.
-updated: 2026-12-05
+updated: 2026-12-08
 ---
 
 CiteRank.com has a [Model Context Protocol](https://modelcontextprotocol.io) server at `https://app.citerank.com/api/mcp`, so an AI assistant can read your brand's data in a normal conversation. There is nothing to install: it is an address. Claude and ChatGPT connect by signing in; every client can also connect with an API key.
@@ -14,9 +14,10 @@ Claude and ChatGPT connect by signing in to CiteRank.com: you add the address, s
 
 ### Claude
 
-1. Open **Settings › Connectors** and choose **Add custom connector**.
-2. Name it CiteRank and enter `https://app.citerank.com/api/mcp` as the address, with no key or request header.
-3. When you connect it, Claude opens CiteRank.com: sign in, then click **Allow**.
+1. Open **Plugins** (on the web: **Customize › Connectors**), click **+ Add**, then **Add custom connector**.
+2. Paste `https://app.citerank.com/api/mcp` and click **Continue**.
+3. Leave the name and the sign-in method as Claude fills them in (**OAuth**), then click **Add**.
+4. Click **Connect**. Claude opens CiteRank.com: sign in, then click **Allow**.
 
 On Claude's Team and Enterprise plans, an owner adds the connector under **Organization settings › Connectors** first.
 
@@ -28,7 +29,12 @@ claude mcp add --transport http citerank https://app.citerank.com/api/mcp
 
 ### ChatGPT
 
-Add `https://app.citerank.com/api/mcp` to ChatGPT as a custom connector. If ChatGPT asks how it authenticates, choose OAuth. ChatGPT then opens CiteRank.com's sign-in and the consent page. Which ChatGPT plans and workspaces may add a custom connector is ChatGPT's setting, not ours.
+1. In ChatGPT on the web, open **Plugins**, select the **plus button**, then **Add custom MCP server**.
+2. Under **Connection**, paste `https://app.citerank.com/api/mcp`, and choose **OAuth** for authentication.
+3. Tick **I understand and want to continue**, then select **Create as a plugin**. ChatGPT opens CiteRank.com: sign in, then click **Allow**.
+4. Install the plugin, then type **@** in a new chat to pick it.
+
+ChatGPT offers this on the web to Business, Enterprise and Edu workspaces; Pro accounts can only read with it. In a workspace, an admin or owner may need to add it or allow it.
 
 ### Other apps that sign in
 
@@ -69,10 +75,10 @@ claude mcp add --transport http citerank https://app.citerank.com/api/mcp \
 
 Claude Desktop adds remote servers as custom connectors. Its `claude_desktop_config.json` file only starts local servers, so a `url` entry there is ignored.
 
-1. Open **Settings › Connectors** and choose **Add custom connector**.
-2. Name it CiteRank and enter `https://app.citerank.com/api/mcp` as the address.
-3. Under authentication choose **No sign in**.
-4. Under **Request headers**, add `Authorization` with the value `Bearer ans_...`.
+1. Open **Plugins** (on the web: **Customize › Connectors**), click **+ Add**, then **Add custom connector**.
+2. Paste `https://app.citerank.com/api/mcp` and click **Continue**.
+3. Under **Sign-in method** choose **API key** and paste your key. Under **Send as**, choose **Authorization: Bearer**.
+4. Click **Add**.
 
 ### Codex CLI
 
@@ -106,31 +112,26 @@ Add to `~/.cursor/mcp.json` for all projects, or `.cursor/mcp.json` for one proj
 
 ### VS Code
 
-Add to `.vscode/mcp.json`, or run **MCP: Open User Configuration** from the Command Palette to add it for every workspace. VS Code asks for the key the first time it connects:
+Add to `~/.copilot/mcp-config.json`, or run **MCP: Add Server** from the Command Palette and choose **Copilot Global**. VS Code reads `CITERANK_TOKEN` from the environment it starts from:
 
 ```json
 {
-  "inputs": [
-    {
-      "type": "promptString",
-      "id": "citerank-token",
-      "description": "CiteRank.com API key",
-      "password": true
-    }
-  ],
-  "servers": {
+  "mcpServers": {
     "citerank": {
       "type": "http",
       "url": "https://app.citerank.com/api/mcp",
-      "headers": { "Authorization": "Bearer ${input:citerank-token}" }
+      "headers": { "Authorization": "Bearer ${CITERANK_TOKEN}" },
+      "tools": ["*"]
     }
   }
 }
 ```
 
-### Windsurf
+VS Code is retiring its older `.vscode/mcp.json` file, which asked for the key in a prompt.
 
-In the Cascade panel, open the MCP config file and add:
+### Devin Desktop (formerly Windsurf)
+
+Use **Open MCP config file** in Cascade's MCP menu and add:
 
 ```json
 {
@@ -187,7 +188,7 @@ Then check the connection with `openclaw mcp probe citerank`.
 
 ### Zed
 
-Add to your Zed `settings.json`. Zed does not expand environment variables here, so the key goes in directly:
+Add to your Zed `settings.json` (Command Palette: `zed: open settings file`), with the key written in:
 
 ```json
 {
