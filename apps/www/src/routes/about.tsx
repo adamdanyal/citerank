@@ -28,9 +28,9 @@ import {
 	HeroActions,
 	IconTile,
 	PillLabel,
+	PlatformUsersStrip,
 	QUESTION,
 	TITLE_L,
-	ToolStrip,
 } from "@/components/site-page-kit";
 import {
 	CUSTOM_PLAN,
@@ -263,7 +263,7 @@ function AboutPage() {
 				</Page>
 			</section>
 
-			<ToolStrip />
+			<PlatformUsersStrip />
 
 			<section className={`${PANEL_TINT} ${PANEL_PAD_WIDE}`}>
 				<Page>

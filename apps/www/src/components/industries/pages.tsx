@@ -27,7 +27,7 @@ import {
 	SMALL,
 } from "@/components/citerank/v2/kit";
 import { PageShell } from "@/components/citerank/v2/shell";
-import { ClosingBand, HeroActions, PillLabel, ToolStrip, TrialLink } from "@/components/site-page-kit";
+import { ClosingBand, HeroActions, PillLabel, PlatformUsersStrip, TrialLink } from "@/components/site-page-kit";
 import { Eyebrow, Marked } from "@/components/solutions/blocks";
 import type { Industry, StandardIndustry } from "@/data/industries";
 import type { FaqItem } from "@/lib/faqs";
@@ -159,7 +159,7 @@ export function IndustryPage({ industry }: { industry: Industry }) {
 				</Page>
 			</section>
 
-			{"blocks" in industry ? null : <ToolStrip />}
+			{"blocks" in industry ? null : <PlatformUsersStrip />}
 
 			<section className={`${PANEL} ${PANEL_PAD}`}>
 				<Page>

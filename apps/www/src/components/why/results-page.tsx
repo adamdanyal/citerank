@@ -22,7 +22,7 @@ import { AppShot } from "@/components/app-shot";
 import { SUBHEAD } from "@/components/citerank/v2/kit";
 import { PageShell } from "@/components/citerank/v2/shell";
 import { BOX, BOX_META, BOX_PAD, BOX_TITLE, CAPS, Sample } from "@/components/features/figures";
-import { CheckList, ClosingBand, TextLink, ToolStrip } from "@/components/site-page-kit";
+import { CheckList, ClosingBand, PlatformUsersStrip, TextLink } from "@/components/site-page-kit";
 import { CUSTOM_PLAN, FIRST_MONTH_OFFER, TOP_PLAN, TRIAL } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
 import {
@@ -399,7 +399,7 @@ export function ResultsView({ title, lede, faqs }: { title: string; lede: string
 
 			<MorePages current="/ai-visibility-results" />
 			<Questions title="Questions about measuring results" items={faqs} />
-			<ToolStrip />
+			<PlatformUsersStrip />
 			<ClosingBand from={CLOSING_FROM} />
 		</PageShell>
 	);

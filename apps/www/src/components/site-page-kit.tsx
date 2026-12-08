@@ -1,9 +1,8 @@
 import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals";
 import { ArrowRight, Plus } from "lucide-react";
 import type { ReactNode } from "react";
-import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
 import { ACTION, ACTION_QUIET, BODY, CARD_LIFT, FOCUS, LEAD, LINK, SMALL, SUBHEAD } from "@/components/citerank/v2/kit";
-import { type AiTool, toolsOnSale } from "@/data/product";
+import { toolsOnSale } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
 import { trackEvent } from "@/lib/posthog";
 import { TRIAL_BUTTON, TRIAL_NOTE } from "@/lib/sign-up";
@@ -272,70 +271,55 @@ export function FaqCards({ items }: { items: FaqItem[] }) {
 	);
 }
 
-function ToolMark({ tool, className }: { tool: AiTool; className: string }) {
-	if (tool.icon) return <AppLogo id={appIconId(tool.icon)} className={className} />;
-	return (
-		<span
-			aria-hidden="true"
-			className={`grid shrink-0 place-items-center rounded-md bg-paper-2 text-[0.6875rem] leading-none font-semibold text-zinc-700 ring-1 ring-zinc-200 ${className}`}
-		>
-			{tool.label.charAt(0)}
-		</span>
-	);
-}
+const PLATFORM_USERS = [
+	{ name: "Stripe", src: "/customers/stripe.png", width: 140, height: 40 },
+	{ name: "Forte Growth", src: "/customers/forte-growth.png", width: 148, height: 38 },
+	{ name: "edelkrone", src: "/customers/edelkrone.png", width: 130, height: 26 },
+	{ name: "Otukan", src: "/customers/otukan.svg", width: 146, height: 32 },
+	{ name: "Megafortuna", src: "/customers/megafortuna.png", width: 140, height: 40 },
+	{ name: "Mobile Marketing Reads", src: "/customers/mobile-marketing-reads.png", width: 140, height: 40 },
+	{ name: "Spiky AI", src: "/customers/spiky-ai.png", width: 140, height: 40 },
+];
 
 const STRIP_CSS = `
 @keyframes sp-strip { to { transform: translateX(-50%); } }
 .sp-strip { animation: sp-strip 44s linear infinite; }
 .sp-strip:hover { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-	.sp-strip { animation: none; width: 100%; flex-wrap: wrap; justify-content: center; row-gap: 0.75rem; }
+	.sp-strip { animation: none; width: 100%; flex-wrap: wrap; justify-content: center; row-gap: 1.5rem; }
 	.sp-strip > [aria-hidden="true"] { display: none; }
 }
 `;
 
-/*
- * Where a page would line up customers' logos, this lines up the AI tools the
- * product tracks today. The row moves sideways; with motion turned down it
- * stands still and wraps.
- */
-export function ToolStrip({ still = false }: { still?: boolean }) {
-	const tools = toolsOnSale();
-	const item =
-		"flex shrink-0 items-center gap-2.5 text-[1.0625rem] leading-6 font-medium whitespace-nowrap text-zinc-700";
+/* These companies use the open-source platform CiteRank.com is built on, not CiteRank.com itself, so the caption has to say so. */
+export function PlatformUsersStrip() {
 	return (
 		<section className="relative bg-paper py-10 sm:py-14">
-			<p className={`${SMALL} px-4 text-center text-zinc-600`}>
-				Trusted by marketers, executives, and builders worldwide.
-			</p>
-			{still ? (
-				<ul className="mx-auto mt-6 flex max-w-[66rem] flex-wrap items-center justify-center gap-x-10 gap-y-3 px-4">
-					{tools.map((tool) => (
-						<li key={tool.id} className={item}>
-							<ToolMark tool={tool} className="size-6" />
-							{tool.label}
-						</li>
-					))}
+			<p className={`${SMALL} px-4 text-center text-zinc-600`}>Built on an open-source platform used by:</p>
+			<div className="mt-6 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+				<style>{STRIP_CSS}</style>
+				<ul className="sp-strip flex w-max items-center">
+					{[false, true].flatMap((copy) =>
+						PLATFORM_USERS.map((user) => (
+							<li
+								key={`${user.name}${copy ? "-again" : ""}`}
+								aria-hidden={copy || undefined}
+								className="flex shrink-0 items-center pr-20"
+							>
+								<img
+									src={user.src}
+									alt={copy ? "" : `${user.name} logo`}
+									width={user.width}
+									height={user.height}
+									loading="lazy"
+									decoding="async"
+									className="block h-auto max-w-none"
+								/>
+							</li>
+						)),
+					)}
 				</ul>
-			) : (
-				<div className="mt-6 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
-					<style>{STRIP_CSS}</style>
-					<ul className="sp-strip flex w-max items-center">
-						{[false, true].flatMap((copy) =>
-							tools.map((tool) => (
-								<li
-									key={`${tool.id}${copy ? "-again" : ""}`}
-									aria-hidden={copy || undefined}
-									className={`${item} pr-14`}
-								>
-									<ToolMark tool={tool} className="size-6" />
-									{tool.label}
-								</li>
-							)),
-						)}
-					</ul>
-				</div>
-			)}
+			</div>
 		</section>
 	);
 }

@@ -2,7 +2,14 @@ import { Bell, FileText, PenLine, Send, Users, Wrench } from "lucide-react";
 import { AppShot } from "@/components/app-shot";
 import { CARD_LIFT, SUBHEAD } from "@/components/citerank/v2/kit";
 import { PageShell } from "@/components/citerank/v2/shell";
-import { ACTION_WHITE, CheckList, ClosingBand, IconTile, TextLink, ToolStrip } from "@/components/site-page-kit";
+import {
+	ACTION_WHITE,
+	CheckList,
+	ClosingBand,
+	IconTile,
+	PlatformUsersStrip,
+	TextLink,
+} from "@/components/site-page-kit";
 import { FIRST_MONTH_OFFER, TOP_PLAN, TRIAL } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
 import {
@@ -241,7 +248,7 @@ export function ActionableView({ title, lede, faqs }: { title: string; lede: str
 
 			<MorePages current="/actionable-ai-visibility" />
 			<Questions title="Questions about actions and agents" items={faqs} />
-			<ToolStrip />
+			<PlatformUsersStrip />
 			<ClosingBand from={CLOSING_FROM} />
 		</PageShell>
 	);

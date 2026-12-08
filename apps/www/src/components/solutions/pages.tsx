@@ -20,7 +20,7 @@ import {
 } from "@/components/citerank/v2/kit";
 import { PageShell } from "@/components/citerank/v2/shell";
 import { Rich } from "@/components/features/parts";
-import { ClosingBand, FaqRows, HeroActions, ToolStrip, TrialLink } from "@/components/site-page-kit";
+import { ClosingBand, FaqRows, HeroActions, PlatformUsersStrip, TrialLink } from "@/components/site-page-kit";
 import { ENTRY_PLAN, TOOL_COUNT, usd } from "@/data/product";
 import {
 	type PageRef,
@@ -376,7 +376,7 @@ function UseCasePage({ solution }: { solution: UseCaseSolution }) {
 	return (
 		<PageShell>
 			<UseCaseHero solution={solution} screen={screen} />
-			<ToolStrip />
+			<PlatformUsersStrip />
 			<Section title={solution.shift.title} lede={solution.shift.intro}>
 				<NumberedCards points={solution.shift.cards} />
 			</Section>

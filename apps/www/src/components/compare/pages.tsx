@@ -1,5 +1,5 @@
 import { PageShell } from "@/components/citerank/v2/shell";
-import { ClosingBand, ToolStrip } from "@/components/site-page-kit";
+import { ClosingBand, PlatformUsersStrip } from "@/components/site-page-kit";
 import {
 	COST_MATRIX,
 	COST_READ_IN,
@@ -50,7 +50,7 @@ export function ComparePage({ page }: { page: ComparePageData }) {
 	return (
 		<PageShell>
 			<MatchupHero rival={rival} lede={page.lede} checked={page.checked} from={FROM} />
-			<ToolStrip />
+			<PlatformUsersStrip />
 			<ShortAnswer text={page.shortAnswer} figures={OUR_FIGURES} />
 			<GivesCards points={WHY_US} />
 			<EveryPlanPanel lede={EVERY_PLAN_LEDE} items={EVERY_PLAN} />

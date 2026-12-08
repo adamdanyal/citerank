@@ -21,7 +21,7 @@ import {
 	Tick,
 } from "@/components/citerank/v2/kit";
 import { PageShell } from "@/components/citerank/v2/shell";
-import { ClosingBand, ToolStrip } from "@/components/site-page-kit";
+import { ClosingBand, PlatformUsersStrip } from "@/components/site-page-kit";
 import { MARKET_READ_IN, marketAnswersPerMonth } from "@/data/market-costs";
 import {
 	addOnsOnSale,
@@ -625,7 +625,7 @@ export function CostCalculatorPage({ title, lede, faqs }: { title: string; lede:
 			<Beyond />
 			<More />
 			<Questions items={faqs} />
-			<ToolStrip />
+			<PlatformUsersStrip />
 			<ClosingBand from={CLOSING} />
 		</PageShell>
 	);

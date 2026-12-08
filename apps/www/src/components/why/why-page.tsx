@@ -11,7 +11,7 @@ import {
 	PLAN_ANSWERS,
 	PLAN_TOOLS,
 } from "@/components/cost-calculator-rates";
-import { CheckList, ClosingBand, TextLink, ToolStrip } from "@/components/site-page-kit";
+import { CheckList, ClosingBand, PlatformUsersStrip, TextLink } from "@/components/site-page-kit";
 import { MARKET_READ_IN } from "@/data/market-costs";
 import {
 	addOnsOnSale,
@@ -273,7 +273,7 @@ export function WhyPage({ title, lede, faqs }: { title: string; lede: string; fa
 			</Section>
 
 			<Questions title="Questions about choosing CiteRank.com" items={faqs} />
-			<ToolStrip />
+			<PlatformUsersStrip />
 			<ClosingBand from={CLOSING_FROM} />
 		</PageShell>
 	);

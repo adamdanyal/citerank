@@ -18,7 +18,7 @@ import { Tools } from "@/components/home/tools";
 import { WhyNow } from "@/components/home/why-now";
 import { Work } from "@/components/home/work";
 import { Navbar } from "@/components/navbar";
-import { ToolStrip } from "@/components/site-page-kit";
+import { PlatformUsersStrip } from "@/components/site-page-kit";
 import { getHeroVariant } from "@/data/hero-variants";
 import { ENTRY_PLAN, toolsOnSale } from "@/data/product";
 import { useAiReferral } from "@/lib/ai-referral";
@@ -107,7 +107,7 @@ function HomePage() {
 			<main id="content">
 				<Hero {...variant} />
 				<div className="cr-v2 border-t border-zinc-200/80">
-					<ToolStrip />
+					<PlatformUsersStrip />
 				</div>
 				<WhyNow />
 				<Solution />

@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { CARD_LIFT, MONO } from "@/components/citerank/v2/kit";
 import { PageShell } from "@/components/citerank/v2/shell";
-import { ACTION_WHITE, CheckList, ClosingBand, ToolStrip } from "@/components/site-page-kit";
+import { ACTION_WHITE, CheckList, ClosingBand, PlatformUsersStrip } from "@/components/site-page-kit";
 import { allTools, ENTRY_PLAN, TOP_PLAN, toolsOnSale } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
 import {
@@ -462,7 +462,7 @@ export function MethodologyView({ title, lede, faqs }: { title: string; lede: st
 
 			<MorePages current="/ai-visibility-methodology" />
 			<Questions title="Questions about how we measure" items={faqs} />
-			<ToolStrip />
+			<PlatformUsersStrip />
 			<ClosingBand from={CLOSING_FROM} />
 		</PageShell>
 	);

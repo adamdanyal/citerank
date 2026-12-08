@@ -26,7 +26,7 @@ import {
 } from "@/components/citerank/v2/kit";
 import { PageShell } from "@/components/citerank/v2/shell";
 import { FeatureGraphic, FeatureScreen } from "@/components/features";
-import { ToolStrip } from "@/components/site-page-kit";
+import { PlatformUsersStrip } from "@/components/site-page-kit";
 import type {
 	FeatureAction,
 	FeatureAside,
@@ -1065,7 +1065,7 @@ function Section({ section, look, tool }: { section: ShownSection; look: Look; t
 		case "early":
 			return <EarlyBand section={section} awaited={tool?.label ?? ""} />;
 		case "strip":
-			return <ToolStrip />;
+			return <PlatformUsersStrip />;
 		case "pair":
 			return <PairSection section={section} look={look} />;
 		case "showcase":
