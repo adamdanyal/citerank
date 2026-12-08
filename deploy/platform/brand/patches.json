@@ -1,6 +1,24 @@
 {
 	"web": [
 		{
+			"why": "the staff page counted a report's e-mail on the day the person asked, so a report run again the next day showed as ready with no e-mail sent",
+			"file": "src/lib/report-card/admin.ts",
+			"find": "  email_status: 'sent' | 'refused' | 'unknown' | 'skipped' | null;\n  consent_marketing: boolean;\n}\n",
+			"replace": "  email_status: 'sent' | 'refused' | 'unknown' | 'skipped' | null;\n  emailed_at?: string | null;\n  consent_marketing: boolean;\n}\n"
+		},
+		{
+			"why": "the staff page counted a report's e-mail on the day the person asked, so a report run again the next day showed as ready with no e-mail sent (the count)",
+			"file": "src/lib/report-card/admin.ts",
+			"find": "    if (r.email_status === 'sent') day.emailsSent += 1;\n    if (r.email_status === 'refused' || r.email_status === 'unknown') day.emailsFailed += 1;\n",
+			"replace": "    // An e-mail counts on the day it went out: a later day when the card was run again.\n    const mailed = days.get(dayOf(r.emailed_at ?? r.created_at)) ?? day;\n    if (r.email_status === 'sent') mailed.emailsSent += 1;\n    if (r.email_status === 'refused' || r.email_status === 'unknown') mailed.emailsFailed += 1;\n"
+		},
+		{
+			"why": "the staff page counted a report's e-mail on the day the person asked, so a report run again the next day showed as ready with no e-mail sent (the column read)",
+			"file": "src/lib/report-card/admin.ts",
+			"find": ".select('id, created_at, outcome, email_status, consent_marketing')",
+			"replace": ".select('id, created_at, outcome, email_status, emailed_at, consent_marketing')"
+		},
+		{
 			"why": "ChatGPT's identity file prefers a signed key but lists the plain method as supported; refusing it for the preference turned every ChatGPT sign-in away",
 			"file": "src/lib/mcp-oauth/cimd.ts",
 			"find": "  const method = doc.token_endpoint_auth_method ?? 'none';\n  if (method !== 'none') return { ok: false, problem: 'auth_method' };\n",
