@@ -206,6 +206,18 @@
 			"file": "src/lib/report-card/deliver.js",
 			"find": "  `ansvisor-ai-visibility-report-card-${String(site)",
 			"replace": "  `citerank-ai-visibility-report-card-${String(site)"
+		},
+		{
+			"why": "Fix open rules gave up after 60 seconds, while its answers on long pages take 48 to 62; the editor's request passes Cloudflare, which closes at 100 seconds, so the model now has 85",
+			"file": "src/lib/content-agent.js",
+			"find": "const CALL_TIMEOUT_MS = 60_000;\n",
+			"replace": "const CALL_TIMEOUT_MS = 85_000;\n"
+		},
+		{
+			"why": "a page asked to be long came back with 17 sections and was thrown away whole for passing the 12 allowed; a Length can ask for up to 50,000 characters, which needs more",
+			"file": "src/lib/content-writer.js",
+			"find": "    .min(2)\n    .max(12),\n",
+			"replace": "    .min(2)\n    .max(24),\n"
 		}
 	]
 }
