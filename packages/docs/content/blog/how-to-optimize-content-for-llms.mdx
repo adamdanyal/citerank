@@ -1,0 +1,173 @@
+---
+title: "How to optimize brand content for LLMs and AI bots"
+description: "A practical guide to making your site readable, clear and quotable for ChatGPT, Gemini, Claude, Perplexity and Google's AI answers, and checking it worked."
+date: "2026-12-08"
+author: adam
+metaTitle: "How to Optimize Brand Content for LLMs and AI Bots"
+tags:
+  - aeo
+  - ai-visibility
+  - technical-seo
+  - ai-crawlers
+  - ai-citations
+faq:
+  - question: What does it mean to optimize content for LLMs?
+    answer: "It means making your pages easy for AI assistants to reach, understand and quote. In practice that is letting AI crawlers in, putting key facts in the HTML the server sends, answering questions early in clear passages, marking up who you are, and earning mentions on the sites AI engines already cite."
+  - question: Do AI crawlers run JavaScript?
+    answer: "Most do not. A crawl-log analysis found that OpenAI's, Anthropic's, Meta's and Perplexity's crawlers fetch HTML without running scripts, while Google's Gemini crawler and AppleBot render pages. Prices or features that appear only after JavaScript runs are often invisible to the rest. Check each key page with JavaScript turned off."
+  - question: Does structured data get you cited by AI?
+    answer: "It helps engines tell what a page is and which entity you are, but it does not force a citation. Treat Organization, FAQPage and Article markup as a way to remove ambiguity, and keep it matching the visible page."
+  - question: Should I add an llms.txt file?
+    answer: "The downside is low, so adding one is reasonable, but few AI tools look for it by default. Agents mostly find it by following a link, so link to it if you add one, and spend more effort on pages that are readable without it."
+  - question: How do I know if my LLM optimization worked?
+    answer: "Track the questions your buyers ask in each AI engine on a schedule, and record whether your brand is named, whether your pages are cited, and whether the facts are right. Compare the weeks before and after a change, engine by engine."
+howTo:
+  name: "How to optimize brand content for LLMs and AI bots"
+  description: "Seven changes that help AI assistants read your site, understand your brand and cite your pages."
+  steps:
+    - name: Let AI crawlers in and serve pages without scripts
+      text: "Check robots.txt and your CDN or firewall rules so AI search and live-fetch bots can reach public pages. Make sure prices, plan names and features are in the HTML the server sends, not loaded by JavaScript."
+    - name: Answer the question in the first lines
+      text: "Open each page with a direct, self-contained answer to the question it targets. Put the detail and the caveats after it."
+    - name: Make each passage stand on its own
+      text: "Use descriptive headings, short sections, lists and tables so any section can be lifted and still make sense. Name the brand and the product instead of saying it or we."
+    - name: Add structured data that matches the page
+      text: "Add Organization markup with sameAs links to your official profiles, and FAQPage or Article markup where the page really has that content. Keep every value consistent with the visible text."
+    - name: Keep brand facts consistent everywhere
+      text: "Use one description, one set of product names and the same prices on your site, profiles, directories and docs. Fix outdated facts on third-party pages you can edit."
+    - name: Keep pages dated and current
+      text: "Show a visible updated date and change it only when the content changed. Review evergreen pages that still show old dates."
+    - name: Earn mentions on the sites AI already cites
+      text: "Find the review sites, roundups, forums and publications that appear in AI answers for your category, and work on being accurately described there."
+---
+
+**Optimizing brand content for LLMs means making three things easy for an AI assistant: reaching your pages, working out what your brand is and does, and lifting a passage it can quote with a link back to you.** Most of that is ordinary site work done with a different reader in mind. The rest happens on other people's sites, because that is where most AI citations point.
+
+This guide is for the person who owns content or SEO and has been asked to "get us into ChatGPT". It covers seven changes, a short checklist, what the evidence says does not help, and how to check whether any of it worked.
+
+## Why AI engines read your site differently
+
+An AI answer engine does not rank your page and send a visitor. It fetches pages, picks passages, and writes an answer from them, sometimes while the buyer waits. Two things follow.
+
+First, the reader is often a bot that does not run JavaScript and gives up fast. Second, it quotes passages. A good page with its key fact buried in paragraph six, or loaded by a script, loses to a weaker page that states the fact plainly in the first lines.
+
+When agents can read a business's site, the answer is built mostly from the business's own pages. One large study found 78% of answers about readable sites came from the site itself, against 58% for sites agents struggled with, and the missing facts were mostly left out rather than invented ([can AI agents read your website?](/blog/can-ai-agents-read-your-website)).
+
+## Seven steps to optimize your content for LLMs
+
+### 1. Let AI crawlers in and make pages work without scripts
+
+Start with access. Open your robots.txt and look for a leftover `Disallow: /` under `User-agent: *`, then check named AI bots such as `OAI-SearchBot`, `PerplexityBot` and `ChatGPT-User`. You can block training crawlers and still stay in AI search; our [robots.txt guide for AI crawlers](/blog/robots-txt-ai-crawlers) has both configurations. Check your CDN or firewall as well, since that is what stops the live fetchers that load a page while a buyer waits.
+
+Then check rendering. A crawl-log analysis found that OpenAI's, Anthropic's, Meta's and Perplexity's crawlers fetch HTML without running JavaScript, while Google's Gemini crawler and AppleBot render pages ([do AI crawlers render JavaScript?](/blog/do-ai-crawlers-render-javascript)). Fetch your pricing, product and setup pages with `curl` or with JavaScript turned off, and search the raw HTML for your actual prices, plan names and feature names. If they are missing, move them into server-rendered markup. In the [same agent study](/blog/can-ai-agents-read-your-website), readable sites gained the most accuracy on pricing questions, about 64%.
+
+### 2. Answer the question in the first lines
+
+Every page that targets a question should answer it in its opening sentence or two, in words that make sense without the rest of the page. "Acme Coffee ships whole-bean subscriptions to the US and Canada every two or four weeks" is quotable. "We believe great coffee should come to you" is not.
+
+Put the detail, the exceptions and the story after the answer. This also helps human readers, which is a good test: if the opening would satisfy a person skimming, it will usually satisfy a model.
+
+### 3. Make each passage stand on its own
+
+Engines lift single sections. Write so that any section under a heading can be read alone:
+
+- Use descriptive headings that say what the section answers.
+- Keep sections short, one idea each.
+- Name the brand and the product in the passage instead of "it" or "we".
+- Use lists for steps and options, and tables for comparisons, prices and specs.
+- State numbers with their unit and their date.
+
+### 4. Add structured data that matches the page
+
+Schema markup labels what a page is and who published it. It helps an engine tie your name to your company, especially when another business shares the name. It does not force a citation; our [structured data guide](/blog/structured-data-for-ai-search) treats it as an input that removes ambiguity.
+
+The most useful type for brand identity is `Organization`, with `sameAs` links to the profiles that confirm who you are:
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Acme Coffee",
+  "url": "https://www.example.com",
+  "logo": "https://www.example.com/logo.png",
+  "description": "Acme Coffee roasts and ships whole-bean coffee subscriptions to the US and Canada.",
+  "sameAs": [
+    "https://www.linkedin.com/company/example-acme-coffee",
+    "https://www.instagram.com/example.acmecoffee"
+  ]
+}
+```
+
+Where a page has real questions and answers, mirror them in `FAQPage` markup:
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How often does Acme Coffee ship?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Acme Coffee ships every two or four weeks, and you can change the schedule at any time."
+      }
+    }
+  ]
+}
+```
+
+Mark up only what is visible on the page, and keep the values identical to the text.
+
+### 5. Keep brand facts consistent everywhere AI reads
+
+Models build their picture of a brand from many sources at once. If your site says one price, your docs another and a directory listing a third, the answer will hedge or pick the wrong one.
+
+Write one short description of what you do and use it on your site, social profiles, directory listings, app store pages and press kit. Use the same product names and the same prices. Then fix the third-party pages you can edit, starting with the ones that show up in AI answers for your category.
+
+### 6. Keep pages dated and current
+
+Show a visible "Updated" date near the top of key pages, and change it only when the content changed. In a controlled experiment, a date alone flipped a model's choice between two equally relevant passages 8.9% to 25.2% of the time, depending on the model. In observational data, though, page age was a far weaker predictor of citation than how well the page answers the question (a coefficient of +0.05 against +0.37). Both findings are in [does changing a page's date help AI citations?](/blog/does-changing-page-date-help-ai-citations)
+
+So treat the date as a tiebreaker. The real risk is the old date on an evergreen page that is still correct. Review those, update what changed, and date the review honestly.
+
+### 7. Earn mentions on the sites AI already cites
+
+Your own site is only part of the source pool. Across more than 25 million links cited by AI engines, 84% pointed at domains the cited brand does not own ([where AI citations come from](/blog/where-ai-citations-come-from)). For category questions such as "best coffee subscription for beginners", the shortlist is built from reviews, roundups, forums and articles.
+
+Look at which third-party pages appear in AI answers for your category, then work on being on them and described correctly: reviews from real customers, accurate directory profiles, inclusion in honest comparisons, and coverage in the publications that keep getting cited.
+
+## Page structure checklist
+
+Use this on any page you want AI assistants to quote:
+
+- The key facts are in the raw HTML, readable with JavaScript off.
+- The first one or two sentences answer the page's main question.
+- Headings say what each section answers.
+- Each section makes sense on its own and names the brand.
+- Comparisons, prices and specs are in tables or lists.
+- Structured data matches the visible text.
+- A visible updated date is accurate.
+- Brand facts match your other pages and profiles.
+
+## What is unproven or does not help
+
+Some popular advice has weak support, and our own research says so:
+
+| Tactic | What the evidence says |
+|---|---|
+| llms.txt file | Few AI tools look for it by default; agents mostly find it by following a link. Low cost, low expected gain ([do llms.txt files matter?](/blog/do-llms-txt-files-matter-for-aeo)) |
+| Changing the date without changing the page | A small, shrinking effect between equals, and Google lists it as a practice to avoid ([page dates and AI citations](/blog/does-changing-page-date-help-ai-citations)) |
+| `dateModified` in markup alone | No published evidence that it reaches the model that ranks passages |
+| Adding quotes and statistics to every page | A 2026 re-measurement on modern engines found the original GEO effects indistinguishable from zero ([can a content score predict citations?](/blog/can-content-scores-predict-ai-citations)) |
+| Content scores as a forecast | Useful for catching padding, not for predicting whether you get cited |
+
+Schema sits in between: it clarifies, but no study shows it wins citations on its own.
+
+## How to check whether it worked
+
+You cannot see inside an engine's ranking, but you can watch its answers. Write down the questions your buyers ask, including ones that name your brand, such as pricing and feature questions, and ones that do not, such as category and comparison questions. Run them in each engine on a schedule, because answers change from run to run. For each answer, record whether you are named, whether your pages are cited, and whether the facts are right. Then compare the weeks before and after each change, engine by engine.
+
+CiteRank.com does this daily: it runs the questions you choose in ChatGPT, Gemini, Google AI Overviews, Google AI Mode and Bing AI Mode, with Claude, Perplexity, Microsoft Copilot, Grok and Meta AI available as extras, and keeps every answer in full with the sources it cited. It also audits a page for how ready it is for AI answers, including structured data, dates and entity signals, and its AI agents write and update pages for your site, with every change approved by you.
+
+To see where your brand stands now, [get your free AI visibility report](/free-ai-visibility-report).
