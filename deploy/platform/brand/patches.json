@@ -111,6 +111,12 @@
 	],
 	"server": [
 		{
+			"why": "a proof quote longer than 80 characters made the whole answer invalid, so a free report failed for any site with long product names; the quote is only looked up on the page, its length does not matter",
+			"file": "src/lib/report-card/questions.js",
+			"find": "          .max(80)\n          .describe('Words copied exactly from the home page text that show the company sells it'),",
+			"replace": "          .max(600)\n          .describe('Words copied exactly from the home page text that show the company sells it'),"
+		},
+		{
 			"why": "Claude, used in place of Google's models, is held to no count by its provider and often returns a few more than 25 suggestions; the list is cut after it is read instead of the whole request failing",
 			"file": "src/lib/prompt-suggestion-refresh.js",
 			"find": "    .min(MIN_SUGGESTIONS)\n    .max(SUGGESTIONS_PER_CALL),\n",
