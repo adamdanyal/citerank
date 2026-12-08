@@ -47,6 +47,33 @@ if (target && !check) {
 	}
 	console.log(`applied ${patches.length} patches`);
 
+	// Wording of our own, by key, in every language (wording.json): where the
+	// platform's text walks through another app's menus and those have changed.
+	// A text the release no longer has, or a language left out, stops the build.
+	const wordingFile = join(here, "wording.json");
+	if (target === "web" && existsSync(wordingFile)) {
+		const wording = JSON.parse(readFileSync(wordingFile, "utf8"));
+		const languages = readdirSync("messages")
+			.filter((name) => name.endsWith(".json") && name !== "glossary.json")
+			.map((name) => name.slice(0, -5));
+		for (const language of languages) {
+			const file = join("messages", `${language}.json`);
+			const messages = JSON.parse(readFileSync(file, "utf8"));
+			for (const [key, byLanguage] of Object.entries(wording)) {
+				const path = key.split(".");
+				const last = path.pop();
+				const holder = path.reduce((node, part) => node?.[part], messages);
+				if (typeof holder?.[last] !== "string" || typeof byLanguage[language] !== "string") {
+					console.error(`wording "${key}" has no place in ${file}, or no text for it`);
+					process.exit(1);
+				}
+				holder[last] = byLanguage[language];
+			}
+			writeFileSync(file, `${JSON.stringify(messages, null, 2)}\n`);
+		}
+		console.log(`set ${Object.keys(wording).length} texts of our own in ${languages.length} languages`);
+	}
+
 	const assets = join(here, "assets", target);
 	if (existsSync(assets)) {
 		cpSync(assets, ".", { recursive: true });

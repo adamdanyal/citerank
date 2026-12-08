@@ -1,6 +1,36 @@
 {
 	"web": [
 		{
+			"why": "VS Code is retiring .vscode/mcp.json and its prompt for a key; its own docs now give ~/.copilot/mcp-config.json with mcpServers and the key from the environment",
+			"file": "src/lib/mcp/connect-snippets.ts",
+			"find": "/** VS Code, .vscode/mcp.json: VS Code asks for the key and keeps it. */\nexport function vscodeKeySnippet(url: string): string {\n  return JSON.stringify(\n    {\n      inputs: [\n        {\n          type: 'promptString',\n          id: 'ansvisor-token',\n          description: 'Ansvisor API key',\n          password: true,\n        },\n      ],\n      servers: {\n        ansvisor: {\n          type: 'http',\n          url,\n          headers: { Authorization: 'Bearer ${input:ansvisor-token}' },\n        },\n      },\n    },\n",
+			"replace": "/** VS Code, ~/.copilot/mcp-config.json: the key from ANSVISOR_TOKEN. */\nexport function vscodeKeySnippet(url: string): string {\n  return JSON.stringify(\n    {\n      mcpServers: {\n        ansvisor: {\n          type: 'http',\n          url,\n          headers: { Authorization: 'Bearer ${ANSVISOR_TOKEN}' },\n          tools: ['*'],\n        },\n      },\n    },\n"
+		},
+		{
+			"why": "the same VS Code file format on the key screen, with the key written in",
+			"file": "src/lib/mcp/client-setup.ts",
+			"find": "        servers: { ansvisor: { type: 'http', url, headers: { Authorization: bearer } } },\n",
+			"replace": "        mcpServers: {\n          ansvisor: { type: 'http', url, headers: { Authorization: bearer }, tools: ['*'] },\n        },\n"
+		},
+		{
+			"why": "Windsurf is now called Devin Desktop",
+			"file": "src/lib/mcp/client-setup.ts",
+			"find": "  windsurf: 'Windsurf',\n",
+			"replace": "  windsurf: 'Devin Desktop (Windsurf)',\n"
+		},
+		{
+			"why": "Claude's dialog for a connector with a key has these fields now: an address, a sign-in method and how the key is sent",
+			"file": "src/lib/mcp/client-setup.ts",
+			"find": "        'Name: Ansvisor',\n        `URL: ${url}`,\n        'Authentication: No sign in',\n        `Request header: Authorization = ${bearer}`,\n",
+			"replace": "        `Server URL: ${url}`,\n        'Sign-in method: API key',\n        'Send as: Authorization: Bearer',\n        `API key: ${token}`,\n"
+		},
+		{
+			"why": "Claude's menu for a custom connector is under Plugins (Customize › Connectors on the web), and its dialog asks for the address first",
+			"file": "src/lib/help/approved-articles.json",
+			"find": "In Claude, that's **Settings › Connectors › Add custom connector**: enter a name and the address, with no key.",
+			"replace": "In Claude, that's **Plugins › + Add › Add custom connector** (on the web: **Customize › Connectors**): paste the address, click **Continue**, then **Add**, leaving the sign-in method as Claude sets it."
+		},
+		{
 			"why": "an app may list ways to get a token that we do not offer, as Claude's own identity file does; refusing it for that turned every Claude app sign-in away",
 			"file": "src/lib/mcp-oauth/cimd.ts",
 			"find": "    grants.some((grant) => grant !== 'authorization_code' && grant !== 'refresh_token')",
