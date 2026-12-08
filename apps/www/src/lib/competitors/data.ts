@@ -8040,55 +8040,6 @@ export const competitors: Competitor[] = [
 		],
 	},
 	{
-		slug: "ansvisor",
-		name: "Ansvisor",
-		domain: "ansvisor.com",
-		url: "https://www.ansvisor.com/",
-		tagline: "Open-source AI search intelligence platform with a managed cloud",
-		description:
-			"Ansvisor tracks prompts, brand mentions, citations, competitors, and AI traffic across answer engines, and turns the data into prioritized actions in an Action Center. It can be self-hosted for free under the MIT license or used as Ansvisor Cloud, where engines are gated by plan: ChatGPT and Copilot on Starter, Perplexity, Gemini, AI Overviews, and AI Mode on Growth, and Claude on Enterprise.",
-		category: "open-source",
-		ahrefsDR: 14,
-		status: "active",
-		license: "MIT",
-		features: {
-			multiLlmTracking: true,
-			chatgpt: true,
-			googleAiOverviews: true,
-			googleAiMode: true,
-			gemini: true,
-			perplexity: true,
-			copilot: true,
-			claude: true,
-			grok: true,
-			visibilityScore: true,
-			citationAnalytics: true,
-			competitorBenchmarking: true,
-			brandMentionTracking: true,
-			promptVolumeEstimates: true,
-			sentimentAnalysis: true,
-			queryFanOut: true,
-			crawlerAnalytics: true,
-			geographicTracking: true,
-			multiLanguage: true,
-			actionRecommendations: true,
-			contentGapAnalysis: true,
-			siteAudits: true,
-			dataExportApi: true,
-			mcpServer: true,
-			biConnectors: true,
-			whiteLabelAgency: true,
-			openSource: true,
-			contentGeneration: true,
-		},
-		pricing: { hasFree: false, startingPrice: "$49/mo", hasEnterprise: true },
-		highlights: [
-			"MIT-licensed, with a managed cloud from $49/mo",
-			"Action Center that turns tracking into prioritized tasks",
-			"API, MCP server, and crawler analytics",
-		],
-	},
-	{
 		slug: "limelit",
 		name: "Limelit",
 		domain: "limelit.co",
@@ -9022,7 +8973,6 @@ const aeoPopularityRanking: string[] = [
 	"llm-pulse", // LLM monitoring with prompt suggestions + Looker Studio
 	"ai-peekaboo", // White-label GEO competitive intelligence for agencies
 	"checkthat", // No-cold-start tracking, lead gen for GrowthX
-	"ansvisor", // MIT, 141 stars, managed cloud from $49/mo with API + MCP
 	"limelit", // Apache-2.0 single-binary tracker with MCP, ~190 stars, credit-based cloud
 	"parse", // 219K brands database, peer visibility
 	"llmconsole", // Single $29 plan, minimal feature set, monitoring still coming soon
