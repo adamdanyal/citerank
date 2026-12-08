@@ -5,6 +5,7 @@ import { APP_SCREENS, type AppScreen } from "@/components/app-shot";
 import { AppLogo } from "@/components/citerank/v2/app-logo";
 import { BODY, CARD_LIFT, FOCUS, PANEL_TINT, SMALL } from "@/components/citerank/v2/kit";
 import { ACTION_WHITE_SM, PillLabel, WRAP_HUB } from "@/components/site-page-kit";
+import { type CoverWidth, postCoverPath } from "@/lib/post-cover";
 import type { CompareBandData } from "@/lib/resource-pages";
 
 export const WRAP = WRAP_HUB;
@@ -56,6 +57,36 @@ export function Cover({
 				loading={eager ? undefined : "lazy"}
 				decoding="async"
 				className="block size-full object-cover object-left-top"
+			/>
+		</div>
+	);
+}
+
+/** A post's own cover: its title with a few words on a band of tint, beside a card of what it holds. */
+export function PostCover({
+	slug,
+	version,
+	title,
+	className = "",
+}: {
+	slug: string;
+	version: string;
+	title: string;
+	className?: string;
+}) {
+	const at = (width: CoverWidth) => postCoverPath(slug, width, version);
+	return (
+		<div className={`aspect-[1200/630] overflow-hidden bg-paper-2 ring-1 ring-zinc-200 ${className}`}>
+			<img
+				src={at(1600)}
+				srcSet={`${at(800)} 800w, ${at(1600)} 1600w, ${at(2400)} 2400w`}
+				sizes="(min-width: 1280px) 1200px, 94vw"
+				width={1200}
+				height={630}
+				alt={`Cover of the post: ${title}`}
+				fetchPriority="high"
+				decoding="async"
+				className="block size-full object-cover"
 			/>
 		</div>
 	);

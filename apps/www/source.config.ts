@@ -44,6 +44,10 @@ export const blog = defineDocs({
 			// when these diverge (e.g. a tighter, click-worthy ≤60-char title)
 			// set this. Falls back to `${title} · Elmo` when omitted.
 			metaTitle: z.string().optional(),
+			// The words of the title that stand on a band of tint on the post's
+			// cover. Left out, the cover marks the run of words the post's address
+			// is made of.
+			mark: z.string().optional(),
 			// FAQ pairs rendered at the foot of the post AND emitted as FAQPage
 			// JSON-LD — one source of truth for the markup an answer engine lifts.
 			faq: z.array(z.object({ question: z.string(), answer: z.string() })).optional(),

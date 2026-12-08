@@ -2,6 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { BlogPostLayout } from "@/components/blog-post-layout";
 import { resolveAuthor } from "@/data/authors";
+import { coverVersion, postCoverData, postCoverPath } from "@/lib/post-cover";
 import { type PostCard, postCategory, postCover, readMinutes } from "@/lib/resource-pages";
 import {
 	blogPostingJsonLd,
@@ -43,6 +44,8 @@ export interface BlogPostLoaderData {
 	category: string;
 	readMinutes: number;
 	cover: PostCard["cover"];
+	/** Changes whenever the post's own cover would, so its address is never a stale picture's. */
+	coverVersion: string;
 	/** Up to three other posts, on the same topic first. */
 	related: PostCard[];
 }
@@ -72,6 +75,7 @@ export const Route = createFileRoute("/blog/$")({
 		const pageTitle = metaTitle ?? `${title} · ${SITE_NAME}`;
 		const pageDescription = description || `${title}, from the ${SITE_NAME} blog.`;
 		const path = `/blog/${slugs.join("/")}`;
+		const cover = postCoverPath(slugs.join("/"), 1200, data.coverVersion);
 		const person = schemaAuthor(author);
 
 		return {
@@ -85,7 +89,7 @@ export const Route = createFileRoute("/blog/$")({
 					description: pageDescription,
 					path,
 					type: "article",
-					label: "Blog",
+					image: cover,
 				}),
 			],
 			links: [{ rel: "canonical", href: canonicalUrl(path) }],
@@ -96,6 +100,7 @@ export const Route = createFileRoute("/blog/$")({
 					path,
 					datePublished: date,
 					dateModified: updated,
+					image: cover,
 					author: person,
 				}),
 				breadcrumbJsonLd([
@@ -172,6 +177,7 @@ const serverLoader = createServerFn({ method: "GET" })
 			category,
 			readMinutes: readMinutes(await page.data.getText("processed")),
 			cover: postCover(slugs.join("/")),
+			coverVersion: coverVersion(await postCoverData(page)),
 			related,
 		};
 	});

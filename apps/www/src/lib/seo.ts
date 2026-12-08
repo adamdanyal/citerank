@@ -216,6 +216,7 @@ export function blogPostingJsonLd({
 	path,
 	datePublished,
 	dateModified,
+	image,
 	author,
 }: {
 	title: string;
@@ -223,6 +224,8 @@ export function blogPostingJsonLd({
 	path: string;
 	datePublished: string;
 	dateModified?: string;
+	/** The post's cover, as a path on this site. */
+	image?: string;
 	/** A real person. Omit for AI-generated posts — the org is credited. */
 	author?: { name: string; jobTitle?: string; image?: string; url?: string };
 }) {
@@ -233,6 +236,7 @@ export function blogPostingJsonLd({
 		url: canonicalUrl(path),
 		datePublished,
 		...(dateModified ? { dateModified } : {}),
+		...(image ? { image: canonicalUrl(image) } : {}),
 		author: author
 			? {
 					"@type": "Person",

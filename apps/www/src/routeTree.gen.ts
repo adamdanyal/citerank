@@ -76,6 +76,7 @@ import { Route as AiVisibilityToolsFeaturesIndexRouteImport } from './routes/ai-
 import { Route as AiVisibilityToolsFeaturesSlugRouteImport } from './routes/ai-visibility-tools/features/$slug'
 import { Route as LlmsDotmdxBlogSplatRouteImport } from './routes/llms[.]mdx.blog.$'
 import { Route as LlmsDotmdxDocsSplatRouteImport } from './routes/llms[.]mdx.docs.$'
+import { Route as OgBlogSplatRouteImport } from './routes/og/blog/$'
 import { Route as OgDocsSplatRouteImport } from './routes/og/docs/$'
 import { Route as ApiPlausibleEventIndexRouteImport } from './routes/api/plausible/event/index'
 import { Route as ApiPlausibleJsScriptIndexRouteImport } from './routes/api/plausible/js/script/index'
@@ -430,6 +431,11 @@ const LlmsDotmdxDocsSplatRoute = LlmsDotmdxDocsSplatRouteImport.update({
   path: '/llms.mdx/docs/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OgBlogSplatRoute = OgBlogSplatRouteImport.update({
+  id: '/og/blog/$',
+  path: '/og/blog/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OgDocsSplatRoute = OgDocsSplatRouteImport.update({
   id: '/og/docs/$',
   path: '/og/docs/$',
@@ -511,6 +517,7 @@ export interface FileRoutesByFullPath {
   '/ai-visibility-tools/features/$slug': typeof AiVisibilityToolsFeaturesSlugRoute
   '/llms.mdx/blog/$': typeof LlmsDotmdxBlogSplatRoute
   '/llms.mdx/docs/$': typeof LlmsDotmdxDocsSplatRoute
+  '/og/blog/$': typeof OgBlogSplatRoute
   '/og/docs/$': typeof OgDocsSplatRoute
   '/ai-visibility-tools/alternatives/': typeof AiVisibilityToolsAlternativesIndexRoute
   '/ai-visibility-tools/category/': typeof AiVisibilityToolsCategoryIndexRoute
@@ -583,6 +590,7 @@ export interface FileRoutesByTo {
   '/ai-visibility-tools/features/$slug': typeof AiVisibilityToolsFeaturesSlugRoute
   '/llms.mdx/blog/$': typeof LlmsDotmdxBlogSplatRoute
   '/llms.mdx/docs/$': typeof LlmsDotmdxDocsSplatRoute
+  '/og/blog/$': typeof OgBlogSplatRoute
   '/og/docs/$': typeof OgDocsSplatRoute
   '/ai-visibility-tools/alternatives': typeof AiVisibilityToolsAlternativesIndexRoute
   '/ai-visibility-tools/category': typeof AiVisibilityToolsCategoryIndexRoute
@@ -656,6 +664,7 @@ export interface FileRoutesById {
   '/ai-visibility-tools/features/$slug': typeof AiVisibilityToolsFeaturesSlugRoute
   '/llms.mdx/blog/$': typeof LlmsDotmdxBlogSplatRoute
   '/llms.mdx/docs/$': typeof LlmsDotmdxDocsSplatRoute
+  '/og/blog/$': typeof OgBlogSplatRoute
   '/og/docs/$': typeof OgDocsSplatRoute
   '/ai-visibility-tools/alternatives/': typeof AiVisibilityToolsAlternativesIndexRoute
   '/ai-visibility-tools/category/': typeof AiVisibilityToolsCategoryIndexRoute
@@ -730,6 +739,7 @@ export interface FileRouteTypes {
     | '/ai-visibility-tools/features/$slug'
     | '/llms.mdx/blog/$'
     | '/llms.mdx/docs/$'
+    | '/og/blog/$'
     | '/og/docs/$'
     | '/ai-visibility-tools/alternatives/'
     | '/ai-visibility-tools/category/'
@@ -802,6 +812,7 @@ export interface FileRouteTypes {
     | '/ai-visibility-tools/features/$slug'
     | '/llms.mdx/blog/$'
     | '/llms.mdx/docs/$'
+    | '/og/blog/$'
     | '/og/docs/$'
     | '/ai-visibility-tools/alternatives'
     | '/ai-visibility-tools/category'
@@ -874,6 +885,7 @@ export interface FileRouteTypes {
     | '/ai-visibility-tools/features/$slug'
     | '/llms.mdx/blog/$'
     | '/llms.mdx/docs/$'
+    | '/og/blog/$'
     | '/og/docs/$'
     | '/ai-visibility-tools/alternatives/'
     | '/ai-visibility-tools/category/'
@@ -947,6 +959,7 @@ export interface RootRouteChildren {
   AiVisibilityToolsFeaturesSlugRoute: typeof AiVisibilityToolsFeaturesSlugRoute
   LlmsDotmdxBlogSplatRoute: typeof LlmsDotmdxBlogSplatRoute
   LlmsDotmdxDocsSplatRoute: typeof LlmsDotmdxDocsSplatRoute
+  OgBlogSplatRoute: typeof OgBlogSplatRoute
   OgDocsSplatRoute: typeof OgDocsSplatRoute
   AiVisibilityToolsAlternativesIndexRoute: typeof AiVisibilityToolsAlternativesIndexRoute
   AiVisibilityToolsCategoryIndexRoute: typeof AiVisibilityToolsCategoryIndexRoute
@@ -1427,6 +1440,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LlmsDotmdxDocsSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/og/blog/$': {
+      id: '/og/blog/$'
+      path: '/og/blog/$'
+      fullPath: '/og/blog/$'
+      preLoaderRoute: typeof OgBlogSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/og/docs/$': {
       id: '/og/docs/$'
       path: '/og/docs/$'
@@ -1516,6 +1536,7 @@ const rootRouteChildren: RootRouteChildren = {
   AiVisibilityToolsFeaturesSlugRoute: AiVisibilityToolsFeaturesSlugRoute,
   LlmsDotmdxBlogSplatRoute: LlmsDotmdxBlogSplatRoute,
   LlmsDotmdxDocsSplatRoute: LlmsDotmdxDocsSplatRoute,
+  OgBlogSplatRoute: OgBlogSplatRoute,
   OgDocsSplatRoute: OgDocsSplatRoute,
   AiVisibilityToolsAlternativesIndexRoute:
     AiVisibilityToolsAlternativesIndexRoute,

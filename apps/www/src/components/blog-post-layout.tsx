@@ -17,6 +17,7 @@ import {
 	CARD_HEAD_HOVER,
 	Cover,
 	META,
+	PostCover,
 	PreferredSourceCard,
 	RISE_CSS,
 	SECTION_HEAD,
@@ -414,7 +415,12 @@ export function BlogPostLayout({ data }: { data: BlogPostLoaderData }) {
 				<article>
 					<PostHead data={data} />
 					<div className={`${WRAP_WIDE} rs-rise [--rs-d:0.12s]`}>
-						<Cover screen={data.cover} eager sizes="(min-width: 1280px) 1200px, 94vw" className="rounded-[10px]" />
+						<PostCover
+							slug={data.slugs.join("/")}
+							version={data.coverVersion}
+							title={data.title}
+							className="rounded-[10px]"
+						/>
 					</div>
 					<section className="bg-paper pt-12 pb-16 sm:pt-16 sm:pb-24">
 						<div className={WRAP_WIDE}>
