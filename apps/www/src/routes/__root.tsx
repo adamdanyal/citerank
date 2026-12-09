@@ -17,6 +17,7 @@ import { getConsentRegion } from "@/lib/consent-region";
 import { initCrisp } from "@/lib/crisp";
 import { initGoogleAnalytics } from "@/lib/google-analytics";
 import { initAnalytics } from "@/lib/posthog";
+import { trackReportLinks } from "@/lib/report-source";
 import { BRAND_SHARE_IMAGE, organizationJsonLd, SITE_DESCRIPTION, SITE_NAME, SITE_URL, websiteJsonLd } from "@/lib/seo";
 import { getSiteMenu } from "@/lib/site-menu";
 import appCss from "../styles.css?url";
@@ -108,6 +109,8 @@ function RootComponent() {
 	useEffect(() => {
 		trackAdPageView(pathname);
 	}, [pathname]);
+
+	useEffect(() => trackReportLinks(), []);
 
 	return (
 		<RootDocument>

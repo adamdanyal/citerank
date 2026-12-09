@@ -99,7 +99,7 @@ export function Announcement() {
 	const ring = `absolute rounded-full border border-blue-600/70 ${moving ? "bar-pulse" : "opacity-0"}`;
 
 	return (
-		<aside aria-label="Announcements" className="border-b border-blue-600/15 bg-blue-50">
+		<aside aria-label="Announcements" data-cta="announcement" className="border-b border-blue-600/15 bg-blue-50">
 			<a
 				href={message.href}
 				onClick={() => trackEvent("announcement_click", { message: message.id })}

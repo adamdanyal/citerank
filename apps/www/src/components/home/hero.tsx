@@ -140,7 +140,7 @@ export function Hero({
 	const short = title !== undefined && title.length <= 16;
 
 	return (
-		<section className="relative overflow-hidden bg-white">
+		<section data-cta="hero" className="relative overflow-hidden bg-white">
 			<div
 				aria-hidden="true"
 				className="pointer-events-none absolute inset-0 [background-image:linear-gradient(to_right,rgb(0_0_0/0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgb(0_0_0/0.04)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]"

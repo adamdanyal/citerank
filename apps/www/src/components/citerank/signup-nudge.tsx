@@ -133,6 +133,7 @@ export function SignUpNudge() {
 	return (
 		<div
 			role="dialog"
+			data-cta="nudge"
 			aria-label="Start your CiteRank.com free trial"
 			className="cr-rise fixed inset-x-4 bottom-24 z-40 rounded-[18px] bg-white p-5 text-left shadow-[0_18px_55px_rgb(26_25_23/0.28)] ring-1 ring-zinc-200 sm:inset-x-auto sm:right-6 sm:w-[24.75rem]"
 		>

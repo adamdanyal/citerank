@@ -1,4 +1,5 @@
-import { REPORT_ENDPOINT, REPORT_PATH } from "@/lib/report";
+import { REPORT_ENDPOINT } from "@/lib/report";
+import { reportSource } from "@/lib/report-source";
 
 /*
  * What the report form sends, and what the API says back. The checks here are
@@ -236,7 +237,8 @@ function campaign(search: string): Record<string, string> | undefined {
 
 /** The request body. A choice left empty is left out, since the API refuses an empty one. */
 export function reportRequest(answers: ReportAnswers, sent: { botToken?: string; search: string }) {
-	const utm = campaign(sent.search);
+	const { page, referral } = reportSource(sent.search);
+	const utm = campaign(sent.search) ?? referral;
 	return {
 		firstName: answers.firstName,
 		lastName: answers.lastName,
@@ -256,7 +258,7 @@ export function reportRequest(answers: ReportAnswers, sent: { botToken?: string;
 		consentOwnSite: answers.consentOwnSite,
 		consentMarketing: answers.consentMarketing,
 		...(sent.botToken ? { botToken: sent.botToken } : {}),
-		page: REPORT_PATH.slice(1),
+		page,
 		...(utm ? { utm } : {}),
 	};
 }
