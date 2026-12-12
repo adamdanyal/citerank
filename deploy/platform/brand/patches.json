@@ -455,6 +455,24 @@
 			"file": "src/lib/report-card/store.js",
 			"find": "          'id, first_name, email, country, report_language, outcome, email_attempts, report_cards!report_card_requests_report_card_id_fkey!inner(id, status, payload, site, created_at)',\n",
 			"replace": "          'id, first_name, linkedin_url, email, country, report_language, outcome, email_attempts, report_cards!report_card_requests_report_card_id_fkey!inner(id, status, payload, site, created_at)',\n"
+		},
+		{
+			"why": "search estimates: the keyword step saw only the question's words, so an abbreviation with two meanings was read in the wrong field (AEO as a customs status); it is now told the brand's field",
+			"file": "src/lib/intent-extraction.js",
+			"find": "export async function extractIntentKeywords(promptText, aiModel) {\n  const { object } = await generateObject({\n    model: aiModel,\n    schema: intentKeywordSchema,\n    system: INTENT_SYSTEM_PROMPT,\n    prompt: `Analyze this AI search prompt and extract intent + 5 Google keywords:\\n\\n\"${promptText}\"`,\n",
+			"replace": "export async function extractIntentKeywords(promptText, aiModel, brand = null) {\n  const field = [brand?.industry, brand?.description].filter(Boolean).join('. ').slice(0, 600);\n  const { object } = await generateObject({\n    model: aiModel,\n    schema: intentKeywordSchema,\n    system: INTENT_SYSTEM_PROMPT,\n    prompt: `${field ? `The brand tracking this prompt works in this field: ${field}\\nRead every term and abbreviation in the prompt as that field uses it, and choose keywords from that field only.\\n\\n` : ''}Analyze this AI search prompt and extract intent + 5 Google keywords:\\n\\n\"${promptText}\"`,\n"
+		},
+		{
+			"why": "search estimates: read the brand's field for the keyword step",
+			"file": "src/lib/volume-analysis.js",
+			"find": "    .select('region, language, organization_id, is_demo')\n",
+			"replace": "    .select('region, language, organization_id, is_demo, industry, description')\n"
+		},
+		{
+			"why": "search estimates: hand the brand's field to the keyword step",
+			"file": "src/lib/volume-analysis.js",
+			"find": "        const { intent, keywords } = await extractIntentKeywords(promptText, aiModel);\n",
+			"replace": "        const { intent, keywords } = await extractIntentKeywords(promptText, aiModel, brand);\n"
 		}
 	]
 }
