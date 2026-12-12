@@ -1,7 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
 import { Faq } from "@/components/citerank/v2/faq";
-import { BODY, DISPLAY, FOCUS, HEADING, LEAD, LINK, PANEL, PANEL_PAD, Page, SMALL } from "@/components/citerank/v2/kit";
+import {
+	BODY,
+	DISPLAY_S,
+	FOCUS,
+	HEADING,
+	LEAD,
+	LINK,
+	PANEL,
+	PANEL_PAD,
+	Page,
+	SMALL,
+} from "@/components/citerank/v2/kit";
 import { PageShell } from "@/components/citerank/v2/shell";
 import { ExampleEmbed } from "@/components/report/example-embed";
 import { QuickReportForm } from "@/components/report/quick-form";
@@ -43,7 +54,7 @@ function Opening() {
 	return (
 		<section id={BOX} className={`${PANEL} scroll-mt-24 pt-12 pb-6 sm:pt-16 lg:pt-24`}>
 			<Page className="flex flex-col items-center text-center">
-				<h1 className={`${DISPLAY} max-w-[18ch] text-ink`}>Free AI visibility report</h1>
+				<h1 className={`${DISPLAY_S} max-w-[16em] text-ink`}>Run a free AI visibility report for your brand</h1>
 				<p data-speakable className={`${LEAD} mt-6 max-w-[54ch] text-zinc-600`}>
 					Find out if ChatGPT, Gemini and Google’s AI name your company when buyers ask. Free, ready in minutes.
 				</p>
@@ -61,10 +72,7 @@ function Inside() {
 		<section className={`${PANEL} ${PANEL_PAD}`}>
 			<Page>
 				<div className="grid grid-cols-[minmax(0,1fr)] items-end gap-x-12 gap-y-5 lg:grid-cols-2">
-					<div>
-						<p className={`${SMALL} text-zinc-600`}>Inside your report</p>
-						<h2 className={`${HEADING} mt-3 max-w-[18ch] text-ink`}>What your free report shows</h2>
-					</div>
+					<h2 className={`${HEADING} max-w-[18ch] text-ink`}>What your free report shows</h2>
 					<p className={`${BODY} max-w-[44ch] text-zinc-600 lg:justify-self-end`}>
 						The report itself: your score, who AI names in your place, and every question behind the numbers.
 					</p>
