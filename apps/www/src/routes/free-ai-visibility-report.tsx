@@ -12,7 +12,7 @@ import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
 
 const title = "Free AI Visibility Report for Your Company · CiteRank.com";
 const description =
-	"Free report: how ChatGPT, Gemini and Google’s AI answer up to 25 buyer questions, who they name and which sites they cite. Read it online in about seven minutes.";
+	"Free report: how ChatGPT, Gemini and Google’s AI answer up to 25 buyer questions, who they name and which sites they cite. Read it online in minutes.";
 
 /* Where the page's other buttons send a visitor: back up to the box. */
 const BOX = "get-report";
@@ -45,10 +45,7 @@ function Opening() {
 			<Page className="flex flex-col items-center text-center">
 				<h1 className={`${DISPLAY} max-w-[18ch] text-ink`}>Free AI visibility report</h1>
 				<p data-speakable className={`${LEAD} mt-6 max-w-[54ch] text-zinc-600`}>
-					Find out if ChatGPT, Gemini and Google’s AI name your company when buyers ask.{" "}
-					<span className="text-rust underline decoration-rust decoration-dotted underline-offset-[5px]">
-						Free, ready in about seven minutes.
-					</span>
+					Find out if ChatGPT, Gemini and Google’s AI name your company when buyers ask. Free, ready in minutes.
 				</p>
 				<div className="mt-9 w-full max-w-[38.75rem]">
 					<QuickReportForm place="report-page" />

@@ -35,7 +35,7 @@ export const REPORT_FAQS: FaqItem[] = [
 	{
 		question: "Can I use any email address?",
 		answer:
-			"Yes, any email address works, and a Gmail or Outlook address is fine. We use it to send you the link to your finished report. You can ask about any website, so there is no need to show that you work for the company.",
+			"Yes, any email address works, and a Gmail or Outlook address is fine. We send a 6-digit code to it first, to check the address is yours, and then the link to your finished report. You can ask about any website.",
 	},
 	{
 		question: "Which AI tools does the report check?",
@@ -50,7 +50,7 @@ export const REPORT_FAQS: FaqItem[] = [
 	{
 		question: "How long does the report take?",
 		answer:
-			"A report takes about seven minutes, and its page fills in by itself once it is ready. We also email you the link, so you can close the page. If that day’s free reports are all taken, yours is made on the next day with room.",
+			"A report is ready in a few minutes, and its page fills in by itself once it is done. We also email you the link, so you can close the page. If that day’s free reports are all taken, yours is made on the next day with room.",
 	},
 	{
 		question: "Is the report a one-time check?",
@@ -60,7 +60,7 @@ export const REPORT_FAQS: FaqItem[] = [
 	{
 		question: "How are my details used?",
 		answer:
-			"We use your email address to send you the report, and for our own updates only if you tick that box. Each request is kept for 12 months and then deleted. Our privacy policy sets out the rights you have over your details.",
+			"We use your name and email address to send you the report, and now and then our own tips and updates, which you can stop at any time. Each request is kept for 12 months and then deleted. Our privacy policy sets out your rights.",
 		links: [{ text: "privacy policy", href: "/legal/privacy" }],
 	},
 ];

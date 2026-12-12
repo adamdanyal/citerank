@@ -1,6 +1,9 @@
 import { REPORT_PATH } from "@/lib/report";
 
-const CAMPAIGN_TAGS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"];
+const CAMPAIGN_TAGS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"] as const;
+
+/** Where a visitor started, as the report's steps carry it in their address. */
+export type FlowSource = { from: string; src?: string } & Partial<Record<(typeof CAMPAIGN_TAGS)[number], string>>;
 
 function outsideHost(referrer: string): string | null {
 	try {
@@ -57,18 +60,24 @@ export function trackReportLinks(): () => void {
 }
 
 /**
- * Where a request sent from the box at `place` came from. On the report page
- * that is the page and place the visitor clicked to get there; anywhere else
- * it is the page the box itself is on.
+ * What the report's steps carry in their address from the box that started
+ * them: the page and place of that box, and the campaign tags or outside site
+ * the visit began with. The steps then read their source as the report page does.
  */
-export function requestSource(place: string): { page: string; referral?: { source: string; medium: string } } {
+export function flowSource(place: string): FlowSource {
 	const here = window.location;
-	if (here.pathname === REPORT_PATH) return reportSource(here.search);
-	const site = new URLSearchParams(here.search).get("src")?.trim() || outsideHost(document.referrer);
-	return {
-		page: `${here.pathname}#${place}`.slice(0, 100),
-		...(site ? { referral: { source: site.slice(0, 100), medium: "referral" } } : {}),
+	const params = new URLSearchParams(here.search);
+	const carried: FlowSource = {
+		// A box on the report page keeps the page and place that sent the visitor there.
+		from: (here.pathname === REPORT_PATH && params.get("from")) || `${here.pathname}#${place}`.slice(0, 100),
 	};
+	for (const tag of CAMPAIGN_TAGS) {
+		const value = params.get(tag);
+		if (value) carried[tag] = value.slice(0, 100);
+	}
+	const site = params.get("src") ?? outsideHost(document.referrer);
+	if (site && !CAMPAIGN_TAGS.some((tag) => carried[tag])) carried.src = site.slice(0, 100);
+	return carried;
 }
 
 /** Where a request came from, as the report page's address and referrer tell it. */

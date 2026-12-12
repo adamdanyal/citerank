@@ -66,6 +66,7 @@ import { Route as LegalSplatRouteImport } from './routes/legal/$'
 import { Route as OffSiteAeoBookRouteImport } from './routes/off-site-aeo_.book'
 import { Route as ReportIdRouteImport } from './routes/report.$id'
 import { Route as ReportExampleRouteImport } from './routes/report.example'
+import { Route as ReportNewRouteImport } from './routes/report.new'
 import { Route as SolutionsIndexRouteImport } from './routes/solutions/index'
 import { Route as SolutionsSlugRouteImport } from './routes/solutions/$slug'
 import { Route as AiVisibilityToolsAlternativesIndexRouteImport } from './routes/ai-visibility-tools/alternatives/index'
@@ -375,6 +376,11 @@ const ReportExampleRoute = ReportExampleRouteImport.update({
   path: '/report/example',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReportNewRoute = ReportNewRouteImport.update({
+  id: '/report/new',
+  path: '/report/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SolutionsIndexRoute = SolutionsIndexRouteImport.update({
   id: '/solutions/',
   path: '/solutions/',
@@ -512,6 +518,7 @@ export interface FileRoutesByFullPath {
   '/off-site-aeo/book': typeof OffSiteAeoBookRoute
   '/report/$id': typeof ReportIdRoute
   '/report/example': typeof ReportExampleRoute
+  '/report/new': typeof ReportNewRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/aeo-for/': typeof AeoForIndexRoute
   '/ai-search/': typeof AiSearchIndexRoute
@@ -587,6 +594,7 @@ export interface FileRoutesByTo {
   '/off-site-aeo/book': typeof OffSiteAeoBookRoute
   '/report/$id': typeof ReportIdRoute
   '/report/example': typeof ReportExampleRoute
+  '/report/new': typeof ReportNewRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/aeo-for': typeof AeoForIndexRoute
   '/ai-search': typeof AiSearchIndexRoute
@@ -663,6 +671,7 @@ export interface FileRoutesById {
   '/off-site-aeo_/book': typeof OffSiteAeoBookRoute
   '/report/$id': typeof ReportIdRoute
   '/report/example': typeof ReportExampleRoute
+  '/report/new': typeof ReportNewRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/aeo-for/': typeof AeoForIndexRoute
   '/ai-search/': typeof AiSearchIndexRoute
@@ -740,6 +749,7 @@ export interface FileRouteTypes {
     | '/off-site-aeo/book'
     | '/report/$id'
     | '/report/example'
+    | '/report/new'
     | '/solutions/$slug'
     | '/aeo-for/'
     | '/ai-search/'
@@ -815,6 +825,7 @@ export interface FileRouteTypes {
     | '/off-site-aeo/book'
     | '/report/$id'
     | '/report/example'
+    | '/report/new'
     | '/solutions/$slug'
     | '/aeo-for'
     | '/ai-search'
@@ -890,6 +901,7 @@ export interface FileRouteTypes {
     | '/off-site-aeo_/book'
     | '/report/$id'
     | '/report/example'
+    | '/report/new'
     | '/solutions/$slug'
     | '/aeo-for/'
     | '/ai-search/'
@@ -966,6 +978,7 @@ export interface RootRouteChildren {
   OffSiteAeoBookRoute: typeof OffSiteAeoBookRoute
   ReportIdRoute: typeof ReportIdRoute
   ReportExampleRoute: typeof ReportExampleRoute
+  ReportNewRoute: typeof ReportNewRoute
   SolutionsSlugRoute: typeof SolutionsSlugRoute
   AeoForIndexRoute: typeof AeoForIndexRoute
   AiSearchIndexRoute: typeof AiSearchIndexRoute
@@ -1396,6 +1409,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReportExampleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/report/new': {
+      id: '/report/new'
+      path: '/report/new'
+      fullPath: '/report/new'
+      preLoaderRoute: typeof ReportNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/solutions/': {
       id: '/solutions/'
       path: '/solutions'
@@ -1558,6 +1578,7 @@ const rootRouteChildren: RootRouteChildren = {
   OffSiteAeoBookRoute: OffSiteAeoBookRoute,
   ReportIdRoute: ReportIdRoute,
   ReportExampleRoute: ReportExampleRoute,
+  ReportNewRoute: ReportNewRoute,
   SolutionsSlugRoute: SolutionsSlugRoute,
   AeoForIndexRoute: AeoForIndexRoute,
   AiSearchIndexRoute: AiSearchIndexRoute,
