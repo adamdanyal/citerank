@@ -52,7 +52,7 @@ export const REPORT_FAQS: FaqItem[] = [
 	{
 		question: "Can I use any email address?",
 		answer:
-			"Yes, any email address works, and a Gmail or Outlook address is fine. We use it to send you the link to your report and for nothing else. You can ask about any website, so there is no need to show that you work for the company.",
+			"Yes, any email address works, and a Gmail or Outlook address is fine. We use it to send you the link to your finished report. You can ask about any website, so there is no need to show that you work for the company.",
 	},
 	{
 		question: "Which AI tools does the report check?",
