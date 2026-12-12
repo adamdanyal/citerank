@@ -3,10 +3,12 @@ import { cloudAppUrl, cloudSignupUrl } from "@workspace/config/referrals";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/logo";
+import { type AiTool, toolsOnSale } from "@/data/product";
 import { GLOSSARY_PATH } from "@/lib/glossary-paths";
 import { trackEvent } from "@/lib/posthog";
 import { HEADER_BUTTON } from "@/lib/sign-up";
 import { type MenuLink, REPORT_LINK, useSiteMenu } from "@/lib/site-menu";
+import { AppLogo, appIconId } from "./v2/app-logo";
 import { ACTION, SoonTag, WRAP } from "./v2/kit";
 
 const SIGN_IN_URL = cloudAppUrl("marketing-nav");
@@ -17,7 +19,7 @@ const PRICING: MenuLink = { href: "/pricing", label: "Pricing" };
 const MENU_PAGE = /^\/(features|solutions|industries)\/./;
 
 /** A link to a feature, solution or industry page is kept only while the site menu lists that page, under the menu's name for it. */
-export function useMenuLinks(): (links: MenuLink[]) => MenuLink[] {
+export function useMenuLinks(): <T extends MenuLink>(links: T[]) => T[] {
 	const menu = useSiteMenu();
 	const listed = new Map(
 		[...menu.platform, ...menu.solutions]
@@ -29,8 +31,14 @@ export function useMenuLinks(): (links: MenuLink[]) => MenuLink[] {
 		links.flatMap((link) => {
 			if (!MENU_PAGE.test(link.href)) return [link];
 			const found = listed.get(link.href);
-			return found ? [found] : [];
+			return found ? [{ ...link, ...found, about: link.about }] : [];
 		});
+}
+
+/** Each AI tool that has a tracker page, with that page's address, in the order the site lists the tools. */
+export function useTrackerLinks(): { tool: AiTool; href: string }[] {
+	const { trackers } = useSiteMenu();
+	return toolsOnSale().flatMap((tool) => (trackers[tool.id] ? [{ tool, href: trackers[tool.id] }] : []));
 }
 
 interface Column {
@@ -38,10 +46,20 @@ interface Column {
 	links: MenuLink[];
 }
 
+/** A page shown in a menu by a picture of the app, its name and one line. */
+interface Tile extends MenuLink {
+	picture: string;
+}
+
 interface Section {
 	id: string;
 	label: string;
 	columns: Column[];
+	/** The bar under the links, to the page that holds the rest. */
+	all?: MenuLink;
+	/** Whether the panel also shows each AI tool's logo, linked to that tool's tracker page. */
+	tools?: true;
+	tiles: Tile[];
 	/** The pages that mark the section as the current one. */
 	own: RegExp;
 }
@@ -53,15 +71,37 @@ const SECTIONS: Section[] = [
 		columns: [
 			{
 				links: [
-					{ href: "/platform", label: "Platform overview" },
-					{ href: "/features/answer-engine-insights", label: "Answer engine insights" },
-					{ href: "/features/site-audit", label: "Site audit" },
-					{ href: "/features/ai-search-actions-kpis-action-center", label: "Action Center and KPIs" },
-					{ href: "/features/agentic-content-editor", label: "Content editor" },
-					{ href: "/features/ai-agent-chat", label: "Chat" },
-					{ href: "/features/agent-center", label: "Agents" },
-					{ href: "/integration", label: "Integrations" },
+					{
+						href: "/features/answer-engine-insights",
+						label: "Answer engine insights",
+						about: "How AI tools talk about you.",
+					},
+					{
+						href: "/features/ai-search-actions-kpis-action-center",
+						label: "Action Center and KPIs",
+						about: "A ranked list of what to do.",
+					},
+					{ href: "/features/agentic-content-editor", label: "Content editor", about: "Draft pages AI can quote." },
+					{ href: "/features/citations-monitoring", label: "Citation monitoring", about: "The pages AI quotes." },
+					{ href: "/features/agent-center", label: "Agents", about: "Agents that run on a schedule." },
+					{ href: "/integration", label: "Integrations", about: "Connect your data sources." },
 				],
+			},
+		],
+		all: { href: "/platform", label: "View all features" },
+		tools: true,
+		tiles: [
+			{
+				href: "/features/ai-agent-chat",
+				label: "Chat",
+				about: "Ask your data, get next steps.",
+				picture: "/product/chat-hero-900.webp",
+			},
+			{
+				href: "/features/site-audit",
+				label: "Site audit",
+				about: "What blocks AI on your site.",
+				picture: "/product/audit-hero-900.webp",
 			},
 		],
 		own: /^\/(platform(\/|$)|features\/|integration)/,
@@ -78,7 +118,6 @@ const SECTIONS: Section[] = [
 					{ href: "/solutions/pr-brand-teams", label: "PR and brand teams" },
 					{ href: "/solutions/founders", label: "Founders" },
 					{ href: "/solutions/growth-teams", label: "Growth teams" },
-					{ href: "/solutions/agencies", label: "Agencies" },
 					{ href: "/solutions", label: "All solutions" },
 				],
 			},
@@ -95,6 +134,20 @@ const SECTIONS: Section[] = [
 				],
 			},
 		],
+		tiles: [
+			{
+				href: "/solutions/agencies",
+				label: "Agencies",
+				about: "Tracking, reports and actions for each brand you look after.",
+				picture: "/product/competitors-hero-900.webp",
+			},
+			{
+				href: "/solutions/ecommerce-teams",
+				label: "E-commerce teams",
+				about: "See which products AI recommends and fix the pages behind them.",
+				picture: "/product/shopping-hero-900.webp",
+			},
+		],
 		own: /^\/(solutions|industries)(\/|$)/,
 	},
 	{
@@ -103,14 +156,26 @@ const SECTIONS: Section[] = [
 		columns: [
 			{
 				links: [
-					REPORT_LINK,
-					{ href: "/blog", label: "Blog" },
-					{ href: GLOSSARY_PATH, label: "Glossary" },
-					{ href: "/docs", label: "Documentation" },
-					{ href: "/compare", label: "Compare tools" },
-					{ href: "/ai-visibility-cost-calculator", label: "Cost calculator" },
-					{ href: "/about", label: "About" },
+					{ href: "/answer-engine-optimization", label: "What is AEO?", about: "Answer engine optimization." },
+					{ href: "/generative-engine-optimization", label: "What is GEO?", about: "Generative engine optimization." },
+					{ href: "/blog", label: "Blog", about: "Guides, studies and product news." },
+					{ href: GLOSSARY_PATH, label: "Glossary", about: "AI search terms, in plain words." },
+					{ href: "/compare", label: "Compare tools", about: "Side by side with each other tool." },
+					{ href: "/docs", label: "Documentation", about: "Set up and use every part." },
+					{
+						href: "/ai-visibility-cost-calculator",
+						label: "Cost calculator",
+						about: "Work out your cost for 1,000 AI answers.",
+					},
+					{ href: "/about", label: "About", about: "Who builds CiteRank.com." },
 				],
+			},
+		],
+		tiles: [
+			{
+				...REPORT_LINK,
+				about: "A report on your brand, read online in minutes.",
+				picture: "/report/example-cover.jpg",
 			},
 		],
 		own: /^\/(ai-visibility-|ai-search|(blog|docs|compare|why-citerank|actionable-ai-visibility|about|free-ai-visibility-report|answer-engine-optimization|generative-engine-optimization|statistics|support)(\/|$))/,
@@ -123,8 +188,11 @@ const BAR_BUTTON = `inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-sm
 /* The home page's measure. An inner page asks for the wide one, so the bar lines up with its wider content. */
 const NARROW = "mx-auto w-full max-w-6xl px-4 md:px-6";
 /* Between 1024 and 1280 wide the bar keeps less room at its sides than the page does, or its last buttons would not fit. */
-const WIDE_BAR = "mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8 xl:px-16";
-const MENU_LINK = `block rounded-md px-2 py-2 text-[0.9375rem] leading-snug font-medium whitespace-nowrap text-zinc-700 transition-colors duration-200 hover:bg-paper-2 hover:text-ink aria-[current=page]:text-blue-700 ${FOCUS}`;
+const WIDE_PAD = "px-4 sm:px-6 lg:px-8 xl:px-16";
+const WIDE_BAR = `mx-auto w-full max-w-[1440px] ${WIDE_PAD}`;
+const NARROW_PAD = "px-4 md:px-6";
+const MENU_LINK = `group block rounded-lg px-2.5 py-2 text-[0.9375rem] leading-snug font-medium text-ink transition-colors duration-200 hover:bg-zinc-100 aria-[current=page]:text-blue-700 ${FOCUS}`;
+const MENU_NOTE = "mt-0.5 block text-[0.8125rem] leading-snug font-normal text-zinc-600";
 const COLUMN_HEADING = "px-2 text-[0.875rem] text-zinc-500";
 const ICON_BUTTON = `inline-flex size-11 items-center justify-center rounded-full transition-colors duration-200 ${FOCUS}`;
 
@@ -143,11 +211,22 @@ function MenuIcon({ open }: { open: boolean }) {
 	);
 }
 
-function ColumnLinks({ column, pathname, onFollow }: { column: Column; pathname: string; onFollow?: () => void }) {
+/* A list of pages. With `notes` each page has its line under its name, and a list without a heading runs in two columns. */
+function ColumnLinks({
+	column,
+	pathname,
+	notes = false,
+	onFollow,
+}: {
+	column: Column;
+	pathname: string;
+	notes?: boolean;
+	onFollow?: () => void;
+}) {
 	return (
 		<div className="min-w-0">
-			{column.heading ? <p className={`pt-1 pb-1 ${COLUMN_HEADING}`}>{column.heading}</p> : null}
-			<ul>
+			{column.heading ? <p className={`pt-1 pb-1.5 ${COLUMN_HEADING}`}>{column.heading}</p> : null}
+			<ul className={notes && !column.heading ? "grid grid-cols-2 gap-x-4 gap-y-1" : ""}>
 				{column.links.map((link) => (
 					<li key={link.href}>
 						<a
@@ -158,6 +237,7 @@ function ColumnLinks({ column, pathname, onFollow }: { column: Column; pathname:
 						>
 							{link.label}
 							{link.soon ? <SoonTag className="ml-1" /> : null}
+							{notes && link.about ? <span className={MENU_NOTE}>{link.about}</span> : null}
 						</a>
 					</li>
 				))}
@@ -166,14 +246,68 @@ function ColumnLinks({ column, pathname, onFollow }: { column: Column; pathname:
 	);
 }
 
+/* Every AI tool the product tracks, as its logo. Each leads to that tool's tracker page, and says so to a reader that cannot see the logo. */
+function ToolRow({ onFollow }: { onFollow: () => void }) {
+	const trackers = useTrackerLinks();
+	if (trackers.length === 0) return null;
+	return (
+		<div className="mt-4 px-2.5">
+			<p className="text-[0.8125rem] text-zinc-600">AI tools we track</p>
+			<ul className="mt-2 flex flex-wrap gap-1.5">
+				{trackers.map(({ tool, href }) => (
+					<li key={tool.id}>
+						<a
+							href={href}
+							title={tool.label}
+							onClick={onFollow}
+							className={`grid size-8 place-items-center rounded-lg bg-white text-[0.75rem] font-medium text-zinc-600 ring-1 ring-inset ring-zinc-200 transition-shadow duration-150 hover:ring-zinc-400 ${FOCUS}`}
+						>
+							{tool.icon ? <AppLogo id={appIconId(tool.icon)} className="size-4" /> : tool.label.charAt(0)}
+							<span className="sr-only">{tool.label} visibility tracker</span>
+						</a>
+					</li>
+				))}
+			</ul>
+		</div>
+	);
+}
+
+/* A page as a picture of the app over its name and its line. The picture is fetched once the menu has been opened. */
+function MenuTile({ tile, seen, onFollow }: { tile: Tile; seen: boolean; onFollow: () => void }) {
+	return (
+		<a href={tile.href} onClick={onFollow} className={`group block w-[13.75rem] rounded-lg ${FOCUS}`}>
+			<span className="block aspect-[3/2] overflow-hidden rounded-lg bg-zinc-100 ring-1 ring-zinc-200">
+				{seen ? (
+					<img
+						src={tile.picture}
+						alt=""
+						width={900}
+						height={675}
+						loading="lazy"
+						decoding="async"
+						className="size-full object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+					/>
+				) : null}
+			</span>
+			<span className="mt-3 block text-[0.9375rem] leading-snug font-medium text-ink group-hover:text-blue-700">
+				{tile.label}
+			</span>
+			{tile.about ? <span className={MENU_NOTE}>{tile.about}</span> : null}
+		</a>
+	);
+}
+
 /*
- * One section of the bar and the small panel under it. It opens on hover, on
- * a click and from the keyboard; the bar closes it on Escape and on a click
- * outside.
+ * One section of the bar and the panel under it, as wide as the bar's
+ * content: the section's pages with a line each on the left, and one or two
+ * of them as pictures on the right. It opens on hover, on a click and from
+ * the keyboard; the bar closes it on Escape and on a click outside.
  */
 function DropMenu({
 	section,
 	open,
+	seen,
+	pad,
 	pathname,
 	onOpen,
 	onClose,
@@ -181,6 +315,10 @@ function DropMenu({
 }: {
 	section: Section;
 	open: boolean;
+	/** Whether the panel has been opened yet: its pictures wait for that. */
+	seen: boolean;
+	/** The bar's own side padding, so the panel ends where the bar's content does. */
+	pad: string;
 	pathname: string;
 	onOpen: () => void;
 	onClose: () => void;
@@ -193,7 +331,7 @@ function DropMenu({
 		<li
 			ref={root}
 			// The item is as tall as the bar, so the pointer reaches the panel under it without leaving the item.
-			className="relative flex h-14 items-center"
+			className="flex h-14 items-center"
 			onMouseEnter={onOpen}
 			onMouseLeave={onClose}
 			onBlur={(event) => {
@@ -219,12 +357,36 @@ function DropMenu({
 			<div
 				id={panelId}
 				inert={!open}
-				className={`absolute top-full left-0 z-50 pt-2 transition-[opacity,transform] duration-200 ease-out ${open ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-1 opacity-0"}`}
+				className={`absolute inset-x-0 top-full z-50 pt-2 ${pad} transition-[opacity,transform] duration-200 ease-out ${open ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-1 opacity-0"}`}
 			>
-				<div className="flex w-max gap-x-4 rounded-xl bg-white p-2 shadow-[0_24px_48px_-24px_rgb(26_25_23/0.28)] ring-1 ring-zinc-200">
-					{section.columns.map((column) => (
-						<ColumnLinks key={column.heading ?? section.id} column={column} pathname={pathname} onFollow={onClose} />
-					))}
+				<div className="flex gap-8 rounded-2xl bg-white p-6 shadow-[0_24px_48px_-24px_rgb(26_25_23/0.28)] ring-1 ring-zinc-200">
+					<div className="flex min-w-0 flex-1 flex-col">
+						<div className="flex gap-x-10">
+							{section.columns.map((column) => (
+								<div key={column.heading ?? section.id} className={column.heading ? "min-w-[11rem]" : "flex-1"}>
+									<ColumnLinks column={column} pathname={pathname} notes onFollow={onClose} />
+								</div>
+							))}
+						</div>
+						{section.tools ? <ToolRow onFollow={onClose} /> : null}
+						{section.all ? (
+							<a
+								href={section.all.href}
+								onClick={onClose}
+								className={`mt-4 flex items-center justify-between gap-4 rounded-lg bg-zinc-50 px-4 py-3 text-[0.9375rem] font-medium text-ink ring-1 ring-zinc-200 transition-colors duration-200 hover:bg-zinc-100 ${FOCUS}`}
+							>
+								{section.all.label}
+								<ArrowRight className="size-4" aria-hidden="true" />
+							</a>
+						) : null}
+					</div>
+					<div className="flex shrink-0 gap-5 border-l border-zinc-200 pl-8">
+						{section.tiles.map((tile, index) => (
+							<div key={tile.href} className={index > 0 ? "max-xl:hidden" : ""}>
+								<MenuTile tile={tile} seen={seen} onFollow={onClose} />
+							</div>
+						))}
+					</div>
 				</div>
 			</div>
 		</li>
@@ -256,27 +418,39 @@ function FoldedSection({ section, pathname, filled }: { section: Section; pathna
 				/>
 			</summary>
 			<div className="flex flex-col gap-5 pb-6">
-				{section.columns.map((column) => (
-					<ColumnLinks key={column.heading ?? section.id} column={column} pathname={pathname} />
+				{section.columns.map((column, index) => (
+					<ColumnLinks
+						key={column.heading ?? section.id}
+						column={index === 0 ? { ...column, links: [...column.links, ...section.tiles] } : column}
+						pathname={pathname}
+					/>
 				))}
+				{section.all ? <ColumnLinks column={{ links: [section.all] }} pathname={pathname} /> : null}
 			</div>
 		</details>
 	);
 }
 
-/* A white bar on every page: the wordmark, three sections with their pages, the price and the one action. */
+/* A white bar on every page: the wordmark, three sections with their pages and pictures, the price and the one action. */
 export function Navbar({ wide = false }: { wide?: boolean } = {}) {
 	const wrap = wide ? WRAP : NARROW;
 	const [open, setOpen] = useState(false);
 	const [opened, setOpened] = useState(false);
 	const [panel, setPanel] = useState<string | null>(null);
+	const [seen, setSeen] = useState<string[]>([]);
 	const bar = useRef<HTMLUListElement>(null);
 	const pathname = useLocation({ select: (location) => location.pathname });
 	const menuLinks = useMenuLinks();
 	const menu = SECTIONS.map((section) => ({
 		...section,
 		columns: section.columns.map((column) => ({ ...column, links: menuLinks(column.links) })),
+		tiles: menuLinks(section.tiles),
 	}));
+
+	function show(id: string) {
+		setPanel(id);
+		setSeen((now) => (now.includes(id) ? now : [...now, id]));
+	}
 
 	useEffect(() => {
 		if (!open) return;
@@ -329,10 +503,12 @@ export function Navbar({ wide = false }: { wide?: boolean } = {}) {
 								key={section.id}
 								section={section}
 								open={panel === section.id}
+								seen={seen.includes(section.id)}
+								pad={wide ? WIDE_PAD : NARROW_PAD}
 								pathname={pathname}
-								onOpen={() => setPanel(section.id)}
+								onOpen={() => show(section.id)}
 								onClose={() => setPanel((value) => (value === section.id ? null : value))}
-								onToggle={() => setPanel((value) => (value === section.id ? null : section.id))}
+								onToggle={() => (panel === section.id ? setPanel(null) : show(section.id))}
 							/>
 						))}
 						<li className="flex h-14 items-center">

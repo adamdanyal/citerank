@@ -1,13 +1,13 @@
 import { cloudAppUrl, cloudSignupUrl } from "@workspace/config/referrals";
 import { openCookiePreferences } from "@workspace/ui/lib/cookie-consent";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
-import { useMenuLinks } from "@/components/citerank/navbar";
+import { useMenuLinks, useTrackerLinks } from "@/components/citerank/navbar";
 import { SoonTag, WRAP } from "@/components/citerank/v2/kit";
 import { Logo } from "@/components/logo";
 import { ENTRY_PLAN, usd } from "@/data/product";
 import { externalRel } from "@/lib/external-link";
 import { GLOSSARY_PATH } from "@/lib/glossary-paths";
-import { type MenuLink, REPORT_LINK } from "@/lib/site-menu";
+import { type MenuLink, REPORT_LINK, useSiteMenu } from "@/lib/site-menu";
 import { SOCIALS } from "@/lib/socials";
 
 type Column = { heading: string; links: MenuLink[] };
@@ -30,50 +30,69 @@ const legalLinks = [
 const SIGN_UP_URL = cloudSignupUrl("marketing-cta");
 const SIGN_IN_URL = cloudAppUrl("marketing-cta");
 
-const COLUMNS: Column[] = [
-	{
-		heading: "Product",
-		links: [
-			{ label: "Platform", href: "/platform" },
-			{ label: "Pricing", href: "/pricing" },
-			REPORT_LINK,
-			{ label: "Integrations", href: "/integration" },
-			{ label: "Cost calculator", href: "/ai-visibility-cost-calculator" },
-			{ label: "Why CiteRank.com", href: "/why-citerank" },
-		],
-	},
-	{
-		heading: "Solutions",
-		links: [
-			{ label: "All solutions", href: "/solutions" },
-			{ label: "All industries", href: "/industries" },
-			{ label: "Agencies", href: "/solutions/agencies" },
-			{ label: "SEO and AEO teams", href: "/solutions/seo-aeo-teams" },
-			{ label: "Content teams", href: "/solutions/content-teams" },
-			{ label: "Founders", href: "/solutions/founders" },
-		],
-	},
-	{
-		heading: "Resources",
-		links: [
-			{ label: "Blog", href: "/blog" },
-			{ label: "Glossary", href: GLOSSARY_PATH },
-			{ label: "Documentation", href: "/docs" },
-			{ label: "AI search guides", href: "/ai-search" },
-			{ label: "Compare tools", href: "/compare" },
-			{ label: "Tool directory", href: "/ai-visibility-tools" },
-		],
-	},
-	{
-		heading: "Company",
-		links: [
-			{ label: "About", href: "/about" },
-			{ label: "Support", href: "/support" },
-			{ label: "Sign in", href: SIGN_IN_URL },
-			{ label: "Sign up", href: SIGN_UP_URL },
-		],
-	},
+const PRODUCT: Column = {
+	heading: "Product",
+	links: [
+		{ label: "Platform", href: "/platform" },
+		{ label: "All solutions", href: "/solutions" },
+		{ label: "All industries", href: "/industries" },
+		{ label: "Integrations", href: "/integration" },
+		{ label: "Pricing", href: "/pricing" },
+		REPORT_LINK,
+		{ label: "Cost calculator", href: "/ai-visibility-cost-calculator" },
+		{ label: "Documentation", href: "/docs" },
+	],
+};
+
+/* The tools a buyer most often sets us beside, in that order. The rest are on the page of all comparisons. */
+const COMPARED_FIRST = ["vs Profound", "vs Peec AI", "vs Searchable", "vs OtterlyAI", "vs Semrush", "vs Ahrefs"];
+const COMPARE_HUBS: MenuLink[] = [
+	{ label: "All comparisons", href: "/compare" },
+	{ label: "Tool directory", href: "/ai-visibility-tools" },
 ];
+
+const LEARN: Column = {
+	heading: "Learn",
+	links: [
+		{ label: "What is AEO?", href: "/answer-engine-optimization" },
+		{ label: "What is GEO?", href: "/generative-engine-optimization" },
+		{ label: "AI search guides", href: "/ai-search" },
+		{ label: "AI search statistics", href: "/statistics" },
+		{ label: "Glossary", href: GLOSSARY_PATH },
+		{ label: "Blog", href: "/blog" },
+	],
+};
+
+const COMPANY: Column = {
+	heading: "Company",
+	links: [
+		{ label: "About", href: "/about" },
+		{ label: "Why CiteRank.com", href: "/why-citerank" },
+		{ label: "How we collect AI answers", href: "/ai-visibility-methodology" },
+		{ label: "Support", href: "/support" },
+		{ label: "Sign in", href: SIGN_IN_URL },
+		{ label: "Sign up", href: SIGN_UP_URL },
+	],
+};
+
+/*
+ * What the footer links from every page: the product's own pages, each AI
+ * tool's tracker page, the comparisons buyers look for most, the guides, and
+ * the company. The header's menus carry the rest.
+ */
+function useColumns(): Column[] {
+	const menuLinks = useMenuLinks();
+	const trackers = useTrackerLinks();
+	const { comparisons } = useSiteMenu();
+	const compared = COMPARED_FIRST.flatMap((label) => comparisons.filter((link) => link.label === label));
+	return [
+		{ ...PRODUCT, links: menuLinks(PRODUCT.links) },
+		{ heading: "AI visibility trackers", links: trackers.map(({ tool, href }) => ({ label: tool.label, href })) },
+		{ heading: "Compare", links: [...compared, ...COMPARE_HUBS] },
+		LEARN,
+		COMPANY,
+	];
+}
 
 const RING = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust";
 const FOCUS = `rounded-sm ${RING}`;
@@ -114,13 +133,13 @@ function FooterColumn({ column }: { column: Column }) {
 	);
 }
 
-/* The name and what it is beside four short columns of links, then the legal line. */
+/* The name and what it is beside five columns of links, then the legal line. */
 export function Footer({ wide = false }: { wide?: boolean } = {}) {
-	const menuLinks = useMenuLinks();
+	const columns = useColumns();
 	return (
 		<footer className={`border-t bg-white ${RULE}`}>
 			<div className={`${wide ? WRAP : NARROW} pt-16 pb-7`}>
-				<div className="grid gap-x-10 md:grid-cols-2 md:gap-y-8 lg:grid-cols-[minmax(220px,1.25fr)_repeat(4,minmax(0,1fr))]">
+				<div className="grid gap-x-10 md:grid-cols-2 md:gap-y-8 lg:grid-cols-[minmax(200px,1.2fr)_repeat(5,minmax(0,1fr))] lg:gap-x-8">
 					<div className="max-md:mb-7 md:col-span-2 lg:col-span-1">
 						<a href="/" aria-label="CiteRank.com home" className={`inline-flex w-fit ${FOCUS}`}>
 							<Logo className="text-lg" />
@@ -153,8 +172,8 @@ export function Footer({ wide = false }: { wide?: boolean } = {}) {
 							))}
 						</ul>
 					</div>
-					{COLUMNS.map((column) => (
-						<FooterColumn key={column.heading} column={{ ...column, links: menuLinks(column.links) }} />
+					{columns.map((column) => (
+						<FooterColumn key={column.heading} column={column} />
 					))}
 				</div>
 

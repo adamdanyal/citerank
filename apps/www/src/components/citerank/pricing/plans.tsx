@@ -347,8 +347,8 @@ function PlanExtras({
 				<ExtraTools picked={picked} onToggle={onToggle} />
 			</div>
 			<p className={`${BLOCK_LABEL} mt-2.5`}>
-				Each adds {SLOTS_PER_PACK} questions a month on that tool. The free trial covers the plan’s own AI tools. You
-				add these in the app once your paid plan starts.
+				<span className="font-medium text-ink">Not included in the free trial.</span> You add them in the app once your
+				paid plan starts, at {SLOTS_PER_PACK} questions a month for each tool.
 			</p>
 		</>
 	);
