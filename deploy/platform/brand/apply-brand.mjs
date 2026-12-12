@@ -76,8 +76,16 @@ if (target && !check) {
 
 	const assets = join(here, "assets", target);
 	if (existsSync(assets)) {
+		// Our pictures replace the publisher's. Our code only adds files: one that
+		// landed on a file of theirs would drop theirs without a word.
+		const code = new Set([".ts", ".tsx", ".js", ".mjs", ".json"]);
+		const taken = readdirSync(assets, { recursive: true }).filter((file) => code.has(extname(file)) && existsSync(file));
+		if (taken.length > 0) {
+			console.error(`the publisher now ships ${taken.join(", ")}: merge our file into it with a patch`);
+			process.exit(1);
+		}
 		cpSync(assets, ".", { recursive: true });
-		console.log("copied our logo files");
+		console.log("copied our own files");
 	}
 }
 
