@@ -26,7 +26,14 @@ fi
 
 cd "$HERE"
 docker compose build --builder "$BUILDER" "$@"
-docker compose up -d "$@"
+# Named services start alone. Without --no-deps, starting the app also starts
+# the server it depends on again whenever the server's settings file has
+# changed, and that cuts off whatever the server is doing.
+if [ "$#" -gt 0 ]; then
+	docker compose up -d --no-deps "$@"
+else
+	docker compose up -d
+fi
 
 # Each deploy leaves the images it replaced and the builder's cache, and a few
 # of them fill the disk. They go once the services have stayed up for half a
