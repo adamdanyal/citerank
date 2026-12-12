@@ -218,6 +218,195 @@
 			"file": "src/lib/content-writer.js",
 			"find": "    .min(2)\n    .max(12),\n",
 			"replace": "    .min(2)\n    .max(24),\n"
+		},
+		{
+			"why": "one-box report: the form asks for a website and an e-mail only, so the company's name comes from the site's own address",
+			"file": "src/lib/report-card/intake.js",
+			"find": "import { reportCardStore } from './store.js';\nimport { verifyBotToken } from './turnstile.js';\n",
+			"replace": "import { nameFromSite } from './site-name.js';\nimport { reportCardStore } from './store.js';\nimport { verifyBotToken } from './turnstile.js';\n"
+		},
+		{
+			"why": "one-box report: any e-mail address may ask for a report, a free one too",
+			"file": "src/lib/report-card/intake.js",
+			"find": "  const rawEmail = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';\n  if (isFreeEmail(rawEmail)) {\n    return answer(422, 'free_email', { domain: emailDomain(rawEmail) });\n  }\n\n  const parsed",
+			"replace": "  const parsed"
+		},
+		{
+			"why": "one-box report: the person's name and job title are no longer asked for",
+			"file": "src/lib/report-card/intake.js",
+			"find": "  firstName: personName,\n  lastName: line(60),\n  title: line(100),\n",
+			"replace": "  firstName: personName.nullish().transform((value) => value ?? null),\n  lastName: line(60)\n    .nullish()\n    .transform((value) => value ?? null),\n  title: line(100)\n    .nullish()\n    .transform((value) => value ?? null),\n"
+		},
+		{
+			"why": "one-box report: the LinkedIn link and the company's name are no longer asked for",
+			"file": "src/lib/report-card/intake.js",
+			"find": "    .transform((value) => linkedinProfile(value)),\n  companyName: line(100),\n",
+			"replace": "    .transform((value) => linkedinProfile(value))\n    .nullish()\n    .transform((value) => value ?? null),\n  companyName: line(100)\n    .nullish()\n    .transform((value) => value ?? null),\n"
+		},
+		{
+			"why": "one-box report: the country is the visitor's own, read by the site; one it could not read asks from the United States, and the company's size is no longer asked for",
+			"file": "src/lib/report-card/intake.js",
+			"find": "    .toUpperCase()\n    .refine((code) => isCountry(code)),\n  companySize: z.preprocess(sizeOf, z.enum(COMPANY_SIZES)),\n",
+			"replace": "    .toUpperCase()\n    .nullish()\n    .transform((code) => (code && isCountry(code) ? code : 'US')),\n  companySize: z\n    .preprocess(sizeOf, z.enum(COMPANY_SIZES).nullish())\n    .transform((value) => value ?? null),\n"
+		},
+		{
+			"why": "one-box report: nobody is asked to confirm the website is their employer's, since any address may ask",
+			"file": "src/lib/report-card/intake.js",
+			"find": "  consentOwnSite: z.literal(true),\n",
+			"replace": "  consentOwnSite: z.boolean().optional().default(false),\n"
+		},
+		{
+			"why": "one-box report: the website no longer has to be on the e-mail's own domain",
+			"file": "src/lib/report-card/intake.js",
+			"find": "  const site = websiteHost(input.website);\n  if (!siteMatchesEmail(site, domain)) {\n    return answer(422, 'invalid', { domain, fields: { website: FIELD_MESSAGES.website } });\n  }\n",
+			"replace": "  const site = websiteHost(input.website);\n"
+		},
+		{
+			"why": "one-box report: a request keeps the name the address gives, and what the person did confirm",
+			"file": "src/lib/report-card/intake.js",
+			"find": "    company_name: input.companyName,\n    website: input.website,\n",
+			"replace": "    company_name: input.companyName ?? nameFromSite(site),\n    website: input.website,\n"
+		},
+		{
+			"why": "one-box report: the report's page is in English, so its e-mail is too unless a language is asked for",
+			"file": "src/lib/report-card/intake.js",
+			"find": "    report_language: input.reportLanguage,\n    consent_privacy: true,\n    consent_own_site: true,\n",
+			"replace": "    report_language: input.reportLanguage ?? 'en',\n    consent_privacy: true,\n    consent_own_site: input.consentOwnSite,\n"
+		},
+		{
+			"why": "one-box report: a report belongs to the website asked about, not to the e-mail's domain: every Gmail address would otherwise share one report",
+			"file": "src/lib/report-card/intake.js",
+			"find": "store.recentCard(domain, since)",
+			"replace": "store.recentCard(site, since)",
+			"count": 2
+		},
+		{
+			"why": "one-box report: a report belongs to the website asked about, and is made under the name its address gives until its home page is read",
+			"file": "src/lib/report-card/intake.js",
+			"find": "  const card = await store.insertCard({\n    domain,\n    site,\n    company_name: input.companyName,\n",
+			"replace": "  const card = await store.insertCard({\n    domain: site,\n    site,\n    company_name: input.companyName ?? nameFromSite(site),\n"
+		},
+		{
+			"why": "one-box report: the form's answer carries the report's id, so the page can open it at once (a report already made)",
+			"file": "src/lib/report-card/intake.js",
+			"find": "answer(200, resent ? 'resent' : 'queued', { domain: site })",
+			"replace": "answer(200, resent ? 'resent' : 'queued', { domain: site, id: recent.id })",
+			"count": 2
+		},
+		{
+			"why": "one-box report: the form's answer carries the report's id, so the page can open it at once (one queued a moment ago by someone else)",
+			"file": "src/lib/report-card/intake.js",
+			"find": "      outcome: 'queued',\n    });\n    return answer(200, 'queued', { domain: site });\n",
+			"replace": "      outcome: 'queued',\n    });\n    return answer(200, 'queued', { domain: site, id: shared?.id });\n"
+		},
+		{
+			"why": "one-box report: the form's answer carries the report's id, so the page can open it at once (a new report)",
+			"file": "src/lib/report-card/intake.js",
+			"find": "    ? answer(429, 'daily_cap', { domain: site })\n    : answer(200, 'queued', { domain: site });\n",
+			"replace": "    ? answer(429, 'daily_cap', { domain: site, id: card.id })\n    : answer(200, 'queued', { domain: site, id: card.id });\n"
+		},
+		{
+			"why": "one-box report: the company's name is read from its home page, as people write it",
+			"file": "src/lib/report-card/run.js",
+			"find": "import { siteOutline } from './site.js';\n",
+			"replace": "import { siteOutline } from './site.js';\nimport { reportName } from './site-name.js';\n"
+		},
+		{
+			"why": "one-box report: the company's name is read from its home page, as people write it; a name a person typed is kept",
+			"file": "src/lib/report-card/run.js",
+			"find": "  const { companyName, domain, site, country, language } = card;\n  const dealValue = card.dealValue ?? null;\n  const html = await readHome(site, fetcher);\n",
+			"replace": "  const { domain, site, country, language } = card;\n  const dealValue = card.dealValue ?? null;\n  const html = await readHome(site, fetcher);\n  const companyName = reportName(card.companyName, html, site);\n"
+		},
+		{
+			"why": "one-box report: an answer that writes the company's name as its address does (\"Northpens\" for North Pens) counts as naming it",
+			"file": "src/lib/report-card/analyze.js",
+			"find": "import { reportCardModelId } from './questions.js';\n",
+			"replace": "import { reportCardModelId } from './questions.js';\nimport { addressNames } from './site-name.js';\n"
+		},
+		{
+			"why": "one-box report: an answer that writes the company's name as its address does counts as naming it",
+			"file": "src/lib/report-card/analyze.js",
+			"find": "  const brand = { brandName: companyName, domains };\n",
+			"replace": "  const brand = { brandName: companyName, aliases: addressNames(companyName, site), domains };\n"
+		},
+		{
+			"why": "one-box report: the staff page and the e-mail show the name read from the home page",
+			"file": "src/lib/report-card/queue.js",
+			"find": "      status: 'ready',\n      payload,\n      questions,\n",
+			"replace": "      status: 'ready',\n      payload,\n      company_name: payload.companyName,\n      questions,\n"
+		},
+		{
+			"why": "one-box report: the e-mail sends people to the report's own page",
+			"file": "src/lib/report-card/deliver.js",
+			"find": "const DAY_MS = 24 * 60 * 60 * 1000;\n\nfunction escapeHtml(value) {",
+			"replace": "const DAY_MS = 24 * 60 * 60 * 1000;\n\n/** The report's page on our site, marked as opened from its e-mail. */\nexport const reportPageUrl = (cardId) =>\n  `https://citerank.com/report/${cardId}?utm_source=report-card&utm_medium=email`;\n\nfunction escapeHtml(value) {"
+		},
+		{
+			"why": "one-box report: the English e-mail says the report is online and names its button",
+			"file": "src/lib/report-card/deliver.js",
+			"find": "    attached: (site) => `Your AI visibility report card for ${site} is attached: a 4-page PDF.`,\n",
+			"replace": "    attached: (site) => `Your AI visibility report card for ${site} is attached: a 4-page PDF.`,\n    online: (site) => `Your AI visibility report card for ${site} is ready to read online.`,\n    open: 'Open your report',\n"
+		},
+		{
+			"why": "one-box report: the English e-mail no longer speaks of a PDF (the other tools)",
+			"file": "src/lib/report-card/deliver.js",
+			"find": "they are in Ansvisor Growth, and the PDF shows them apart.`,",
+			"replace": "they are in Ansvisor Growth, and the report shows them apart.`,"
+		},
+		{
+			"why": "one-box report: the English e-mail no longer speaks of four pages",
+			"file": "src/lib/report-card/deliver.js",
+			"find": "      `The 4 pages hold where you start and who AI names instead,",
+			"replace": "      `The report shows where you start and who AI names instead,"
+		},
+		{
+			"why": "one-box report: the e-mail can carry the link to the report's page",
+			"file": "src/lib/report-card/deliver.js",
+			"find": "  origin,\n  language = null,\n}) {\n  const t = emailCopy(payload.country?.code, language);\n",
+			"replace": "  origin,\n  language = null,\n  reportUrl = null,\n}) {\n  const t = emailCopy(payload.country?.code, language);\n"
+		},
+		{
+			"why": "one-box report: no first name is asked for, so the e-mail greets without one",
+			"file": "src/lib/report-card/deliver.js",
+			"find": "${t.hi(escapeHtml(firstName))}",
+			"replace": "${firstName ? t.hi(escapeHtml(firstName)) : 'Hello,'}",
+			"count": 2
+		},
+		{
+			"why": "one-box report: the e-mail opens on the button to the report's page in place of the line about an attachment",
+			"file": "src/lib/report-card/deliver.js",
+			"find": "  <p style=\"font-size:14px;margin:0 0 12px 0;\">${t.attached(site)}</p>\n",
+			"replace": "  <p style=\"font-size:14px;margin:0 0 12px 0;\">${reportUrl ? t.online(site) : t.attached(site)}</p>\n${\n  reportUrl\n    ? `  <div style=\"margin:16px 0 20px 0;\">\n    <a href=\"${escapeHtml(reportUrl)}\" style=\"background:${INK};color:#ffffff;text-decoration:none;padding:8px 28px;border-radius:100px;font-size:15px;font-weight:500;display:inline-block;\">${t.open}</a>\n  </div>\n`\n    : ''\n}"
+		},
+		{
+			"why": "one-box report: an English report is read on its page, so no PDF is drawn or attached for its e-mail; another language still gets the PDF",
+			"file": "src/lib/report-card/deliver.js",
+			"find": "      const key = `${card.id}:${language ?? ''}`;\n      if (!pdfs.has(key)) {\n",
+			"replace": "      const key = `${card.id}:${language ?? ''}`;\n      const online = language === 'en';\n      if (!online && !pdfs.has(key)) {\n"
+		},
+		{
+			"why": "one-box report: an English report's e-mail carries the link to its page and no attachment",
+			"file": "src/lib/report-card/deliver.js",
+			"find": "          madeAt: card.created_at,\n          language,\n        }),\n        attachments: [{ filename: pdfName(card.site), content: pdfs.get(key).toString('base64') }],\n",
+			"replace": "          madeAt: card.created_at,\n          language,\n          reportUrl: online ? reportPageUrl(card.id) : null,\n        }),\n        ...(online\n          ? {}\n          : {\n              attachments: [\n                { filename: pdfName(card.site), content: pdfs.get(key).toString('base64') },\n              ],\n            }),\n"
+		},
+		{
+			"why": "one-box report: the report's page reads a report by its link",
+			"file": "src/routes/public-report-card.js",
+			"find": "import { submitReportCardRequest } from '../lib/report-card/intake.js';\n",
+			"replace": "import { submitReportCardRequest } from '../lib/report-card/intake.js';\nimport { addReportViews } from './public-report-view.js';\n"
+		},
+		{
+			"why": "one-box report: the report's page reads a report by its link (the browser is told reading is allowed)",
+			"file": "src/routes/public-report-card.js",
+			"find": "      'Access-Control-Allow-Methods': 'POST, OPTIONS',\n",
+			"replace": "      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',\n"
+		},
+		{
+			"why": "one-box report: the report's page reads a report by its link, and offers its PDF",
+			"file": "src/routes/public-report-card.js",
+			"find": "// A body that isn't JSON, or is too large.\n",
+			"replace": "addReportViews(router, corsHeaders, refuseOtherOrigins);\n\n// A body that isn't JSON, or is too large.\n"
 		}
 	]
 }

@@ -32,4 +32,14 @@ for file in "$MIGRATIONS"/*.sql; do
 	count=$((count + 1))
 done
 
+# Our own changes to the platform's tables (sql/). Each file is safe to run again,
+# so all of them run every time: a release that rebuilds a table gets them back.
+for file in "$HERE"/sql/*.sql; do
+	[ -e "$file" ] || continue
+	if ! psql_db -q -1 -f - <"$file" >/dev/null; then
+		echo "Stopped at our own change $(basename "$file"): the database refused it." >&2
+		exit 1
+	fi
+done
+
 echo "Applied $count change(s). The database is at $(psql_db -At -c "select max(version) from supabase_migrations.schema_migrations")."
