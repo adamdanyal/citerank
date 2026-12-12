@@ -35,6 +35,19 @@ else
 	docker compose up -d
 fi
 
+# The Caddyfile is mounted as a single file, and a running container keeps the
+# copy it started with. Hand it the current one, so a change takes effect on a
+# deploy and without a restart. An invalid file is refused and the running one stays.
+docker compose exec -T caddy sh -c 'cat > /etc/caddy/Caddyfile.now && caddy reload --config /etc/caddy/Caddyfile.now --adapter caddyfile' <Caddyfile
+
+# The Caddyfile turns away what does not come from Cloudflare's addresses, so a
+# range Cloudflare adds later has to be added there too.
+for LIST in ips-v4 ips-v6; do
+	for RANGE in $(curl -fsS --max-time 10 "https://www.cloudflare.com/$LIST" 2>/dev/null || true); do
+		grep -qF -- "$RANGE" Caddyfile || echo "WARNING: Cloudflare now uses $RANGE, which the Caddyfile does not list. Add it to both lists there." >&2
+	done
+done
+
 # Each deploy leaves the images it replaced and the builder's cache, and a few
 # of them fill the disk. They go once the services have stayed up for half a
 # minute; if one has not, the image it replaced is still there to go back to.

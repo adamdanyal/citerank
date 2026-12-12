@@ -9,6 +9,17 @@
 	}
 }
 
+# The site and the app answer only to Cloudflare and to this server's own
+# containers. A request sent straight to this server's address would pass around
+# every rule set in Cloudflare. The list is the one above; a range missing from
+# it is turned away, so both lists change together. The API name is left open on
+# purpose: the tracking supplier delivers its results to it and customers' sites
+# load the visit snippet from it, and Cloudflare's challenges would stop both.
+(through_cloudflare) {
+	@direct not remote_ip private_ranges 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
+	abort @direct
+}
+
 # One line for each request, with its answer's status and time: the app shows a
 # person the same sentence for every failure, so this is where to tell them apart.
 (requests) {
@@ -20,6 +31,8 @@
 
 # The app people sign in to.
 {$APP_HOST} {
+	import through_cloudflare
+
 	# The earlier app's addresses, still in bookmarks, old emails and search results.
 	@earlierSignUp path /auth/register
 	redir @earlierSignUp /sign-up permanent
@@ -45,6 +58,8 @@
 
 # The marketing site. Its spare addresses send visitors on to the main one.
 {$SITE_HOSTS} {
+	import through_cloudflare
+
 	@moved host {$REDIRECT_HOSTS}
 	redir @moved {$SITE_URL}{uri} permanent
 
