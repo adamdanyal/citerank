@@ -3,7 +3,7 @@ import { ArrowUpRight, Sparkles } from "lucide-react";
 import { AI_ASKED, AI_PROMPT, REVIEWS, type Review } from "@/components/citerank/home/reviews";
 import { EngineIcon } from "./engines";
 import { HOME_FONT_CLASS } from "./styles";
-import { CARD, SectionHeading } from "./ui";
+import { CARD } from "./ui";
 
 type AiReview = Extract<Review, { kind: "ai" }>;
 
@@ -84,14 +84,22 @@ function AnswerDetails({ review }: { review: AiReview }) {
 export function Reviews() {
 	return (
 		<section className="border-t border-zinc-200/80 bg-white">
-			<div className="mx-auto max-w-6xl px-4 py-20 md:px-6 lg:py-28">
-				<SectionHeading title="We asked AI what CiteRank.com is" />
-				<div className="mt-12 grid gap-4 md:grid-cols-2 lg:hidden">
+			<div className="mx-auto max-w-6xl px-4 py-16 md:px-6 lg:py-20">
+				<div className="rounded-3xl bg-blue-600 bg-gradient-to-br from-blue-500 to-blue-700 px-6 py-10 sm:px-12 sm:py-14">
+					<p className="text-[13px] font-medium text-white">What AI says</p>
+					<h2 className="mt-3 max-w-[18ch] text-[2rem] leading-[1.1] font-semibold tracking-[-0.03em] text-balance text-white md:text-[2.75rem]">
+						We asked AI what CiteRank.com is
+					</h2>
+					<p className="mt-4 max-w-[52ch] text-pretty text-base/7 text-white">
+						Answers vary. Press Ask it on a card to see what that AI tool says today.
+					</p>
+				</div>
+				<div className="mt-6 grid gap-4 md:grid-cols-2 lg:hidden">
 					{AI_REVIEWS.map((review) => (
 						<ReviewCard key={review.name} review={review} />
 					))}
 				</div>
-				<div className="mt-12 hidden grid-cols-3 items-start gap-5 lg:grid">
+				<div className="mt-6 hidden grid-cols-3 items-start gap-5 lg:grid">
 					{COLUMNS.map((column) => (
 						<div key={column[0].name} className="flex flex-col gap-5">
 							{column.map((review) => (

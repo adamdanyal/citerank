@@ -350,7 +350,7 @@ const INDUSTRY_CARD: CardSpec = {
 const REPORT_CARD: CardSpec = {
 	label: "Free report",
 	title: "Is AI naming your brand?",
-	text: "A four-page report on your brand, sent by email.",
+	text: "A report on your brand, read online in minutes.",
 	picture: "/product/detail-citations.webp",
 	action: { href: REPORT_LINK.href, label: "Get the free report" },
 };

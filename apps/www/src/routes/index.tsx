@@ -1,22 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type { ComponentProps } from "react";
-import { GrowthPanel } from "@/components/citerank/pricing/growth-panel";
+import { Faq } from "@/components/citerank/v2/faq";
 import { SKIP_LINK } from "@/components/citerank/v2/shell";
 import { Footer } from "@/components/footer";
 import { Announcement } from "@/components/home/announcement";
-import { Closing } from "@/components/home/closing";
-import { CtaStrip } from "@/components/home/cta-strip";
-import { Faq } from "@/components/home/faq";
+import { ClosingPanel } from "@/components/home/closing-panel";
+import { Features } from "@/components/home/features";
 import { Hero } from "@/components/home/hero";
-import { Modules } from "@/components/home/modules";
-import { Open } from "@/components/home/open";
+import { ReportOffer } from "@/components/home/report-pitch";
 import { Reviews } from "@/components/home/reviews";
-import { Roles } from "@/components/home/roles";
-import { SOLUTION_STEPS, Solution } from "@/components/home/solution";
+import { SOLUTION_STEPS } from "@/components/home/steps";
 import { HOME_FONT_CLASS, HomeStyles } from "@/components/home/styles";
 import { Tools } from "@/components/home/tools";
-import { WhyNow } from "@/components/home/why-now";
-import { Work } from "@/components/home/work";
 import { Navbar } from "@/components/navbar";
 import { PlatformUsersStrip } from "@/components/site-page-kit";
 import { getHeroVariant } from "@/data/hero-variants";
@@ -87,10 +82,10 @@ function aiReferralHero(assistant: string): ComponentProps<typeof Hero> {
 }
 
 /*
- * In order: the offer and the product, why it matters now, the three steps,
- * the AI tools it covers, the screens, the ways to get the work done, the
- * offer again, who uses it, what grows, what AI tools say about it, the
- * remaining objections, and the offer a last time.
+ * In order: the offer over the product in four tabs, who uses the platform,
+ * the four parts of the product with a screen each, the AI tools it covers,
+ * what AI tools say about it, the free report, the remaining objections, and
+ * the offer a last time.
  */
 function HomePage() {
 	const explicit = getHeroVariant(Route.useSearch().v);
@@ -106,25 +101,17 @@ function HomePage() {
 			<Navbar />
 			<main id="content">
 				<Hero {...variant} />
-				<div className="cr-v2 border-t border-zinc-200/80">
+				<div className="cr-v2">
 					<PlatformUsersStrip />
 				</div>
-				<WhyNow />
-				<Solution />
+				<Features />
 				<Tools />
-				<Modules />
-				<Work />
-				<CtaStrip />
-				<Open />
-				<Roles />
-				<section className="border-t border-zinc-200/80 bg-zinc-50/70">
-					<div className="cr-v2 mx-auto max-w-6xl px-4 py-16 md:px-6 lg:py-20">
-						<GrowthPanel />
-					</div>
-				</section>
 				<Reviews />
-				<Faq items={HOME_FAQS} />
-				<Closing />
+				<ReportOffer />
+				<div className="cr-v2 border-t border-zinc-200/80">
+					<Faq items={HOME_FAQS} />
+				</div>
+				<ClosingPanel />
 			</main>
 			<Footer />
 		</div>

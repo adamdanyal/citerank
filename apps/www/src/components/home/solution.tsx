@@ -7,16 +7,12 @@ import { ENTRY_PLAN, toolsOnSale } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
 import { TRIAL_BUTTON } from "@/lib/sign-up";
 import { usePhase } from "./moving";
+import { SOLUTION_STEPS } from "./steps";
 import { SectionHeading } from "./ui";
 
 const FROM = "marketing-page-cta";
 
 /* Each step is one ticked line on the page, so its text opens with its name. */
-export const SOLUTION_STEPS = [
-	{ title: "Find the questions", body: "Find the questions your buyers ask AI tools." },
-	{ title: "Track the answers", body: "Track the answers every day, on every AI tool in your plan." },
-	{ title: "Do the work", body: "Do the work: our AI agents write or update the page, and you approve it." },
-];
 
 const BRAND = "Brewline Coffee";
 const RIVAL = "Northbound Roasters";

@@ -19,7 +19,7 @@ const MESSAGES = [
 	},
 	{
 		id: "report",
-		text: "Is AI naming your brand? Get a free report by email.",
+		text: "Is AI naming your brand? Get a free report in minutes.",
 		action: "Get the free report",
 		href: REPORT_PATH,
 	},

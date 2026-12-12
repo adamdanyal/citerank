@@ -82,7 +82,7 @@ export const HOME_FAQS: FaqItem[] = [
 	{
 		question: "Is there a free AI visibility report?",
 		answer:
-			"Yes, the free AI visibility report shows how often ChatGPT, Gemini and Google’s AI name your company. Give your work email and your website, and a four-page PDF arrives by email. It is free, with no card and no account.",
+			"Yes, the free AI visibility report shows how often ChatGPT, Gemini and Google’s AI name your company. Enter your website, your name and your email, and it opens on its own page in minutes. It is free, with no card and no account.",
 	},
 ];
 

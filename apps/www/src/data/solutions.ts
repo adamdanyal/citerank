@@ -1473,7 +1473,7 @@ const teamSolutions: TeamSolution[] = [
 				{
 					question: "How can we use it to win new clients?",
 					answer:
-						"Run the free AI visibility report on a prospect's website. It shows how often ChatGPT, Gemini and Google's AI name the company, in a four-page PDF. A competitor comparison then shows who is named in their place.",
+						"Run the free AI visibility report on a prospect's website. It shows how often ChatGPT, Gemini and Google's AI name the company, on a page you can save as a PDF. A competitor comparison then shows who is named in their place.",
 				},
 				{
 					question: "How many team members can we add?",
