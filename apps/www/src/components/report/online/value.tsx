@@ -94,7 +94,7 @@ function BuyOrEarn({ card }: { card: ReportCard }) {
 					<p className="text-ink">{VALUE.cheap(usd(compare.adsMonthly), ENTRY_PLAN.name, price)}</p>
 				</div>
 			) : (
-				<div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-2">
+				<div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-2 print:grid-cols-2">
 					<div className={CARD}>
 						<CardHead title={VALUE.buying}>
 							{VALUE.buyingBody(count(compare.visits), usd(compare.adsMonthly), usd(compare.adsYearly))}
@@ -150,7 +150,7 @@ function Plans({ card }: { card: ReportCard }) {
 	return (
 		<>
 			<h3 className={`${SUBHEAD} mt-12 text-ink`}>{VALUE.planTitle}</h3>
-			<div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-2">
+			<div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-2 print:grid-cols-2">
 				<PlanCard
 					plan={ENTRY_PLAN}
 					tag={VALUE.starterTag}
@@ -190,7 +190,7 @@ export function ValuePart({ card }: { card: ReportCard }) {
 			<BuyOrEarn card={card} />
 			<Plans card={card} />
 			<h3 className={`${SUBHEAD} mt-12 text-ink`}>{VALUE.workTitle}</h3>
-			<ul className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-3">
+			<ul className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-3 print:grid-cols-3">
 				{VALUE.work.map((item) => (
 					<li key={item.title} className={CARD}>
 						<CardHead title={item.title}>{item.body}</CardHead>

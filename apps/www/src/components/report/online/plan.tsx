@@ -14,15 +14,15 @@ export function PlanPart({ card }: { card: ReportCard }) {
 		<Part id="plan" title={PLAN.title} lede={PLAN.subtitle(card.companyName)}>
 			<ol className="space-y-5">
 				{found.map((finding, index) => (
-					<li key={finding.title} className={`${CARD} grid gap-x-10 gap-y-5 lg:grid-cols-2`}>
+					<li key={finding.title} className={`${CARD} grid gap-x-10 gap-y-5 lg:grid-cols-2 print:grid-cols-2`}>
 						<div className="min-w-0">
 							<h3 className={`${SUBHEAD} flex items-start gap-3 text-ink`}>
 								<StepDisc step={index + 1} />
 								<span className="min-w-0 [overflow-wrap:anywhere]">{finding.title}</span>
 							</h3>
-							<p className={`${BODY} mt-3 text-zinc-600 lg:pl-10`}>{finding.detail}</p>
+							<p className={`${BODY} mt-3 text-zinc-600 lg:pl-10 print:pl-10`}>{finding.detail}</p>
 						</div>
-						<div className="min-w-0 max-lg:border-t max-lg:border-zinc-200 max-lg:pt-5 lg:border-l lg:border-zinc-200 lg:pl-10">
+						<div className="min-w-0 max-lg:border-t max-lg:border-zinc-200 max-lg:pt-5 lg:border-l lg:border-zinc-200 lg:pl-10 print:border-t-0! print:border-l print:pt-0! print:pl-10">
 							<p className={`${BODY} text-ink`}>
 								<span className="font-medium">{PLAN.weekOne}:</span> {finding.week}
 							</p>
@@ -39,7 +39,7 @@ export function PlanPart({ card }: { card: ReportCard }) {
 			{groups.length > 0 ? (
 				<div className={`${CARD} mt-8`}>
 					<CardHead title={PLAN.targetsTitle}>{PLAN.targetsSub}</CardHead>
-					<div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-6 sm:grid-cols-2 xl:grid-cols-5">
+					<div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-6 sm:grid-cols-2 xl:grid-cols-5 print:grid-cols-5">
 						{groups.map((group) => (
 							<div key={group.kind} className="min-w-0">
 								<h4 className={`${SMALL} font-medium text-ink`}>{PLAN.targetKind[group.kind]}</h4>
@@ -63,7 +63,7 @@ export function PlanPart({ card }: { card: ReportCard }) {
 			) : null}
 
 			<h3 className={`${SUBHEAD} mt-12 text-ink`}>{PLAN.howTitle}</h3>
-			<div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-2">
+			<div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-2 print:grid-cols-2">
 				<div className={CARD}>
 					<CardHead title={PLAN.approveTitle}>{PLAN.approveBody}</CardHead>
 				</div>

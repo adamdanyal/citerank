@@ -14,9 +14,6 @@ export const isReportId = (id: string): boolean => REPORT_ID.test(id);
 
 export const reportPath = (id: string): string => `/report/${id}`;
 
-/** The same report as a PDF, drawn by the API when asked for. */
-export const reportPdfUrl = (id: string): string => `${REPORT_ENDPOINT}/${id}/pdf`;
-
 export type ReportView =
 	/** Being made. `askedAt` is when the first request for it came in. */
 	| { state: "making"; site: string; askedAt: string }

@@ -77,8 +77,8 @@ interface Tools {
 
 function Row({ line, tools }: { line: QuestionLine; tools: Tools }) {
 	return (
-		<li className="grid gap-x-8 gap-y-3 border-t border-zinc-200 py-5 lg:grid-cols-12 lg:items-start">
-			<div className="flex items-start gap-3 lg:col-span-6">
+		<li className="grid gap-x-8 gap-y-3 border-t border-zinc-200 py-5 lg:grid-cols-12 lg:items-start print:grid-cols-12 print:items-start print:py-4">
+			<div className="flex items-start gap-3 lg:col-span-6 print:col-span-6">
 				<span aria-hidden="true" className={`${MONO} w-6 shrink-0 pt-0.5 text-right`}>
 					{line.number}
 				</span>
@@ -88,7 +88,7 @@ function Row({ line, tools }: { line: QuestionLine; tools: Tools }) {
 					{line.fit === "related" ? <span className={`${SMALL} block text-zinc-600`}>{QUESTIONS.related}</span> : null}
 				</p>
 			</div>
-			<div className="max-lg:pl-9 lg:col-span-6">
+			<div className="max-lg:pl-9 lg:col-span-6 print:col-span-6 print:pl-0!">
 				<ul className="flex flex-wrap gap-2">
 					{tools.main.map((engine) => (
 						<ToolMark key={engine} engine={engine} mark={line.named[engine] ?? "none"} lighter={false} />
@@ -120,7 +120,7 @@ function Group({ card, group, tools, open }: { card: ReportCard; group: Question
 			>
 				<ChevronRight
 					aria-hidden="true"
-					className="size-5 shrink-0 text-zinc-500 transition-transform duration-200 ease-out group-open:rotate-90 motion-reduce:transition-none"
+					className="size-5 shrink-0 text-zinc-500 transition-transform duration-200 ease-out group-open:rotate-90 motion-reduce:transition-none print:hidden"
 				/>
 				<span className="min-w-0 flex-1 font-medium text-ink">{group.product ?? QUESTIONS.ungrouped}</span>
 				<span className={`${SMALL} shrink-0 text-zinc-600 max-sm:w-full max-sm:pl-9`}>
@@ -151,16 +151,16 @@ function Wins({ card }: { card: ReportCard }) {
 				{missed.map((line, index) => (
 					<li
 						key={line.text}
-						className="grid gap-x-8 gap-y-1 border-t border-zinc-200 py-5 lg:grid-cols-12 lg:items-baseline"
+						className="grid gap-x-8 gap-y-1 border-t border-zinc-200 py-5 lg:grid-cols-12 lg:items-baseline print:grid-cols-12 print:items-baseline print:py-4"
 					>
-						<p className="flex items-start gap-3 font-medium text-ink lg:col-span-7">
+						<p className="flex items-start gap-3 font-medium text-ink lg:col-span-7 print:col-span-7">
 							<StepDisc step={index + 1} />
 							<span className="min-w-0">
 								{line.text}
 								{line.textEn ? <span className={`${SMALL} block font-normal text-zinc-600`}>{line.textEn}</span> : null}
 							</span>
 						</p>
-						<p className={`${SMALL} text-zinc-600 max-lg:pl-10 lg:col-span-5`}>
+						<p className={`${SMALL} text-zinc-600 max-lg:pl-10 lg:col-span-5 print:col-span-5 print:pl-0!`}>
 							{line.instead.length ? STATUS.missedInstead(list(line.instead)) : null}
 						</p>
 					</li>
@@ -194,9 +194,12 @@ export function QuestionsPart({ card }: { card: ReportCard }) {
 			<Wins card={card} />
 			{lines.length > 0 ? (
 				<>
-					<h3 className={`${SUBHEAD} mt-12 text-ink`}>{QUESTIONS.allTitle}</h3>
-					{summary ? <p className="mt-2 text-zinc-600">{summary}</p> : null}
-					<Legend lighter={tools.growth.length > 0} />
+					{/* One block in the PDF, kept with the first group under it. */}
+					<div className="mt-12 break-inside-avoid break-after-avoid">
+						<h3 className={`${SUBHEAD} text-ink`}>{QUESTIONS.allTitle}</h3>
+						{summary ? <p className="mt-2 text-zinc-600">{summary}</p> : null}
+						<Legend lighter={tools.growth.length > 0} />
+					</div>
 					<div className="mt-6 space-y-4">
 						{groups.map((group, index) => (
 							<Group key={group.product ?? "other"} card={card} group={group} tools={tools} open={index === 0} />

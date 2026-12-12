@@ -831,3 +831,41 @@ html {
 		animation: none;
 	}
 }
+
+/*
+ * A report saved as a PDF from the browser's print window. The page is wider
+ * than A4 with A4's shape, so the report keeps the width it has on a desktop
+ * and still prints to fit; its colours are kept, and no row is cut in half.
+ */
+@page report {
+	size: 1120px 1584px;
+	margin: 48px;
+}
+@media print {
+	.report-doc {
+		page: report;
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+	}
+	.report-doc :is(h1, h2, h3, summary) {
+		break-after: avoid;
+		break-inside: avoid;
+	}
+	.report-doc :is(li, tr) {
+		break-inside: avoid;
+	}
+	/* A card's soft shadow prints as a smudge: a hairline stands in for it, and the card stays on one page. */
+	.report-doc .shadow-lift {
+		box-shadow: none;
+		outline: 1px solid var(--color-zinc-300);
+		outline-offset: -1px;
+		break-inside: avoid;
+	}
+	/* A folded group of questions can run longer than a page. */
+	.report-doc details.shadow-lift {
+		break-inside: auto;
+	}
+	.crisp-client {
+		display: none !important;
+	}
+}

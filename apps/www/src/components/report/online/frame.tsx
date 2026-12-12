@@ -1,3 +1,4 @@
+import { DEFAULT_APP_ICON, DEFAULT_APP_NAME } from "@workspace/config/constants";
 import { createContext, type ReactNode, type RefObject, useContext, useEffect, useState } from "react";
 import { ACTION_QUIET, ACTION_SM, FOCUS, LINK, SMALL, WRAP } from "@/components/citerank/v2/kit";
 import { SKIP_LINK } from "@/components/citerank/v2/shell";
@@ -64,15 +65,41 @@ const PART_LINK = `block rounded-[10px] px-3 py-2 text-[0.9375rem] leading-snug 
 const PART_ON = "bg-white font-medium text-ink shadow-lift ring-1 ring-zinc-200";
 const PART_OFF = "text-zinc-600 hover:text-ink";
 
+/* What stands at the top of a report saved as a PDF, where the page's bar is left out: whose report it is, on the brand's colour. */
+function PrintHead({ site, date }: { site: string; date: string }) {
+	return (
+		<div
+			aria-hidden="true"
+			className="mb-12 hidden items-center justify-between gap-8 rounded-card bg-rust px-10 py-8 text-paper print:flex"
+		>
+			<span className="inline-flex items-center gap-3 font-heading text-[1.75rem] leading-none font-bold">
+				<span className="grid size-11 place-items-center rounded-full bg-white">
+					<img src={DEFAULT_APP_ICON} alt="" width={28} height={28} className="size-7" />
+				</span>
+				{DEFAULT_APP_NAME}
+			</span>
+			<span className="text-right">
+				<span className="block font-heading text-[1.25rem] leading-tight font-bold">AI visibility report</span>
+				<span className="mt-1 block text-[0.9375rem]">
+					{site}, {date}
+				</span>
+			</span>
+		</div>
+	);
+}
+
 /**
  * A report's own page. It has no site menu and no footer of links: a slim bar
  * with the one action, the report's parts down the side to jump between, and
- * the report. On a phone the parts run in a row under the bar.
+ * the report. On a phone the parts run in a row under the bar. Saved as a PDF
+ * from the browser, the bar and the parts' list are left out and the report
+ * keeps its colours (`report-doc` in styles.css).
  */
 export function ReportFrame({
 	parts,
 	action,
 	extra,
+	printHead,
 	notice,
 	embedding,
 	children,
@@ -81,7 +108,9 @@ export function ReportFrame({
 	/** The bar's one button. `short` is its label where the bar has a phone's width. */
 	action: { href: string; label: string; short: string };
 	/** A quieter second button, shown where the bar has room. */
-	extra?: { href: string; label: string };
+	extra?: { label: string; onClick: () => void };
+	/** Whose report it is and when it was made, for the top of its PDF. */
+	printHead?: { site: string; date: string };
 	/** A line over the report that says what it is, for a report that is not the visitor's own. */
 	notice?: ReactNode;
 	/** Set when the report is drawn inside another page, which then owns the window and the skip link. */
@@ -92,23 +121,31 @@ export function ReportFrame({
 	const prefix = embedding?.idPrefix ?? "";
 	const Content = embedding ? "div" : "main";
 	return (
-		<div className={`cr-v2 bg-paper antialiased ${embedding ? "" : "min-h-screen"}`}>
+		<div
+			className={`cr-v2 bg-paper antialiased ${embedding ? "" : "report-doc min-h-screen print:min-h-0 print:bg-white"}`}
+		>
 			{embedding ? null : (
 				<a href="#content" className={SKIP_LINK}>
 					Skip to content
 				</a>
 			)}
-			{notice ? <p className={`${SMALL} bg-paper-2 px-4 py-2 text-center text-zinc-700`}>{notice}</p> : null}
-			<header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/95 backdrop-blur-sm">
+			{notice ? (
+				<p className={`${SMALL} bg-paper-2 px-4 py-2 text-center text-zinc-700 print:hidden`}>{notice}</p>
+			) : null}
+			<header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/95 backdrop-blur-sm print:hidden">
 				<div className={`${WRAP} flex h-16 items-center justify-between gap-4`}>
 					<a href="/" aria-label="CiteRank.com home" className={`shrink-0 rounded-sm ${FOCUS}`}>
 						<Logo />
 					</a>
 					<div className="flex items-center gap-3">
 						{extra ? (
-							<a href={extra.href} className={`${ACTION_QUIET} h-11 px-4 text-[0.9375rem] max-sm:hidden`}>
+							<button
+								type="button"
+								onClick={extra.onClick}
+								className={`${ACTION_QUIET} h-11 px-4 text-[0.9375rem] max-sm:hidden`}
+							>
 								{extra.label}
-							</a>
+							</button>
 						) : null}
 						<a href={action.href} className={`${ACTION_SM} max-sm:px-3`}>
 							<span className="sm:hidden">{action.short}</span>
@@ -134,7 +171,7 @@ export function ReportFrame({
 			</header>
 
 			<div
-				className={`${WRAP} grid grid-cols-[minmax(0,1fr)] gap-x-12 py-10 lg:grid-cols-[13rem_minmax(0,1fr)] lg:py-16`}
+				className={`${WRAP} grid grid-cols-[minmax(0,1fr)] gap-x-12 py-10 lg:grid-cols-[13rem_minmax(0,1fr)] lg:py-16 print:block print:max-w-none print:p-0`}
 			>
 				<nav aria-label="Report sections" className="max-lg:hidden">
 					<div className="sticky top-28">
@@ -154,12 +191,13 @@ export function ReportFrame({
 						</ul>
 					</div>
 				</nav>
-				<Content id={embedding ? undefined : "content"} className="min-w-0 max-w-[60rem]">
+				<Content id={embedding ? undefined : "content"} className="min-w-0 max-w-[60rem] print:max-w-none">
+					{printHead ? <PrintHead {...printHead} /> : null}
 					<IdPrefix value={prefix}>{children}</IdPrefix>
 				</Content>
 			</div>
 
-			<footer className="border-t border-zinc-200">
+			<footer className="border-t border-zinc-200 print:hidden">
 				<div
 					className={`${WRAP} ${SMALL} flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-8 text-zinc-600`}
 				>
@@ -195,15 +233,19 @@ export function Part({
 		<section
 			id={partId}
 			aria-labelledby={`${partId}-head`}
-			className="scroll-mt-32 pt-16 first:pt-0 lg:scroll-mt-24 lg:pt-24"
+			className="scroll-mt-32 pt-16 first:pt-0 lg:scroll-mt-24 lg:pt-24 print:pt-14"
 		>
-			<h2
-				id={`${partId}-head`}
-				className="max-w-[24ch] font-heading text-section leading-[1.1] font-bold tracking-[-0.02em] [overflow-wrap:break-word] text-balance text-ink"
-			>
-				{title}
-			</h2>
-			{lede ? <p className="mt-4 max-w-[62ch] text-lead leading-[1.45] text-pretty text-zinc-600">{lede}</p> : null}
+			{/* One block in the PDF, kept with what it opens: a short rule in the brand's colour, the finding, and its line. */}
+			<div className="break-inside-avoid break-after-avoid">
+				<span aria-hidden="true" className="mb-5 hidden h-1 w-14 rounded-full bg-rust print:block" />
+				<h2
+					id={`${partId}-head`}
+					className="max-w-[24ch] font-heading text-section leading-[1.1] font-bold tracking-[-0.02em] [overflow-wrap:break-word] text-balance text-ink"
+				>
+					{title}
+				</h2>
+				{lede ? <p className="mt-4 max-w-[62ch] text-lead leading-[1.45] text-pretty text-zinc-600">{lede}</p> : null}
+			</div>
 			<div className="mt-8">{children}</div>
 		</section>
 	);
