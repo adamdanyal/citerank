@@ -1,24 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { GrowthPanel } from "@/components/citerank/pricing/growth-panel";
-import { Closing } from "@/components/citerank/v2/closing";
-import { FaqFolded } from "@/components/citerank/v2/faq";
-import {
-	ACTION,
-	DISPLAY,
-	LEAD,
-	LiftedRows,
-	PANEL,
-	Page,
-	PanelHead,
-	SMALL,
-	StepCards,
-	Tick,
-} from "@/components/citerank/v2/kit";
-import { PageShell, PanelSection } from "@/components/citerank/v2/shell";
-import { ExamplePreview } from "@/components/report/example-preview";
+import { ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
+import { Faq } from "@/components/citerank/v2/faq";
+import { BODY, DISPLAY, FOCUS, HEADING, LEAD, LINK, PANEL, PANEL_PAD, Page, SMALL } from "@/components/citerank/v2/kit";
+import { PageShell } from "@/components/citerank/v2/shell";
+import { ExampleEmbed } from "@/components/report/example-embed";
 import { QuickReportForm } from "@/components/report/quick-form";
 import { PlatformUsersStrip } from "@/components/site-page-kit";
-import { REPORT_FAQS, REPORT_GETS, REPORT_SHOWS, REPORT_STEPS } from "@/data/report";
+import { REPORT_FAQS, REPORT_SHOWS } from "@/data/report";
 import { REPORT_PATH } from "@/lib/report";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
 
@@ -50,78 +38,130 @@ export const Route = createFileRoute("/free-ai-visibility-report")({
 	component: ReportPage,
 });
 
-/* The page opens on the box itself: the head, one sentence, the box, and the three things a visitor gets. */
+/* The page opens on the box: the head, one sentence, and the box with its three ticks. */
 function Opening() {
 	return (
 		<section id={BOX} className={`${PANEL} scroll-mt-24 pt-12 pb-6 sm:pt-16 lg:pt-24`}>
 			<Page className="flex flex-col items-center text-center">
 				<h1 className={`${DISPLAY} max-w-[18ch] text-ink`}>Free AI visibility report</h1>
-				<p data-speakable className={`${LEAD} mt-6 max-w-[56ch] text-zinc-600`}>
-					Find out if ChatGPT, Gemini and Google’s AI name your company when buyers ask, in a report you read online.
+				<p data-speakable className={`${LEAD} mt-6 max-w-[54ch] text-zinc-600`}>
+					Find out if ChatGPT, Gemini and Google’s AI name your company when buyers ask.{" "}
+					<span className="text-rust underline decoration-rust decoration-dotted underline-offset-[5px]">
+						Free, ready in about seven minutes.
+					</span>
 				</p>
-				<div className="mt-9 w-full max-w-xl">
+				<div className="mt-9 w-full max-w-[38.75rem]">
 					<QuickReportForm place="report-page" />
 				</div>
-				<ul className="mt-7 flex flex-wrap justify-center gap-x-7 gap-y-2">
-					{REPORT_GETS.map((line) => (
-						<li key={line} className={`${SMALL} flex items-center gap-2 text-zinc-700`}>
-							<Tick tone="quiet" className="size-5" />
-							{line}
-						</li>
-					))}
-				</ul>
-				<p className={`${SMALL} mt-3 text-zinc-600`}>
-					Each website gets one new report every 30 days. A Cloudflare check keeps bots out of this box.
-				</p>
 			</Page>
 		</section>
 	);
 }
 
-/* The box first, then who uses the product, the example report to open, what is in a report, how it is made, the objections and the offer. */
+/* The example report in the page, a line under it, and what a report holds, folded. */
+function Inside() {
+	return (
+		<section className={`${PANEL} ${PANEL_PAD}`}>
+			<Page>
+				<div className="grid grid-cols-[minmax(0,1fr)] items-end gap-x-12 gap-y-5 lg:grid-cols-2">
+					<div>
+						<p className={`${SMALL} text-zinc-600`}>Inside your report</p>
+						<h2 className={`${HEADING} mt-3 max-w-[18ch] text-ink`}>What your free report shows</h2>
+					</div>
+					<p className={`${BODY} max-w-[44ch] text-zinc-600 lg:justify-self-end`}>
+						The report itself: your score, who AI names in your place, and every question behind the numbers.
+					</p>
+				</div>
+
+				<div className="mt-10 lg:mt-14">
+					<ExampleEmbed />
+				</div>
+				<div className={`${SMALL} mt-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 text-zinc-600`}>
+					<p>A read-only example for a made-up coffee shop. Yours is made for your website.</p>
+					<a href={`#${BOX}`} className={`inline-flex items-center gap-1 font-medium text-ink ${LINK}`}>
+						Get your free AI report
+						<ArrowUpRight aria-hidden="true" className="size-4" />
+					</a>
+				</div>
+
+				<details className="group mt-8 border-y border-zinc-200">
+					<summary
+						className={`flex cursor-pointer list-none items-center justify-between gap-6 rounded-sm py-4 font-medium text-ink select-none [&::-webkit-details-marker]:hidden ${FOCUS}`}
+					>
+						What’s included in your free report
+						<ChevronDown
+							aria-hidden="true"
+							className="size-5 shrink-0 text-zinc-500 transition-transform duration-200 ease-out group-open:rotate-180 motion-reduce:transition-none"
+						/>
+					</summary>
+					<div className="mb-6 overflow-hidden rounded-card bg-white ring-1 ring-zinc-200">
+						<table className="w-full border-collapse text-left">
+							<thead>
+								<tr className={`${SMALL} text-zinc-600`}>
+									<th scope="col" className="w-[38%] px-5 py-3 font-medium sm:w-[26%]">
+										In your report
+									</th>
+									<th scope="col" className="px-5 py-3 font-medium">
+										What you get
+									</th>
+								</tr>
+							</thead>
+							<tbody>
+								{REPORT_SHOWS.map((row) => (
+									<tr key={row.title} className="border-t border-zinc-200 align-top">
+										<th scope="row" className="px-5 py-4 font-medium text-ink">
+											{row.title}
+										</th>
+										<td className="px-5 py-4 text-zinc-600">{row.body}</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				</details>
+			</Page>
+		</section>
+	);
+}
+
+/* The offer once more, on the brand's own colour: the line, and the button back to the box. */
+function CallToAction() {
+	return (
+		<section className={`${PANEL} ${PANEL_PAD}`}>
+			<Page>
+				<div className="grid grid-cols-[minmax(0,1fr)] items-center gap-x-12 gap-y-8 rounded-card bg-rust px-6 py-12 text-paper sm:px-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:px-14 lg:py-20">
+					<div>
+						<h2 className={`${HEADING} max-w-[16ch]`}>See where your brand stands in AI answers</h2>
+						<p className={`${BODY} mt-5 max-w-[44ch]`}>
+							Visibility, competitors, sources and the questions behind your results.
+						</p>
+					</div>
+					<div className="flex flex-col items-start gap-3 lg:items-center">
+						<a
+							href={`#${BOX}`}
+							className={`inline-flex h-12 items-center justify-center gap-2 rounded-[10px] bg-white px-6 text-[1rem] font-medium whitespace-nowrap text-ink transition-colors duration-150 hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`}
+						>
+							Get your free AI report
+							<ArrowRight aria-hidden="true" className="size-4" />
+						</a>
+						<p className={SMALL}>Emailed when ready. No credit card required.</p>
+					</div>
+				</div>
+			</Page>
+		</section>
+	);
+}
+
+/* In their page's order: the box, who uses the platform, the example report with what it holds, the offer again, the questions. */
 function ReportPage() {
 	const { faqs } = Route.useLoaderData();
 	return (
 		<PageShell>
 			<Opening />
-
 			<PlatformUsersStrip />
-
-			<PanelSection>
-				<PanelHead title="See what your report shows">
-					<p className="text-zinc-600">Open the example to see every part of a report before you ask for yours.</p>
-				</PanelHead>
-				<div className="mt-10 lg:mt-16">
-					<ExamplePreview />
-				</div>
-			</PanelSection>
-
-			<PanelSection>
-				<PanelHead title="What is in the report">
-					<p className="text-zinc-600">Four parts, made from the answers we collect for you.</p>
-				</PanelHead>
-				<div className="mt-10 lg:mt-16">
-					<LiftedRows items={REPORT_SHOWS} />
-				</div>
-				<div className="mt-8 flex justify-center">
-					<a href={`#${BOX}`} className={ACTION}>
-						Get your free AI report
-					</a>
-				</div>
-			</PanelSection>
-
-			<PanelSection>
-				<PanelHead title="How it works" />
-				<StepCards steps={REPORT_STEPS} className="mt-10 lg:mt-16 lg:grid-cols-3" />
-			</PanelSection>
-
-			<FaqFolded items={faqs} />
-
-			<PanelSection>
-				<GrowthPanel />
-			</PanelSection>
-
-			<Closing from="marketing-page-cta" quotes={false} />
+			<Inside />
+			<CallToAction />
+			<Faq items={faqs} title="Free AI visibility report FAQs" />
 		</PageShell>
 	);
 }

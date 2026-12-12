@@ -1,5 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { Spinner } from "@workspace/ui/components/spinner";
+import { ArrowRight, Check, Globe, Mail } from "lucide-react";
 import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { ACTION, FOCUS, LINK, SMALL } from "@/components/citerank/v2/kit";
 import { useBotCheck } from "@/components/report/bot-check";
@@ -25,10 +26,22 @@ import { getVisitorCountry } from "@/lib/visitor-country";
  */
 const OPEN = Boolean(TURNSTILE_SITE_KEY) || import.meta.env.DEV;
 
-/* It shares the row with the button from a tablet up, and takes a line of its own on a phone. */
-const FIELD = `h-12 w-full min-w-0 shrink-0 rounded-[10px] bg-white px-4 text-[1rem] text-ink ring-1 ring-zinc-500 ring-inset transition-colors duration-200 placeholder:text-zinc-500 hover:bg-paper-2 aria-invalid:ring-2 aria-invalid:ring-rust sm:w-auto sm:flex-1 sm:shrink ${FOCUS}`;
-const LABEL = "block text-[1.0625rem] leading-snug font-medium text-ink";
-const ROW = "mt-3 flex flex-col gap-3 sm:flex-row";
+/*
+ * The box: a tinted frame holding one white row, with the field and its button
+ * inside the row's own edge, and a line of small text under the row. The field
+ * carries its name inside it, so nothing stands above the box.
+ */
+const FRAME = "rounded-[12px] bg-paper-2 text-left";
+const ROW =
+	"flex flex-col gap-2 rounded-[12px] bg-white p-1.5 ring-1 ring-rust ring-inset focus-within:ring-2 sm:flex-row sm:items-center";
+const FIELD_WRAP = "flex h-11 min-w-0 flex-1 items-center gap-2.5 px-2.5 text-zinc-500";
+const FIELD =
+	"h-11 min-w-0 flex-1 bg-transparent text-[1rem] text-ink outline-none placeholder:text-zinc-500 aria-invalid:placeholder:text-blue-800";
+const BUTTON = `inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[6px] bg-rust px-5 text-[1rem] font-medium whitespace-nowrap text-paper transition-colors duration-150 hover:bg-blue-700 active:bg-blue-800 ${FOCUS}`;
+const CAPTION = "px-3 py-2.5 text-[0.8125rem] leading-snug text-zinc-600";
+
+/* What a visitor gets, in three ticks under the box. */
+const PROMISES = ["Free report", "No credit card required", "Emailed when ready"];
 
 const REFUSALS: Record<RefusalCode, string> = {
 	invalid: "Those details were not accepted. Check your website and your email, then send again.",
@@ -62,11 +75,14 @@ function useVisitorCountry() {
 	return { start, settled };
 }
 
-function Problem({ id, centred, children }: { id?: string; centred: boolean; children: ReactNode }) {
-	return (
-		<p id={id} role="alert" className={`${SMALL} mt-3 font-medium text-blue-800 ${centred ? "text-center" : ""}`}>
-			{children}
+/* The line under the row: what the box does, or what went wrong with what was typed. */
+function Caption({ id, problem, children }: { id: string; problem?: string; children: ReactNode }) {
+	return problem ? (
+		<p id={id} role="alert" className={`${CAPTION} font-medium text-blue-800`}>
+			{problem}
 		</p>
+	) : (
+		<p className={CAPTION}>{children}</p>
 	);
 }
 
@@ -111,42 +127,53 @@ function WebsiteStep({
 	return (
 		// method="post" keeps what was typed out of the address bar if the box is ever sent before the page's script runs.
 		<form method="post" noValidate onSubmit={take} onFocus={onTouch}>
-			<label htmlFor={`${scope}-website`} className={`${LABEL} ${centred ? "text-center" : ""}`}>
-				Your website
-			</label>
-			<div className={ROW}>
-				<input
-					ref={input}
-					id={`${scope}-website`}
-					name="website"
-					type="text"
-					inputMode="url"
-					autoComplete="url"
-					autoCapitalize="none"
-					autoCorrect="off"
-					spellCheck={false}
-					maxLength={300}
-					placeholder="example.com"
-					defaultValue={typed}
-					onChange={() => setProblem(undefined)}
-					aria-invalid={problem ? true : undefined}
-					aria-describedby={problem ? `${scope}-problem` : undefined}
-					className={FIELD}
-				/>
-				{/* It waits for the page's script without looking switched off: the wait is a moment, and this is the page's main button. */}
-				<button
-					type="submit"
-					disabled={!ready}
-					className={`${ACTION} shrink-0 disabled:cursor-default! disabled:opacity-100!`}
-				>
-					Get your free AI report
-				</button>
+			<div className={FRAME}>
+				<div className={ROW}>
+					<label className={FIELD_WRAP}>
+						<Globe aria-hidden="true" className="size-[18px] shrink-0" />
+						<span className="sr-only">Your website</span>
+						<input
+							ref={input}
+							name="website"
+							type="text"
+							inputMode="url"
+							autoComplete="url"
+							autoCapitalize="none"
+							autoCorrect="off"
+							spellCheck={false}
+							maxLength={300}
+							placeholder="Enter your website (e.g. example.com)"
+							defaultValue={typed}
+							onChange={() => setProblem(undefined)}
+							aria-invalid={problem ? true : undefined}
+							aria-describedby={problem ? `${scope}-problem` : undefined}
+							className={FIELD}
+						/>
+					</label>
+					{/* It waits for the page's script without looking switched off: the wait is a moment, and this is the page's main button. */}
+					<button
+						type="submit"
+						disabled={!ready}
+						className={`${BUTTON} disabled:cursor-default! disabled:opacity-100!`}
+					>
+						Get your free AI report
+						<ArrowRight aria-hidden="true" className="size-4" />
+					</button>
+				</div>
+				<Caption id={`${scope}-problem`} problem={problem}>
+					Up to 25 buyer questions, asked in ChatGPT, Gemini and Google’s AI.
+				</Caption>
 			</div>
-			{problem ? (
-				<Problem id={`${scope}-problem`} centred={centred}>
-					{problem}
-				</Problem>
-			) : null}
+			<ul
+				className={`mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[0.8125rem] text-zinc-600 ${centred ? "justify-center" : ""}`}
+			>
+				{PROMISES.map((promise, index) => (
+					<li key={promise} className="flex items-center gap-1.5">
+						{index === 0 ? <Check aria-hidden="true" className="size-4 text-rust" /> : null}
+						{promise}
+					</li>
+				))}
+			</ul>
 			<noscript>
 				<p className={`${SMALL} mt-3 font-medium text-ink ${centred ? "text-center" : ""}`}>
 					This box needs JavaScript. Turn it on in your browser to get your report.
@@ -175,7 +202,6 @@ function EmailStep({
 	const input = useRef<HTMLInputElement>(null);
 	const [sending, setSending] = useState(false);
 	const [problem, setProblem] = useState<string>();
-	const under = `${SMALL} mt-3 text-zinc-600 ${centred ? "text-center" : ""}`;
 
 	// The field has just taken the website's place, so the cursor goes to it.
 	useEffect(() => input.current?.focus(), []);
@@ -200,48 +226,48 @@ function EmailStep({
 
 	return (
 		<form method="post" noValidate aria-busy={sending} onSubmit={(event) => void send(event)} onFocus={onTouch}>
-			<label htmlFor={`${scope}-email`} className={`${LABEL} ${centred ? "text-center" : ""}`}>
-				Where do we send your report?
-			</label>
-			<div className={ROW}>
-				<input
-					ref={input}
-					id={`${scope}-email`}
-					name="email"
-					type="email"
-					inputMode="email"
-					autoComplete="email"
-					autoCapitalize="none"
-					autoCorrect="off"
-					spellCheck={false}
-					maxLength={254}
-					placeholder="you@example.com"
-					onChange={() => setProblem(undefined)}
-					aria-invalid={problem ? true : undefined}
-					aria-describedby={problem ? `${scope}-problem` : undefined}
-					className={FIELD}
-				/>
-				<button type="submit" disabled={sending} className={`${ACTION} shrink-0`}>
-					{sending ? <Spinner /> : null}
-					{sending ? "Sending…" : "Send my free report"}
-				</button>
+			<div className={FRAME}>
+				<div className={ROW}>
+					<label className={FIELD_WRAP}>
+						<Mail aria-hidden="true" className="size-[18px] shrink-0" />
+						<span className="sr-only">Your email address</span>
+						<input
+							ref={input}
+							name="email"
+							type="email"
+							inputMode="email"
+							autoComplete="email"
+							autoCapitalize="none"
+							autoCorrect="off"
+							spellCheck={false}
+							maxLength={254}
+							placeholder="Where do we send your report?"
+							onChange={() => setProblem(undefined)}
+							aria-invalid={problem ? true : undefined}
+							aria-describedby={problem ? `${scope}-problem` : undefined}
+							className={FIELD}
+						/>
+					</label>
+					<button type="submit" disabled={sending} className={BUTTON}>
+						{sending ? <Spinner /> : null}
+						{sending ? "Sending…" : "Send my free report"}
+						{sending ? null : <ArrowRight aria-hidden="true" className="size-4" />}
+					</button>
+				</div>
+				<Caption id={`${scope}-problem`} problem={problem}>
+					Your report is for <span className="font-medium text-ink">{site}</span>.{" "}
+					<button type="button" onClick={onChangeWebsite} className={`${LINK} text-ink`}>
+						Change website
+					</button>
+				</Caption>
 			</div>
-			{problem ? (
-				<Problem id={`${scope}-problem`} centred={centred}>
-					{problem}
-				</Problem>
-			) : null}
-			<label className={`${SMALL} mt-4 flex items-start gap-3 text-zinc-700 ${centred ? "justify-center" : ""}`}>
+			<label
+				className={`mt-4 flex items-start gap-2.5 text-[0.8125rem] text-zinc-700 ${centred ? "justify-center" : ""}`}
+			>
 				<input type="checkbox" name="consentMarketing" className={`mt-0.5 size-4 shrink-0 accent-rust ${FOCUS}`} />
 				<span>Also send me CiteRank.com updates by email</span>
 			</label>
-			<p className={under}>
-				Your report is for <span className="font-medium text-ink">{site}</span>.{" "}
-				<button type="button" onClick={onChangeWebsite} className={`${LINK} text-ink`}>
-					Change website
-				</button>
-			</p>
-			<p className={under}>
+			<p className={`mt-2 text-[0.8125rem] text-zinc-600 ${centred ? "text-center" : ""}`}>
 				We use your email to send this report, as our{" "}
 				<a href="/legal/privacy" target="_blank" rel="noopener" className={`${LINK} text-ink`}>
 					privacy policy

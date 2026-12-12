@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { createContext, type ReactNode, type RefObject, useContext, useEffect, useState } from "react";
 import { ACTION_QUIET, ACTION_SM, FOCUS, LINK, SMALL, WRAP } from "@/components/citerank/v2/kit";
 import { SKIP_LINK } from "@/components/citerank/v2/shell";
 import { Logo } from "@/components/logo";
@@ -9,35 +9,54 @@ export interface ReportPart {
 	label: string;
 }
 
+/**
+ * A report shown inside another page: what its parts' ids begin with, so two
+ * copies on one page never share an id, and the box it scrolls in.
+ */
+export interface Embedding {
+	idPrefix: string;
+	scrollRoot?: RefObject<HTMLElement | null>;
+}
+
+const IdPrefix = createContext("");
+
+/** A part's id as it stands on the page: its own on the report's page, prefixed inside another page. */
+export const usePartId = (id: string): string => `${useContext(IdPrefix)}${id}`;
+
 /* Where a part's top must have passed for it to count as the one being read: under the bar, with a line of room. */
 const READING_LINE = 160;
 
-/* The part of the report being read: the last one whose top has passed under the bar. */
-function usePartInView(parts: readonly ReportPart[]): string {
+/* The part of the report being read: the last one whose top has passed under the bar, in the window or in the box the report scrolls in. */
+function usePartInView(parts: readonly ReportPart[], embedding?: Embedding): string {
+	const prefix = embedding?.idPrefix ?? "";
+	const scrollRoot = embedding?.scrollRoot;
 	const [inView, setInView] = useState(parts[0]?.id ?? "");
 	useEffect(() => {
+		const root = scrollRoot?.current ?? null;
 		let queued = 0;
 		const find = () => {
 			queued = 0;
+			const edge = root?.getBoundingClientRect().top ?? 0;
 			let current = parts[0]?.id ?? "";
 			for (const part of parts) {
-				const top = document.getElementById(part.id)?.getBoundingClientRect().top;
-				if (top !== undefined && top <= READING_LINE) current = part.id;
+				const top = document.getElementById(`${prefix}${part.id}`)?.getBoundingClientRect().top;
+				if (top !== undefined && top - edge <= READING_LINE) current = part.id;
 			}
 			setInView(current);
 		};
 		const onScroll = () => {
 			queued ||= window.requestAnimationFrame(find);
 		};
+		const target: HTMLElement | Window = root ?? window;
 		find();
-		window.addEventListener("scroll", onScroll, { passive: true });
+		target.addEventListener("scroll", onScroll, { passive: true });
 		window.addEventListener("resize", onScroll);
 		return () => {
 			window.cancelAnimationFrame(queued);
-			window.removeEventListener("scroll", onScroll);
+			target.removeEventListener("scroll", onScroll);
 			window.removeEventListener("resize", onScroll);
 		};
-	}, [parts]);
+	}, [parts, prefix, scrollRoot]);
 	return inView;
 }
 
@@ -55,6 +74,7 @@ export function ReportFrame({
 	action,
 	extra,
 	notice,
+	embedding,
 	children,
 }: {
 	parts: readonly ReportPart[];
@@ -64,14 +84,20 @@ export function ReportFrame({
 	extra?: { href: string; label: string };
 	/** A line over the report that says what it is, for a report that is not the visitor's own. */
 	notice?: ReactNode;
+	/** Set when the report is drawn inside another page, which then owns the window and the skip link. */
+	embedding?: Embedding;
 	children: ReactNode;
 }) {
-	const inView = usePartInView(parts);
+	const inView = usePartInView(parts, embedding);
+	const prefix = embedding?.idPrefix ?? "";
+	const Content = embedding ? "div" : "main";
 	return (
-		<div className="cr-v2 min-h-screen bg-paper antialiased">
-			<a href="#content" className={SKIP_LINK}>
-				Skip to content
-			</a>
+		<div className={`cr-v2 bg-paper antialiased ${embedding ? "" : "min-h-screen"}`}>
+			{embedding ? null : (
+				<a href="#content" className={SKIP_LINK}>
+					Skip to content
+				</a>
+			)}
 			{notice ? <p className={`${SMALL} bg-paper-2 px-4 py-2 text-center text-zinc-700`}>{notice}</p> : null}
 			<header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/95 backdrop-blur-sm">
 				<div className={`${WRAP} flex h-16 items-center justify-between gap-4`}>
@@ -84,7 +110,7 @@ export function ReportFrame({
 								{extra.label}
 							</a>
 						) : null}
-						<a href={action.href} className={ACTION_SM}>
+						<a href={action.href} className={`${ACTION_SM} max-sm:px-3`}>
 							<span className="sm:hidden">{action.short}</span>
 							<span className="max-sm:hidden">{action.label}</span>
 						</a>
@@ -95,7 +121,7 @@ export function ReportFrame({
 						{parts.map((part) => (
 							<li key={part.id}>
 								<a
-									href={`#${part.id}`}
+									href={`#${prefix}${part.id}`}
 									aria-current={inView === part.id ? "true" : undefined}
 									className={`${PART_LINK} ${inView === part.id ? "bg-paper-2 font-medium text-ink" : PART_OFF}`}
 								>
@@ -117,7 +143,7 @@ export function ReportFrame({
 							{parts.map((part) => (
 								<li key={part.id}>
 									<a
-										href={`#${part.id}`}
+										href={`#${prefix}${part.id}`}
 										aria-current={inView === part.id ? "true" : undefined}
 										className={`${PART_LINK} ${inView === part.id ? PART_ON : PART_OFF}`}
 									>
@@ -128,9 +154,9 @@ export function ReportFrame({
 						</ul>
 					</div>
 				</nav>
-				<main id="content" className="min-w-0 max-w-[60rem]">
-					{children}
-				</main>
+				<Content id={embedding ? undefined : "content"} className="min-w-0 max-w-[60rem]">
+					<IdPrefix value={prefix}>{children}</IdPrefix>
+				</Content>
 			</div>
 
 			<footer className="border-t border-zinc-200">
@@ -164,10 +190,15 @@ export function Part({
 	lede?: ReactNode;
 	children: ReactNode;
 }) {
+	const partId = usePartId(id);
 	return (
-		<section id={id} aria-labelledby={`${id}-head`} className="scroll-mt-32 pt-16 first:pt-0 lg:scroll-mt-24 lg:pt-24">
+		<section
+			id={partId}
+			aria-labelledby={`${partId}-head`}
+			className="scroll-mt-32 pt-16 first:pt-0 lg:scroll-mt-24 lg:pt-24"
+		>
 			<h2
-				id={`${id}-head`}
+				id={`${partId}-head`}
 				className="max-w-[24ch] font-heading text-section leading-[1.1] font-bold tracking-[-0.02em] [overflow-wrap:break-word] text-balance text-ink"
 			>
 				{title}

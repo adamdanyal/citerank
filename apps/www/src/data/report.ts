@@ -2,8 +2,6 @@ import type { FaqItem } from "@/lib/faqs";
 
 /* The free report page's words. Each states what the product's report run does and nothing more, so a change there is a change here. */
 
-export const REPORT_GETS = ["A report you read online", "Answers to up to 25 questions", "Free, with no card needed"];
-
 export const REPORT_SHOWS = [
 	{
 		title: "How often AI names you",
@@ -24,21 +22,6 @@ export const REPORT_SHOWS = [
 	{
 		title: "What to do first",
 		body: "Up to three findings from your own figures, each with a step for your first week.",
-	},
-];
-
-export const REPORT_STEPS = [
-	{
-		title: "Enter your website",
-		body: "Then tell us which email address to send your report to.",
-	},
-	{
-		title: "We put the questions to AI",
-		body: "We read your home page, write up to 25 questions a buyer might ask, and ask each one once in each AI tool.",
-	},
-	{
-		title: "Your report opens on its own page",
-		body: "It is ready in about seven minutes. We email you the link, and you can download it as a PDF.",
 	},
 ];
 
