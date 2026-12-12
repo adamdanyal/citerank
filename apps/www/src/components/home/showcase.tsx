@@ -3,12 +3,16 @@ import { AppPicture, type AppScreen } from "@/components/app-shot";
 import { trackEvent } from "@/lib/posthog";
 import { BrowserFrame } from "./ui";
 
-/* The four parts of the product, in the order the page goes into them further down. */
+/*
+ * The four parts of the product in the order a customer meets them: what AI
+ * says, what to fix, the agents that do it, the page they write. The page goes
+ * into them in the same order further down.
+ */
 const TABS: { id: string; label: string; short: string; screen: AppScreen }[] = [
 	{ id: "visibility", label: "AI visibility", short: "Visibility", screen: "overview" },
+	{ id: "audit", label: "Site audit", short: "Audit", screen: "audit" },
 	{ id: "chat", label: "Chat and agents", short: "Chat", screen: "chatting" },
 	{ id: "content", label: "Content", short: "Content", screen: "editor" },
-	{ id: "audit", label: "Site audit", short: "Audit", screen: "audit" },
 ];
 
 const TURN_MS = 6000;

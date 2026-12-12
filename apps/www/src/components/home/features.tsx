@@ -31,6 +31,13 @@ const BLOCKS: Block[] = [
 		],
 	},
 	{
+		label: "Site audit",
+		title: "Score any page for AI search",
+		body: "A score out of 100 for any page, from 49 checks, with written fixes for what failed.",
+		href: "/features/site-audit",
+		screen: "audit",
+	},
+	{
 		label: "Chat and agents",
 		title: "Three ways to get the work done",
 		body: "Ask why a number moved, hand the fix to an agent, or use your data inside Claude or ChatGPT. By default nothing changes until you approve it.",
@@ -43,13 +50,6 @@ const BLOCKS: Block[] = [
 		body: "An editor where an AI agent drafts the page, you accept each change, and a score says when it is ready.",
 		href: "/features/agentic-content-editor",
 		screen: "editor",
-	},
-	{
-		label: "Site audit",
-		title: "Score any page for AI search",
-		body: "A score out of 100 for any page, from 49 checks, with written fixes for what failed.",
-		href: "/features/site-audit",
-		screen: "audit",
 	},
 ];
 
