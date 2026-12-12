@@ -1,4 +1,5 @@
 import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { ArrowRight, Check } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { ACTION_WHITE } from "@/components/site-page-kit";
@@ -21,7 +22,7 @@ import {
 import { trackEvent } from "@/lib/posthog";
 import { PLAN_BUTTON } from "@/lib/sign-up";
 import { AppLogo, appIconId } from "../v2/app-logo";
-import { ACTION, FOCUS, SMALL, Tick } from "../v2/kit";
+import { ACTION, FOCUS } from "../v2/kit";
 
 type Billing = "monthly" | "annual";
 
@@ -112,48 +113,65 @@ function YearlySwitch({ plan, on, onChange }: { plan: string; on: boolean; onCha
 			aria-checked={on}
 			aria-label={`Yearly billing for ${plan}, save ${YEARLY_PERCENT_OFF}%`}
 			onClick={() => onChange(!on)}
-			className={`flex shrink-0 items-center gap-2 rounded-full py-1.5 text-[0.8125rem] font-medium text-zinc-700 ${FOCUS}`}
+			className={`mb-1.5 flex shrink-0 items-center gap-2 rounded-full py-1 text-[0.8125rem] leading-[1.4] text-ink ${FOCUS}`}
 		>
 			<span
 				aria-hidden="true"
-				className={`relative h-5 w-9 rounded-full transition-colors duration-150 ${on ? "bg-rust" : "bg-zinc-300"}`}
+				className={`relative h-4 w-7 rounded-full transition-colors duration-150 ${on ? "bg-rust" : "bg-zinc-300"}`}
 			>
 				<span
-					className={`absolute top-0.5 left-0.5 size-4 rounded-full bg-white shadow-[0_1px_2px_rgb(26_25_23/0.25)] transition-transform duration-150 motion-reduce:transition-none ${on ? "translate-x-4" : ""}`}
+					className={`absolute top-0.5 left-0.5 size-3 rounded-full bg-white shadow-[0_1px_2px_rgb(26_25_23/0.25)] transition-transform duration-150 motion-reduce:transition-none ${on ? "translate-x-3" : ""}`}
 				/>
 			</span>
 			<span aria-hidden="true">Yearly</span>
-			<span
-				aria-hidden="true"
-				className="rounded-full bg-blue-100 px-1.5 py-0.5 text-[0.6875rem] leading-4 font-medium text-blue-800"
-			>
-				−{YEARLY_PERCENT_OFF}%
-			</span>
 		</button>
 	);
 }
 
+const TIP =
+	"rounded-lg bg-white px-2 py-1.5 text-[0.75rem] leading-4 font-medium text-ink shadow-[0_6px_20px_-6px_rgb(26_25_23/0.3)] ring-1 ring-zinc-200 [&>:last-child]:hidden";
+
+/* The tick on a tool that is in the plan, or that the visitor has added. */
+function TileTick() {
+	return (
+		<span
+			aria-hidden="true"
+			className="absolute -top-1 -right-1 grid size-3 place-items-center rounded-full bg-rust text-white ring-1 ring-white"
+		>
+			<Check className="size-2" strokeWidth={4} />
+		</span>
+	);
+}
+
+/* The AI tools a plan tracks, each on a small tile that names it when pointed at. */
 function ToolMarks({ tools }: { tools: AiTool[] }) {
 	return (
-		<ul aria-label="AI tools in this plan" className="flex flex-wrap items-center gap-1.5">
+		<ul aria-label="AI tools in this plan" className="flex flex-wrap items-center gap-2">
 			{tools.map((tool) => (
-				<li
-					key={tool.id}
-					title={tool.label}
-					className="grid size-8 place-items-center rounded-lg bg-white text-[0.75rem] font-medium text-zinc-600 ring-1 ring-inset ring-zinc-200"
-				>
-					{tool.icon ? <AppLogo id={appIconId(tool.icon)} className="size-4" /> : tool.label.charAt(0)}
-					<span className="sr-only">{tool.label}</span>
+				<li key={tool.id}>
+					<Tooltip>
+						<TooltipTrigger
+							type="button"
+							aria-label={tool.label}
+							className={`relative grid size-[26px] cursor-default place-items-center rounded-md bg-white text-[0.6875rem] font-medium text-zinc-600 ring-1 ring-inset ring-zinc-200 ${FOCUS}`}
+						>
+							{tool.icon ? <AppLogo id={appIconId(tool.icon)} className="size-3.5" /> : tool.label.charAt(0)}
+							<TileTick />
+						</TooltipTrigger>
+						<TooltipContent sideOffset={6} className={TIP}>
+							{tool.label}
+						</TooltipContent>
+					</Tooltip>
 				</li>
 			))}
 		</ul>
 	);
 }
 
-/* The AI tools a plan can add, as buttons that turn on and off. One that is on is counted into the box's price. */
+/* The AI tools a plan can add, as tiles that turn on and off. One that is on is counted into the box's price. */
 function ExtraTools({ picked, onToggle }: { picked: string[]; onToggle: (id: string) => void }) {
 	return (
-		<ul aria-label="Additional AI tools" className="flex flex-wrap items-center gap-1.5">
+		<ul aria-label="Additional AI tools" className="flex flex-wrap items-center gap-2">
 			{EXTRA_PACKS.map((pack) => {
 				const on = picked.includes(pack.id);
 				const tool = TOOL_BY_ID.get(pack.toolId ?? "");
@@ -162,36 +180,33 @@ function ExtraTools({ picked, onToggle }: { picked: string[]; onToggle: (id: str
 				const price = `${usd(pack.monthlyUsd ?? 0)} a month for ${SLOTS_PER_PACK} questions`;
 				return (
 					<li key={pack.id}>
-						<button
-							type="button"
-							aria-pressed={on}
-							aria-label={`${pack.label}, ${price}`}
-							title={`${pack.label}: ${price}`}
-							onClick={() => onToggle(pack.id)}
-							className={`relative grid size-8 place-items-center rounded-lg bg-white ring-inset transition-shadow duration-150 ${FOCUS} ${
-								on ? "ring-2 ring-rust" : "ring-1 ring-zinc-200 hover:ring-zinc-400"
-							}`}
-						>
-							<span className={on ? "" : "opacity-50 grayscale"}>
-								{tool?.icon ? <AppLogo id={appIconId(tool.icon)} className="size-4" /> : pack.label.charAt(0)}
-							</span>
-							{twin ? (
-								<span
-									aria-hidden="true"
-									className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-sm bg-white px-0.5 text-[0.5625rem] leading-[0.75rem] font-medium text-zinc-600 ring-1 ring-zinc-200"
-								>
-									{pack.label.replace(twin.label, "").trim()}
+						<Tooltip>
+							<TooltipTrigger
+								type="button"
+								aria-pressed={on}
+								aria-label={`${pack.label}, ${price}`}
+								onClick={() => onToggle(pack.id)}
+								className={`relative grid size-[30px] place-items-center rounded-lg bg-white ring-2 ring-inset transition-shadow duration-150 ${FOCUS} ${
+									on ? "ring-rust" : "ring-zinc-200 hover:ring-zinc-400"
+								}`}
+							>
+								<span className={on ? "" : "opacity-50 grayscale"}>
+									{tool?.icon ? <AppLogo id={appIconId(tool.icon)} className="size-3.5" /> : pack.label.charAt(0)}
 								</span>
-							) : null}
-							{on ? (
-								<span
-									aria-hidden="true"
-									className="absolute -top-1 -right-1 grid size-3.5 place-items-center rounded-full bg-rust text-white"
-								>
-									<Check className="size-2.5" strokeWidth={3.5} />
-								</span>
-							) : null}
-						</button>
+								{twin ? (
+									<span
+										aria-hidden="true"
+										className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-sm bg-white px-0.5 text-[0.5625rem] leading-[0.75rem] font-medium text-zinc-600 ring-1 ring-zinc-200"
+									>
+										{pack.label.replace(twin.label, "").trim()}
+									</span>
+								) : null}
+								{on ? <TileTick /> : null}
+							</TooltipTrigger>
+							<TooltipContent sideOffset={6} className={TIP}>
+								{on ? "Remove" : "Add"} {pack.label}: {price}
+							</TooltipContent>
+						</Tooltip>
 					</li>
 				);
 			})}
@@ -199,7 +214,7 @@ function ExtraTools({ picked, onToggle }: { picked: string[]; onToggle: (id: str
 	);
 }
 
-const BLOCK_LABEL = "text-[0.8125rem] leading-5 text-zinc-600";
+const BLOCK_LABEL = "text-[0.8125rem] leading-[1.4] text-zinc-600";
 
 function Card({
 	name,
@@ -210,7 +225,6 @@ function Card({
 	tools,
 	extras,
 	action,
-	under,
 	listLabel,
 	items,
 	picked = false,
@@ -225,8 +239,6 @@ function Card({
 	/** What the plan can add to its AI tools, or the sentence that says where they are added. */
 	extras?: ReactNode;
 	action: ReactNode;
-	/** One quiet line under the button. */
-	under: string;
 	listLabel: string;
 	items: string[];
 	/** Set on the plan to pick: its box is tinted and its name carries a tag. */
@@ -234,41 +246,45 @@ function Card({
 }) {
 	return (
 		<article
-			className={`flex min-w-0 flex-col rounded-2xl p-6 text-left ring-1 lg:row-span-9 lg:grid lg:grid-rows-subgrid lg:gap-y-0 ${
-				picked ? "bg-blue-50 ring-blue-200" : "bg-zinc-50 ring-zinc-200/70"
+			className={`flex min-w-0 flex-col rounded-xl px-7 pt-[30px] pb-7 text-left lg:row-span-8 lg:grid lg:grid-rows-subgrid lg:gap-y-0 ${
+				picked ? "bg-blue-100/60" : "bg-zinc-50"
 			}`}
 		>
-			<div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-				<h2 className="font-heading text-[1.5rem] leading-[1.2] font-semibold text-ink">{name}</h2>
+			<div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+				<h2 className="font-heading text-[1.75rem] leading-[1.5] font-semibold text-ink">{name}</h2>
 				{picked ? (
-					<span className="rounded-full bg-rust px-2.5 py-0.5 text-[0.75rem] leading-5 font-medium text-paper">
+					<span className="rounded bg-blue-200 px-[7px] py-[3px] text-[0.6875rem] leading-[0.9375rem] font-medium text-blue-800">
 						Most popular
 					</span>
 				) : null}
 			</div>
-			<p className={`${SMALL} mt-2 text-zinc-600`}>{about}</p>
-			<div className="mt-6 flex min-h-11 flex-wrap items-end justify-between gap-x-3 gap-y-2">
+			<p className="text-[0.875rem] leading-[1.5] text-zinc-600">{about}</p>
+			<div className="mt-6 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
 				<p className="flex items-baseline gap-1.5">{price}</p>
 				{billing}
 			</div>
-			<p className={`${SMALL} mt-2 text-zinc-600`}>{note}</p>
-			<div className="mt-6">
+			<p className={`${BLOCK_LABEL} mt-1.5`}>{note}</p>
+			<div className="mt-5">
 				<p className={BLOCK_LABEL}>Included</p>
-				<div className="mt-2">
+				<div className="mt-3">
 					<ToolMarks tools={tools} />
 				</div>
-				{extras ? <div className="mt-5">{extras}</div> : null}
+				{extras ? <div className="mt-6">{extras}</div> : null}
 			</div>
-			<div className="mt-6">{action}</div>
-			<p className={`${SMALL} mt-3 text-center text-zinc-600`}>{under}</p>
-			<p className="mt-6 text-[0.9375rem] font-medium text-ink">{listLabel}</p>
-			<ul className="mt-3 border-t border-zinc-200">
+			<div className="mt-5">{action}</div>
+			<p className={`${BLOCK_LABEL} mt-7`}>{listLabel}</p>
+			<ul className="mt-3">
 				{items.map((item) => (
 					<li
 						key={item}
-						className="flex items-start gap-3 border-b border-zinc-200 py-3 text-[0.9375rem] leading-snug text-zinc-700 last:border-b-0"
+						className="flex items-center gap-2.5 border-t border-zinc-200 py-[13px] text-[0.875rem] leading-[1.35] text-ink"
 					>
-						<Tick tone="quiet" className="mt-px size-5" />
+						<span
+							aria-hidden="true"
+							className="grid size-4 shrink-0 place-items-center rounded-full text-zinc-600 ring-1 ring-inset ring-zinc-300"
+						>
+							<Check className="size-2.5" strokeWidth={2.5} />
+						</span>
 						<span>{item}</span>
 					</li>
 				))}
@@ -277,8 +293,8 @@ function Card({
 	);
 }
 
-const FIGURE = "font-heading text-[2.75rem] leading-none font-semibold tracking-[-0.035em] text-ink";
-const PER = "text-[0.9375rem] leading-none text-zinc-600";
+const FIGURE = "font-heading text-[2.75rem] leading-[1.1] font-semibold tracking-[-0.04em] text-ink";
+const PER = "text-[0.8125rem] leading-none text-zinc-600";
 
 /* The line under a price: what the picked tools add, the year's bill, or the first month's offer. */
 function PriceNote({
@@ -317,14 +333,20 @@ function PlanExtras({
 	picked: string[];
 	onToggle: (id: string) => void;
 }) {
-	if (!plan.addOns) return <p className={BLOCK_LABEL}>Additional AI tools can be added on {TOP_PLAN.name}.</p>;
+	if (!plan.addOns) {
+		return (
+			<p className={BLOCK_LABEL}>
+				Additional AI tools are not on {plan.name}. You can add them on {TOP_PLAN.name} or {CUSTOM_PLAN.name}.
+			</p>
+		);
+	}
 	return (
 		<>
 			<p className={BLOCK_LABEL}>Additional AI tools: select to see the price</p>
-			<div className="mt-2">
+			<div className="mt-2.5">
 				<ExtraTools picked={picked} onToggle={onToggle} />
 			</div>
-			<p className={`${BLOCK_LABEL} mt-2`}>
+			<p className={`${BLOCK_LABEL} mt-2.5`}>
 				Each adds {SLOTS_PER_PACK} questions a month on that tool. Add them in the app after you sign up.
 			</p>
 		</>
@@ -355,7 +377,7 @@ export function PricingPlans({ from = "pricing" }: { from?: string }) {
 	}
 
 	return (
-		<div className="grid grid-cols-[minmax(0,1fr)] gap-y-5 lg:grid-cols-3 lg:gap-x-5 lg:gap-y-0">
+		<div className="grid grid-cols-[minmax(0,1fr)] gap-y-2.5 lg:grid-cols-3 lg:gap-x-2.5 lg:gap-y-0">
 			{PRODUCT_PLANS.map((plan, index) => {
 				const top = plan.key === TOP_PLAN.key;
 				const before = PRODUCT_PLANS[index - 1];
@@ -387,7 +409,6 @@ export function PricingPlans({ from = "pricing" }: { from?: string }) {
 								<ArrowRight className="size-4" aria-hidden="true" />
 							</a>
 						}
-						under="Cancel any time."
 						listLabel={before ? `Everything in ${before.name}, plus:` : "This includes:"}
 						items={lines(plan)}
 						picked={top}
@@ -406,7 +427,6 @@ export function PricingPlans({ from = "pricing" }: { from?: string }) {
 						<ArrowRight className="size-4" aria-hidden="true" />
 					</a>
 				}
-				under="Sold by contract. We reply by email."
 				listLabel={`Everything in ${TOP_PLAN.name}, plus:`}
 				items={CUSTOM_LINES}
 			/>

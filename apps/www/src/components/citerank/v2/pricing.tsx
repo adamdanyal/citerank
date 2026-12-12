@@ -126,7 +126,7 @@ export function PlanCard({
 				<h3 className={`${SUBHEAD} text-ink`}>{name}</h3>
 				<p className="mt-5 flex flex-wrap items-baseline gap-x-2">
 					{from ? <span className={`${BODY} text-zinc-600`}>From</span> : null}
-					<span className="font-mono text-[clamp(2.25rem,1.2vw+1.625rem,2.75rem)] leading-none font-bold tracking-[-0.025em] text-ink tabular-nums">
+					<span className="font-heading text-[clamp(2.25rem,1.2vw+1.625rem,2.75rem)] leading-none font-semibold tracking-[-0.035em] text-ink">
 						{price}
 					</span>
 					<span className={`${BODY} text-zinc-600`}>a month</span>
