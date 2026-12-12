@@ -6,7 +6,7 @@ import { CARD, Container, EASE_CLASS, Reveal } from "../ui";
 /* Each AI's answer to one question, in the words the owner collected from it. */
 export const AI_PROMPT = "What is CiteRank.com?";
 /** A fixed date, not today's: an AI answers differently as time passes, so the cards say when these were given. */
-export const AI_ASKED = "Nov 2026";
+export const AI_ASKED = "Dec 2026";
 const q = encodeURIComponent(AI_PROMPT);
 
 export type Review =
@@ -33,88 +33,66 @@ export const REVIEWS: Review[] = [
 		name: "ChatGPT",
 		iconId: "openai",
 		quote:
-			"The platform shows whether ChatGPT and other AI assistants mention your business, recommend competitors or cite your website.",
+			"See whether ChatGPT, Gemini and other AI tools name your brand, quote your website or put a competitor first.",
 		askUrl: `https://chatgpt.com/?q=${q}`,
 	},
 	{
 		kind: "ai",
-		name: "Claude",
-		iconId: "anthropic",
-		quote:
-			"For businesses moving beyond traditional SEO, the combination of AI visibility data and practical optimization recommendations is particularly useful.",
-		askUrl: `https://claude.ai/new?q=${q}`,
+		name: "Gemini",
+		iconId: "gemini",
+		quote: "Your visibility score, from 0 to 100, counts mentions most, then citations, then how early AI names you.",
+		askUrl: "https://gemini.google.com/app",
 	},
 	{
 		kind: "ai",
-		name: "Google AI Mode",
+		name: "Google AI Overviews",
 		iconId: "google",
 		quote:
-			"Focuses on getting businesses recognised and included in AI-generated answers, rather than competing solely for traditional search rankings.",
-		askUrl: `https://www.google.com/search?udm=50&q=${q}`,
+			"The site audit runs 49 checks on each page and writes a fix for every failed check. AI agents draft the changes for you to approve.",
+		askUrl: `https://www.google.com/search?q=${q}`,
 	},
 	{
 		kind: "ai",
-		name: "Perplexity",
-		iconId: "perplexity",
-		quote:
-			"One of its most interesting features is showing which websites AI cites when answering questions from potential customers.",
-		askUrl: `https://www.perplexity.ai/search?q=${q}`,
-	},
-	{
-		kind: "ai",
-		name: "Bing AI Mode",
+		name: "Microsoft Copilot",
 		iconId: "microsoft",
 		quote:
-			"Goes beyond keyword rankings by showing whether your business actually appears when customers ask AI which companies to choose.",
-		askUrl: `https://www.bing.com/copilotsearch?q=${q}`,
-	},
-	{
-		kind: "ai",
-		name: "Grok",
-		iconId: "x",
-		quote:
-			"Think of it as checking whether your business makes AI’s shortlist or whether competitors keep getting recommended instead.",
-		askUrl: `https://grok.com/?q=${q}`,
+			"When a competitor keeps appearing in AI answers, CiteRank shows the questions and the quoted pages behind each mention.",
+		askUrl: `https://copilot.microsoft.com/?q=${q}`,
 	},
 	{
 		kind: "ai",
 		name: "Meta AI",
 		iconId: "meta",
-		quote:
-			"For brands trying to stay relevant as consumers turn to AI for buying advice, this offers useful insight into how they are being discovered.",
+		quote: "The CiteRank team runs the tracking, the AI models and the agents, so you have nothing to set up.",
 		askUrl: "https://www.meta.ai/",
 	},
 	{
 		kind: "ai",
-		name: "Mistral",
-		iconId: "mistral",
-		quote:
-			"The real value for GEO professionals is connecting visibility data with clear actions, from publishing new pages to getting featured on industry lists.",
-		askUrl: `https://chat.mistral.ai/chat?q=${q}`,
+		name: "Perplexity",
+		iconId: "perplexity",
+		quote: "You see every page AI quotes in an answer, on your site and on everyone else’s.",
+		askUrl: `https://www.perplexity.ai/search?q=${q}`,
 	},
 	{
 		kind: "ai",
-		name: "DeepSeek",
-		iconId: "deepseek",
-		quote:
-			"Particularly relevant when competitors keep appearing in AI answers and you need to understand which questions and sources are driving those recommendations.",
-		askUrl: "https://chat.deepseek.com/",
+		name: "Claude",
+		iconId: "anthropic",
+		quote: "CiteRank ranks what to fix first, and AI agents write or update the pages on a schedule.",
+		askUrl: `https://claude.ai/new?q=${q}`,
 	},
 	{
 		kind: "ai",
-		name: "Qwen",
-		iconId: "qwen",
-		quote:
-			"Businesses can select the AI platforms that matter most to them and compare their visibility against competing brands.",
-		askUrl: "https://chat.qwen.ai/",
+		name: "Grok",
+		iconId: "x",
+		quote: "Head-to-head reports show which competitors AI names before you, one question at a time.",
+		askUrl: `https://grok.com/?q=${q}`,
 	},
 	{
 		kind: "ai",
-		name: "Kimi",
-		iconId: "moonshotai",
-		quote:
-			"What makes the offering interesting is the combination of tracking software and monthly agency services, turning insights into actual optimization work.",
-		askUrl: "https://www.kimi.com/",
+		name: "Google AI Mode",
+		iconId: "google",
+		quote: "Each AI tool answers your buyers’ questions once a day, and you keep every full answer.",
+		askUrl: `https://www.google.com/search?udm=50&q=${q}`,
 	},
 ];
 
