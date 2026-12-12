@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { Check, ChevronRight, Minus, X } from "lucide-react";
 import { CARD_LIFT, FOCUS, LIST_CARD, MONO, SMALL, StepDisc, SUBHEAD } from "@/components/citerank/v2/kit";
 import { countryInSentence, list, QUESTIONS, STATUS } from "@/lib/report-card/copy";
 import type { Mark, ReportCard, ReportEngine } from "@/lib/report-card/payload";
@@ -29,13 +29,21 @@ const MARK_MEANS: Record<Mark, string> = {
 	missed: QUESTIONS.legendMissed,
 	none: QUESTIONS.legendNone,
 };
+const MARK_SIGN: Record<Mark, typeof Check> = { named: Check, missed: X, none: Minus };
 const MARK =
-	"inline-flex h-7 items-center rounded-full px-2.5 text-[0.8125rem] leading-none font-medium whitespace-nowrap";
+	"inline-flex h-7 items-center gap-1 rounded-full pr-2.5 pl-2 text-[0.8125rem] leading-none font-medium whitespace-nowrap";
 
-/* What one AI tool did with one question: its name on a mark whose look says whether it named the company. */
+/* A tick for a tool that named the company, a cross for one that answered without it, a dash for no answer. */
+function MarkSign({ mark }: { mark: Mark }) {
+	const Sign = MARK_SIGN[mark];
+	return <Sign aria-hidden="true" strokeWidth={2.5} className="size-3.5 shrink-0" />;
+}
+
+/* What one AI tool did with one question: its name on a mark whose sign and look say whether it named the company. */
 function ToolMark({ engine, mark, lighter }: { engine: ReportEngine; mark: Mark; lighter: boolean }) {
 	return (
 		<li className={`${MARK} ${MARK_LOOK[mark]} ${lighter ? "opacity-70" : ""}`}>
+			<MarkSign mark={mark} />
 			<span aria-hidden="true">{engineShort(engine)}</span>
 			<span className="sr-only">
 				{engineLabel(engine)}: {MARK_MEANS[mark]}
@@ -50,6 +58,7 @@ function Legend({ lighter }: { lighter: boolean }) {
 			{(["named", "missed", "none"] as const).map((mark) => (
 				<span key={mark} className="inline-flex items-center gap-2">
 					<span aria-hidden="true" className={`${MARK} ${MARK_LOOK[mark]}`}>
+						<MarkSign mark={mark} />
 						AI tool
 					</span>
 					{MARK_MEANS[mark]}

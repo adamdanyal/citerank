@@ -71,7 +71,7 @@ export function Making({ site, askedAt, email }: { site: string; askedAt: string
 				title="Your report is being made"
 				lede={
 					email
-						? `We are checking what AI says about ${site}. The link to this page is also on its way to ${email}, so you can close it and come back.`
+						? `We are checking what AI says about ${site}. We will email the link to this page to ${email} when the report is ready, so you can close it and come back.`
 						: `We are checking what AI says about ${site}. You can close this page and come back to the same link.`
 				}
 			/>
