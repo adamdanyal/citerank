@@ -2,7 +2,14 @@ import { Link } from "@tanstack/react-router";
 import { cloudSignupUrl } from "@workspace/config/referrals";
 import { Search, X } from "lucide-react";
 import { useId, useRef, useState } from "react";
-import { CATEGORY_LABELS, type CompetitorCategory, ENTRY_PRICE, isRetired, sortedCompetitors } from "@/lib/competitors";
+import {
+	CATEGORY_LABELS,
+	type CompetitorCategory,
+	ENTRY_PRICE,
+	hasComparisonPage,
+	isRetired,
+	sortedCompetitors,
+} from "@/lib/competitors";
 import { trackEvent } from "@/lib/posthog";
 import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 import { ACTION, ACTION_QUIET, BODY, CARD, CARD_LIFT, LINK, PANEL, Page, SMALL } from "./citerank/v2/kit";
@@ -12,7 +19,9 @@ import { ToolGrid } from "./tool-list";
 const FROM = "marketing-page-cta";
 const SIGN_UP_URL = cloudSignupUrl(FROM);
 
-const visibleCompetitors = sortedCompetitors.filter((c) => !isRetired(c) && c.category !== "other");
+const visibleCompetitors = sortedCompetitors.filter(
+	(c) => !isRetired(c) && c.category !== "other" && hasComparisonPage(c),
+);
 const categories = [...new Set(visibleCompetitors.map((c) => c.category))];
 
 /* The list opens on the most popular tools. Every other row is in the page too, held back until asked for, so a phone is not handed two hundred rows to scroll. */

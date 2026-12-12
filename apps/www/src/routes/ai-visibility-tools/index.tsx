@@ -6,7 +6,7 @@ import { PageShell } from "@/components/citerank/v2/shell";
 import { CompetitorDirectory } from "@/components/competitor-directory";
 import { FOCUS } from "@/components/directory-shell";
 import { Faq } from "@/components/faq";
-import { DIRECTORY_UPDATED, getComparisonSlug, isLowDR, isRetired, sortedCompetitors } from "@/lib/competitors";
+import { DIRECTORY_UPDATED, getComparisonSlug, isIndexed, sortedCompetitors } from "@/lib/competitors";
 import { DIRECTORY_FAQS } from "@/lib/faqs";
 import {
 	breadcrumbJsonLd,
@@ -27,13 +27,11 @@ const description =
 // order the page lists them and with the line the page gives each.
 // Built inside the loader so the tool data stays out of the client entry bundle.
 function directoryItems() {
-	return sortedCompetitors
-		.filter((c) => !isRetired(c) && c.category !== "other" && !isLowDR(c))
-		.map((c) => ({
-			name: c.name,
-			path: `/ai-visibility-tools/${getComparisonSlug(c)}`,
-			description: c.tagline,
-		}));
+	return sortedCompetitors.filter(isIndexed).map((c) => ({
+		name: c.name,
+		path: `/ai-visibility-tools/${getComparisonSlug(c)}`,
+		description: c.tagline,
+	}));
 }
 
 export const Route = createFileRoute("/ai-visibility-tools/")({
