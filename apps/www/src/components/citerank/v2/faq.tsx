@@ -101,13 +101,14 @@ function Answer({ item }: { item: FaqItem }) {
 		parts = parts.flatMap((part) => {
 			if (typeof part !== "string" || !part.includes(link.text)) return [part];
 			const [before, ...rest] = part.split(link.text);
+			const leaves = !/^[#/]/.test(link.href);
 			return [
 				before,
 				<a
 					key={link.href}
 					href={link.href}
-					target="_blank"
-					rel={externalRel(link.href)}
+					target={leaves ? "_blank" : undefined}
+					rel={leaves ? externalRel(link.href) : undefined}
 					className={`${LINK} text-ink ${link.text.length <= 24 ? "whitespace-nowrap" : ""}`}
 				>
 					{link.text}

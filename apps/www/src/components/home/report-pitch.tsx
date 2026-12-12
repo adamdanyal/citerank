@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
 import { StackedReportForm } from "@/components/report/quick-form";
-import { EXAMPLE_REPORT_PATH } from "@/lib/report";
+import { EXAMPLE_REPORT_PATH, HOME_REPORT_ID } from "@/lib/report";
 
 /* What the free report holds, as the box beside it says before a website is typed. */
 const GETS = [
@@ -75,7 +75,7 @@ export function ReportPitch({
 /* The offer as a part of the home page, before the questions. */
 export function ReportOffer() {
 	return (
-		<section data-cta="home-report" className="border-t border-zinc-200/80 bg-zinc-50/70">
+		<section id={HOME_REPORT_ID} data-cta="home-report" className="border-t border-zinc-200/80 bg-zinc-50/70">
 			<div className="mx-auto max-w-6xl px-4 py-16 md:px-6 lg:py-20">
 				<ReportPitch place="home-report" headingId="home-report-head" />
 			</div>
