@@ -50,6 +50,8 @@ Body is 16px and labels 14px. The container is 1440px with 64px gutters (24px un
 - Three weights: 400 for body, 500 for labels and controls, 600 for display. Only the logo's wordmark is 700.
 - Every page sets its type as the home page does: a page's title and a section's title in the display face at 600 with tight spacing (-0.035em and -0.03em), the line under a title at 18px on a 1.75 line, and buttons 44px tall with 15px words. A new page takes these from the kit and sets no size of its own.
 - Labels are the body face in sentence case. Mono is for code and measured figures.
+- No label stands over a page's or a section's heading: no pill, dot label, kicker or line of capitals. The heading says what the part is. A card may keep a tag that carries a fact of its own (a post's category, a step's number, a plan's badge).
+- A plan's box on the pricing page holds, in order: the plan's name, one line on who it is for, the price with the yearly switch beside it, one line under the price, the AI tools it tracks, the AI tools it can add as buttons that change the price, one button, then what the plan holds in ruled rows. The three boxes share their rows, and the plan to pick is the tinted one. A price is set in the display face, not mono.
 - The sign-up action reads "Start tracking" wherever it appears.
 - The sign-up action is in the header at every width from 350px. Nothing follows the visitor down the page: no bar fixed to the bottom of a phone.
 - A link in text has a dotted underline, and on hover only its colour changes, to rust (`LINK` in the kit; on ink, `LINK_ON_INK`). A row or card that is one link changes its title's colour the same way and takes no underline.

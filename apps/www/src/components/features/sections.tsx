@@ -32,7 +32,6 @@ import type {
 	FeatureCount,
 	FeatureGraphicKey,
 	FeatureHero,
-	FeatureIcon,
 	FeatureItem,
 	FeatureLink,
 	FeatureLook,
@@ -56,7 +55,6 @@ import { NOTIFY_BUTTON, TRIAL_NOTE } from "@/lib/sign-up";
 import { FeatureFaq } from "./faq";
 import { Figure } from "./figure";
 import {
-	HeroLabel,
 	Marked,
 	notifyHref,
 	Promises,
@@ -68,7 +66,7 @@ import {
 	TrialNote,
 	WideShot,
 } from "./hero";
-import { Count, Entrances, FeatureStyles, Flow, Head, IconTile, Label, type Look, Looping, nth, Rich } from "./parts";
+import { Count, Entrances, FeatureStyles, Flow, Head, IconTile, type Look, Looping, nth, Rich } from "./parts";
 import { SCORE, TOOL_ROWS, type ToolRow } from "./sample";
 import { barClass, TakingTurns, type Turns } from "./step-bars";
 import { CheckCard, ShotCards, ShotSteps, ToolCost } from "./tracker";
@@ -79,7 +77,7 @@ interface Linked {
 	body: string;
 }
 
-type Frame = Pick<FeatureSection, "label" | "rule" | "id">;
+type Frame = Pick<FeatureSection, "rule" | "id">;
 
 /** A page as the loader hands it over: its links to other features already carry their names. */
 export type ShownSection =
@@ -104,16 +102,12 @@ export type ShownSection =
 	  });
 
 export interface ShownPage {
-	/** The page's short name, which stands over its headline. */
-	name?: string;
 	title: string;
 	mark?: string;
 	lede: string;
 	graphic: FeatureGraphicKey;
 	look?: FeatureLook;
 	hero?: FeatureHero;
-	icon?: FeatureIcon;
-	flag?: string;
 	second?: FeatureAction;
 	counts?: FeatureCount[];
 	wordsOnly?: boolean;
@@ -459,7 +453,7 @@ function Points({ points }: { points?: string[] }) {
 function StatsSection({ section, look }: { section: Of<"stats">; look: Look }) {
 	return (
 		<Band frame={section}>
-			<Head look={look} label={section.label} title={section.title} intro={section.intro} />
+			<Head look={look} title={section.title} intro={section.intro} />
 			<ul className={`${BODY_GAP} grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3`}>
 				{section.items.map((item, index) => (
 					<li key={item.name} style={nth(index)} className={`${CARD_LIFT} fx-up min-w-0 p-5 sm:p-6`}>
@@ -485,7 +479,7 @@ function StatsSection({ section, look }: { section: Of<"stats">; look: Look }) {
 function RolesSection({ section, look }: { section: Of<"roles">; look: Look }) {
 	return (
 		<Band frame={section}>
-			<Head look={look} label={section.label} title={section.title} intro={section.intro} />
+			<Head look={look} title={section.title} intro={section.intro} />
 			<ul className={`${BODY_GAP} grid grid-cols-[minmax(0,1fr)] border-t border-l border-zinc-200 sm:grid-cols-2`}>
 				{section.items.map((item, index) => (
 					<li
@@ -580,7 +574,7 @@ function StepsSection({ section, look }: { section: Of<"steps">; look: Look }) {
 	const line = look === "editorial";
 	return (
 		<Band frame={section}>
-			<Head look={look} label={section.label} title={section.title} intro={section.intro} wide />
+			<Head look={look} title={section.title} intro={section.intro} wide />
 			{line ? (
 				<StepLine items={section.items} />
 			) : section.items.length > 4 ? (
@@ -605,7 +599,7 @@ function StepsSection({ section, look }: { section: Of<"steps">; look: Look }) {
 function FigureSection({ section, look }: { section: Of<"figure">; look: Look }) {
 	return (
 		<Band frame={section}>
-			<Head look={look} label={section.label} title={section.title} intro={section.intro} />
+			<Head look={look} title={section.title} intro={section.intro} />
 			<div className={BODY_GAP}>
 				<Figure name={section.figure} />
 			</div>
@@ -655,7 +649,7 @@ function AsideView({ aside }: { aside: FeatureAside }) {
 function PairSection({ section, look }: { section: Of<"pair">; look: Look }) {
 	return (
 		<Band frame={section}>
-			<Head look={look} label={section.label} title={section.title} intro={section.intro} wide />
+			<Head look={look} title={section.title} intro={section.intro} wide />
 			<div
 				className={`${BODY_GAP} grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)] lg:items-start`}
 			>
@@ -670,7 +664,7 @@ function PairSection({ section, look }: { section: Of<"pair">; look: Look }) {
 function ShowcaseSection({ section, look }: { section: Of<"showcase">; look: Look }) {
 	return (
 		<Band frame={section}>
-			<Head look={look} label={section.label} title={section.title} intro={section.intro} wide />
+			<Head look={look} title={section.title} intro={section.intro} wide />
 			<ul className={`${BODY_GAP} grid grid-cols-[minmax(0,1fr)] border-t border-l border-zinc-200 lg:grid-cols-2`}>
 				{section.items.map((item, index) => (
 					<li key={item.name} className="min-w-0 border-r border-b border-zinc-200 p-5 sm:p-8">
@@ -694,9 +688,6 @@ function AnswerSection({ section }: { section: Of<"answer"> }) {
 		<section id={section.id} className={`relative border-y border-zinc-200 bg-white ${PANEL_PAD_WIDE}`}>
 			<Page>
 				<div className="mx-auto max-w-[70rem]">
-					{section.label ? (
-						<p className="mb-3 text-[0.8125rem] leading-5 font-semibold text-zinc-600">{section.label}</p>
-					) : null}
 					<h2 className={`${HEADING} max-w-[24ch] text-ink`}>{section.title}</h2>
 					<p className={`${LEAD} mt-4 max-w-[62ch] text-zinc-700`}>{section.lead}</p>
 					<p className={`${BODY} mt-8 rounded-r-card border-l-[3px] border-ink bg-paper-2 px-6 py-5 text-ink`}>
@@ -736,7 +727,7 @@ function SplitSection({ section, look, tool }: { section: Of<"split">; look: Loo
 		<Band frame={section}>
 			<div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-x-16">
 				<div className="min-w-0">
-					<Head look={look === "editorial" ? "product" : look} label={section.label} title={section.title} />
+					<Head look={look === "editorial" ? "product" : look} title={section.title} />
 					<p className={`${BODY} mt-5 max-w-[56ch] text-zinc-600`}>{section.text}</p>
 					<Points points={section.points} />
 				</div>
@@ -749,7 +740,7 @@ function SplitSection({ section, look, tool }: { section: Of<"split">; look: Loo
 function ProseSection({ section, look }: { section: Of<"prose">; look: Look }) {
 	return (
 		<Band frame={section}>
-			<Head look={look === "editorial" ? "product" : look} label={section.label} title={section.title} wide />
+			<Head look={look === "editorial" ? "product" : look} title={section.title} wide />
 			<div className="mt-5 max-w-[62ch] space-y-4">
 				{section.text.map((paragraph) => (
 					<p key={paragraph} className={`${LEAD} text-zinc-600`}>
@@ -778,7 +769,7 @@ function CodeSection({ section, look }: { section: Of<"code">; look: Look }) {
 		<Band frame={section}>
 			<div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-2 lg:items-center lg:gap-x-16">
 				<div className="min-w-0">
-					<Head look={look === "editorial" ? "product" : look} label={section.label} title={section.title} />
+					<Head look={look === "editorial" ? "product" : look} title={section.title} />
 					<p className={`${BODY} mt-5 max-w-[56ch] text-zinc-600`}>{section.text}</p>
 					<Note text={section.note} className="mt-4 max-w-[56ch]" />
 				</div>
@@ -794,7 +785,7 @@ function LinksSection({ section, look }: { section: Of<"links">; look: Look }) {
 	const count = section.items.length + (section.current ? 1 : 0);
 	return (
 		<Band frame={section}>
-			<Head look={look} label={section.label} title={section.title} intro={section.intro} wide={look === "product"} />
+			<Head look={look} title={section.title} intro={section.intro} wide={look === "product"} />
 			<ul className={`${BODY_GAP} grid grid-cols-[minmax(0,1fr)] gap-4 ${CARD_COLUMNS[Math.min(count, 4)] ?? ""}`}>
 				{section.current ? (
 					<li
@@ -838,7 +829,6 @@ function CardsSection({ section, look }: { section: Of<"cards">; look: Look }) {
 			) : (
 				<Head
 					look={look}
-					label={section.label}
 					title={section.title}
 					intro={section.intro}
 					more={section.more}
@@ -887,7 +877,6 @@ function EarlyBand({ section, awaited }: { section: Of<"early">; awaited: string
 		<section className={`${PANEL_TINT} border-y border-zinc-200 ${BAND_PAD}`}>
 			<Page className="lg:flex lg:items-end lg:justify-between lg:gap-12">
 				<div className="min-w-0">
-					{section.label ? <Label look="tracker">{section.label}</Label> : null}
 					<h2 className={`${HEADING} max-w-[18ch] text-ink`}>{section.title}</h2>
 					<p className={`${LEAD} mt-5 max-w-[52ch] text-zinc-700`}>{section.text}</p>
 					<ul className="mt-8 grid max-w-[36rem] grid-cols-3 gap-2 sm:gap-3">
@@ -980,7 +969,7 @@ function Section({ section, look, tool }: { section: ShownSection; look: Look; t
 		case "metrics":
 			return (
 				<Band frame={section}>
-					<Head look={look} label={section.label} title={section.title} intro={section.intro} />
+					<Head look={look} title={section.title} intro={section.intro} />
 					<ul className={`${LIST_CARD} ${BODY_GAP}`}>
 						{section.items.map((item) => (
 							<RuledRow key={item.name} title={item.name}>
@@ -1001,7 +990,7 @@ function Section({ section, look, tool }: { section: ShownSection; look: Look; t
 		case "table":
 			return (
 				<Band frame={section}>
-					<Head look={look} label={section.label} title={section.title} intro={section.intro} />
+					<Head look={look} title={section.title} intro={section.intro} />
 					<div className={BODY_GAP}>
 						<Table columns={section.columns} rows={section.rows} />
 					</div>
@@ -1021,7 +1010,7 @@ function Section({ section, look, tool }: { section: ShownSection; look: Look; t
 		case "plans":
 			return (
 				<Band frame={section}>
-					<Head look={look} label={section.label} title={section.title} intro={section.intro} />
+					<Head look={look} title={section.title} intro={section.intro} />
 					<div className={BODY_GAP}>
 						<ToolPlans toolId={tool?.id ?? ""} label={tool?.label ?? ""} />
 					</div>
@@ -1030,7 +1019,7 @@ function Section({ section, look, tool }: { section: ShownSection; look: Look; t
 		case "tools":
 			return (
 				<Band frame={section} tint>
-					<Head look={look} label={section.label} title={section.title} intro={section.intro} wide />
+					<Head look={look} title={section.title} intro={section.intro} wide />
 					<div className={BODY_GAP}>
 						<ToolGrid hrefs={section.hrefs} own={tool?.id} priced={section.legend} />
 					</div>
@@ -1041,7 +1030,7 @@ function Section({ section, look, tool }: { section: ShownSection; look: Look; t
 		case "shots":
 			return (
 				<Band frame={section}>
-					<Head look={look} label={section.label} title={section.title} intro={section.intro} wide />
+					<Head look={look} title={section.title} intro={section.intro} wide />
 					<div className={BODY_GAP}>
 						{section.steps ? (
 							<ShotSteps items={section.items} links={section.links} note={section.note} />
@@ -1054,7 +1043,7 @@ function Section({ section, look, tool }: { section: ShownSection; look: Look; t
 		case "cost":
 			return (
 				<Band frame={section}>
-					<Head look={look} label={section.label} title={section.title} wide />
+					<Head look={look} title={section.title} wide />
 					<div className={BODY_GAP}>
 						<ToolCost tool={tool ?? { id: "", label: "" }} />
 						{section.check ? <CheckCard {...section.check} row={sampleRow(tool)} from={MIDDLE} /> : null}
@@ -1151,15 +1140,6 @@ interface OpeningParts {
 	back?: { href: string; label: string };
 }
 
-function pageLabel(page: ShownPage, how: { dot?: boolean; center?: boolean; plain?: boolean }) {
-	if (!page.name) return null;
-	return (
-		<HeroLabel {...how} icon={how.plain || how.dot ? undefined : page.icon} flag={page.flag}>
-			{page.name}
-		</HeroLabel>
-	);
-}
-
 function PageActions({ page, back }: OpeningParts) {
 	return (
 		<>
@@ -1191,7 +1171,6 @@ function WindowOpening({ page, hero }: OpeningParts) {
 	return (
 		<ShotHero
 			center
-			label={pageLabel(page, { dot: true, center: true })}
 			title={<Marked title={page.title} mark={page.mark} />}
 			lede={page.lede}
 			actions={
@@ -1220,7 +1199,6 @@ function SplitOpening({ page, back }: OpeningParts) {
 	const shown = drawn && page.hero && "shot" in page.hero && page.hero.shot ? screen : undefined;
 	return (
 		<SplitHero
-			label={pageLabel(page, {})}
 			title={<Marked title={page.title} mark={page.mark} />}
 			lede={page.lede}
 			actions={<PageActions page={page} back={back} />}
@@ -1236,7 +1214,6 @@ function ToolOpening({ page, hero }: { page: ShownPage; hero: Extract<FeatureHer
 	const icon = allTools().find((tool) => tool.id === page.tool?.id)?.icon;
 	return (
 		<ToolHero
-			label={pageLabel(page, { dot: true })}
 			title={<Marked title={page.title} mark={page.mark} />}
 			lede={page.lede}
 			actions={
@@ -1267,7 +1244,6 @@ function Opening({ page, hero, back }: OpeningParts) {
 	if (!page.hero && (across || page.wordsOnly)) {
 		return (
 			<ShotHero
-				label={pageLabel(page, { plain: true })}
 				title={<Marked title={page.title} mark={page.mark} />}
 				lede={page.lede}
 				actions={<PageActions page={page} back={back} />}

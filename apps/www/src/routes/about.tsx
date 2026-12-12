@@ -23,11 +23,9 @@ import { cents } from "@/components/cost-calculator-rates";
 import {
 	ACTION_WHITE,
 	ClosingBand,
-	DotLabel,
 	FaqRows,
 	HeroActions,
 	IconTile,
-	PillLabel,
 	PlatformUsersStrip,
 	QUESTION,
 	TITLE,
@@ -241,8 +239,7 @@ function AboutPage() {
 			<section className={`${PANEL} pt-12 pb-12 sm:pt-16 lg:pt-24 lg:pb-16`}>
 				<Page>
 					<div className="text-center max-sm:flex max-sm:min-h-[calc(100svh-7rem)] max-sm:flex-col max-sm:justify-center">
-						<PillLabel className="mx-auto">About CiteRank.com</PillLabel>
-						<h1 className={`${TITLE} mx-auto mt-5 max-w-[18ch] text-ink`}>We track what AI says about your brand</h1>
+						<h1 className={`${TITLE} mx-auto max-w-[18ch] text-ink`}>We track what AI says about your brand</h1>
 						<p data-speakable className={`${LEAD} mx-auto mt-6 max-w-[46rem] text-zinc-600`}>
 							CiteRank.com is an AI visibility tracker. We track how ChatGPT, Gemini and Google’s AI describe brands,
 							which competitors they name and which sources they cite.
@@ -267,8 +264,7 @@ function AboutPage() {
 
 			<section className={`${PANEL_TINT} ${PANEL_PAD_WIDE}`}>
 				<Page>
-					<PillLabel>Our mission</PillLabel>
-					<h2 className={`${QUESTION} mt-5 max-w-[26ch] text-ink`}>
+					<h2 className={`${QUESTION} max-w-[26ch] text-ink`}>
 						People ask AI which brand to choose. You should see the answer, and be able to change it.
 					</h2>
 					<ul className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3">
@@ -289,10 +285,7 @@ function AboutPage() {
 				<Page>
 					<div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
 						<div>
-							<PillLabel>The platform</PillLabel>
-							<h2 className={`${QUESTION} mt-5 max-w-[24ch] text-ink`}>
-								One workspace from AI answer to finished work
-							</h2>
+							<h2 className={`${QUESTION} max-w-[24ch] text-ink`}>One workspace from AI answer to finished work</h2>
 						</div>
 						<Link to="/platform" className={`${ACTION_WHITE} w-fit shrink-0`}>
 							Explore all features
@@ -318,8 +311,7 @@ function AboutPage() {
 			<section className={`${PANEL} border-t border-zinc-200 ${PANEL_PAD_WIDE}`}>
 				<Page className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-16">
 					<div className="lg:sticky lg:top-28 lg:self-start">
-						<PillLabel>The founders</PillLabel>
-						<h2 className={`${QUESTION} mt-5 max-w-[16ch] text-ink`}>Why we built CiteRank.com</h2>
+						<h2 className={`${QUESTION} max-w-[16ch] text-ink`}>Why we built CiteRank.com</h2>
 						<ul className="mt-8 grid max-w-[34rem] grid-cols-2 gap-4 sm:gap-8 lg:mt-10">
 							{FOUNDERS.map((founder) => (
 								<Founder key={founder.name} founder={founder} />
@@ -350,8 +342,7 @@ function AboutPage() {
 			<section className={`${PANEL} ${PANEL_PAD}`}>
 				<Page className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
 					<div className="flex min-w-0 flex-col rounded-[1.25rem] bg-paper-2 p-7 ring-1 ring-zinc-200 sm:p-10">
-						<PillLabel>Data you can check</PillLabel>
-						<h2 className={`${SUBHEAD} mt-5 text-[1.75rem] leading-[1.2] text-ink`}>Every number shows its working</h2>
+						<h2 className={`${SUBHEAD} text-[1.75rem] leading-[1.2] text-ink`}>Every number shows its working</h2>
 						<p className={`${BODY} mt-3 max-w-[48ch] text-zinc-700`}>
 							Each score opens the answers it was counted from and the formula behind it. How we collect answers is
 							written down in full.
@@ -366,8 +357,7 @@ function AboutPage() {
 						</div>
 					</div>
 					<div className={`${CARD_LIFT} flex min-w-0 flex-col p-7 sm:p-10`}>
-						<PillLabel>Contact</PillLabel>
-						<h2 className={`${SUBHEAD} mt-5 text-[1.75rem] leading-[1.2] text-ink`}>Talk to the people who built it</h2>
+						<h2 className={`${SUBHEAD} text-[1.75rem] leading-[1.2] text-ink`}>Talk to the people who built it</h2>
 						<p className={`${BODY} mt-3 max-w-[48ch] text-zinc-700`}>
 							Questions about a plan, a custom set-up or your data go straight to the founders’ team.
 						</p>
@@ -419,8 +409,7 @@ function AboutPage() {
 
 			<section id="questions" className={`${PANEL} border-t border-zinc-200 ${PANEL_PAD_WIDE}`}>
 				<Page>
-					<DotLabel>FAQ</DotLabel>
-					<h2 className={`${QUESTION} mt-4 text-ink`}>Questions about the company</h2>
+					<h2 className={`${QUESTION} text-ink`}>Questions about the company</h2>
 					<FaqRows items={ABOUT_FAQS} className="mt-6 max-w-[53.75rem] lg:mt-8" />
 				</Page>
 			</section>

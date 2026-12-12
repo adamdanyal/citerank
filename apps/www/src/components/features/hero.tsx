@@ -21,7 +21,7 @@ import type { FeatureItem, FeatureScan } from "@/data/features";
 import { trackEvent } from "@/lib/posthog";
 import { TRIAL_BUTTON, TRIAL_NOTE } from "@/lib/sign-up";
 import { Sample, tone } from "./figures";
-import { Icon, type IconKey, Looping, MoreLink, nth } from "./parts";
+import { Icon, Looping, MoreLink, nth } from "./parts";
 
 /* The band of light that crosses the main button now and then, as on the pages this one follows. It is drawn only once the page's card starts to move. */
 export function Shine() {
@@ -216,53 +216,17 @@ export function ScanCard({ scan }: { scan: FeatureScan }) {
 	);
 }
 
-/** The pill over a page's headline. */
-export function HeroLabel({
-	children,
-	icon,
-	flag,
-	plain = false,
-	dot = false,
-	center = false,
-}: {
-	children: ReactNode;
-	icon?: IconKey;
-	/** One word on its own small pill before the label, such as "New". */
-	flag?: string;
-	plain?: boolean;
-	dot?: boolean;
-	center?: boolean;
-}) {
-	const pill = plain ? "" : "rounded-lg bg-white px-3 py-1 ring-1 ring-zinc-200";
-	return (
-		<p
-			className={`mb-6 flex w-fit items-center gap-2 text-[0.875rem] leading-5 font-medium text-ink ${pill} ${center ? "mx-auto rounded-full" : ""}`}
-		>
-			{flag ? (
-				<span className="rounded-full bg-white px-2.5 py-0.5 text-[0.75rem] leading-5 font-semibold ring-1 ring-zinc-200">
-					{flag}
-				</span>
-			) : null}
-			{dot ? <span aria-hidden="true" className="size-1.5 rounded-full bg-rust" /> : null}
-			{icon ? <Icon name={icon} className="size-4" /> : null}
-			{children}
-		</p>
-	);
-}
-
 /* On a phone the words take the whole first screen, so they paint first and the picture loads under them. */
 const FILL_PHONE = "max-sm:flex max-sm:min-h-[calc(100svh-6.5625rem)] max-sm:flex-col max-sm:justify-center";
 
 /** Words on the left and a drawn card on the right; `under` is the app's screen below them both. */
 export function SplitHero({
-	label,
 	title,
 	lede,
 	actions,
 	card,
 	under,
 }: {
-	label: ReactNode;
 	title: ReactNode;
 	lede: string;
 	actions: ReactNode;
@@ -274,7 +238,6 @@ export function SplitHero({
 			<Looping as="section" className={`${PANEL} pt-12 pb-9 sm:pt-16 sm:pb-12 lg:pt-20 lg:pb-18`}>
 				<Page className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-12 lg:items-center lg:gap-12">
 					<div className={`min-w-0 lg:col-span-5 ${FILL_PHONE}`}>
-						{label}
 						<h1 className={`${DISPLAY_S} max-w-[18ch] text-ink`}>{title}</h1>
 						<p data-speakable className={`${LEAD} mt-6 max-w-[56ch] text-zinc-600`}>
 							{lede}
@@ -295,14 +258,12 @@ export function SplitHero({
 
 /** Words first, then the app's screen across the page. */
 export function ShotHero({
-	label,
 	title,
 	lede,
 	actions,
 	under,
 	center = false,
 }: {
-	label: ReactNode;
 	title: ReactNode;
 	lede: string;
 	actions: ReactNode;
@@ -315,7 +276,6 @@ export function ShotHero({
 				<div
 					className={`${FILL_PHONE} ${center ? "mx-auto max-w-[56rem] text-center sm:flex sm:flex-col sm:items-center" : ""}`}
 				>
-					{label}
 					<h1 className={`${center ? DISPLAY : DISPLAY_S} ${center ? "max-w-[20ch]" : "max-w-[22ch]"} text-ink`}>
 						{title}
 					</h1>
@@ -343,14 +303,12 @@ export interface PinnedNotes {
 
 /** A tracker's head: the words, then the app's screen with two notes pinned over it, then what stands under them both. */
 export function ToolHero({
-	label,
 	title,
 	lede,
 	actions,
 	notes,
 	under,
 }: {
-	label: ReactNode;
 	title: ReactNode;
 	lede: string;
 	actions: ReactNode;
@@ -362,7 +320,6 @@ export function ToolHero({
 		<Looping as="section" className={`${PANEL} pt-12 pb-9 sm:pt-16 sm:pb-12 lg:pt-20 lg:pb-18`}>
 			<Page className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-2 lg:items-center lg:gap-14">
 				<div className={`min-w-0 ${FILL_PHONE}`}>
-					{label}
 					<h1 className={`${DISPLAY} max-w-[14ch] text-ink`}>{title}</h1>
 					<p data-speakable className={`${LEAD} mt-6 max-w-[52ch] text-zinc-600`}>
 						{lede}

@@ -113,14 +113,12 @@ interface SolutionBase {
 
 export interface TeamSolution extends SolutionBase {
 	kind: "team";
-	/** The words on the pill over the h1. */
-	audience: string;
 	/** The words of the h1 that carry the marker stripe. */
 	mark: string;
 	hero: { screen: CutScreen; notes: [Point, Point] };
 	outcomes: { title: string; lede: string; cards: ShownPoint[] };
-	flow: { label: string; title: string; lede: string; steps: ShownPoint[] };
-	needs: { label: string; title: string; lede: string; tools: Tool[] };
+	flow: { title: string; lede: string; steps: ShownPoint[] };
+	needs: { title: string; lede: string; tools: Tool[] };
 	faq: { title: string; items: FaqItem[] };
 }
 
@@ -350,7 +348,6 @@ const teamSolutions: TeamSolution[] = [
 		kind: "team",
 		slug: "seo-aeo-teams",
 		name: "SEO and AEO teams",
-		audience: "For SEO and AEO teams",
 		title: "AI search visibility for SEO and AEO teams",
 		mark: "SEO and AEO teams",
 		metaTitle: "AI Search Visibility for SEO and AEO Teams · CiteRank.com",
@@ -390,7 +387,6 @@ const teamSolutions: TeamSolution[] = [
 			],
 		},
 		flow: {
-			label: "From numbers to work",
 			title: "From numbers to a short list of work",
 			lede: "One routine in place of five tools: track, find what changed, do the work and count the visits.",
 			steps: [
@@ -421,7 +417,6 @@ const teamSolutions: TeamSolution[] = [
 			],
 		},
 		needs: {
-			label: "Built for SEO work",
 			title: "Built for the way SEO teams work",
 			lede: "The checks you know from SEO, made for AI answers.",
 			tools: tools("audit", "fanout", "suggestions", "traffic", "editor", "mentions", "agents", "mcp"),
@@ -464,7 +459,6 @@ const teamSolutions: TeamSolution[] = [
 		kind: "team",
 		slug: "content-teams",
 		name: "Content teams",
-		audience: "For content teams",
 		title: "Know what to write for AI answers",
 		mark: "AI answers",
 		metaTitle: "AI Visibility for Content Teams: Know What to Write · CiteRank.com",
@@ -504,7 +498,6 @@ const teamSolutions: TeamSolution[] = [
 			],
 		},
 		flow: {
-			label: "From a gap to a page",
 			title: "From a gap to a published page",
 			lede: "Four steps, all in the product, with your approval before anything goes out.",
 			steps: [
@@ -535,7 +528,6 @@ const teamSolutions: TeamSolution[] = [
 			],
 		},
 		needs: {
-			label: "Built for content work",
 			title: "Built for the way content teams work",
 			lede: "From the first idea to the published page, in one place.",
 			tools: tools("editor", "plan", "fanout", "suggestions", "citations", "audit", "skills", "publishing"),
@@ -579,7 +571,6 @@ const teamSolutions: TeamSolution[] = [
 		kind: "team",
 		slug: "pr-brand-teams",
 		name: "PR and brand teams",
-		audience: "For PR and brand teams",
 		title: "See how AI describes your brand",
 		mark: "your brand",
 		metaTitle: "AI Brand Monitoring for PR and Brand Teams · CiteRank.com",
@@ -619,7 +610,6 @@ const teamSolutions: TeamSolution[] = [
 			],
 		},
 		flow: {
-			label: "From a mention to a fix",
 			title: "From a wrong description to a fix",
 			lede: "What you find goes straight into the work list.",
 			steps: [
@@ -650,7 +640,6 @@ const teamSolutions: TeamSolution[] = [
 			],
 		},
 		needs: {
-			label: "Built for brand work",
 			title: "Built for the way brand teams work",
 			lede: "Mentions, sources and reports in one workspace.",
 			tools: tools("mentions", "citations", "competitors", "agents", "reports", "chat", "languages", "mcp"),
@@ -693,7 +682,6 @@ const teamSolutions: TeamSolution[] = [
 		kind: "team",
 		slug: "founders",
 		name: "Founders",
-		audience: "For founders",
 		title: "Is AI recommending your company?",
 		mark: "your company?",
 		metaTitle: "AI Visibility for Founders: Is AI Recommending You? · CiteRank.com",
@@ -733,7 +721,6 @@ const teamSolutions: TeamSolution[] = [
 			],
 		},
 		flow: {
-			label: "From a question to a decision",
 			title: "A plan without a meeting",
 			lede: "The product says what changed and offers to do the first draft of the fix.",
 			steps: [
@@ -764,7 +751,6 @@ const teamSolutions: TeamSolution[] = [
 			],
 		},
 		needs: {
-			label: "No extra hires",
 			title: "Built for a small team",
 			lede: "Nothing to set up, and no engineers needed.",
 			tools: tools("chat", "agents", "competitors", "traffic", "editor", "audit", "reports", "mcp"),
@@ -808,7 +794,6 @@ const teamSolutions: TeamSolution[] = [
 		kind: "team",
 		slug: "growth-teams",
 		name: "Growth teams",
-		audience: "For growth teams",
 		title: "Turn AI answers into visits and sign-ups",
 		mark: "visits and sign-ups",
 		metaTitle: "AI Visibility for Growth Teams: Visits and Sign-Ups from AI · CiteRank.com",
@@ -848,7 +833,6 @@ const teamSolutions: TeamSolution[] = [
 			],
 		},
 		flow: {
-			label: "From a test to a result",
 			title: "From measurement to growth",
 			lede: "Pick a question, ship a change and measure what it did.",
 			steps: [
@@ -879,7 +863,6 @@ const teamSolutions: TeamSolution[] = [
 			],
 		},
 		needs: {
-			label: "Built for growth work",
 			title: "Built for the way growth teams work",
 			lede: "Numbers, tests and reports without another spreadsheet.",
 			tools: tools("traffic", "suggestions", "agents", "competitors", "analytics", "hubspot", "editor", "mcp"),
@@ -923,7 +906,6 @@ const teamSolutions: TeamSolution[] = [
 		kind: "team",
 		slug: "product-development",
 		name: "Product teams",
-		audience: "For product teams",
 		title: "Hear what AI says about your product",
 		mark: "your product",
 		metaTitle: "AI Visibility for Product Teams · CiteRank.com",
@@ -963,7 +945,6 @@ const teamSolutions: TeamSolution[] = [
 			],
 		},
 		flow: {
-			label: "From a question to the roadmap",
 			title: "Feed it back into the product",
 			lede: "The same answers serve the roadmap, the docs and the launch.",
 			steps: [
@@ -994,7 +975,6 @@ const teamSolutions: TeamSolution[] = [
 			],
 		},
 		needs: {
-			label: "Built for product work",
 			title: "Built for the way product teams work",
 			lede: "Evidence you can bring to the next planning meeting.",
 			tools: tools("fanout", "competitors", "mentions", "chat", "reports", "languages", "mcp", "api"),
@@ -1038,7 +1018,6 @@ const teamSolutions: TeamSolution[] = [
 		kind: "team",
 		slug: "business-development",
 		name: "Business development",
-		audience: "For business development",
 		title: "Know where you stand before the first call",
 		mark: "before the first call",
 		metaTitle: "AI Visibility for Business Development Teams · CiteRank.com",
@@ -1078,7 +1057,6 @@ const teamSolutions: TeamSolution[] = [
 			],
 		},
 		flow: {
-			label: "From a market to a deal",
 			title: "Turn it into pipeline",
 			lede: "The numbers meet the tools your commercial team already uses.",
 			steps: [
@@ -1109,7 +1087,6 @@ const teamSolutions: TeamSolution[] = [
 			],
 		},
 		needs: {
-			label: "Built for commercial work",
 			title: "Built for the way commercial teams work",
 			lede: "Market research that refreshes itself every day.",
 			tools: tools("competitors", "citations", "languages", "chat", "reports", "mentions", "mcp", "api"),
@@ -1151,7 +1128,6 @@ const teamSolutions: TeamSolution[] = [
 		kind: "team",
 		slug: "ecommerce-teams",
 		name: "E-commerce teams",
-		audience: "For e-commerce teams",
 		title: "Get your products into AI shopping answers",
 		mark: "AI shopping answers",
 		metaTitle: "AI Visibility for E-Commerce Teams: Products in AI Answers · CiteRank.com",
@@ -1191,7 +1167,6 @@ const teamSolutions: TeamSolution[] = [
 			],
 		},
 		flow: {
-			label: "From a question to the shelf",
 			title: "From the answer to the product page",
 			lede: "Each finding points at a page you can change.",
 			steps: [
@@ -1222,7 +1197,6 @@ const teamSolutions: TeamSolution[] = [
 			],
 		},
 		needs: {
-			label: "Built for shop work",
 			title: "Built for the way shop teams work",
 			lede: "It works with your shop, your catalog and your analytics.",
 			tools: tools("shopping", "catalog", "shopify", "editor", "traffic", "competitors", "audit", "agents"),
@@ -1264,7 +1238,6 @@ const teamSolutions: TeamSolution[] = [
 		kind: "team",
 		slug: "developers",
 		name: "Developers",
-		audience: "For developers",
 		title: "AI visibility data in your own tools",
 		mark: "your own tools",
 		metaTitle: "AI Visibility API, MCP Server and Webhooks for Developers · CiteRank.com",
@@ -1304,7 +1277,6 @@ const teamSolutions: TeamSolution[] = [
 			],
 		},
 		flow: {
-			label: "From a key to production",
 			title: "It fits the stack you have",
 			lede: "Nothing to host, and one script tag at most on your site.",
 			steps: [
@@ -1335,7 +1307,6 @@ const teamSolutions: TeamSolution[] = [
 			],
 		},
 		needs: {
-			label: "Built for technical work",
 			title: "Built for the way developers work",
 			lede: "An API, an MCP server and webhooks on every plan.",
 			tools: tools("api", "mcp", "snippet", "agents", "skills", "audit", "webhooks", "keys"),
@@ -1378,7 +1349,6 @@ const teamSolutions: TeamSolution[] = [
 		kind: "team",
 		slug: "agencies",
 		name: "Agencies",
-		audience: "For agencies",
 		title: "AI visibility for every client",
 		mark: "every client",
 		metaTitle: "AI Visibility Software for Agencies · CiteRank.com",
@@ -1418,7 +1388,6 @@ const teamSolutions: TeamSolution[] = [
 			],
 		},
 		flow: {
-			label: "From a pitch to a retainer",
 			title: "Show each client the whole picture",
 			lede: "The same screens for every client, so every review follows one format.",
 			steps: [
@@ -1449,7 +1418,6 @@ const teamSolutions: TeamSolution[] = [
 			],
 		},
 		needs: {
-			label: "For agency teams",
 			title: "Built for agencies",
 			lede: `${GROWTH} holds ${TOP_PLAN.brands} brands${EXTRA_BRAND_LINE}.`,
 			tools: tools("whiteLabel", "roles", "reports", "agents", "editor", "audit", "api", "mcp"),

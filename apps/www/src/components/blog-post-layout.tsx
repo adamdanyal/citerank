@@ -339,10 +339,7 @@ function AuthorCard({ author }: { author: string }) {
 				<div className={`${CARD_LIFT} flex flex-col gap-5 p-6 sm:flex-row sm:gap-6 sm:p-7`}>
 					<Avatar src={avatar} name={name} className="size-20 rounded-[14px] text-[1.25rem] sm:size-[6.25rem]" />
 					<div className="min-w-0">
-						<p className="text-[0.75rem] leading-4 font-medium tracking-[0.06em] text-zinc-600 uppercase">
-							About the author
-						</p>
-						<h2 className="mt-2 font-heading text-[1.75rem] leading-[1.2] font-semibold tracking-[-0.03em] text-ink">
+						<h2 className="font-heading text-[1.75rem] leading-[1.2] font-semibold tracking-[-0.03em] text-ink">
 							{name}
 						</h2>
 						<p className="mt-1.5 text-[0.9375rem] text-zinc-700">{role}</p>

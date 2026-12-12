@@ -17,7 +17,6 @@ import {
 import { TrialLink } from "@/components/site-page-kit";
 import type { Point } from "@/data/solutions";
 import { TRIAL_NOTE } from "@/lib/sign-up";
-import { Eyebrow, KICKER } from "./blocks";
 
 const FROM = "marketing-page-cta";
 
@@ -41,13 +40,12 @@ export function inSentence(name: string): string {
 	return /^[A-Z][^A-Z]*$/.test(first) ? name.charAt(0).toLowerCase() + name.slice(1) : name;
 }
 
-/** A hub's centred opening: the pill, the h1, one sentence, the trial and the platform. On a phone it fills the first screen. */
-export function HubHero({ label, title, lede }: { label: string; title: string; lede: string }) {
+/** A hub's centred opening: the h1, one sentence, the trial and the platform. On a phone it fills the first screen. */
+export function HubHero({ title, lede }: { title: string; lede: string }) {
 	return (
 		<section className={`${PANEL} border-b border-zinc-200 pt-12 pb-14 sm:pt-16 sm:pb-18 lg:pt-22 lg:pb-22`}>
 			<Page className="flex flex-col items-center text-center max-sm:min-h-[calc(100svh-6.5625rem)] max-sm:justify-center">
-				<Eyebrow>{label}</Eyebrow>
-				<h1 className={`${DISPLAY_S} mt-6 max-w-[20ch] text-ink`}>{title}</h1>
+				<h1 className={`${DISPLAY_S} max-w-[20ch] text-ink`}>{title}</h1>
 				<p data-speakable className={`${LEAD} mt-6 max-w-[54ch] text-zinc-600`}>
 					{lede}
 				</p>
@@ -64,12 +62,11 @@ export function HubHero({ label, title, lede }: { label: string; title: string; 
 	);
 }
 
-/** A section's opening on a hub: the few words, the head and one line, held to a reading width. */
-export function HubIntro({ label, title, lede }: { label: string; title: string; lede: string }) {
+/** A section's opening on a hub: the head and one line, held to a reading width. */
+export function HubIntro({ title, lede }: { title: string; lede: string }) {
 	return (
 		<div className="max-w-[46rem]">
-			<p className={KICKER}>{label}</p>
-			<h2 className={`${HEADING} mt-3 text-ink`}>{title}</h2>
+			<h2 className={`${HEADING} text-ink`}>{title}</h2>
 			<p className={`${LEAD} mt-5 text-zinc-600`}>{lede}</p>
 		</div>
 	);
@@ -184,13 +181,11 @@ export function LinkRow({ links }: { links: HubLink[] }) {
 
 /** A hub section on plain paper with its opening and its content. */
 export function HubSection({
-	label,
 	title,
 	lede,
 	children,
 	ruled = false,
 }: {
-	label: string;
 	title: string;
 	lede: string;
 	children: ReactNode;
@@ -199,7 +194,7 @@ export function HubSection({
 	return (
 		<section className={`${PANEL} ${PANEL_PAD} ${ruled ? "border-b border-zinc-200" : ""}`}>
 			<Page>
-				<HubIntro label={label} title={title} lede={lede} />
+				<HubIntro title={title} lede={lede} />
 				{children}
 			</Page>
 		</section>
@@ -207,13 +202,12 @@ export function HubSection({
 }
 
 /** The head and its few words on the left, the background on the right, on tinted paper. */
-export function JourneySplit({ label, title, children }: { label: string; title: string; children: ReactNode }) {
+export function JourneySplit({ title, children }: { title: string; children: ReactNode }) {
 	return (
 		<section className={`${PANEL_TINT} py-14 sm:py-18 lg:py-24`}>
 			<Page className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2 lg:gap-16">
 				<div className="min-w-0">
-					<p className={KICKER}>{label}</p>
-					<h2 className={`${HEADING} mt-3 max-w-[16ch] text-ink`}>{title}</h2>
+					<h2 className={`${HEADING} max-w-[16ch] text-ink`}>{title}</h2>
 				</div>
 				<div className={`${BODY} min-w-0 space-y-4 text-zinc-700 [&_strong]:font-semibold [&_strong]:text-ink`}>
 					{children}
@@ -234,8 +228,7 @@ export function PlanBand({ title, text }: { title: string; text: string }) {
 						<span className="absolute inset-10 rounded-full ring-1 ring-zinc-200" />
 					</div>
 					<div className="relative max-w-[40rem]">
-						<p className={KICKER}>Plans and pricing</p>
-						<h2 className={`${HEADING} mt-3 text-ink`}>{title}</h2>
+						<h2 className={`${HEADING} text-ink`}>{title}</h2>
 						<p className={`${LEAD} mt-5 text-zinc-600`}>{text}</p>
 						<div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
 							<a href="/pricing" className={ACTION_QUIET}>

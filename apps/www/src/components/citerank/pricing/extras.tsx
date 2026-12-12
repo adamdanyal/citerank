@@ -73,7 +73,7 @@ function IconTile({ icon: Icon }: { icon: LucideIcon }) {
 export function PlanExtras() {
 	return (
 		<div>
-			<SectionHead label="Platform extras" title="What every plan includes">
+			<SectionHead title="What every plan includes">
 				From {ENTRY_PLAN.name} to {CUSTOM_PLAN.name}, these come with the price.
 			</SectionHead>
 

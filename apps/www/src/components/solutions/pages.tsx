@@ -31,17 +31,7 @@ import {
 	type UseCaseSolution,
 } from "@/data/solutions";
 import { useListedPaths } from "@/lib/site-menu";
-import {
-	Eyebrow,
-	FactStrip,
-	FaqSplit,
-	Marked,
-	PictureCards,
-	ShotFrame,
-	SplitHead,
-	ToolCards,
-	ToolChips,
-} from "./blocks";
+import { FactStrip, FaqSplit, Marked, PictureCards, ShotFrame, SplitHead, ToolCards, ToolChips } from "./blocks";
 import { PromptCard, Section } from "./parts";
 import { FlowStepper } from "./stepper";
 
@@ -57,8 +47,7 @@ function TeamHero({ solution }: { solution: TeamSolution }) {
 		<section className={`${PANEL} pt-12 pb-9 sm:pt-14 sm:pb-12 lg:pt-18 lg:pb-16`}>
 			<Page className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-center lg:gap-14">
 				<div className="min-w-0 max-sm:flex max-sm:min-h-[calc(100svh-6.5625rem)] max-sm:flex-col max-sm:justify-center">
-					<Eyebrow>{solution.audience}</Eyebrow>
-					<h1 className={`${DISPLAY_S} mt-5 max-w-[19ch] text-ink`}>
+					<h1 className={`${DISPLAY_S} max-w-[19ch] text-ink`}>
 						<Marked title={solution.title} mark={solution.mark} />
 					</h1>
 					<p data-speakable className={`${LEAD} mt-5 max-w-[50ch] text-zinc-600`}>
@@ -108,19 +97,19 @@ function TeamPage({ solution }: { solution: TeamSolution }) {
 			<TeamHero solution={solution} />
 			<section className={`${PANEL} ${PANEL_PAD}`}>
 				<Page>
-					<SplitHead label="From your first day" title={solution.outcomes.title} lede={solution.outcomes.lede} />
+					<SplitHead title={solution.outcomes.title} lede={solution.outcomes.lede} />
 					<PictureCards cards={solution.outcomes.cards} />
 				</Page>
 			</section>
 			<section className={`${PANEL_TINT} ${BAND_PAD}`}>
 				<Page>
-					<SplitHead label={solution.flow.label} title={solution.flow.title} lede={solution.flow.lede} />
+					<SplitHead title={solution.flow.title} lede={solution.flow.lede} />
 					<FlowStepper steps={solution.flow.steps} />
 				</Page>
 			</section>
 			<section className={`${PANEL} ${PANEL_PAD}`}>
 				<Page>
-					<SplitHead label={solution.needs.label} title={solution.needs.title} lede={solution.needs.lede} />
+					<SplitHead title={solution.needs.title} lede={solution.needs.lede} />
 					<ToolCards tools={solution.needs.tools} />
 				</Page>
 			</section>
@@ -176,8 +165,7 @@ function UseCaseHero({ solution, screen }: { solution: UseCaseSolution; screen: 
 		<section className={`${PANEL} pt-12 sm:pt-16 lg:pt-20`}>
 			<Page>
 				<div className="min-w-0 max-sm:flex max-sm:min-h-[calc(100svh-6.5625rem)] max-sm:flex-col max-sm:justify-center">
-					<p className="text-[0.9375rem] leading-6 font-medium text-ink">{solution.name}</p>
-					<h1 className={`${DISPLAY_S} mt-5 max-w-[20ch] text-ink`}>{solution.title}</h1>
+					<h1 className={`${DISPLAY_S} max-w-[20ch] text-ink`}>{solution.title}</h1>
 					<p data-speakable className={`${LEAD} mt-6 max-w-[52ch] text-zinc-600`}>
 						{solution.lede}
 					</p>

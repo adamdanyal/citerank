@@ -41,19 +41,6 @@ import type { CutScreen, PageRef, ShownPoint, Tool, ToolKey } from "@/data/solut
 import type { FaqItem } from "@/lib/faqs";
 import { useListedPaths } from "@/lib/site-menu";
 
-/** The few words over a section's head, where the page sets them as plain text. */
-export const KICKER = "text-[0.8125rem] leading-5 font-semibold text-blue-800";
-
-/** The few words over a page's h1: a pill behind a dot. */
-export function Eyebrow({ children }: { children: ReactNode }) {
-	return (
-		<p className="flex w-fit items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[0.8125rem] leading-5 font-medium text-zinc-700 ring-1 ring-zinc-200">
-			<span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-rust" />
-			{children}
-		</p>
-	);
-}
-
 /** A head with a marker stripe under the words that carry its point. */
 export function Marked({ title, mark }: { title: string; mark: string }) {
 	const at = title.indexOf(mark);
@@ -69,13 +56,12 @@ export function Marked({ title, mark }: { title: string; mark: string }) {
 	);
 }
 
-/** A section's head: the label and the head on the left, one line level with the head's foot on the right. */
-export function SplitHead({ label, title, lede }: { label: string; title: string; lede: string }) {
+/** A section's head: the head on the left, one line level with the head's foot on the right. */
+export function SplitHead({ title, lede }: { title: string; lede: string }) {
 	return (
 		<div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
 			<div className="min-w-0">
-				<p className={KICKER}>{label}</p>
-				<h2 className={`${HEADING} mt-3 max-w-[22ch] text-ink`}>{title}</h2>
+				<h2 className={`${HEADING} max-w-[22ch] text-ink`}>{title}</h2>
 			</div>
 			<p className={`${BODY} max-w-[24rem] text-zinc-600 lg:pb-1`}>{lede}</p>
 		</div>
@@ -293,8 +279,7 @@ export function FaqSplit({ title, items }: { title: string; items: FaqItem[] }) 
 		<section id="questions" className={`${PANEL} ${PANEL_PAD}`}>
 			<Page className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[22.5rem_minmax(0,1fr)] lg:gap-14">
 				<div className="min-w-0">
-					<p className={KICKER}>FAQ</p>
-					<h2 className={`${HEADING} mt-3 text-ink`}>{title}</h2>
+					<h2 className={`${HEADING} text-ink`}>{title}</h2>
 					<p className={`${BODY} mt-3.5 text-zinc-600`}>
 						Something else on your mind?{" "}
 						<Link to="/support" className={`${LINK} text-ink`}>

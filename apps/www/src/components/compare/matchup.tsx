@@ -8,7 +8,6 @@ import {
 	Check,
 	FaqRows,
 	HeroActions,
-	PlainLabel,
 	QUESTION,
 	TITLE,
 	WRAP_MATCHUP,
@@ -100,12 +99,11 @@ export function ShortAnswer({ text, figures }: { text: string; figures: { value:
 	);
 }
 
-/** What the product gives, four white cards under a label and a head. */
+/** What the product gives, four white cards under a head. */
 export function GivesCards({ points }: { points: Point[] }) {
 	return (
 		<Block>
-			<PlainLabel>Why CiteRank.com</PlainLabel>
-			<h2 className={`${HEADING} mt-2 text-ink`}>What you get with CiteRank.com</h2>
+			<h2 className={`${HEADING} text-ink`}>What you get with CiteRank.com</h2>
 			<ul className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-4">
 				{points.map((point) => (
 					<li key={point.title} className={`${CARD_LIFT} p-5`}>
@@ -124,8 +122,7 @@ export function EveryPlanPanel({ lede, items }: { lede: string; items: Point[] }
 		<Block>
 			<div className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-9 rounded-[1.25rem] bg-paper-2 p-6 ring-1 ring-zinc-200 sm:p-9 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
 				<div className="min-w-0">
-					<PlainLabel>Every plan</PlainLabel>
-					<h2 className={`${HEADING} mt-2 text-ink`}>What every plan includes</h2>
+					<h2 className={`${HEADING} text-ink`}>What every plan includes</h2>
 					<p className={`${BODY} mt-4 max-w-[46ch] text-zinc-700`}>{lede}</p>
 					<a href="/pricing" className={`${ACTION_WHITE} mt-6 max-sm:w-full`}>
 						Compare the plans
@@ -393,8 +390,7 @@ export function CostSection({
 }) {
 	return (
 		<Block>
-			<PlainLabel>Cost of 1,000 AI answers</PlainLabel>
-			<h2 className={`${HEADING} mt-2 text-ink`}>What 1,000 AI answers cost on each tool</h2>
+			<h2 className={`${HEADING} text-ink`}>What 1,000 AI answers cost on each tool</h2>
 			<p className={`${BODY} mt-4 max-w-[70rem] text-zinc-600`}>
 				On {plan}, 1,000 AI answers cost {ourCost}, with tracking, actions and content in one product. The other figures
 				come from each tool’s own price list.

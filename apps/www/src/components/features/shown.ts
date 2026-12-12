@@ -32,15 +32,12 @@ function shownSection(section: FeatureSection, ownToolId?: string): ShownSection
 /** A page as its route hands it to the browser: links to other features carry their names and addresses, so the catalog stays on the server. */
 export function shownPage(feature: ProductFeature): ShownPage {
 	return {
-		name: feature.name,
 		title: feature.title,
 		mark: feature.mark,
 		lede: feature.lede,
 		graphic: feature.graphic,
 		look: feature.look ?? (feature.group === "trackers" ? "tracker" : "editorial"),
 		hero: feature.hero,
-		icon: feature.icon,
-		flag: feature.flag,
 		second: feature.second,
 		counts: feature.counts,
 		wordsOnly: feature.wordsOnly,

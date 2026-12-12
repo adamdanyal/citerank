@@ -102,12 +102,10 @@ function IndustriesIndex() {
 	return (
 		<PageShell>
 			<HubHero
-				label="Industries"
 				title="AI search visibility for every industry"
 				lede={`CiteRank.com tracks how AI tools answer buyers' questions in ${pages.length} industries, from healthcare and software to shops and travel. Pick yours.`}
 			/>
 			<HubSection
-				label="In any industry"
 				title="See how AI shapes choices in your market"
 				lede="People now ask AI what to buy and who to trust. These six readings show what it tells them about you."
 				ruled
@@ -115,14 +113,12 @@ function IndustriesIndex() {
 				<NumberedGrid points={READINGS} />
 			</HubSection>
 			<HubSection
-				label="By industry"
 				title="See how AI answers work in your field"
 				lede="Each page starts from the questions people ask there, and the sources AI quotes for them."
 			>
 				<TagCards cards={pages} />
 			</HubSection>
 			<HubSection
-				label="Explore CiteRank.com"
 				title="From what you learn to what you do"
 				lede="See the whole product, find the page for your team, or connect the data you already have."
 			>

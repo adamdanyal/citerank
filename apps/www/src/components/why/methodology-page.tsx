@@ -201,7 +201,6 @@ export function MethodologyView({ title, lede, faqs }: { title: string; lede: st
 	return (
 		<PageShell>
 			<Hero
-				label="Data you can check"
 				title={title}
 				lede={lede}
 				facts={[
@@ -213,7 +212,7 @@ export function MethodologyView({ title, lede, faqs }: { title: string; lede: st
 			/>
 
 			<Section>
-				<Head label="From question to score" title="How is CiteRank.com's data made?">
+				<Head title="How is CiteRank.com's data made?">
 					In seven steps. Each question is asked on the AI tools themselves, and every score, action and report is
 					counted from the answers that come back.
 				</Head>
@@ -246,7 +245,7 @@ export function MethodologyView({ title, lede, faqs }: { title: string; lede: st
 			</Section>
 
 			<Section>
-				<Head label="Collection" title="How does CiteRank.com collect every answer?">
+				<Head title="How does CiteRank.com collect every answer?">
 					We ask your questions on each AI tool every day. You do not sign in anywhere, add keys or install anything.
 				</Head>
 				<FactTable
@@ -287,7 +286,7 @@ export function MethodologyView({ title, lede, faqs }: { title: string; lede: st
 			</Section>
 
 			<Section>
-				<Head label="Schedule" title="How often does CiteRank.com ask each question?">
+				<Head title="How often does CiteRank.com ask each question?">
 					Once a day, on every AI tool and in every country you track. Need a fresh read sooner? Start a run yourself.
 				</Head>
 				<FactTable
@@ -318,7 +317,7 @@ export function MethodologyView({ title, lede, faqs }: { title: string; lede: st
 			</Section>
 
 			<Section id="formulas">
-				<Head label="Formulas" title="How is each score worked out?">
+				<Head title="How is each score worked out?">
 					By fixed formulas, so the same answers always give the same score. Every answer counts, including the ones
 					that leave you out.
 				</Head>
@@ -348,7 +347,7 @@ export function MethodologyView({ title, lede, faqs }: { title: string; lede: st
 			</Section>
 
 			<Section>
-				<Head label="The answers" title="Can you see the answer behind every score?">
+				<Head title="Can you see the answer behind every score?">
 					Yes. Open any score, question or mention and you reach the answers it came from. Each one keeps the following.
 				</Head>
 				<IconCards items={RECORD} />
@@ -372,7 +371,7 @@ export function MethodologyView({ title, lede, faqs }: { title: string; lede: st
 				<Split
 					words={
 						<>
-							<Head label="Missing answers" title="What happens when an answer is missing?">
+							<Head title="What happens when an answer is missing?">
 								That day counts as not tracked for that AI tool. A missing answer never counts as one that left you out.
 							</Head>
 							<CheckList
@@ -413,7 +412,7 @@ export function MethodologyView({ title, lede, faqs }: { title: string; lede: st
 			</Section>
 
 			<Section>
-				<Head label="History" title="Why does the data get more reliable every day?">
+				<Head title="Why does the data get more reliable every day?">
 					Because a trend tells you more than one day. Every day adds an answer for each question and AI tool, and
 					changes are compared over equal periods.
 				</Head>
@@ -427,14 +426,14 @@ export function MethodologyView({ title, lede, faqs }: { title: string; lede: st
 			</Section>
 
 			<Section>
-				<Head label="Your own data" title="Which of your own data can you connect?">
+				<Head title="Which of your own data can you connect?">
 					Tracking works without any of these. Each one sets AI answers beside your visits, sales and searches.
 				</Head>
 				<IconCards items={CONNECT} />
 			</Section>
 
 			<Section>
-				<Head label="Export and API" title="How do you get your data out?">
+				<Head title="How do you get your data out?">
 					However your team works: files, reports, an API or an MCP server.
 				</Head>
 				<FactTable

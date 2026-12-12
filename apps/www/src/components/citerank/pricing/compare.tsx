@@ -101,10 +101,7 @@ export function Compare() {
 	return (
 		<div>
 			<div className="mx-auto max-w-[46rem] text-center">
-				<p className="mx-auto w-fit rounded-full bg-white px-3 py-1 text-[0.8125rem] font-medium text-zinc-600 ring-1 ring-zinc-200">
-					{ENTRY_PLAN.name}, {TOP_PLAN.name} and {CUSTOM_PLAN.name}
-				</p>
-				<h2 className={`${HEADING} mt-5 text-ink`}>Compare plans and features</h2>
+				<h2 className={`${HEADING} text-ink`}>Compare plans and features</h2>
 				<p className={`${LEAD} mt-4 text-zinc-600`}>
 					Every plan has the core features. The limits and the AI tools differ.
 				</p>

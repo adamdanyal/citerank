@@ -3,7 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { Fragment } from "react";
 import { APP_SCREENS } from "@/components/app-shot";
 import { BODY, FOCUS, HEADING, LEAD, LINK, PANEL, SMALL } from "@/components/citerank/v2/kit";
-import { ACTION_WHITE, PillLabel, TITLE, TrialLink, WRAP_WIDE } from "@/components/site-page-kit";
+import { ACTION_WHITE, TITLE, TrialLink, WRAP_WIDE } from "@/components/site-page-kit";
 import type { Integration, IntegrationCard, NotConnected } from "@/data/integrations";
 import { TRIAL_NOTE } from "@/lib/sign-up";
 import { IntegrationMark, MarkTile } from "./marks";
@@ -17,14 +17,13 @@ const css = `
 }
 `;
 
-/** The index's opening, centred: its label, the h1, one sentence, and the marks of what it connects to moving past in a row. */
+/** The index's opening, centred: the h1, one sentence, and the marks of what it connects to moving past in a row. */
 export function IndexHero({ cards }: { cards: IntegrationCard[] }) {
 	return (
 		<section className={`${PANEL} pt-12 pb-10 sm:pt-16 lg:pt-20 lg:pb-14`}>
 			<style>{css}</style>
 			<div className={`${WRAP_WIDE} flex flex-col items-center text-center`}>
-				<PillLabel className="px-8">Integrations</PillLabel>
-				<h1 className={`${TITLE} mt-4 max-w-[20ch] text-ink`}>Connect CiteRank.com to the tools you use</h1>
+				<h1 className={`${TITLE} max-w-[20ch] text-ink`}>Connect CiteRank.com to the tools you use</h1>
 				<p data-speakable className="mt-5 max-w-[36rem] text-[0.9375rem] leading-[1.75] text-pretty text-zinc-700">
 					CiteRank.com connects to WordPress, Webflow, Framer and Wix, to Google Search Console and Google Analytics, to
 					your store, Slack and HubSpot. AI assistants read the same data through the MCP server.
@@ -86,8 +85,7 @@ export function NotConnectedSection({ items }: { items: NotConnected[] }) {
 	return (
 		<section className={`${PANEL} pt-12 pb-9 sm:pt-16 lg:pt-20`}>
 			<div className={WRAP_WIDE}>
-				<PillLabel>Not connected yet</PillLabel>
-				<h2 className={`${HEADING} mt-4 text-ink`}>What CiteRank.com does not connect to yet</h2>
+				<h2 className={`${HEADING} text-ink`}>What CiteRank.com does not connect to yet</h2>
 				<p className={`${LEAD} mt-4 max-w-[45rem] text-zinc-600`}>
 					Better to read it here than to find out after you sign up. Each card says what covers the gap today.
 				</p>

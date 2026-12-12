@@ -3,20 +3,19 @@ import type { ReferralSource } from "@workspace/config/referrals";
 import { ArrowRight, Search } from "lucide-react";
 import { useState } from "react";
 import { BODY, CARD_LIFT, FOCUS, HEADING, PANEL, PANEL_PAD, PANEL_TINT, SMALL } from "@/components/citerank/v2/kit";
-import { ACTION_WHITE_SM, FaqCards, PillLabel, TITLE, TrialLink, WRAP_HUB } from "@/components/site-page-kit";
+import { ACTION_WHITE_SM, FaqCards, TITLE, TrialLink, WRAP_HUB } from "@/components/site-page-kit";
 import type { PageLink, RivalCard } from "@/data/compare";
 import type { Point } from "@/data/solutions";
 import type { FaqItem } from "@/lib/faqs";
 import { TRIAL_NOTE } from "@/lib/sign-up";
 import { CARD_TITLE, CONTACT } from "./parts";
 
-/** The index's opening: its label, the h1 on a line of its own, then one sentence with the trial beside it. */
+/** The index's opening: the h1 on a line of its own, then one sentence with the trial beside it. */
 export function HubHero({ count, from }: { count: number; from: ReferralSource }) {
 	return (
 		<section className={`${PANEL} pt-10 sm:pt-14 lg:pt-16`}>
 			<div className={WRAP_HUB}>
-				<PillLabel>Compare</PillLabel>
-				<h1 className={`${TITLE} mt-4 text-ink`}>CiteRank.com vs other AI visibility tools</h1>
+				<h1 className={`${TITLE} text-ink`}>CiteRank.com vs other AI visibility tools</h1>
 				<div className="mt-4 flex items-end justify-between gap-10">
 					<p data-speakable className="max-w-[35rem] text-[1.0625rem] leading-[1.55] text-pretty text-zinc-600">
 						Prices, trials and features for {count} tools, side by side, so you can see the differences before you
@@ -162,8 +161,7 @@ export function SwitchBand({ points }: { points: (Point & { sign: string })[] })
 	return (
 		<section className={`${PANEL_TINT} py-14 sm:py-16 lg:py-18`}>
 			<div className={WRAP_HUB}>
-				<PillLabel>Why CiteRank.com</PillLabel>
-				<h2 className={`${HEADING} mt-5 text-ink`}>What you get with CiteRank.com</h2>
+				<h2 className={`${HEADING} text-ink`}>What you get with CiteRank.com</h2>
 				<ul className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-3">
 					{points.map((point) => (
 						<li key={point.title} className={`${CARD_LIFT} p-6`}>
@@ -188,8 +186,7 @@ export function ToolLists({ links }: { links: PageLink[] }) {
 	return (
 		<section className={`${PANEL} ${PANEL_PAD}`}>
 			<div className={WRAP_HUB}>
-				<PillLabel>Tool lists</PillLabel>
-				<h2 className="mt-5 font-heading text-[clamp(1.5rem,1vw+1.1rem,1.875rem)] leading-[1.15] font-semibold tracking-[-0.03em] text-balance text-ink">
+				<h2 className="font-heading text-[clamp(1.5rem,1vw+1.1rem,1.875rem)] leading-[1.15] font-semibold tracking-[-0.03em] text-balance text-ink">
 					Compare more tools at once
 				</h2>
 				<ul className="mt-5 flex flex-wrap gap-2">
@@ -217,8 +214,7 @@ export function HubFaq({ items }: { items: FaqItem[] }) {
 				className={`${WRAP_HUB} grid grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]`}
 			>
 				<div className="lg:sticky lg:top-28 lg:self-start">
-					<PillLabel>FAQ</PillLabel>
-					<h2 className={`${HEADING} mt-5 text-ink`}>Frequently asked questions</h2>
+					<h2 className={`${HEADING} text-ink`}>Frequently asked questions</h2>
 					<p className={`${BODY} mt-4 text-zinc-600`}>
 						Short answers about choosing an AI visibility tool and trying CiteRank.com.
 					</p>

@@ -34,7 +34,7 @@ import {
 	WRAP,
 } from "@/components/resources/parts";
 import { ResourceShell } from "@/components/resources/shell";
-import { CheckList, ClosingBand, IconTile, PillLabel, TITLE, TrialLink } from "@/components/site-page-kit";
+import { CheckList, ClosingBand, IconTile, TITLE, TrialLink } from "@/components/site-page-kit";
 import { allTools, FIRST_MONTH_OFFER, TOOL_COUNT, TOP_PLAN, TRIAL, usd, usdPerThousandAnswers } from "@/data/product";
 import type { GlossaryCard, GlossaryIndexData, GlossaryTermData } from "@/lib/glossary-pages";
 import { GLOSSARY_PATH, glossaryPath } from "@/lib/glossary-paths";
@@ -111,7 +111,7 @@ function TermHead({ term, topic }: { term: GlossaryTermData["term"]; topic: stri
 							{term.short}
 						</p>
 						<div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3">
-							<TrialLink from={FROM} className={`${ACTION} h-11 rounded-full px-5 text-[0.9375rem]`} />
+							<TrialLink from={FROM} className={ACTION} />
 							<a
 								href="/pricing"
 								className={`${LINK} inline-flex items-center gap-1 text-[0.9375rem] font-semibold text-ink`}
@@ -191,8 +191,7 @@ function ProductCard() {
 		<section className={`${PANEL} pb-6`}>
 			<div className={COLUMN}>
 				<div className={`${CARD_LIFT} rounded-[20px] p-6 sm:p-9`}>
-					<p className="text-[0.75rem] leading-4 font-medium tracking-[0.08em] text-zinc-600 uppercase">CiteRank.com</p>
-					<h2 className="mt-2.5 font-heading text-[clamp(1.5rem,1vw+1.2rem,2rem)] leading-[1.2] font-semibold tracking-[-0.03em] text-ink">
+					<h2 className="font-heading text-[clamp(1.5rem,1vw+1.2rem,2rem)] leading-[1.2] font-semibold tracking-[-0.03em] text-ink">
 						See how AI talks about you. Then change it.
 					</h2>
 					<p className={`${BODY} mt-3 max-w-[38rem] text-zinc-600`}>
@@ -242,8 +241,8 @@ function ProductCard() {
 							</a>
 						</p>
 						<div className="mt-5 flex flex-col gap-3 sm:flex-row">
-							<TrialLink from={FROM} arrow className={`${ACTION} rounded-full`} />
-							<a href="/pricing" className={`${ACTION_QUIET} rounded-full bg-white`}>
+							<TrialLink from={FROM} arrow className={ACTION} />
+							<a href="/pricing" className={`${ACTION_QUIET} bg-white`}>
 								See all plans
 							</a>
 						</div>
@@ -669,10 +668,9 @@ function AToZ({ cards }: { cards: GlossaryCard[] }) {
 	return (
 		<section className={`${PANEL} pt-10 pb-14 sm:pb-20`}>
 			<div className={WRAP}>
-				<span id="a-z">
-					<PillLabel>A to Z</PillLabel>
-				</span>
-				<h2 className={`${SECTION_HEAD} mt-5 mb-6`}>All {cards.length} terms</h2>
+				<h2 id="a-z" className={`${SECTION_HEAD} mb-6`}>
+					All {cards.length} terms
+				</h2>
 				<nav
 					ref={bar}
 					aria-label="Jump to a letter"
@@ -775,10 +773,7 @@ export function GlossaryIndexPage({ cards, topics, compare }: GlossaryIndexData 
 					className={`${WRAP} grid grid-cols-[minmax(0,1fr)] items-center gap-12 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]`}
 				>
 					<div className="rs-rise">
-						<PillLabel>AI visibility glossary</PillLabel>
-						<h1 className={`${TITLE} mt-5 max-w-[16ch] text-ink`}>
-							The AI search words marketers meet, in plain English
-						</h1>
+						<h1 className={`${TITLE} max-w-[16ch] text-ink`}>The AI search words marketers meet, in plain English</h1>
 						<p
 							data-speakable
 							className="mt-[1.125rem] max-w-[42.5rem] text-[1.03125rem] leading-[1.55] text-zinc-600 sm:text-[1.1875rem]"
@@ -810,8 +805,7 @@ export function GlossaryIndexPage({ cards, topics, compare }: GlossaryIndexData 
 
 			<section className={`${PANEL_TINT} py-14 sm:py-[4.5rem]`}>
 				<div className={WRAP}>
-					<PillLabel>Start here</PillLabel>
-					<h2 className={`${SECTION_HEAD} mt-5 mb-7`}>Six terms to learn first</h2>
+					<h2 className={`${SECTION_HEAD} mb-7`}>Six terms to learn first</h2>
 					<ul className="grid grid-cols-[minmax(0,1fr)] gap-2.5 sm:grid-cols-2 sm:gap-3.5 lg:grid-cols-3">
 						{starters.map((card) => (
 							<li key={card.slug} className="flex min-w-0">
@@ -842,8 +836,7 @@ export function GlossaryIndexPage({ cards, topics, compare }: GlossaryIndexData 
 
 			<section className={`${PANEL} pt-14 pb-10 sm:pt-[5.5rem]`}>
 				<div className={WRAP}>
-					<PillLabel>Browse by topic</PillLabel>
-					<h2 className={`${SECTION_HEAD} mt-5 mb-7`}>Find terms by what you are working on</h2>
+					<h2 className={`${SECTION_HEAD} mb-7`}>Find terms by what you are working on</h2>
 					<ul className="grid grid-cols-2 items-stretch gap-2.5 sm:gap-3.5 lg:grid-cols-4">
 						{topics.map((topic) => (
 							<TopicCard key={topic.key} topic={topic} cards={cards.filter((card) => card.group === topic.key)} />

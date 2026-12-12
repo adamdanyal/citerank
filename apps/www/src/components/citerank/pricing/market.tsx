@@ -60,7 +60,7 @@ function CostRow({ row }: { row: Row }) {
 export function MarketComparison() {
 	return (
 		<div>
-			<SectionHead label="Market comparison" title="How our price compares">
+			<SectionHead title="How our price compares">
 				What each tool’s middle plan charges for 1,000 AI answers.
 			</SectionHead>
 

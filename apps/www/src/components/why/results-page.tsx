@@ -291,7 +291,6 @@ export function ResultsView({ title, lede, faqs }: { title: string; lede: string
 	return (
 		<PageShell>
 			<Hero
-				label="Proven results"
 				title={title}
 				lede={lede}
 				facts={[
@@ -305,7 +304,7 @@ export function ResultsView({ title, lede, faqs }: { title: string; lede: string
 			</Hero>
 
 			<Section>
-				<Head label="AI traffic" title="How do you measure traffic from AI search?">
+				<Head title="How do you measure traffic from AI search?">
 					Add the tracking snippet or connect Google Analytics. AI Traffic then shows the visits that come from AI tools
 					and what those visitors do on your site.
 				</Head>
@@ -320,7 +319,7 @@ export function ResultsView({ title, lede, faqs }: { title: string; lede: string
 					className=""
 					words={
 						<>
-							<Head label="Revenue and pipeline" title="Can you connect AI visibility to revenue?">
+							<Head title="Can you connect AI visibility to revenue?">
 								Yes. Revenue comes from Google Analytics or your shop's orders, deals come from HubSpot, and online
 								shops see AI revenue beside their place on the AI shopping shelf.
 							</Head>
@@ -348,7 +347,7 @@ export function ResultsView({ title, lede, faqs }: { title: string; lede: string
 			</Section>
 
 			<Section>
-				<Head label="KPIs" title="Which KPIs can you set goals for?">
+				<Head title="Which KPIs can you set goals for?">
 					{`${KPIS.length}, in the Action Center. Give each one a goal, and its status shows what is on track and what needs work.`}
 				</Head>
 				<IconCards items={KPIS} columns={4} />
@@ -358,7 +357,7 @@ export function ResultsView({ title, lede, faqs }: { title: string; lede: string
 			</Section>
 
 			<Section>
-				<Head label="What CiteRank.com did for you" title="How do you know your work moved the numbers?">
+				<Head title="How do you know your work moved the numbers?">
 					The “What CiteRank.com did for you” report tells you. It sets the prompts you worked on beside control prompts
 					you left alone, and counts only changes big enough to matter.
 				</Head>
@@ -386,7 +385,7 @@ export function ResultsView({ title, lede, faqs }: { title: string; lede: string
 			</Section>
 
 			<Section>
-				<Head label="Reports" title="How do you share results with clients and leaders?">
+				<Head title="How do you share results with clients and leaders?">
 					With reports made for people who never open a dashboard. Pick the kind that suits the reader.
 				</Head>
 				<IconCards items={REPORTS} />

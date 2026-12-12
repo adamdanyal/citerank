@@ -182,26 +182,8 @@ export function nth(index: number): CSSProperties {
 	return { "--i": index } as CSSProperties;
 }
 
-/* How a page's small labels and section heads are set. Each follows one family of the product's pages. */
+/* How a page's section heads are set. Each follows one family of the product's pages. */
 export type Look = "editorial" | "product" | "tracker" | "platform";
-
-const LABEL_BASE = "mb-5 w-fit text-[0.8125rem] leading-5 font-medium";
-const LABEL_LOOK: Record<Look, string> = {
-	editorial: `${LABEL_BASE} rounded-lg bg-white px-3 py-1 text-ink ring-1 ring-zinc-200`,
-	product: `${LABEL_BASE} rounded-full bg-white px-3.5 py-1 text-zinc-700 ring-1 ring-zinc-200`,
-	tracker: `${LABEL_BASE} flex items-center gap-2 text-ink`,
-	platform: `${LABEL_BASE} text-zinc-600`,
-};
-
-/** The few words over a heading that name what the section is. */
-export function Label({ look, children, center = false }: { look: Look; children: ReactNode; center?: boolean }) {
-	return (
-		<p className={`${LABEL_LOOK[look]} ${center ? "mx-auto" : ""}`}>
-			{look === "tracker" ? <span aria-hidden="true" className="size-1.5 rounded-full bg-ink" /> : null}
-			{children}
-		</p>
-	);
-}
 
 const MARKUP = /(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/;
 
@@ -256,21 +238,15 @@ export function MoreLink({ href, children, down = false }: { href: string; child
 
 interface HeadParts {
 	look: Look;
-	label?: ReactNode;
 	title: string;
 	intro?: string;
 	more?: { href: string; label: string };
 	id?: string;
 }
 
-function CenterHead({ look, label, title, intro, more, id }: HeadParts) {
+function CenterHead({ title, intro, more, id }: HeadParts) {
 	return (
 		<div className="mx-auto max-w-[52rem] text-center">
-			{label ? (
-				<Label look={look} center>
-					{label}
-				</Label>
-			) : null}
 			<h2 id={id} className={`${HEADING} mx-auto max-w-[24ch] text-ink`}>
 				{title}
 			</h2>
@@ -288,10 +264,9 @@ function CenterHead({ look, label, title, intro, more, id }: HeadParts) {
 	);
 }
 
-function StackHead({ look, label, title, intro, more, id, wide }: HeadParts & { wide: boolean }) {
+function StackHead({ title, intro, more, id, wide }: HeadParts & { wide: boolean }) {
 	return (
 		<div>
-			{label ? <Label look={look}>{label}</Label> : null}
 			<h2 id={id} className={`${HEADING} ${wide ? "max-w-[44ch]" : "max-w-[26ch]"} text-ink`}>
 				{title}
 			</h2>
@@ -310,13 +285,12 @@ function StackHead({ look, label, title, intro, more, id, wide }: HeadParts & { 
 }
 
 /* The heading on the left and its sentence on the right, level with the heading's foot. A heading with no sentence may run wider. */
-function BesideHead({ look, label, title, intro, more, id, wide }: HeadParts & { wide: boolean }) {
+function BesideHead({ look, title, intro, more, id, wide }: HeadParts & { wide: boolean }) {
 	const editorial = look === "editorial";
 	const heading = editorial ? DISPLAY_S : HEADING;
 	if (!intro) {
 		return (
 			<div>
-				{label ? <Label look={look}>{label}</Label> : null}
 				<h2 id={id} className={`${heading} ${wide ? "max-w-[24ch]" : "max-w-[16ch]"} text-ink`}>
 					{title}
 				</h2>
@@ -326,7 +300,6 @@ function BesideHead({ look, label, title, intro, more, id, wide }: HeadParts & {
 	return (
 		<div className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,6fr)_minmax(0,7fr)] lg:items-end">
 			<div className="min-w-0">
-				{label ? <Label look={look}>{label}</Label> : null}
 				<h2 id={id} className={`${heading} ${editorial ? "max-w-[15ch]" : "max-w-[20ch]"} text-ink`}>
 					{title}
 				</h2>

@@ -1,7 +1,7 @@
 import { ArrowDownRight, ArrowRight } from "lucide-react";
 import { AppShot } from "@/components/app-shot";
 import { BAND_PAD, BODY, FOCUS, HEADING, LEAD, PANEL, PANEL_PAD, PANEL_TINT, Page } from "@/components/citerank/v2/kit";
-import { Check, PillLabel } from "@/components/site-page-kit";
+import { Check } from "@/components/site-page-kit";
 import type { BlockCard, IndustryBlock } from "@/data/industries";
 
 const CARD = "rounded-[18px] bg-white p-6 ring-1 ring-zinc-200";
@@ -11,8 +11,7 @@ const CARD_TEXT = "mt-2 text-[0.875rem] leading-[1.6] text-pretty text-zinc-600"
 function Intro({ block, className = "" }: { block: IndustryBlock; className?: string }) {
 	return (
 		<div className={`max-w-[47.5rem] ${className}`}>
-			<PillLabel>{block.label}</PillLabel>
-			<h2 className={`${HEADING} mt-5 text-ink`}>{block.title}</h2>
+			<h2 className={`${HEADING} text-ink`}>{block.title}</h2>
 			{block.lede ? <p className={`${LEAD} mt-5 max-w-[40rem] text-zinc-600`}>{block.lede}</p> : null}
 		</div>
 	);

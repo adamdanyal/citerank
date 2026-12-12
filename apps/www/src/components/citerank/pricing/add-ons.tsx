@@ -38,7 +38,7 @@ const COLUMNS: Record<number, string> = {
 };
 
 const FIGURE =
-	"block font-mono text-[clamp(2.25rem,1.2vw+1.625rem,2.75rem)] leading-none font-bold tracking-[-0.025em] text-ink tabular-nums";
+	"block font-heading text-[clamp(2.25rem,1.2vw+1.625rem,2.75rem)] leading-none font-semibold tracking-[-0.035em] text-ink";
 /* Three across on a tablet the cards are narrow, so they take less padding and the names a smaller size, and each name keeps to one line. */
 const PACK_CARD = `${CARD_LIFT} min-w-0 p-6 lg:p-8`;
 const TOOL_LIST =
@@ -153,7 +153,7 @@ export function AddOns() {
 
 	return (
 		<div>
-			<SectionHead label="Add-ons" title="Add more tracking, tool by tool">
+			<SectionHead title="Add more tracking, tool by tool">
 				Buy only the extra you need, on {TOP_PLAN.name} and custom plans.
 			</SectionHead>
 

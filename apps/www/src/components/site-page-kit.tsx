@@ -29,28 +29,14 @@ export const ACTION_WHITE_SM = `${BUTTON_BASE} h-10 bg-white px-4 text-[0.875rem
 
 const LABEL_TEXT = "text-[0.8125rem] leading-5 font-medium text-zinc-600";
 
-/** A few words on a pill over a head, naming what the section is. */
-export function PillLabel({ children, className = "" }: { children: ReactNode; className?: string }) {
+/** A few words behind a dot, naming the list that follows. */
+export function DotLabel({ children }: { children: ReactNode }) {
 	return (
-		<p className={`${LABEL_TEXT} w-fit rounded-full bg-white px-3 py-1 ring-1 ring-zinc-200 ${className}`}>
-			{children}
-		</p>
-	);
-}
-
-/** The same words behind a dot, on the pages whose sections are numbered. */
-export function DotLabel({ children, className = "" }: { children: ReactNode; className?: string }) {
-	return (
-		<p className={`${LABEL_TEXT} flex items-center gap-2 ${className}`}>
+		<p className={`${LABEL_TEXT} flex items-center gap-2`}>
 			<span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-rust" />
 			<span className="min-w-0">{children}</span>
 		</p>
 	);
-}
-
-/** The label with no pill and no dot, inside a card or over a head that already stands in one. */
-export function PlainLabel({ children, className = "" }: { children: ReactNode; className?: string }) {
-	return <p className={`${LABEL_TEXT} ${className}`}>{children}</p>;
 }
 
 /** The mark beside a thing that is true of the product. It says nothing a reader needs, so it is hidden from one. */

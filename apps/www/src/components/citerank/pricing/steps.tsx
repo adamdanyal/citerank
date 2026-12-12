@@ -1,6 +1,6 @@
 import type { ReferralSource } from "@workspace/config/referrals";
 import { HEADING, Tick } from "../v2/kit";
-import { LABEL_PILL, TrialOrFeatures } from "./parts";
+import { TrialOrFeatures } from "./parts";
 
 /* What a customer does in the app, in the order they do it. Each line is short, so it can stay on one line on a phone. */
 const STEPS = [
@@ -26,10 +26,7 @@ export function ProductSteps({ from = "marketing-page-cta" }: { from?: ReferralS
 	return (
 		<div className="grid grid-cols-[minmax(0,1fr)] gap-10 rounded-[1.5rem] bg-paper-2 px-6 py-10 ring-1 ring-zinc-200 sm:px-10 sm:py-14 lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-14 lg:py-16">
 			<div className="min-w-0">
-				<p className={LABEL_PILL}>Eight steps, one app</p>
-				<h2
-					className={`${HEADING} mt-5 max-w-[17ch] text-ink max-sm:text-[length:min(2rem,calc((100vw_-_5rem)_/_8.6))]`}
-				>
+				<h2 className={`${HEADING} max-w-[17ch] text-ink max-sm:text-[length:min(2rem,calc((100vw_-_5rem)_/_8.6))]`}>
 					See, measure and improve what AI says about you
 				</h2>
 				<div className="mt-8">

@@ -159,12 +159,12 @@ function CostBars() {
 export function WhyPage({ title, lede, faqs }: { title: string; lede: string; faqs: FaqItem[] }) {
 	return (
 		<PageShell>
-			<Hero label="Overview" title={title} lede={lede}>
+			<Hero title={title} lede={lede}>
 				<IconCards items={REASONS} columns={4} className="" as="h2" />
 			</Hero>
 
 			<Section>
-				<Head label="01 · Data you can check" title="Where does CiteRank.com's data come from?">
+				<Head title="Where does CiteRank.com's data come from?">
 					From real AI answers. Each question is asked on the AI tool itself, and every score is counted from the
 					answers we keep.
 				</Head>
@@ -202,7 +202,6 @@ export function WhyPage({ title, lede, faqs }: { title: string; lede: string; fa
 
 			<SplitSection
 				flip
-				label="02 · Built for action"
 				title="What should you do after AI visibility drops?"
 				lede="Open the Action Center. It lists what changed, scores each action from 0 to 100 and says why it ranks where it does."
 				checks={[
@@ -218,7 +217,6 @@ export function WhyPage({ title, lede, faqs }: { title: string; lede: string; fa
 			/>
 
 			<SplitSection
-				label="03 · Best value"
 				title="How much does AI visibility tracking cost?"
 				lede={`Compare tools by what 1,000 AI answers cost. On CiteRank.com ${GROWTH} that is ${cents(OUR_RATE.monthly)}.`}
 				checks={[
@@ -242,7 +240,6 @@ export function WhyPage({ title, lede, faqs }: { title: string; lede: string; fa
 			<SplitSection
 				id="results"
 				flip
-				label="04 · Measured results"
 				title="How do you show the work paid off?"
 				lede="Close an action when its tasks are done. Its figures are then read again and set beside the questions it did not touch."
 				checks={[
@@ -265,7 +262,7 @@ export function WhyPage({ title, lede, faqs }: { title: string; lede: string; fa
 			/>
 
 			<Section>
-				<Head label="Built to be checked" title="Can you check how CiteRank.com works?">
+				<Head title="Can you check how CiteRank.com works?">
 					Yes. Every score shows its formula, your data comes out through an API, and our comparisons with other tools
 					are on the site.
 				</Head>

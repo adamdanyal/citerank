@@ -19,7 +19,7 @@ import {
 import { trackEvent } from "@/lib/posthog";
 import { TRIAL_BUTTON, TRIAL_NOTE } from "@/lib/sign-up";
 import { Shine } from "./hero";
-import { Label, Looping, MoreLink, nth, Rich } from "./parts";
+import { Looping, MoreLink, nth, Rich } from "./parts";
 import type { ToolRow } from "./sample";
 
 const CARD_HEAD = "font-heading text-[1.125rem] leading-[1.3] font-semibold text-ink";
@@ -270,13 +270,11 @@ export function ToolCost({ tool }: { tool: Tool }) {
 
 /** The trial on a card of its own, with three figures of the kind the first day shows. */
 export function CheckCard({
-	label,
 	title,
 	text,
 	row,
 	from,
 }: {
-	label: string;
 	title: string;
 	text: string;
 	row: ToolRow;
@@ -292,7 +290,6 @@ export function CheckCard({
 			className={`${CARD_LIFT} mt-4 grid grid-cols-[minmax(0,1fr)] gap-10 p-6 sm:p-9 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center`}
 		>
 			<div className="min-w-0">
-				<Label look="tracker">{label}</Label>
 				<h2 className={`${HEADING} max-w-[18ch] text-ink`}>{title}</h2>
 				<p className={`${LEAD} mt-5 max-w-[56ch] text-zinc-600`}>{text}</p>
 				<a

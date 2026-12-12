@@ -54,12 +54,11 @@ export function Section({ id, tight = false, children }: { id?: string; tight?: 
 	);
 }
 
-/** A section's label, its question and the sentence that answers it. */
-export function Head({ label, title, children }: { label: string; title: string; children?: ReactNode }) {
+/** A section's question and the sentence that answers it. */
+export function Head({ title, children }: { title: string; children?: ReactNode }) {
 	return (
 		<div className="max-w-[51.25rem]">
-			<DotLabel>{label}</DotLabel>
-			<h2 className={`${QUESTION} mt-4 text-ink`}>{title}</h2>
+			<h2 className={`${QUESTION} text-ink`}>{title}</h2>
 			{children ? <p className={`${LEAD} mt-4 text-zinc-600`}>{children}</p> : null}
 		</div>
 	);
@@ -70,15 +69,13 @@ export interface HeroFact {
 	text: string;
 }
 
-/** The page's opening: where it sits under Why CiteRank.com, the h1, one sentence, the two buttons and a row of short facts. */
+/** The page's opening: the h1, one sentence, the two buttons and a row of short facts. */
 export function Hero({
-	label,
 	title,
 	lede,
 	facts,
 	children,
 }: {
-	label: string;
 	title: string;
 	lede: string;
 	facts?: HeroFact[];
@@ -89,16 +86,7 @@ export function Hero({
 		<section className={`${PANEL} pt-12 pb-14 sm:pt-16 sm:pb-16 lg:pt-24 lg:pb-20`}>
 			<Page>
 				<div className={FILL_PHONE}>
-					<DotLabel>
-						<span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-							<Link to="/why-citerank" className={`${LINK} inline-flex min-h-6 items-center`}>
-								Why CiteRank.com
-							</Link>
-							<span aria-hidden="true">·</span>
-							{label}
-						</span>
-					</DotLabel>
-					<h1 className={`${DISPLAY} mt-5 max-w-[20ch] text-ink`}>{title}</h1>
+					<h1 className={`${DISPLAY} max-w-[20ch] text-ink`}>{title}</h1>
 					<p data-speakable className={`${LEAD} mt-6 max-w-[46.25rem] text-zinc-600`}>
 						{lede}
 					</p>
@@ -175,7 +163,6 @@ export function Split({
 /** A section whose head and ticks stand beside its picture, the head on the side away from the picture. */
 export function SplitSection({
 	id,
-	label,
 	title,
 	lede,
 	checks,
@@ -185,7 +172,6 @@ export function SplitSection({
 	after,
 }: {
 	id?: string;
-	label: string;
 	title: string;
 	lede: string;
 	checks: CheckItem[];
@@ -202,9 +188,7 @@ export function SplitSection({
 				className=""
 				words={
 					<>
-						<Head label={label} title={title}>
-							{lede}
-						</Head>
+						<Head title={title}>{lede}</Head>
 						<CheckList items={checks} className="mt-7" />
 						{link ? (
 							<TextLink href={link.href} className="mt-7">
@@ -426,12 +410,11 @@ export function MorePages({ current }: { current: (typeof MORE)[number]["to"] })
 	);
 }
 
-/** The page's questions, folded under a label and a head. */
+/** The page's questions, folded under a head. */
 export function Questions({ title, items }: { title: string; items: FaqItem[] }) {
 	return (
 		<Section id="questions">
-			<DotLabel>FAQ</DotLabel>
-			<h2 className={`${QUESTION} mt-4 text-ink`}>{title}</h2>
+			<h2 className={`${QUESTION} text-ink`}>{title}</h2>
 			<FaqRows items={items} className="mt-6 max-w-[53.75rem] lg:mt-8" />
 		</Section>
 	);

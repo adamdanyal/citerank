@@ -24,7 +24,6 @@ export interface BlockCard extends Point {
 /** A section of a long industry page. A fan-out holds one question, and its cards are the searches behind it. */
 export interface IndustryBlock {
 	kind: "numbered" | "steps" | "grid" | "checks" | "fanout" | "shot" | "answer";
-	label: string;
 	title: string;
 	lede?: string;
 	text?: string;
@@ -502,7 +501,6 @@ export const industries: Industry[] = [
 		opening: [
 			{
 				kind: "shot",
-				label: "Product visibility",
 				title: "Track the products AI shows your shoppers",
 				lede: `For each shopping question, see which products AI lists, in what order, and which of yours it leaves out, on ${TOP_PLAN.name}.`,
 				cards: [],
@@ -512,7 +510,6 @@ export const industries: Industry[] = [
 		more: [
 			{
 				kind: "grid",
-				label: "One place",
 				title: "Everything from the question to the sale",
 				lede: "The tools a shop team needs to be found in AI answers, in one place.",
 				cards: [
@@ -532,7 +529,6 @@ export const industries: Industry[] = [
 			},
 			{
 				kind: "grid",
-				label: "Connections",
 				title: "Works with your shop and your data",
 				lede: "Bring in your products, your search data and your visits.",
 				cards: [
@@ -618,7 +614,6 @@ export const industries: Industry[] = [
 		blocks: [
 			{
 				kind: "answer",
-				label: "Quick answer",
 				title: "How can a consumer brand get named more often by AI?",
 				lede: "Learn what shoppers ask, see where you and your rivals are named, read the pages the answers quote, and improve the pages behind them.",
 				text: "Rankings are only part of it. What is in a product, what it is for, how it compares, what reviewers say and what shops show all shape the answer. Tracking these questions every day shows the gaps and what to fix first.",
@@ -647,7 +642,6 @@ export const industries: Industry[] = [
 			},
 			{
 				kind: "checks",
-				label: "Where you stand",
 				title: "See where your products win and where they drop out",
 				lede: "Follow how shoppers find, compare and choose products in AI answers.",
 				cards: [
@@ -687,7 +681,6 @@ export const industries: Industry[] = [
 			},
 			{
 				kind: "steps",
-				label: "From questions to action",
 				title: "Go from shopper questions to results you can measure",
 				lede: "One routine, from what people ask to what changes on your site.",
 				cards: [
@@ -720,7 +713,6 @@ export const industries: Industry[] = [
 			},
 			{
 				kind: "grid",
-				label: "For every team",
 				title: "One view of AI answers for every team",
 				lede: "Brand, shop, content, research, press and data teams work from the same answers.",
 				cards: [
@@ -749,7 +741,6 @@ export const industries: Industry[] = [
 			},
 			{
 				kind: "numbered",
-				label: "What you get",
 				title: "Build a stronger place wherever AI helps people choose",
 				lede: "Use what the answers show to decide what to do next.",
 				cards: [
@@ -775,7 +766,6 @@ export const industries: Industry[] = [
 			},
 			{
 				kind: "grid",
-				label: "AI tools",
 				title: "Follow shopper questions across the AI tools people use",
 				lede: "See how your brand and products come up in each one.",
 				cards: toolCards(
@@ -1455,7 +1445,6 @@ export const industries: Industry[] = [
 		blocks: [
 			{
 				kind: "numbered",
-				label: "What has changed",
 				title: "Car shopping now starts with a question",
 				lede: "People tell an AI tool their budget, their family and where they drive, and ask which car fits.",
 				cards: [
@@ -1475,7 +1464,6 @@ export const industries: Industry[] = [
 			},
 			{
 				kind: "steps",
-				label: "The buying journey",
 				title: "Follow each step from first idea to the keys",
 				lede: "Buyers start wide, then compare, check and choose. Track the questions at every step.",
 				cards: [
@@ -1490,7 +1478,6 @@ export const industries: Industry[] = [
 			},
 			{
 				kind: "grid",
-				label: "How CiteRank.com helps",
 				title: "Turn car answers into numbers you can use",
 				lede: "Questions, answers, sources, rivals, searches and visits, all in one place.",
 				cards: [
@@ -1546,7 +1533,6 @@ export const industries: Industry[] = [
 			},
 			{
 				kind: "checks",
-				label: "Where you stand",
 				title: "See where your brand wins and where it drops out",
 				lede: "Use the answers to sharpen your models, your place against rivals and your dealers.",
 				cards: [
@@ -1578,7 +1564,6 @@ export const industries: Industry[] = [
 			},
 			{
 				kind: "fanout",
-				label: "Behind one answer",
 				title: "See the hidden searches behind a car answer",
 				lede: "Before it answers, an AI tool may look up price, safety, charging and running costs.",
 				figureTitle: "One buyer question",
@@ -1596,7 +1581,6 @@ export const industries: Industry[] = [
 			},
 			{
 				kind: "grid",
-				label: "Sources AI quotes",
 				title: "Know who shapes the car answers",
 				lede: "AI tools lean on a few kinds of site when they compare cars, dealers and services.",
 				cards: [
@@ -1626,7 +1610,6 @@ export const industries: Industry[] = [
 			},
 			{
 				kind: "grid",
-				label: "What you can improve",
 				title: "Show up better at every step of the buying journey",
 				lede: "Turn the answers into clear jobs for marketing, content, sales and product.",
 				cards: [
@@ -1655,7 +1638,6 @@ export const industries: Industry[] = [
 			},
 			{
 				kind: "steps",
-				label: "From questions to action",
 				title: "A routine that turns buyer questions into results",
 				cards: [
 					{ tag: "Find", title: "Follow the questions", text: "Track how people research cars and services." },
@@ -1667,7 +1649,6 @@ export const industries: Industry[] = [
 			},
 			{
 				kind: "grid",
-				label: "For every team",
 				title: "Give each team the same view of AI answers",
 				lede: "Brand, sales, content, research and data teams work from the same answers.",
 				cards: [
@@ -1690,7 +1671,6 @@ export const industries: Industry[] = [
 			},
 			{
 				kind: "checks",
-				label: "Who it is for",
 				title: "For car makers, dealers and mobility brands",
 				lede: "Set up tracking for a maker, a dealer group, a charging network or a service.",
 				cards: [
@@ -1722,7 +1702,6 @@ export const industries: Industry[] = [
 			},
 			{
 				kind: "grid",
-				label: "AI tools",
 				title: "Follow car questions across the AI tools people use",
 				lede: "See how your cars, dealers and services come up in each one.",
 				cards: toolCards(
@@ -1741,7 +1720,6 @@ export const industries: Industry[] = [
 			},
 			{
 				kind: "grid",
-				label: "What you get",
 				title: "Build a stronger place in car answers",
 				lede: "Use what the answers show to decide what to do next.",
 				cards: [

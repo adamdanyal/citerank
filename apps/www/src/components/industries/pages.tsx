@@ -10,7 +10,6 @@ import {
 	TrendingUp,
 	Users,
 } from "lucide-react";
-import type { ReactNode } from "react";
 import { GrowthPanel } from "@/components/citerank/pricing/growth-panel";
 import {
 	ACTION_QUIET,
@@ -27,8 +26,8 @@ import {
 	SMALL,
 } from "@/components/citerank/v2/kit";
 import { PageShell } from "@/components/citerank/v2/shell";
-import { ClosingBand, HeroActions, PillLabel, PlatformUsersStrip, TrialLink } from "@/components/site-page-kit";
-import { Eyebrow, Marked } from "@/components/solutions/blocks";
+import { ClosingBand, HeroActions, PlatformUsersStrip, TrialLink } from "@/components/site-page-kit";
+import { Marked } from "@/components/solutions/blocks";
 import type { Industry, StandardIndustry } from "@/data/industries";
 import type { FaqItem } from "@/lib/faqs";
 import { TRIAL_NOTE } from "@/lib/sign-up";
@@ -47,12 +46,11 @@ const FIFTH_ICONS: Record<string, LucideIcon> = { "Compare with competitors": Us
 /* One word for each step of the routine, beside its number. */
 const STEP_WORDS = ["Find", "Track", "Close", "Watch"];
 
-/* A section's opening on these pages: a pill, the head and at most one line, held to a reading width. */
-function Intro({ label, title, lede }: { label: ReactNode; title: string; lede?: string }) {
+/* A section's opening on these pages: the head and at most one line, held to a reading width. */
+function Intro({ title, lede }: { title: string; lede?: string }) {
 	return (
 		<div className="max-w-[47.5rem]">
-			<PillLabel>{label}</PillLabel>
-			<h2 className={`${HEADING} mt-5 text-ink`}>{title}</h2>
+			<h2 className={`${HEADING} text-ink`}>{title}</h2>
 			{lede ? <p className={`${LEAD} mt-5 max-w-[40rem] text-zinc-600`}>{lede}</p> : null}
 		</div>
 	);
@@ -109,8 +107,7 @@ export function IndustryPage({ industry }: { industry: Industry }) {
 				<Page className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-center lg:gap-14">
 					{/* On a phone the words take the first screen, so they paint first and the picture comes under them. */}
 					<div className="min-w-0 max-sm:flex max-sm:min-h-[calc(100svh-6.5625rem)] max-sm:flex-col max-sm:justify-center">
-						<Eyebrow>{industry.name}</Eyebrow>
-						<h1 className={`${DISPLAY_S} mt-5 max-w-[17ch] text-ink`}>
+						<h1 className={`${DISPLAY_S} max-w-[17ch] text-ink`}>
 							<Marked title={industry.title} mark={MARK} />
 						</h1>
 						<p data-speakable className={`${LEAD} mt-6 max-w-[50ch] text-zinc-600`}>
@@ -142,8 +139,7 @@ export function IndustryPage({ industry }: { industry: Industry }) {
 				<Page>
 					<div className="grid grid-cols-[minmax(0,1fr)] gap-8 rounded-[26px] bg-white p-7 shadow-[0_20px_55px_rgb(26_25_23/0.07)] ring-1 ring-zinc-200 sm:p-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-10 lg:p-13">
 						<div className="min-w-0">
-							<PillLabel>{industry.name}</PillLabel>
-							<h2 className={`${HEADING} mt-5 max-w-[24ch] text-ink`}>{industry.closing.title}</h2>
+							<h2 className={`${HEADING} max-w-[24ch] text-ink`}>{industry.closing.title}</h2>
 							<p className={`${LEAD} mt-4 max-w-[43rem] text-zinc-600`}>{industry.closing.text}</p>
 						</div>
 						<div className="min-w-0">
@@ -180,7 +176,7 @@ function StandardSections({ industry }: { industry: StandardIndustry }) {
 			{industry.opening ? <IndustryBlocks blocks={industry.opening} /> : null}
 			<section className={`${PANEL} ${PANEL_PAD}`}>
 				<Page>
-					<Intro label="What has changed" title={industry.why.title} lede={industry.why.lede} />
+					<Intro title={industry.why.title} lede={industry.why.lede} />
 					<ol className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-[1.125rem] lg:mt-13 lg:grid-cols-3">
 						{industry.why.cards.map((card, index) => (
 							<li
@@ -206,8 +202,7 @@ function StandardSections({ industry }: { industry: StandardIndustry }) {
 			<section className={`${PANEL_TINT} ${BAND_PAD}`}>
 				<Page className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-start lg:gap-16">
 					<div className="min-w-0">
-						<Eyebrow>How CiteRank.com helps</Eyebrow>
-						<h2 className={`${HEADING} mt-5 text-ink`}>{industry.measure.title}</h2>
+						<h2 className={`${HEADING} text-ink`}>{industry.measure.title}</h2>
 						<p className={`${LEAD} mt-5 max-w-[32rem] text-zinc-600`}>{industry.measure.lede}</p>
 					</div>
 					<ul className="grid min-w-0 gap-3">
@@ -237,7 +232,7 @@ function StandardSections({ industry }: { industry: StandardIndustry }) {
 
 			<section className={`${PANEL} ${PANEL_PAD}`}>
 				<Page>
-					<Intro label="Who it is for" title={industry.segments.title} lede={industry.segments.lede} />
+					<Intro title={industry.segments.title} lede={industry.segments.lede} />
 					<ul className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-[1.0625rem] md:grid-cols-2 lg:mt-12">
 						{industry.segments.cards.map((card) => (
 							<li key={card.tag} className="rounded-[17px] bg-white p-6 ring-1 ring-zinc-200">
@@ -254,7 +249,7 @@ function StandardSections({ industry }: { industry: StandardIndustry }) {
 
 			<section className={`${PANEL} ${PANEL_PAD}`}>
 				<Page>
-					<Intro label="From questions to action" title={industry.workflow.title} />
+					<Intro title={industry.workflow.title} />
 					<ol className="mt-10 grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[20px] bg-white ring-1 ring-zinc-200 md:grid-cols-2 lg:mt-12 lg:grid-cols-4">
 						{industry.workflow.steps.map((step, index) => (
 							<li

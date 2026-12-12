@@ -4,7 +4,7 @@ import { type RefObject, useEffect } from "react";
 import { APP_SCREENS, type AppScreen } from "@/components/app-shot";
 import { AppLogo } from "@/components/citerank/v2/app-logo";
 import { BODY, CARD_LIFT, FOCUS, PANEL_TINT, SMALL } from "@/components/citerank/v2/kit";
-import { ACTION_WHITE_SM, PillLabel, WRAP_HUB } from "@/components/site-page-kit";
+import { ACTION_WHITE_SM, WRAP_HUB } from "@/components/site-page-kit";
 import { COVER_WIDTHS, type PostCoverRef, postCoverPath } from "@/lib/post-cover";
 import type { CompareBandData } from "@/lib/resource-pages";
 
@@ -174,10 +174,7 @@ export function PreferredSourceCard() {
 						<Star className="size-5" />
 					</span>
 					<div className="min-w-0">
-						<p className="text-[0.75rem] leading-4 font-medium tracking-[0.06em] text-zinc-600 uppercase">
-							Google preferred sources
-						</p>
-						<h2 className="mt-1.5 font-heading text-[1.25rem] leading-[1.3] font-semibold text-ink">
+						<h2 className="font-heading text-[1.25rem] leading-[1.3] font-semibold text-ink">
 							See more of our guides in Google
 						</h2>
 						<p className={`${SMALL} mt-1 max-w-[52ch] text-zinc-600`}>
@@ -216,8 +213,7 @@ export function CompareBand({ data }: { data: CompareBandData }) {
 			<div className={WRAP}>
 				<div className="flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
 					<div>
-						<PillLabel>Compare</PillLabel>
-						<h2 className={`${SECTION_HEAD} mt-5`}>How CiteRank.com compares</h2>
+						<h2 className={SECTION_HEAD}>How CiteRank.com compares</h2>
 						<p className={`${BODY} mt-2.5 text-zinc-600`}>Features and prices beside other AI visibility tools.</p>
 					</div>
 					<a href="/compare" className={`${ACTION_WHITE_SM} shrink-0 rounded-full`}>

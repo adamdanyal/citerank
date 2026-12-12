@@ -105,7 +105,6 @@ export function ActionableView({ title, lede, faqs }: { title: string; lede: str
 	return (
 		<PageShell>
 			<Hero
-				label="Built for action"
 				title={title}
 				lede={lede}
 				facts={[
@@ -119,7 +118,7 @@ export function ActionableView({ title, lede, faqs }: { title: string; lede: str
 			</Hero>
 
 			<Section>
-				<Head label="How it works" title="How does CiteRank.com turn data into actions?">
+				<Head title="How does CiteRank.com turn data into actions?">
 					A signal marks a real change, an action says what to do about it, and tasks split the action into work someone
 					can finish.
 				</Head>
@@ -130,7 +129,7 @@ export function ActionableView({ title, lede, faqs }: { title: string; lede: str
 			</Section>
 
 			<Section>
-				<Head label="Priority" title="How does CiteRank.com decide what to fix first?">
+				<Head title="How does CiteRank.com decide what to fix first?">
 					With a priority score from 0 to 100. Critical is 90 and above, High 75 to 89, Medium 50 to 74 and Low below
 					50.
 				</Head>
@@ -143,7 +142,7 @@ export function ActionableView({ title, lede, faqs }: { title: string; lede: str
 					className=""
 					words={
 						<>
-							<Head label="Done when" title="What does “Done when” mean?">
+							<Head title="What does “Done when” mean?">
 								It is the line that says when the work is finished. Every task has one, so nobody has to argue later
 								about whether it is done.
 							</Head>
@@ -177,7 +176,7 @@ export function ActionableView({ title, lede, faqs }: { title: string; lede: str
 			</Section>
 
 			<Section>
-				<Head label="Agents" title="Who does the work: agents or your team?">
+				<Head title="Who does the work: agents or your team?">
 					Both. Your team can take any task, and an agent can prepare it. Nothing outside CiteRank.com changes until a
 					person approves it.
 				</Head>
@@ -219,7 +218,7 @@ export function ActionableView({ title, lede, faqs }: { title: string; lede: str
 			</Section>
 
 			<Section>
-				<Head label="Integrations" title="Where does the finished work go?">
+				<Head title="Where does the finished work go?">
 					Into the tools your team already uses. Approved drafts go to your website, and updates reach people where they
 					work.
 				</Head>

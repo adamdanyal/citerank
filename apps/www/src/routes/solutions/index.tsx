@@ -128,12 +128,10 @@ function SolutionsIndex() {
 	return (
 		<PageShell>
 			<HubHero
-				label="Solutions"
 				title="AI visibility solutions for every team"
 				lede="CiteRank.com tracks how AI tools answer your buyers' questions and what to change. Here is how each team uses it, day to day."
 			/>
 			<HubSection
-				label="What it measures"
 				title="From what AI says to what you do"
 				lede="Six readings, taken every day, behind every page below. Each one shows where you stand and what to do next."
 				ruled
@@ -141,13 +139,12 @@ function SolutionsIndex() {
 				<NumberedGrid points={CAPABILITIES} />
 			</HubSection>
 			<HubSection
-				label="By team"
 				title="Built for how your team works"
 				lede="The same answers, with a different question for each team. Pick yours."
 			>
 				<TagCards cards={teams} />
 			</HubSection>
-			<JourneySplit label="Answer and generative engine optimization" title="How buyers find things now">
+			<JourneySplit title="How buyers find things now">
 				<p>
 					A buyer used to type a few words and choose from a list of links. Many now ask a full question and read{" "}
 					<strong>one answer</strong>.
@@ -163,7 +160,6 @@ function SolutionsIndex() {
 				</p>
 			</JourneySplit>
 			<HubSection
-				label="Explore CiteRank.com"
 				title="Everything that sits behind these pages"
 				lede="See the whole product, connect your own data, or start from your industry."
 			>

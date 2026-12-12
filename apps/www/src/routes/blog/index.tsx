@@ -23,7 +23,7 @@ import {
 	WRAP,
 } from "@/components/resources/parts";
 import { ResourceShell } from "@/components/resources/shell";
-import { ACTION_WHITE_SM, ClosingBand, PillLabel, TITLE } from "@/components/site-page-kit";
+import { ACTION_WHITE_SM, ClosingBand, TITLE } from "@/components/site-page-kit";
 import { formatPostDate } from "@/lib/format";
 import { postCoverRef } from "@/lib/post-cover";
 import { loadCompareBand, type PostCard, postCategory, readMinutes } from "@/lib/resource-pages";
@@ -173,8 +173,7 @@ function ProductBand({ features }: { features: FeatureCard[] }) {
 			<div className={WRAP}>
 				<div className="mb-7 flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
 					<div>
-						<PillLabel>Product</PillLabel>
-						<h2 className={`${SECTION_HEAD} mt-5`}>What you can do in CiteRank.com</h2>
+						<h2 className={SECTION_HEAD}>What you can do in CiteRank.com</h2>
 					</div>
 					<a href="/platform" className={`${ACTION_WHITE_SM} shrink-0 rounded-full`}>
 						All features
@@ -304,8 +303,7 @@ function BlogIndexPage() {
 				className={`${PANEL} pt-11 pb-6 max-sm:flex max-sm:min-h-[calc(100svh-7.3125rem)] max-sm:flex-col max-sm:justify-center sm:pt-[4.5rem] sm:pb-9`}
 			>
 				<div className={`${WRAP} rs-rise`}>
-					<PillLabel>CiteRank.com blog</PillLabel>
-					<h1 className={`${TITLE} mt-5 max-w-[20ch] text-ink`}>Guides and studies on getting named by AI</h1>
+					<h1 className={`${TITLE} max-w-[20ch] text-ink`}>Guides and studies on getting named by AI</h1>
 					<p
 						data-speakable
 						className="mt-[1.125rem] max-w-[42.5rem] text-[1.03125rem] leading-[1.55] text-zinc-600 sm:text-[1.1875rem]"

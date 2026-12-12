@@ -75,7 +75,7 @@ const FACTS = [
 	{ figure: `${TRIAL.days}-day`, text: TRIAL.cardRequired ? "free trial, card required" : "free trial" },
 ];
 
-/* The small label over a head: a rust dot, then a few words in the body face. */
+/* The small label over the list of other pages: a rust dot, then a few words in the body face. */
 function Label({ children, id }: { children: ReactNode; id?: string }) {
 	return (
 		<p id={id} className={`${CAPTION} flex flex-wrap items-center gap-x-2 gap-y-1`}>
@@ -93,11 +93,10 @@ function Section({ id, tight = false, children }: { id?: string; tight?: boolean
 	);
 }
 
-function Head({ label, title, children }: { label: string; title: string; children?: ReactNode }) {
+function Head({ title, children }: { title: string; children?: ReactNode }) {
 	return (
 		<>
-			<Label>{label}</Label>
-			<h2 className={`${QUESTION} mt-4 max-w-[51.25rem]`}>{title}</h2>
+			<h2 className={`${QUESTION} max-w-[51.25rem]`}>{title}</h2>
 			{children ? <p className={`${LEAD} mt-4 max-w-[51.25rem] text-zinc-600`}>{children}</p> : null}
 		</>
 	);
@@ -107,14 +106,7 @@ function Hero({ title, lede }: { title: string; lede: string }) {
 	return (
 		<section className={`${PANEL} pt-12 pb-14 sm:pt-16 sm:pb-16 lg:pt-24 lg:pb-20`}>
 			<Page>
-				<Label>
-					<Link to="/why-citerank" className={`${LINK} inline-flex min-h-6 items-center`}>
-						Why CiteRank.com
-					</Link>
-					<span aria-hidden="true">·</span>
-					Best value
-				</Label>
-				<h1 className={`${DISPLAY} mt-5 text-ink`}>{title}</h1>
+				<h1 className={`${DISPLAY} text-ink`}>{title}</h1>
 				<p data-speakable className={`${LEAD} mt-6 max-w-[46.25rem] text-zinc-600`}>
 					{lede}
 				</p>
@@ -160,7 +152,7 @@ function Sign({ symbol, word }: { symbol: string; word: string }) {
 function Unit() {
 	return (
 		<Section>
-			<Head label="The unit" title="What is one AI answer?">
+			<Head title="What is one AI answer?">
 				One question, asked in one country, on one AI tool, on one day. Tools pack these differently, so the cost of one
 				answer is what to compare.
 			</Head>
@@ -232,7 +224,7 @@ function PlanCard({
 function Plans() {
 	return (
 		<Section>
-			<Head label="Plans" title="What does CiteRank.com cost for 1,000 AI answers?">
+			<Head title="What does CiteRank.com cost for 1,000 AI answers?">
 				{cents(OUR_RATE.monthly)} on {GROWTH} paid monthly, or about {cents(OUR_RATE.yearly)} paid yearly. {GROWTH} is{" "}
 				{usd(TOP_PLAN.monthlyUsd)} a month for {count(PLAN_ANSWERS)} AI answers on its {PLAN_TOOLS.length} AI tools.
 			</Head>
@@ -305,7 +297,7 @@ const HEAD_CELL = "px-4 py-3 text-left align-bottom font-medium sm:px-5";
 function AddOns() {
 	return (
 		<Section id="add-ons">
-			<Head label="Add-ons" title="What do extra AI tools cost?">
+			<Head title="What do extra AI tools cost?">
 				On {GROWTH} and {CUSTOM_PLAN.name} you can add tracking on any AI tool. One pack adds {SLOTS_PER_PACK} tracked
 				questions on that tool, asked every day.
 			</Head>
@@ -410,7 +402,7 @@ const COMPARE_GRID =
 function Comparison() {
 	return (
 		<Section>
-			<Head label="Comparison" title="How does CiteRank.com compare on cost?">
+			<Head title="How does CiteRank.com compare on cost?">
 				{LOWEST_RATE
 					? `On public middle plans, CiteRank.com ${GROWTH} gives the most AI answers for each dollar among the tools below.`
 					: `What 1,000 AI answers cost on CiteRank.com ${GROWTH} and on each tool's public middle plan.`}
@@ -511,7 +503,7 @@ const EXTRAS: Extra[] = [
 function Beyond() {
 	return (
 		<Section>
-			<Head label="More than tracking" title="What else comes with the price?">
+			<Head title="What else comes with the price?">
 				The cost of an answer is one part of the value. CiteRank.com also turns what it finds into work, and checks that
 				the work is done.
 			</Head>
@@ -591,8 +583,7 @@ function More() {
 function Questions({ items }: { items: FaqItem[] }) {
 	return (
 		<Section id="questions">
-			<Label>FAQ</Label>
-			<h2 className={`${QUESTION} mt-4`}>Questions about cost</h2>
+			<h2 className={QUESTION}>Questions about cost</h2>
 			<div className="mt-6 max-w-[53.75rem] border-t border-zinc-200 lg:mt-8">
 				{items.map((item) => (
 					<details key={item.question} className="group border-b border-zinc-200">
