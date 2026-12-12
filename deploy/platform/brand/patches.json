@@ -161,6 +161,18 @@
 			"file": "src/components/auth/oauth-buttons.tsx",
 			"find": "    <div className=\"grid gap-3 sm:grid-cols-2\">\n",
 			"replace": "    <div className=\"grid gap-3\">\n"
+		},
+		{
+			"why": "trial reminder: the e-mail key may only send e-mails, so the reminder is sent as an e-mail and not as an event that would need an automation",
+			"file": "src/lib/billing/trial-ending.ts",
+			"find": "import { sendResendEvent } from '@/lib/resend-event';",
+			"replace": "import { sendTrialReminderEmail } from '@/lib/billing/trial-reminder-email';"
+		},
+		{
+			"why": "trial reminder: send the e-mail itself",
+			"file": "src/lib/billing/trial-ending.ts",
+			"find": "      sendResendEvent(TRIAL_ENDING_EVENT, email, {",
+			"replace": "      sendTrialReminderEmail(email, {"
 		}
 	],
 	"server": [
