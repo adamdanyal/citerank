@@ -60,8 +60,8 @@ export const DOC_GRID = "grid gap-10 lg:grid-cols-12 lg:gap-8";
 /* A document has a dozen heads, so they take the item title's size and stay close to their text. */
 export const DOC_H2 = `${SUBHEAD} group mt-14 mb-4 scroll-mt-6 text-ink`;
 export const DOC_H3 =
-	"group mt-10 mb-3 scroll-mt-6 font-heading text-[1.25rem] leading-[1.3] font-bold tracking-[-0.01em] text-ink [overflow-wrap:break-word]";
-const DOC_H4 = "group mt-8 mb-2 scroll-mt-6 font-heading text-[1rem] leading-[1.4] font-bold text-ink";
+	"group mt-10 mb-3 scroll-mt-6 font-heading text-[1.25rem] leading-[1.3] font-semibold tracking-[-0.01em] text-ink [overflow-wrap:break-word]";
+const DOC_H4 = "group mt-8 mb-2 scroll-mt-6 font-heading text-[1rem] leading-[1.4] font-semibold text-ink";
 
 export const DOC_TEXT = [
 	"min-w-0 text-[1rem] leading-[1.7] text-pretty text-zinc-700 marker:text-zinc-500",

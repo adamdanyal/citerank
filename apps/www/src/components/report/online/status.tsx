@@ -53,7 +53,7 @@ function Dial({ share }: { share: number }) {
 				x="100"
 				y="98"
 				textAnchor="middle"
-				className="fill-ink font-heading text-[2.75rem] font-bold tracking-[-0.03em] tabular-nums"
+				className="fill-ink font-heading text-[2.75rem] font-semibold tracking-[-0.03em] tabular-nums"
 			>
 				{share}%
 			</text>
@@ -92,7 +92,7 @@ export function ScoreCard({ card }: { card: ReportCard }) {
 				<p className="mt-3 text-zinc-700">
 					{VERDICT.visibilityBase(headline.named, headline.answers, engineList(main))}
 				</p>
-				<p className="mx-auto mt-5 max-w-[22ch] font-heading text-[1.75rem] leading-[1.15] font-bold tracking-[-0.02em] text-balance text-ink">
+				<p className="mx-auto mt-5 max-w-[22ch] font-heading text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.03em] text-balance text-ink">
 					{VERDICT.visibility(card.companyName, headline.named, headline.answers)}
 				</p>
 			</div>
@@ -100,7 +100,7 @@ export function ScoreCard({ card }: { card: ReportCard }) {
 				{figures.map((figure) => (
 					<div key={figure.label} className="min-w-0 bg-white px-6 py-6 sm:px-8">
 						<dt className={`${SMALL} text-zinc-600`}>{figure.label}</dt>
-						<dd className="mt-1 font-heading text-[1.5rem] leading-[1.2] font-bold tracking-[-0.02em] [overflow-wrap:anywhere] text-ink tabular-nums">
+						<dd className="mt-1 font-heading text-[1.5rem] leading-[1.2] font-semibold tracking-[-0.03em] [overflow-wrap:anywhere] text-ink tabular-nums">
 							{figure.value}
 						</dd>
 						<dd className={`${SMALL} mt-1 text-zinc-600`}>{figure.note}</dd>

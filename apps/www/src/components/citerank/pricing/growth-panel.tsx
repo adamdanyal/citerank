@@ -8,7 +8,7 @@ import { type AiTool, toolsOnSale } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
 import { TRIAL_BUTTON, TRIAL_NOTE } from "@/lib/sign-up";
 import { AppLogo, appIconId } from "../v2/app-logo";
-import { ACTION, ACTION_QUIET, DISPLAY, DISPLAY_S, LEAD, SMALL } from "../v2/kit";
+import { ACTION, ACTION_QUIET, DISPLAY, HEADING, LEAD, SMALL } from "../v2/kit";
 
 /* What the app counts, in the order it happens: first an answer that names the brand, last the money it brings. */
 const GROWS = ["AI answers", "Mentions", "Citations", "Visibility score", "Share of voice", "AI traffic", "Revenue"];
@@ -190,7 +190,7 @@ export function GrowthPanel({ from = "marketing-page-cta" }: { from?: ReferralSo
 			</div>
 			<div className="relative">
 				<div className="gp-head px-5 sm:px-6">
-					<h2 className={`${DISPLAY_S} mx-auto text-ink max-sm:text-[length:min(2.25rem,calc((100vw_-_5rem)_/_8.6))]`}>
+					<h2 className={`${HEADING} mx-auto text-ink max-sm:text-[length:min(2.25rem,calc((100vw_-_5rem)_/_8.6))]`}>
 						Turn AI answers into growth
 					</h2>
 					<p className={`${LEAD} mx-auto mt-4 max-w-[40rem] text-zinc-600`}>

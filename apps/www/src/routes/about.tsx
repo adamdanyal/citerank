@@ -30,7 +30,7 @@ import {
 	PillLabel,
 	PlatformUsersStrip,
 	QUESTION,
-	TITLE_L,
+	TITLE,
 } from "@/components/site-page-kit";
 import {
 	CUSTOM_PLAN,
@@ -242,7 +242,7 @@ function AboutPage() {
 				<Page>
 					<div className="text-center max-sm:flex max-sm:min-h-[calc(100svh-7rem)] max-sm:flex-col max-sm:justify-center">
 						<PillLabel className="mx-auto">About CiteRank.com</PillLabel>
-						<h1 className={`${TITLE_L} mx-auto mt-5 max-w-[18ch] text-ink`}>We track what AI says about your brand</h1>
+						<h1 className={`${TITLE} mx-auto mt-5 max-w-[18ch] text-ink`}>We track what AI says about your brand</h1>
 						<p data-speakable className={`${LEAD} mx-auto mt-6 max-w-[46rem] text-zinc-600`}>
 							CiteRank.com is an AI visibility tracker. We track how ChatGPT, Gemini and Google’s AI describe brands,
 							which competitors they name and which sources they cite.

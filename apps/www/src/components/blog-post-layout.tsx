@@ -156,7 +156,7 @@ function PostHead({ data }: { data: BlogPostLoaderData }) {
 						{data.category}
 					</span>
 				</div>
-				<h1 className="mx-auto mt-4 max-w-[24ch] font-heading text-[clamp(1.75rem,2.6vw+1rem,3rem)] leading-[1.18] font-bold tracking-[-0.025em] text-balance text-ink [overflow-wrap:break-word]">
+				<h1 className="mx-auto mt-4 max-w-[24ch] font-heading text-[clamp(1.75rem,2.6vw+1rem,3rem)] leading-[1.15] font-semibold tracking-[-0.035em] text-balance text-ink [overflow-wrap:break-word]">
 					{data.title}
 				</h1>
 				{data.description ? (
@@ -342,7 +342,7 @@ function AuthorCard({ author }: { author: string }) {
 						<p className="text-[0.75rem] leading-4 font-medium tracking-[0.06em] text-zinc-600 uppercase">
 							About the author
 						</p>
-						<h2 className="mt-2 font-heading text-[1.75rem] leading-[1.2] font-bold tracking-[-0.02em] text-ink">
+						<h2 className="mt-2 font-heading text-[1.75rem] leading-[1.2] font-semibold tracking-[-0.03em] text-ink">
 							{name}
 						</h2>
 						<p className="mt-1.5 text-[0.9375rem] text-zinc-700">{role}</p>
@@ -383,7 +383,7 @@ function RelatedPosts({ posts }: { posts: BlogPostLoaderData["related"] }) {
 								<PostCover cover={post.cover} sizes="(min-width: 640px) 384px, 92vw" />
 								<span className={`${TAG} mt-4`}>{post.category}</span>
 								<h3
-									className={`mt-2.5 font-heading text-[1.25rem] leading-[1.4] font-bold tracking-[-0.01em] text-ink underline decoration-1 underline-offset-[3px] ${CARD_HEAD_HOVER}`}
+									className={`mt-2.5 font-heading text-[1.25rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink underline decoration-1 underline-offset-[3px] ${CARD_HEAD_HOVER}`}
 								>
 									{post.title}
 								</h3>

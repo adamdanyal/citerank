@@ -661,7 +661,7 @@ function GroupLinks({ group, pathname }: { group: MenuGroup; pathname: string })
 function FoldedSection({ section, pathname, filled }: { section: Section; pathname: string; filled: boolean }) {
 	if (!filled) {
 		return (
-			<p className="font-heading py-4 text-[1.5rem] leading-[1.2] font-bold tracking-[-0.02em] text-ink">
+			<p className="font-heading py-4 text-[1.5rem] leading-[1.2] font-semibold tracking-[-0.03em] text-ink">
 				{section.label}
 			</p>
 		);
@@ -669,7 +669,7 @@ function FoldedSection({ section, pathname, filled }: { section: Section; pathna
 	return (
 		<details className="group">
 			<summary
-				className={`font-heading flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[1.5rem] leading-[1.2] font-bold tracking-[-0.02em] text-ink select-none [&::-webkit-details-marker]:hidden ${FOCUS}`}
+				className={`font-heading flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[1.5rem] leading-[1.2] font-semibold tracking-[-0.03em] text-ink select-none [&::-webkit-details-marker]:hidden ${FOCUS}`}
 			>
 				{section.label}
 				<ChevronDown
@@ -845,7 +845,7 @@ export function Navbar({ wide = false }: { wide?: boolean } = {}) {
 								<a
 									href={link.href}
 									aria-current={current(link.href)}
-									className={`font-heading block py-4 text-[1.5rem] leading-[1.2] font-bold tracking-[-0.02em] text-ink aria-[current=page]:text-blue-700 ${FOCUS}`}
+									className={`font-heading block py-4 text-[1.5rem] leading-[1.2] font-semibold tracking-[-0.03em] text-ink aria-[current=page]:text-blue-700 ${FOCUS}`}
 								>
 									{link.label}
 								</a>

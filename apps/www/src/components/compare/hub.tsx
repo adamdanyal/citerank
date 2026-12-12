@@ -41,7 +41,7 @@ function Pair({ name }: { name: string }) {
 				<img src={DEFAULT_APP_ICON} alt="" width={28} height={28} loading="lazy" decoding="async" className="size-6" />
 			</span>
 			<span className="text-[0.6875rem] leading-none font-medium text-zinc-500 uppercase">vs</span>
-			<span className={`${tile} bg-white font-heading text-[1.0625rem] leading-none font-bold text-ink`}>
+			<span className={`${tile} bg-white font-heading text-[1.0625rem] leading-none font-semibold text-ink`}>
 				{name.charAt(0)}
 			</span>
 		</span>
@@ -189,7 +189,7 @@ export function ToolLists({ links }: { links: PageLink[] }) {
 		<section className={`${PANEL} ${PANEL_PAD}`}>
 			<div className={WRAP_HUB}>
 				<PillLabel>Tool lists</PillLabel>
-				<h2 className="mt-5 font-heading text-[clamp(1.5rem,1vw+1.1rem,1.875rem)] leading-[1.15] font-bold tracking-[-0.02em] text-balance text-ink">
+				<h2 className="mt-5 font-heading text-[clamp(1.5rem,1vw+1.1rem,1.875rem)] leading-[1.15] font-semibold tracking-[-0.03em] text-balance text-ink">
 					Compare more tools at once
 				</h2>
 				<ul className="mt-5 flex flex-wrap gap-2">

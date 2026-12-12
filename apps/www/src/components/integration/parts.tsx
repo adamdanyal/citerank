@@ -109,7 +109,7 @@ export function NotConnectedSection({ items }: { items: NotConnected[] }) {
 				</ul>
 				<div className="mt-12 flex flex-col gap-6 rounded-[1.375rem] bg-paper-2 p-6 ring-1 ring-zinc-200 sm:p-10 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
 					<div className="min-w-0">
-						<h2 className="font-heading text-[clamp(1.375rem,1vw+1.05rem,1.75rem)] leading-tight font-bold tracking-[-0.02em] text-ink">
+						<h2 className="font-heading text-[clamp(1.375rem,1vw+1.05rem,1.75rem)] leading-tight font-semibold tracking-[-0.03em] text-ink">
 							Need another integration?
 						</h2>
 						<p className={`${BODY} mt-2 max-w-[41rem] text-zinc-700`}>
@@ -152,10 +152,9 @@ export function DetailHero({ integration, from }: { integration: Integration; fr
 	);
 }
 
-const ARTICLE_HEAD =
-	"font-heading text-[clamp(1.75rem,2vw+1rem,2.5rem)] leading-[1.15] font-bold tracking-[-0.02em] text-balance text-ink";
+const ARTICLE_HEAD = "font-heading text-section leading-[1.1] font-semibold tracking-[-0.03em] text-balance text-ink";
 const ARTICLE_HEAD_S =
-	"font-heading text-[clamp(1.5rem,1.2vw+1.1rem,2rem)] leading-[1.2] font-bold tracking-[-0.02em] text-ink";
+	"font-heading text-[clamp(1.5rem,1.2vw+1.1rem,2rem)] leading-[1.2] font-semibold tracking-[-0.03em] text-ink";
 const ARTICLE_TEXT = "text-[0.9375rem] leading-[1.75] text-zinc-700";
 const ARTICLE_SUBHEAD = "mt-6 font-sans text-[1.25rem] leading-[1.4] font-semibold tracking-normal text-ink";
 const SETTINGS_PATH = "/dashboard/settings/integrations";

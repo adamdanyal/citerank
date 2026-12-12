@@ -15,17 +15,15 @@ export const WRAP_EXPLAIN = `${GUTTER} max-w-[75rem]`;
 export const WRAP_WIDE = `${GUTTER} max-w-[78rem]`;
 
 const SAFE_HEAD = "[overflow-wrap:break-word] min-w-0 text-balance";
-const HEAD_FACE = `font-heading font-bold tracking-[-0.02em] ${SAFE_HEAD}`;
-/** A hub's or a matchup's h1: a step under the kit's display size, so a long title holds to two lines. */
-export const TITLE = `${HEAD_FACE} text-[clamp(2rem,2.2vw+1rem,2.875rem)] leading-[1.12]`;
-/** The h1 of a centred opening. */
-export const TITLE_L = `${HEAD_FACE} text-[clamp(2.25rem,3vw+1.1rem,3.5rem)] leading-[1.08]`;
+const HEAD_FACE = `font-heading font-semibold ${SAFE_HEAD}`;
+/** A page's h1. */
+export const TITLE = `${HEAD_FACE} text-display leading-[1.1] tracking-[-0.035em]`;
 /** A section's question on the pages that explain the product. */
-export const QUESTION = `${HEAD_FACE} text-[clamp(1.875rem,2.2vw+1.1rem,2.875rem)] leading-[1.1]`;
+export const QUESTION = `${HEAD_FACE} text-section leading-[1.1] tracking-[-0.03em]`;
 
 const BUTTON_BASE = `inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[10px] font-medium transition-[background-color,color,box-shadow] duration-150 ease-out ${FOCUS}`;
 /** The quiet button on a tinted panel, where the kit's own would sink into the paper. */
-export const ACTION_WHITE = `${BUTTON_BASE} h-12 bg-white px-5 text-[1rem] text-ink ring-1 ring-inset ring-zinc-300 hover:ring-zinc-500`;
+export const ACTION_WHITE = `${BUTTON_BASE} h-11 bg-white px-5 text-[0.9375rem] text-ink ring-1 ring-inset ring-zinc-300 hover:ring-zinc-500`;
 /** A quiet button a step smaller, inside a card. */
 export const ACTION_WHITE_SM = `${BUTTON_BASE} h-10 bg-white px-4 text-[0.875rem] text-ink ring-1 ring-inset ring-zinc-300 hover:ring-zinc-500`;
 
@@ -407,11 +405,7 @@ export function ClosingBand({
 						))}
 					</div>
 					<div className="relative">
-						<h2
-							className={`${HEAD_FACE} mx-auto max-w-[18ch] text-[clamp(1.875rem,2.6vw+1.1rem,3.125rem)] leading-[1.08] text-ink xl:max-w-none`}
-						>
-							{title}
-						</h2>
+						<h2 className={`${QUESTION} mx-auto max-w-[18ch] text-ink xl:max-w-none`}>{title}</h2>
 						<p className={`${LEAD} mx-auto mt-4 max-w-[40ch] text-zinc-600 xl:max-w-[38rem]`}>{text}</p>
 						{steps?.length ? (
 							<ol

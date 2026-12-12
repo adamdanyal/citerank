@@ -17,12 +17,11 @@ export const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 foc
 export const EASE = "ease-(--v3-ease)";
 
 const SAFE_HEAD = "min-w-0 [overflow-wrap:break-word] text-balance";
-/* The dashboard's type: Schibsted Grotesk 700 for titles, 600 for smaller ones, JetBrains Mono 700 for big figures, Inter for the rest. */
-const FACE = "font-(family-name:--v3-display) font-bold";
-/* Stacked, the headline takes the home page's size: 44px on a phone, growing with the window. */
-export const HERO_TITLE = `${FACE} text-[clamp(2.75rem,5vw+1rem,5.25rem)] leading-[1.2] tracking-[-0.02em] ${SAFE_HEAD}`;
-export const CLOSING_TITLE = `${FACE} text-[clamp(2.25rem,2vw+1.5rem,3.5rem)] leading-[1.06] tracking-[-0.02em] ${SAFE_HEAD}`;
-export const HEADING = `${FACE} text-[clamp(1.875rem,1.4vw+1.25rem,2.75rem)] leading-[1.1] tracking-[-0.02em] ${SAFE_HEAD}`;
+/* The site's type: Schibsted Grotesk 600 for titles, JetBrains Mono 700 for big figures, Inter for the rest. */
+const FACE = "font-(family-name:--v3-display) font-semibold";
+export const HERO_TITLE = `${FACE} text-display leading-[1.1] tracking-[-0.035em] ${SAFE_HEAD}`;
+export const CLOSING_TITLE = `${FACE} text-section leading-[1.1] tracking-[-0.03em] ${SAFE_HEAD}`;
+export const HEADING = `${FACE} text-section leading-[1.1] tracking-[-0.03em] ${SAFE_HEAD}`;
 export const TITLE = `font-(family-name:--v3-display) font-semibold text-[1.25rem] leading-[1.3] ${SAFE_HEAD}`;
 export const FIGURE = "font-mono font-bold tracking-[-0.025em] tabular-nums";
 export const LEAD = "text-[1.125rem] leading-[1.6] text-pretty lg:text-[1.25rem] lg:leading-[1.5]";

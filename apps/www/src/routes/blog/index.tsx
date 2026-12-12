@@ -23,7 +23,7 @@ import {
 	WRAP,
 } from "@/components/resources/parts";
 import { ResourceShell } from "@/components/resources/shell";
-import { ACTION_WHITE_SM, ClosingBand, PillLabel, TITLE_L } from "@/components/site-page-kit";
+import { ACTION_WHITE_SM, ClosingBand, PillLabel, TITLE } from "@/components/site-page-kit";
 import { formatPostDate } from "@/lib/format";
 import { postCoverRef } from "@/lib/post-cover";
 import { loadCompareBand, type PostCard, postCategory, readMinutes } from "@/lib/resource-pages";
@@ -131,7 +131,7 @@ function Featured({ lead, latest }: { lead: PostCard; latest: PostCard[] }) {
 				<PostCover cover={lead.cover} eager sizes="(min-width: 1024px) 600px, 92vw" className="mb-[1.125rem]" />
 				<span className={TAG}>{lead.category}</span>
 				<h2
-					className={`mt-3.5 mb-2.5 font-heading text-[1.5rem] leading-[1.15] font-bold tracking-[-0.02em] text-balance text-ink sm:text-[2rem] ${CARD_HEAD_HOVER}`}
+					className={`mt-3.5 mb-2.5 font-heading text-[1.5rem] leading-[1.15] font-semibold tracking-[-0.03em] text-balance text-ink sm:text-[2rem] ${CARD_HEAD_HOVER}`}
 				>
 					{lead.title}
 				</h2>
@@ -305,7 +305,7 @@ function BlogIndexPage() {
 			>
 				<div className={`${WRAP} rs-rise`}>
 					<PillLabel>CiteRank.com blog</PillLabel>
-					<h1 className={`${TITLE_L} mt-5 max-w-[20ch] text-ink`}>Guides and studies on getting named by AI</h1>
+					<h1 className={`${TITLE} mt-5 max-w-[20ch] text-ink`}>Guides and studies on getting named by AI</h1>
 					<p
 						data-speakable
 						className="mt-[1.125rem] max-w-[42.5rem] text-[1.03125rem] leading-[1.55] text-zinc-600 sm:text-[1.1875rem]"

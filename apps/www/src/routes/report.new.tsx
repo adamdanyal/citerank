@@ -98,7 +98,7 @@ const WHOSE = [
 	{ value: "client", title: "A client", note: "Check a client’s website" },
 ] as const;
 
-const HEAD = "mt-3 font-heading text-[1.875rem] leading-[1.1] font-bold tracking-[-0.02em] text-balance text-ink";
+const HEAD = "mt-3 font-heading text-[1.875rem] leading-[1.1] font-semibold tracking-[-0.03em] text-balance text-ink";
 const SUB = "mt-2 text-[0.9375rem] leading-relaxed text-zinc-600";
 const FIELD = `h-11 w-full rounded-[10px] bg-white px-3.5 text-[1rem] text-ink ring-1 ring-zinc-300 ring-inset transition-shadow duration-150 placeholder:text-zinc-500 hover:ring-zinc-400 aria-invalid:ring-2 aria-invalid:ring-rust ${FOCUS}`;
 const LABEL = "block text-[0.8125rem] font-medium text-zinc-700";
@@ -534,7 +534,7 @@ function FlowShell({
 				/>
 				<p className={SMALL}>{NAME}</p>
 				<div>
-					<p className="max-w-[16ch] font-heading text-[3.25rem] leading-[1.05] font-bold tracking-[-0.02em] text-balance">
+					<p className="max-w-[16ch] font-heading text-[3.25rem] leading-[1.05] font-semibold tracking-[-0.03em] text-balance">
 						See where {about} stands in AI answers.
 					</p>
 					<p className="mt-6 max-w-[36ch] text-[1.0625rem] leading-relaxed">

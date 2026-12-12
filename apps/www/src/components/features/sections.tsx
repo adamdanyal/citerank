@@ -7,7 +7,6 @@ import {
 	BAND_PAD,
 	BODY,
 	CARD_LIFT,
-	DISPLAY_S,
 	FOCUS,
 	HEADING,
 	LEAD,
@@ -870,7 +869,7 @@ function CtaBand({ section }: { section: Of<"cta"> }) {
 		<section className={`${PANEL_TINT} border-y border-zinc-200 ${BAND_PAD}`}>
 			<Page className="lg:flex lg:items-end lg:justify-between lg:gap-12">
 				<div className="min-w-0">
-					<h2 className={`${DISPLAY_S} max-w-[18ch] text-ink`}>{section.title}</h2>
+					<h2 className={`${HEADING} max-w-[18ch] text-ink`}>{section.title}</h2>
 					<p className={`${LEAD} mt-5 max-w-[52ch] text-zinc-700`}>{section.text}</p>
 				</div>
 				<div className="mt-8 shrink-0 lg:mt-0">
@@ -889,7 +888,7 @@ function EarlyBand({ section, awaited }: { section: Of<"early">; awaited: string
 			<Page className="lg:flex lg:items-end lg:justify-between lg:gap-12">
 				<div className="min-w-0">
 					{section.label ? <Label look="tracker">{section.label}</Label> : null}
-					<h2 className={`${DISPLAY_S} max-w-[18ch] text-ink`}>{section.title}</h2>
+					<h2 className={`${HEADING} max-w-[18ch] text-ink`}>{section.title}</h2>
 					<p className={`${LEAD} mt-5 max-w-[52ch] text-zinc-700`}>{section.text}</p>
 					<ul className="mt-8 grid max-w-[36rem] grid-cols-3 gap-2 sm:gap-3">
 						{section.counts.map((count) => (
@@ -943,7 +942,7 @@ function CtaCard({ section }: { section: Of<"cta"> }) {
 				>
 					<Specks />
 					<div className="relative">
-						<h2 className={`${DISPLAY_S} mx-auto max-w-[18ch] text-ink`}>{section.title}</h2>
+						<h2 className={`${HEADING} mx-auto max-w-[18ch] text-ink`}>{section.title}</h2>
 						<p className={`${LEAD} mx-auto mt-5 max-w-[46ch] text-zinc-600`}>{section.text}</p>
 						<div className="mt-8 flex justify-center">
 							<TrialButtons from={MIDDLE} second={{ href: "/pricing", label: "See pricing" }} arrow center />
@@ -1096,7 +1095,7 @@ function ClosingBand({
 			<Page>
 				<div className="rounded-[1.5rem] bg-paper-2 px-6 py-12 text-center text-ink ring-1 ring-zinc-200 sm:px-10 sm:py-16 lg:py-20">
 					<h2
-						className={`${DISPLAY_S} mx-auto max-w-[20ch] text-ink max-sm:text-[length:min(2.25rem,calc((100vw_-_5rem)_/_8.6))]`}
+						className={`${HEADING} mx-auto max-w-[20ch] text-ink max-sm:text-[length:min(2.25rem,calc((100vw_-_5rem)_/_8.6))]`}
 					>
 						{title}
 					</h2>

@@ -72,14 +72,14 @@ function PrintHead({ site, date }: { site: string; date: string }) {
 			aria-hidden="true"
 			className="mb-12 hidden items-center justify-between gap-8 rounded-card bg-rust px-10 py-8 text-paper print:flex"
 		>
-			<span className="inline-flex items-center gap-3 font-heading text-[1.75rem] leading-none font-bold">
+			<span className="inline-flex items-center gap-3 font-heading text-[1.75rem] leading-none font-semibold">
 				<span className="grid size-11 place-items-center rounded-full bg-white">
 					<img src={DEFAULT_APP_ICON} alt="" width={28} height={28} className="size-7" />
 				</span>
 				{DEFAULT_APP_NAME}
 			</span>
 			<span className="text-right">
-				<span className="block font-heading text-[1.25rem] leading-tight font-bold">AI visibility report</span>
+				<span className="block font-heading text-[1.25rem] leading-tight font-semibold">AI visibility report</span>
 				<span className="mt-1 block text-[0.9375rem]">
 					{site}, {date}
 				</span>
@@ -240,7 +240,7 @@ export function Part({
 				<span aria-hidden="true" className="mb-5 hidden h-1 w-14 rounded-full bg-rust print:block" />
 				<h2
 					id={`${partId}-head`}
-					className="max-w-[24ch] font-heading text-section leading-[1.1] font-bold tracking-[-0.02em] [overflow-wrap:break-word] text-balance text-ink"
+					className="max-w-[24ch] font-heading text-section leading-[1.1] font-semibold tracking-[-0.03em] [overflow-wrap:break-word] text-balance text-ink"
 				>
 					{title}
 				</h2>

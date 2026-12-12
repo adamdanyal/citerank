@@ -12,7 +12,7 @@ export const WRAP = WRAP_HUB;
 
 /** A section's head on these pages: a size under the kit's, as the cards under it carry the weight. */
 export const SECTION_HEAD =
-	"font-heading text-[clamp(1.75rem,1.2vw+1.2rem,2.25rem)] leading-[1.12] font-bold tracking-[-0.02em] text-balance text-ink [overflow-wrap:break-word]";
+	"font-heading text-[clamp(1.75rem,1.2vw+1.2rem,2.25rem)] leading-[1.12] font-semibold tracking-[-0.03em] text-balance text-ink [overflow-wrap:break-word]";
 
 export const TAG =
 	"inline-block w-fit rounded-full bg-paper-2 px-2.5 py-1 text-[0.75rem] leading-4 font-medium text-zinc-700";
@@ -177,7 +177,7 @@ export function PreferredSourceCard() {
 						<p className="text-[0.75rem] leading-4 font-medium tracking-[0.06em] text-zinc-600 uppercase">
 							Google preferred sources
 						</p>
-						<h2 className="mt-1.5 font-heading text-[1.25rem] leading-[1.3] font-bold text-ink">
+						<h2 className="mt-1.5 font-heading text-[1.25rem] leading-[1.3] font-semibold text-ink">
 							See more of our guides in Google
 						</h2>
 						<p className={`${SMALL} mt-1 max-w-[52ch] text-zinc-600`}>
@@ -202,7 +202,7 @@ function Pair({ name }: { name: string }) {
 				<img src={DEFAULT_APP_ICON} alt="" width={28} height={28} loading="lazy" decoding="async" className="size-6" />
 			</span>
 			<span className="text-[0.6875rem] leading-none font-medium tracking-[0.06em] text-zinc-500 uppercase">vs</span>
-			<span className={`${tile} bg-white font-heading text-[1rem] leading-none font-bold text-ink`}>
+			<span className={`${tile} bg-white font-heading text-[1rem] leading-none font-semibold text-ink`}>
 				{name.charAt(0)}
 			</span>
 		</span>

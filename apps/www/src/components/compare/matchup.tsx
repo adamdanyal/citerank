@@ -89,7 +89,7 @@ export function ShortAnswer({ text, figures }: { text: string; figures: { value:
 							className="flex min-w-0 flex-col-reverse justify-end rounded-xl bg-paper-2 px-3.5 py-3 ring-1 ring-zinc-200"
 						>
 							<dt className={`${SMALL} text-zinc-600`}>{figure.label}</dt>
-							<dd className="font-heading text-[1.375rem] leading-tight font-bold tracking-[-0.01em] text-ink">
+							<dd className="font-heading text-[1.375rem] leading-tight font-semibold tracking-[-0.01em] text-ink">
 								{figure.value}
 							</dd>
 						</div>

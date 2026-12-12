@@ -66,7 +66,7 @@ const NOTE = `${SMALL} max-w-[51.25rem] text-zinc-600`;
 const NOTE_LINK = `${LINK} font-medium whitespace-nowrap text-ink`;
 const CAPTION = "text-[0.8125rem] leading-5 font-medium text-zinc-600";
 /* A section's head is a question, set a step over the kit's section size so it reads as the page's own voice. */
-const QUESTION = `font-heading text-[clamp(1.875rem,2.2vw+1.1rem,2.875rem)] leading-[1.1] font-bold tracking-[-0.02em] text-balance [overflow-wrap:break-word] text-ink`;
+const QUESTION = `font-heading text-section leading-[1.1] font-semibold tracking-[-0.03em] text-balance [overflow-wrap:break-word] text-ink`;
 
 const FACTS = [
 	{ figure: cents(OUR_RATE.monthly), text: `for 1,000 AI answers on ${GROWTH}` },
@@ -212,7 +212,7 @@ function PlanCard({
 				</p>
 			) : null}
 			<p className="mt-2 flex flex-wrap items-baseline gap-x-2">
-				<span className="font-heading text-[2.125rem] leading-[1.1] font-bold tracking-[-0.02em] text-ink">
+				<span className="font-heading text-[2.125rem] leading-[1.1] font-semibold tracking-[-0.03em] text-ink">
 					{price}
 				</span>
 				{per ? <span className="text-[0.9375rem] text-zinc-600">{per}</span> : null}

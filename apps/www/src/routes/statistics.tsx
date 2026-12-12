@@ -80,7 +80,7 @@ export const Route = createFileRoute("/statistics")({
 });
 
 const FIGURE =
-	"font-heading text-[clamp(1.75rem,1.5vw+1.15rem,2.5rem)] leading-[1.1] font-bold tracking-[-0.02em] text-rust [overflow-wrap:break-word] min-w-0";
+	"font-heading text-[clamp(1.75rem,1.5vw+1.15rem,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em] text-rust [overflow-wrap:break-word] min-w-0";
 const ROW_GRID = "grid gap-2 py-6 lg:grid-cols-12 lg:gap-8";
 
 function StatisticsPage() {

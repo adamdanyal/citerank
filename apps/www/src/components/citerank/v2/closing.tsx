@@ -5,7 +5,7 @@ import { FOUNDERS } from "@/lib/founders";
 import { trackEvent } from "@/lib/posthog";
 import { PRICE_LINE, SIGN_UP_BUTTON } from "@/lib/sign-up";
 import { LinkedInMark } from "../socials";
-import { ACTION, ACTION_QUIET, BAND_PAD, CARD_LIFT, DISPLAY_S, LEAD, LINK, Page, PanelHead, SMALL } from "./kit";
+import { ACTION, ACTION_QUIET, BAND_PAD, CARD_LIFT, HEADING, LEAD, LINK, Page, PanelHead, SMALL } from "./kit";
 
 /** The founders, a card each: what they say, signed with a picture, a name, their LinkedIn and a role. */
 export function FounderQuotes({ title }: { title: string }) {
@@ -17,7 +17,7 @@ export function FounderQuotes({ title }: { title: string }) {
 					<figure key={founder.name} className={`${CARD_LIFT} flex min-w-0 flex-col p-6 sm:p-8 lg:p-10`}>
 						<span
 							aria-hidden="true"
-							className="block h-9 font-heading text-[5.5rem] leading-none font-bold text-rust lg:h-10 lg:text-[6rem]"
+							className="block h-9 font-heading text-[5.5rem] leading-none font-semibold text-rust lg:h-10 lg:text-[6rem]"
 						>
 							“
 						</span>
@@ -84,7 +84,7 @@ export function Closing({
 				>
 					{/* Two lines on any phone: the type gives way before a third. */}
 					<h2
-						className={`${DISPLAY_S} mx-auto max-w-[20ch] text-ink max-sm:text-[length:min(2.25rem,calc((100vw_-_5rem)_/_8.6))]`}
+						className={`${HEADING} mx-auto max-w-[20ch] text-ink max-sm:text-[length:min(2rem,calc((100vw_-_5rem)_/_8.6))]`}
 					>
 						See what AI says about your brand
 					</h2>

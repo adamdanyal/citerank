@@ -34,7 +34,7 @@ import {
 	WRAP,
 } from "@/components/resources/parts";
 import { ResourceShell } from "@/components/resources/shell";
-import { CheckList, ClosingBand, IconTile, PillLabel, TITLE_L, TrialLink } from "@/components/site-page-kit";
+import { CheckList, ClosingBand, IconTile, PillLabel, TITLE, TrialLink } from "@/components/site-page-kit";
 import { allTools, FIRST_MONTH_OFFER, TOOL_COUNT, TOP_PLAN, TRIAL, usd, usdPerThousandAnswers } from "@/data/product";
 import type { GlossaryCard, GlossaryIndexData, GlossaryTermData } from "@/lib/glossary-pages";
 import { GLOSSARY_PATH, glossaryPath } from "@/lib/glossary-paths";
@@ -52,7 +52,7 @@ const BLOCK = "mt-12 first:mt-0";
 
 /* A term can be one long word. Under 40rem the head gives way to the screen's width, so the longest of them stays whole on a phone. */
 const TERM_HEAD =
-	"font-heading text-[clamp(2.25rem,2.4vw+1.4rem,3rem)] leading-[1.1] font-bold tracking-[-0.02em] text-balance text-ink [overflow-wrap:break-word] max-sm:text-[length:min(2.25rem,calc((100vw_-_2rem)_/_9.4))]";
+	"font-heading text-[clamp(2.25rem,2.4vw+1.4rem,3rem)] leading-[1.1] font-semibold tracking-[-0.03em] text-balance text-ink [overflow-wrap:break-word] max-sm:text-[length:min(2.25rem,calc((100vw_-_2rem)_/_9.4))]";
 
 /** The price in a line under the trial, as the platform's own pages set it. */
 function PriceLine() {
@@ -72,7 +72,7 @@ function TermCard({ term, aka }: { term: string; aka?: string[] }) {
 			className="relative flex aspect-[338/188] flex-col overflow-hidden rounded-[14px] bg-white p-3 ring-1 ring-zinc-200 max-sm:hidden"
 		>
 			<span className="absolute inset-y-0 right-0 w-3/5 [mask-image:linear-gradient(115deg,transparent_25%,black_75%)] bg-[repeating-linear-gradient(180deg,rgb(184_77_37/0.16)_0_7px,transparent_7px_14px)]" />
-			<span className="relative font-heading text-[1.75rem] leading-[1.1] font-bold tracking-[-0.02em] text-ink [overflow-wrap:break-word]">
+			<span className="relative font-heading text-[1.75rem] leading-[1.1] font-semibold tracking-[-0.03em] text-ink [overflow-wrap:break-word]">
 				{term}
 			</span>
 			{aka && aka.length > 0 ? (
@@ -137,7 +137,7 @@ function TermFaq({ items }: { items: GlossaryTermData["term"]["faqs"] }) {
 	return (
 		<section id="questions" className={`${PANEL} py-16 sm:py-24`}>
 			<div className="mx-auto w-full max-w-[39.25rem] px-4 sm:px-6">
-				<h2 className="text-center font-heading text-[1.375rem] leading-[1.2] font-bold text-ink">FAQ</h2>
+				<h2 className="text-center font-heading text-[1.375rem] leading-[1.2] font-semibold text-ink">FAQ</h2>
 				<p className={`${BODY} mt-3 text-center text-zinc-700`}>Frequently asked questions.</p>
 				<div className="mt-12 flex flex-col gap-4">
 					{items.map((item) => (
@@ -192,7 +192,7 @@ function ProductCard() {
 			<div className={COLUMN}>
 				<div className={`${CARD_LIFT} rounded-[20px] p-6 sm:p-9`}>
 					<p className="text-[0.75rem] leading-4 font-medium tracking-[0.08em] text-zinc-600 uppercase">CiteRank.com</p>
-					<h2 className="mt-2.5 font-heading text-[clamp(1.5rem,1vw+1.2rem,2rem)] leading-[1.2] font-bold tracking-[-0.02em] text-ink">
+					<h2 className="mt-2.5 font-heading text-[clamp(1.5rem,1vw+1.2rem,2rem)] leading-[1.2] font-semibold tracking-[-0.03em] text-ink">
 						See how AI talks about you. Then change it.
 					</h2>
 					<p className={`${BODY} mt-3 max-w-[38rem] text-zinc-600`}>
@@ -278,7 +278,7 @@ function RelatedTerms({ related }: { related: GlossaryCard[] }) {
 								href={glossaryPath(card.slug)}
 								className={`group flex w-full flex-col rounded-[16px] bg-white p-[1.375rem] shadow-[0_4px_0_var(--color-ink)] ring-1 ring-zinc-200 transition-[transform,box-shadow,background-color] duration-200 hover:-translate-y-[3px] hover:bg-paper-2 hover:shadow-[0_7px_0_var(--color-ink)] motion-reduce:hover:translate-y-0 ${FOCUS}`}
 							>
-								<h3 className="font-heading text-[1.0625rem] leading-[1.3] font-bold tracking-[-0.01em] text-ink">
+								<h3 className="font-heading text-[1.0625rem] leading-[1.3] font-semibold tracking-[-0.01em] text-ink">
 									{card.term}
 								</h3>
 								<p className="mt-2.5 mb-4 text-[0.875rem] leading-[1.5] text-zinc-600">{card.short}</p>
@@ -712,7 +712,7 @@ function AToZ({ cards }: { cards: GlossaryCard[] }) {
 							>
 								<h3
 									id={`${letterId(letter)}-head`}
-									className="mb-3.5 flex items-baseline gap-2.5 font-heading text-[1.875rem] leading-none font-bold tracking-[-0.02em] text-ink"
+									className="mb-3.5 flex items-baseline gap-2.5 font-heading text-[1.875rem] leading-none font-semibold tracking-[-0.03em] text-ink"
 								>
 									{letter}
 									<span className="font-sans text-[0.8125rem] font-normal tracking-normal text-zinc-500">
@@ -776,7 +776,7 @@ export function GlossaryIndexPage({ cards, topics, compare }: GlossaryIndexData 
 				>
 					<div className="rs-rise">
 						<PillLabel>AI visibility glossary</PillLabel>
-						<h1 className={`${TITLE_L} mt-5 max-w-[16ch] text-ink`}>
+						<h1 className={`${TITLE} mt-5 max-w-[16ch] text-ink`}>
 							The AI search words marketers meet, in plain English
 						</h1>
 						<p
@@ -888,7 +888,7 @@ export function GlossaryIndexPage({ cards, topics, compare }: GlossaryIndexData 
 							<AppPicture screen="overview" shape="beside" sizes="(min-width: 1024px) 520px, 90vw" />
 						</div>
 						<div>
-							<h2 className="font-heading text-[clamp(1.75rem,1.4vw+1.2rem,2.5rem)] leading-[1.1] font-bold tracking-[-0.02em] text-balance text-ink">
+							<h2 className="font-heading text-[clamp(1.75rem,1.4vw+1.2rem,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em] text-balance text-ink">
 								Get ahead in AI answers
 							</h2>
 							<p className={`${BODY} mt-3 text-zinc-600`}>

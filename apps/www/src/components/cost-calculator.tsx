@@ -253,7 +253,7 @@ export function CostCalculator() {
 
 				<div className="min-w-0 bg-paper p-5 sm:p-7">
 					<p className={CAPTION}>AI answers a month</p>
-					<p className="mt-1.5 font-heading text-[clamp(2.25rem,11vw,3rem)] leading-none font-bold tracking-[-0.03em] text-ink">
+					<p className="mt-1.5 font-heading text-[clamp(2.25rem,11vw,3rem)] leading-none font-semibold tracking-[-0.03em] text-ink">
 						{count(answers)}
 					</p>
 					<p className={`${SMALL} mt-2.5 text-zinc-700 tabular-nums max-sm:min-h-[2.625rem]`}>
@@ -265,7 +265,7 @@ export function CostCalculator() {
 						<p className="text-[0.8125rem] leading-[1.45] font-medium text-zinc-700">
 							At the CiteRank.com {TOP_PLAN.name} rate
 						</p>
-						<p className="mt-1 font-heading text-[1.875rem] leading-[1.1] font-bold tracking-[-0.02em] text-ink">
+						<p className="mt-1 font-heading text-[1.875rem] leading-[1.1] font-semibold tracking-[-0.03em] text-ink">
 							{cost}
 						</p>
 						<p className="mt-1 text-[0.8125rem] leading-[1.5] text-zinc-700">

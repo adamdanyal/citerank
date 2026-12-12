@@ -182,7 +182,7 @@ function Comparison() {
 								<th scope="col" className="py-4 pr-6 font-medium">
 									<span className="sr-only">Feature</span>
 								</th>
-								<th scope="col" className="px-6 py-4 font-heading font-bold tracking-normal text-ink">
+								<th scope="col" className="px-6 py-4 font-heading font-semibold tracking-normal text-ink">
 									CiteRank.com
 								</th>
 								<th scope="col" className="py-4 pl-6 font-medium text-zinc-600">

@@ -249,7 +249,7 @@ export function Closing({ from = "marketing-closing" }: { from?: ReferralSource 
 				>
 					<Picture />
 					<div className="relative mx-auto flex max-w-[1000px] flex-col items-center">
-						<h2 className="text-[clamp(1.75rem,3.9vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-balance text-zinc-950">
+						<h2 className="text-[2rem] leading-[1.1] font-semibold tracking-[-0.03em] text-balance text-zinc-950 md:text-[2.75rem]">
 							Start tracking your brand in AI today
 						</h2>
 						<p className="mt-3 max-w-[52ch] text-pretty text-base/7 text-zinc-700 md:text-lg/8">

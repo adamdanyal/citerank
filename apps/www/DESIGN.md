@@ -6,7 +6,7 @@ The locked system. Every Hallmark run reads this first and pages share it. Chang
 
 - Genre: modern-minimal
 - Shape of the first page: Stat-Led
-- Theme: brand (rust, ink and warm paper; Schibsted Grotesk over Inter)
+- Theme: brand (rust and ink on white; Schibsted Grotesk over Inter)
 - Axes: light/grotesk-sans/warm · posture: Restrained
 
 ## Tokens
@@ -14,14 +14,14 @@ The locked system. Every Hallmark run reads this first and pages share it. Chang
 `src/styles.css` holds them in its `@theme` block, on the project's own names. The roles:
 
 ```css
---color-paper: #fbfaf9;  --color-paper-2: #f4f3f0;  --color-paper-3: #ebe8e1;
+--color-paper: #ffffff;  --color-paper-2: #f4f3f0;  --color-paper-3: #ebe8e1;
 --color-ink: #1a1917;  /* secondary text */ --color-zinc-700: #47423a;  /* muted */ --color-zinc-600: #5f594f;
 /* rule */ --color-zinc-200: #e7e3dc;
 /* on the ink bands */ --color-ink-well: #262420;  --color-ink-rule: #3a3731;
 /* accent */ --color-rust: #b84d25;  /* its text */ --color-paper;  /* focus */ --color-rust;
 --font-display: "Schibsted Grotesk";  --font-body: "Inter";  /* outlier, code and measured figures only */ "JetBrains Mono";
 --radius-card: 12px;  /* pill */ 999px;  /* rule */ 1px;  --shadow-card: one 1px shadow, menus only;  --shadow-lift: cards on a white section;
---text-display: 84px;  --text-display-s: 60px;  --text-section: 52px;  --text-title: 25px;  --text-lead: 21px;  /* at 1440 */
+--text-display: 48px;  --text-display-s: 48px;  --text-section: 44px;  --text-title: 20px;  --text-lead: 18px;  /* from a tablet up; 36, 36, 32, 20 and 17px on a phone */
 ```
 
 Body is 16px and labels 14px. The container is 1440px with 64px gutters (24px under 60rem, 16px under 40rem). Sections part by 120, 144 or 176px; a band takes 120px either side.
@@ -47,7 +47,8 @@ Body is 16px and labels 14px. The container is 1440px with 64px gutters (24px un
 - A field has a visible label above it, an edge at 3:1 and the height of the buttons. The directory's search box narrows the list as a name is typed and clears with one button.
 - A call is booked in one place only: the "Book a call" button in the agency page's price box. It opens a full-screen popup of three questions, one per screen with lettered choices, then the Cal.com calendar in the brand's rust. A No to the price is shown the tracker plans and no calendar. Every other "Book a call" leads to the agency page; its hero's button scrolls to the price box.
 - A comparison table stays a flat ruled table on the page: its head pins under the nav and its first column pins on a phone, and a card would clip both.
-- Three weights: 400 for body, 500 for labels and controls, 700 for display.
+- Three weights: 400 for body, 500 for labels and controls, 600 for display. Only the logo's wordmark is 700.
+- Every page sets its type as the home page does: a page's title and a section's title in the display face at 600 with tight spacing (-0.035em and -0.03em), the line under a title at 18px on a 1.75 line, and buttons 44px tall with 15px words. A new page takes these from the kit and sets no size of its own.
 - Labels are the body face in sentence case. Mono is for code and measured figures.
 - The sign-up action reads "Start tracking" wherever it appears.
 - The sign-up action is in the header at every width from 350px. Nothing follows the visitor down the page: no bar fixed to the bottom of a phone.

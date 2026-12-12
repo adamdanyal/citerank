@@ -116,7 +116,7 @@ export function GrowthScene({ line, text, from }: { line: string; text: string; 
 							</span>
 						</div>
 					</div>
-					<p className="mx-auto mt-8 max-w-[22ch] font-heading text-[clamp(1.5rem,2vw+1rem,2.25rem)] leading-[1.12] font-bold tracking-[-0.02em] text-balance text-ink">
+					<p className="mx-auto mt-8 max-w-[22ch] font-heading text-[clamp(1.5rem,2vw+1rem,2.25rem)] leading-[1.12] font-semibold tracking-[-0.03em] text-balance text-ink">
 						{line}
 					</p>
 					<p className="mx-auto mt-3 max-w-[40rem] text-[1rem] leading-[1.6] text-zinc-600">{text}</p>

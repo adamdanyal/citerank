@@ -127,7 +127,7 @@ function PlanCard({
 				<h4 className={`${SUBHEAD} text-ink`}>{VALUE.planName(plan.name)}</h4>
 				<span className={featured ? PILL_RUST : PILL_QUIET}>{tag}</span>
 			</div>
-			<p className="mt-4 font-heading text-[1.75rem] leading-[1.15] font-bold tracking-[-0.02em] text-ink tabular-nums">
+			<p className="mt-4 font-heading text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.03em] text-ink tabular-nums">
 				{VALUE.perMonth(usd(plan.monthlyUsd))}
 			</p>
 			<p className={`${SMALL} mt-1 text-zinc-600`}>{VALUE.yearly(usd(plan.yearlyUsd), YEARLY_PERCENT_OFF)}</p>

@@ -342,7 +342,7 @@ function AiSearchShift() {
 						className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--color-zinc-100)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-zinc-100)_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_at_center,transparent_30%,black_85%)]"
 					/>
 					<p className={`${SMALL} relative text-zinc-600`}>CiteRank.com reads the answers of</p>
-					<p className="relative mt-3 font-heading text-[clamp(2.75rem,7vw,5.5rem)] leading-none font-bold tracking-[-0.03em] text-ink">
+					<p className="relative mt-3 font-heading text-[clamp(2.75rem,7vw,5.5rem)] leading-none font-semibold tracking-[-0.03em] text-ink">
 						{TOOL_COUNT} AI tools
 					</p>
 					<p className={`${SMALL} relative mt-5 text-zinc-600`}>

@@ -1,5 +1,5 @@
 /* Hallmark · shape: Stat-Led · genre: modern-minimal · theme: brand · redesign: full
- * paper: #fbfaf9 · accent: #b84d25 · display: Schibsted Grotesk · body: Inter · hero: Banner (every other page), Stage (/) · nav: three-part bar on ink · footer: index columns on ink · signature: the product itself in the hero, in HTML, its measures, chart and five screens answering a click
+ * paper: #ffffff · accent: #b84d25 · display: Schibsted Grotesk · body: Inter · hero: Banner (every other page), Stage (/) · nav: three-part bar on ink · footer: index columns on ink · signature: the product itself in the hero, in HTML, its measures, chart and five screens answering a click
  * axes: light/grotesk-sans/warm · posture: Restrained · contrast: pass · fold: pass · draw: 656e15 · imagery: the product rebuilt in HTML from the demo's sample data, no pictures of it · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H5 E4 S4 R4 V4 · weakest: P, the page argued nothing a rival could not say; led with the price and the 13 engines by name instead of a claim */
 /* Hallmark · waive 44c · every page but the home page opens on a Banner, a head and one line, and its content starts inside the first screen · a run against a URL cannot read the posture from the stamp, so it measures those pages as a Stage */
@@ -121,8 +121,8 @@
 
 @utility font-heading {
 	font-family: var(--font-display);
-	font-weight: 700;
-	letter-spacing: -0.02em;
+	font-weight: 600;
+	letter-spacing: -0.03em;
 }
 
 @layer base {
@@ -243,7 +243,7 @@
 @theme {
 	--color-rust: #b84d25;
 	--color-ink: #1a1917;
-	--color-paper: #fbfaf9;
+	--color-paper: #ffffff;
 	--color-paper-2: #f4f3f0;
 	--color-paper-3: #ebe8e1;
 	/* A surface and a hairline for the ink bands: lighter than the ink, never darker than their canvas. */
@@ -259,12 +259,12 @@
 	--font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
 	--font-system: ui-sans-serif, system-ui, sans-serif;
 
-	/* The type roles, on a 1.25 ratio from a 16px body. At 1440 wide: 84, 60, 52, 25 and 21px. */
-	--text-display: clamp(2.75rem, 5vw + 1rem, 4.125rem);
-	--text-display-s: clamp(2.25rem, 2vw + 1.5rem, 3.5rem);
-	--text-section: min(clamp(1.875rem, 1.4vw + 1.25rem, 2.75rem), calc((100vw - 2rem) / 13.2));
+	/* The type roles, as the home page sets them: a page's title at 36px on a phone and 48px from a tablet up, a section's at 32 and 44px, and the line under a title at 17 and 18px. */
+	--text-display: clamp(2.25rem, 4.5vw + 1.2rem, 3rem);
+	--text-display-s: clamp(2.25rem, 4.5vw + 1.2rem, 3rem);
+	--text-section: clamp(2rem, 3.2vw + 1.2rem, 2.75rem);
 	--text-title: 1.25rem;
-	--text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.3125rem);
+	--text-lead: clamp(1.0625rem, 0.3vw + 1rem, 1.125rem);
 
 	/* The dashboard's card: 14px corners and its small shadow. */
 	--radius-card: 14px;
@@ -404,6 +404,16 @@ html:has(#site-menu[data-menu="open"]) .crisp-client {
 }
 
 /* The docs' typography plugin brings its own cool greys; these are the site's warm ones. */
+/* A document's heads in the weight and spacing every other head has. */
+.prose :where(h1, h2, h3, h4):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+	font-weight: 600;
+	letter-spacing: -0.03em;
+}
+.prose :where(h1):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+	font-size: var(--text-display);
+	line-height: 1.1;
+	letter-spacing: -0.035em;
+}
 .prose {
 	--tw-prose-body: var(--color-zinc-700);
 	--tw-prose-headings: var(--color-ink);

@@ -22,11 +22,11 @@ export function Page({ children, className = "" }: { children: ReactNode; classN
 /** Display heads must be able to break, or a long word pushes its grid track wide. */
 const SAFE_HEAD = "[overflow-wrap:break-word] min-w-0 text-balance";
 
-export const DISPLAY = `font-heading font-bold text-display leading-[1.1] tracking-[-0.02em] ${SAFE_HEAD}`;
-export const DISPLAY_S = `font-heading font-bold text-display-s leading-[1.06] tracking-[-0.02em] ${SAFE_HEAD}`;
-export const HEADING = `font-heading font-bold text-section leading-[1.1] tracking-[-0.02em] ${SAFE_HEAD}`;
+export const DISPLAY = `font-heading font-semibold text-display leading-[1.1] tracking-[-0.035em] ${SAFE_HEAD}`;
+export const DISPLAY_S = `font-heading font-semibold text-display-s leading-[1.1] tracking-[-0.035em] ${SAFE_HEAD}`;
+export const HEADING = `font-heading font-semibold text-section leading-[1.1] tracking-[-0.03em] ${SAFE_HEAD}`;
 export const SUBHEAD = `font-heading font-semibold text-title leading-[1.3] ${SAFE_HEAD}`;
-export const LEAD = "text-lead leading-[1.45] text-pretty";
+export const LEAD = "text-lead leading-[1.75] text-pretty";
 export const BODY = "text-[1rem] leading-[1.6] text-pretty";
 export const SMALL = "text-[0.875rem] leading-[1.5]";
 /** Mono is for what a machine wrote: code, a prompt, a measured figure. */
@@ -91,7 +91,7 @@ export const INDEX_CARD = `${CARD_LIFT} relative px-6 before:pointer-events-none
 /* The home page's controls: 10px corners, a tiny press, and a quiet button on a muted surface rather than an outline. */
 const PRESS =
 	"transition-[background-color,color,box-shadow,transform] duration-150 ease-out active:scale-[0.98] motion-reduce:active:scale-100";
-const BUTTON = `inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] px-5 text-[1rem] font-medium ${PRESS} ${FOCUS}`;
+const BUTTON = `inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] px-5 text-[0.9375rem] font-medium ${PRESS} ${FOCUS}`;
 const BUTTON_SM = `inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] px-4 text-[0.9375rem] font-medium ${PRESS} ${FOCUS}`;
 const FILLED = "bg-rust text-paper hover:bg-blue-700 active:bg-blue-800";
 const OUTLINED = "bg-zinc-100 text-ink ring-1 ring-inset ring-input hover:bg-white";
