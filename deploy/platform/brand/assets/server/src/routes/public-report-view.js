@@ -73,7 +73,11 @@ const drawn = new Map();
 async function cardPdf(card) {
   const kept = drawn.get(card.id);
   if (kept && Date.now() - kept.at < PDF_KEPT_MS) return kept.bytes;
-  const bytes = await renderCardPdf(publicFigures(card.payload), { language: 'en' });
+  // The drawing takes the figures whole: the sale value keeps its place, empty.
+  const bytes = await renderCardPdf(
+    { ...publicFigures(card.payload), dealValue: null },
+    { language: 'en' },
+  );
   drawn.set(card.id, { at: Date.now(), bytes });
   while (drawn.size > PDFS_KEPT) drawn.delete(drawn.keys().next().value);
   return bytes;
