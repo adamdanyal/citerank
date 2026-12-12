@@ -28,6 +28,7 @@ export type ReferralSource =
 	| "marketing-features-hero"
 	| "marketing-features-closing"
 	| "marketing-page-cta"
+	| "marketing-report"
 	| "marketing-vision"
 	| "marketing-about"
 	| "marketing-support"

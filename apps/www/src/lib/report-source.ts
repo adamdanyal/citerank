@@ -56,6 +56,21 @@ export function trackReportLinks(): () => void {
 	};
 }
 
+/**
+ * Where a request sent from the box at `place` came from. On the report page
+ * that is the page and place the visitor clicked to get there; anywhere else
+ * it is the page the box itself is on.
+ */
+export function requestSource(place: string): { page: string; referral?: { source: string; medium: string } } {
+	const here = window.location;
+	if (here.pathname === REPORT_PATH) return reportSource(here.search);
+	const site = new URLSearchParams(here.search).get("src")?.trim() || outsideHost(document.referrer);
+	return {
+		page: `${here.pathname}#${place}`.slice(0, 100),
+		...(site ? { referral: { source: site.slice(0, 100), medium: "referral" } } : {}),
+	};
+}
+
 /** Where a request came from, as the report page's address and referrer tell it. */
 export function reportSource(search: string): { page: string; referral?: { source: string; medium: string } } {
 	const params = new URLSearchParams(search);

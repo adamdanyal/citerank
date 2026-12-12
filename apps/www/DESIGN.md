@@ -63,7 +63,9 @@ Body is 16px and labels 14px. The container is 1440px with 64px gutters (24px un
 - Where the AI apps are listed, each logo is drawn in its own colours (`--color-logo-*`). Those colours appear nowhere else.
 - An AI tool the site names but cannot track yet is listed with the others and carries the small "Soon" tag beside its name (`SoonTag` in the kit): on a tile, in the menu, in the footer and on the price list. Its own page says first that tracking is not available today, shows no screen and no price, and offers "Tell me when it is ready", an email to the team, where the other pages offer the trial.
 - The chat bubble is the brand's rust. Crisp's palette has no such colour, so `styles.css` sets the rust ramp on the variables its chatbox paints from (`--chat-rust*`).
-- hero: Stage on `/`, Banner on every other page · nav: three-part bar on ink · footer: index columns on ink
+- The free report starts in one box (`QuickReportForm`): a website, then, in the same place, the email to send the report to. It stands in the home page's hero, with the trial as a link under it, and opens the free report page.
+- A finished report has a frame of its own (`ReportFrame`): a slim bar with one action, the report's parts down the side to jump between, and no site menu or footer of links. Each part opens on a sentence that states its finding in the report's own figures. Questions fold by what they are about. The example report at `/report/example` is the same page with made-up figures, and says so.
+- hero: Stage on `/`, a centred head over the box on the free report page, Banner on every other page · nav: three-part bar on ink · footer: index columns on ink
 
 ## The product
 

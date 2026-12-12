@@ -2,15 +2,11 @@ import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals
 import { ArrowRight, Check } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
 import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
+import { QuickReportForm } from "@/components/report/quick-form";
 import { ENTRY_PLAN, toolsOnSale, usd } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
-import { REPORT_PATH } from "@/lib/report";
 import { TRIAL_BUTTON } from "@/lib/sign-up";
 import { ProductWindow } from "./product-window";
-
-// One size and box model for both buttons, so they sit on the same line.
-const BUTTON =
-	"inline-flex h-12 items-center justify-center gap-2 rounded-lg px-6 text-base font-medium leading-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
 
 function titleWords(title: string) {
 	let at = 0;
@@ -172,23 +168,19 @@ export function Hero({
 					<p data-speakable className="mt-6 max-w-[64ch] text-balance text-[17px]/7 text-zinc-600 md:text-xl/8">
 						{lede}
 					</p>
-					<div className="mt-9 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center">
-						<a
-							href={REPORT_PATH}
-							onClick={() => trackEvent("report_click", { from })}
-							className={`${BUTTON} bg-white text-zinc-950 ring-1 ring-inset ring-zinc-200 hover:bg-zinc-50 hover:ring-zinc-300`}
-						>
-							Get your free AI report
-						</a>
-						<a
-							href={signupUrl}
-							onClick={() => trackEvent("signup_click", { from })}
-							className={`${BUTTON} bg-blue-600 text-white hover:bg-blue-700`}
-						>
-							{TRIAL_BUTTON}
-							<ArrowRight className="size-4" aria-hidden="true" />
-						</a>
+					{/* The free report starts here: a website, then the email to send it to, in the same box. */}
+					<div className="mt-9 w-full max-w-xl">
+						<QuickReportForm place="hero" />
 					</div>
+					<a
+						href={signupUrl}
+						onClick={() => trackEvent("signup_click", { from })}
+						className="mt-5 inline-flex items-center gap-1.5 rounded-sm text-[15px] font-medium text-zinc-950 underline decoration-zinc-400 decoration-dotted underline-offset-[5px] transition-colors hover:text-blue-700 hover:decoration-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+					>
+						Or {TRIAL_BUTTON.charAt(0).toLowerCase()}
+						{TRIAL_BUTTON.slice(1)}
+						<ArrowRight className="size-4" aria-hidden="true" />
+					</a>
 					{/* One line of words: where it has to wrap, it breaks after a dot, never inside a promise. */}
 					<p className="mt-5 text-balance text-center text-sm/6 text-zinc-600">
 						<Check className="mr-1.5 inline size-4 align-[-0.2em] text-blue-600" aria-hidden="true" />

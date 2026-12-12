@@ -16,4 +16,8 @@ declare module "@tanstack/react-router" {
 	interface Register {
 		router: ReturnType<typeof getRouter>;
 	}
+	interface HistoryState {
+		/** The address a free report was just asked for, so its page can say where the link is going. It rides in the tab's own history and is stored nowhere. */
+		reportEmail?: string;
+	}
 }

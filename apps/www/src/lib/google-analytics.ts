@@ -12,6 +12,7 @@ const FIRST_MOVES = ["pointerdown", "keydown", "scroll", "touchstart", "mousemov
 type GtagWindow = Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void };
 
 let loaded = false;
+let running = false;
 
 function gtag(...args: unknown[]): void {
 	(window as GtagWindow).gtag?.(...args);
@@ -53,6 +54,7 @@ function onFirstMove(run: () => void): void {
 // declines never downloads it. It queues every command until it arrives. Page
 // views after the first come from GA4's own tracking of history changes.
 function start(): void {
+	running = true;
 	if (loaded) {
 		gtag("consent", "update", { analytics_storage: "granted" });
 		return;
@@ -89,6 +91,7 @@ function clearCookies(): void {
 }
 
 function stop(): void {
+	running = false;
 	if (!loaded) return;
 	gtag("consent", "update", { analytics_storage: "denied" });
 	clearCookies();
@@ -104,4 +107,9 @@ export function initGoogleAnalytics(consentRequired: boolean): () => void {
 		if (allowed) start();
 		else stop();
 	});
+}
+
+/** A step a visitor took on the way to becoming a customer. Counted only while they allow analytics. */
+export function trackGoal(name: string, details?: Record<string, string>): void {
+	if (running) gtag("event", name, details);
 }

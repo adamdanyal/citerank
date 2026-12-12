@@ -64,6 +64,8 @@ import { Route as IntegrationSlugRouteImport } from './routes/integration/$slug'
 import { Route as LegalIndexRouteImport } from './routes/legal/index'
 import { Route as LegalSplatRouteImport } from './routes/legal/$'
 import { Route as OffSiteAeoBookRouteImport } from './routes/off-site-aeo_.book'
+import { Route as ReportIdRouteImport } from './routes/report.$id'
+import { Route as ReportExampleRouteImport } from './routes/report.example'
 import { Route as SolutionsIndexRouteImport } from './routes/solutions/index'
 import { Route as SolutionsSlugRouteImport } from './routes/solutions/$slug'
 import { Route as AiVisibilityToolsAlternativesIndexRouteImport } from './routes/ai-visibility-tools/alternatives/index'
@@ -363,6 +365,16 @@ const OffSiteAeoBookRoute = OffSiteAeoBookRouteImport.update({
   path: '/off-site-aeo/book',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReportIdRoute = ReportIdRouteImport.update({
+  id: '/report/$id',
+  path: '/report/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReportExampleRoute = ReportExampleRouteImport.update({
+  id: '/report/example',
+  path: '/report/example',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SolutionsIndexRoute = SolutionsIndexRouteImport.update({
   id: '/solutions/',
   path: '/solutions/',
@@ -498,6 +510,8 @@ export interface FileRoutesByFullPath {
   '/integration/$slug': typeof IntegrationSlugRoute
   '/legal/$': typeof LegalSplatRoute
   '/off-site-aeo/book': typeof OffSiteAeoBookRoute
+  '/report/$id': typeof ReportIdRoute
+  '/report/example': typeof ReportExampleRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/aeo-for/': typeof AeoForIndexRoute
   '/ai-search/': typeof AiSearchIndexRoute
@@ -571,6 +585,8 @@ export interface FileRoutesByTo {
   '/integration/$slug': typeof IntegrationSlugRoute
   '/legal/$': typeof LegalSplatRoute
   '/off-site-aeo/book': typeof OffSiteAeoBookRoute
+  '/report/$id': typeof ReportIdRoute
+  '/report/example': typeof ReportExampleRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/aeo-for': typeof AeoForIndexRoute
   '/ai-search': typeof AiSearchIndexRoute
@@ -645,6 +661,8 @@ export interface FileRoutesById {
   '/integration/$slug': typeof IntegrationSlugRoute
   '/legal/$': typeof LegalSplatRoute
   '/off-site-aeo_/book': typeof OffSiteAeoBookRoute
+  '/report/$id': typeof ReportIdRoute
+  '/report/example': typeof ReportExampleRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/aeo-for/': typeof AeoForIndexRoute
   '/ai-search/': typeof AiSearchIndexRoute
@@ -720,6 +738,8 @@ export interface FileRouteTypes {
     | '/integration/$slug'
     | '/legal/$'
     | '/off-site-aeo/book'
+    | '/report/$id'
+    | '/report/example'
     | '/solutions/$slug'
     | '/aeo-for/'
     | '/ai-search/'
@@ -793,6 +813,8 @@ export interface FileRouteTypes {
     | '/integration/$slug'
     | '/legal/$'
     | '/off-site-aeo/book'
+    | '/report/$id'
+    | '/report/example'
     | '/solutions/$slug'
     | '/aeo-for'
     | '/ai-search'
@@ -866,6 +888,8 @@ export interface FileRouteTypes {
     | '/integration/$slug'
     | '/legal/$'
     | '/off-site-aeo_/book'
+    | '/report/$id'
+    | '/report/example'
     | '/solutions/$slug'
     | '/aeo-for/'
     | '/ai-search/'
@@ -940,6 +964,8 @@ export interface RootRouteChildren {
   IntegrationSlugRoute: typeof IntegrationSlugRoute
   LegalSplatRoute: typeof LegalSplatRoute
   OffSiteAeoBookRoute: typeof OffSiteAeoBookRoute
+  ReportIdRoute: typeof ReportIdRoute
+  ReportExampleRoute: typeof ReportExampleRoute
   SolutionsSlugRoute: typeof SolutionsSlugRoute
   AeoForIndexRoute: typeof AeoForIndexRoute
   AiSearchIndexRoute: typeof AiSearchIndexRoute
@@ -1356,6 +1382,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OffSiteAeoBookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/report/$id': {
+      id: '/report/$id'
+      path: '/report/$id'
+      fullPath: '/report/$id'
+      preLoaderRoute: typeof ReportIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/report/example': {
+      id: '/report/example'
+      path: '/report/example'
+      fullPath: '/report/example'
+      preLoaderRoute: typeof ReportExampleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/solutions/': {
       id: '/solutions/'
       path: '/solutions'
@@ -1516,6 +1556,8 @@ const rootRouteChildren: RootRouteChildren = {
   IntegrationSlugRoute: IntegrationSlugRoute,
   LegalSplatRoute: LegalSplatRoute,
   OffSiteAeoBookRoute: OffSiteAeoBookRoute,
+  ReportIdRoute: ReportIdRoute,
+  ReportExampleRoute: ReportExampleRoute,
   SolutionsSlugRoute: SolutionsSlugRoute,
   AeoForIndexRoute: AeoForIndexRoute,
   AiSearchIndexRoute: AiSearchIndexRoute,

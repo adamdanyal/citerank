@@ -2,7 +2,7 @@ import type { FaqItem } from "@/lib/faqs";
 
 /* The free report page's words. Each states what the product's report run does and nothing more, so a change there is a change here. */
 
-export const REPORT_GETS = ["A four-page PDF", "Answers to up to 25 questions", "Free, with no card needed"];
+export const REPORT_GETS = ["A report you read online", "Answers to up to 25 questions", "Free, with no card needed"];
 
 export const REPORT_SHOWS = [
 	{
@@ -29,25 +29,17 @@ export const REPORT_SHOWS = [
 
 export const REPORT_STEPS = [
 	{
-		title: "Fill in the form",
-		body: "Give your work email, your company’s website and the country your buyers are in.",
+		title: "Enter your website",
+		body: "Then tell us which email address to send your report to.",
 	},
 	{
 		title: "We put the questions to AI",
 		body: "We read your home page, write up to 25 questions a buyer might ask, and ask each one once in each AI tool.",
 	},
 	{
-		title: "The PDF arrives by email",
-		body: "It is four pages long and usually comes within a few minutes.",
+		title: "Your report opens on its own page",
+		body: "It is ready in about seven minutes. We email you the link, and you can download it as a PDF.",
 	},
-];
-
-/** The four figures that open the report, with made-up values that add up as a real report's do. */
-export const REPORT_SAMPLE = [
-	{ label: "AI visibility", value: "18%", note: "Named in 9 of 50 answers from ChatGPT and Gemini" },
-	{ label: "Questions asked", value: "25", note: "In 4 AI tools, which gave 96 answers" },
-	{ label: "Top competitor", value: "Rival A", note: "Named in 31 of the same 50 answers" },
-	{ label: "Your site cited", value: "6", note: "Of the same 50 answers cite a page of yours" },
 ];
 
 /* Three sentences of 205 to 232 characters each, as every FAQ answer on the site (lib/faqs.ts). */
@@ -58,14 +50,14 @@ export const REPORT_FAQS: FaqItem[] = [
 			"No, the report is free, and you need no card and no account to get it. Each company can have one new report every 30 days. A colleague who asks within those 30 days is sent the same report at their own email address.",
 	},
 	{
-		question: "Why can’t I use a Gmail address?",
+		question: "Can I use any email address?",
 		answer:
-			"We only make a report for a company’s own website. The domain of your email must match the website, so nobody can order a report on someone else’s company. Free addresses such as Gmail or Outlook are not accepted.",
+			"Yes, any email address works, and a Gmail or Outlook address is fine. We use it to send you the link to your report and for nothing else. You can ask about any website, so there is no need to show that you work for the company.",
 	},
 	{
 		question: "Which AI tools does the report check?",
 		answer:
-			"The report checks ChatGPT, Gemini, Google AI Overviews and Google AI Mode. Each question is asked once in each tool, from the country you choose. A tool that does not answer from that country is left out of your report.",
+			"The report checks ChatGPT, Gemini, Google AI Overviews and Google AI Mode. Each question is asked once in each tool, from the country you are in. A tool that does not answer from that country is left out of your report.",
 	},
 	{
 		question: "What questions do you ask the AI tools?",
@@ -75,7 +67,7 @@ export const REPORT_FAQS: FaqItem[] = [
 	{
 		question: "How long does the report take?",
 		answer:
-			"The PDF usually arrives by email within a few minutes. If that day’s free reports are all taken, yours is saved and made on the next day with room. If a report cannot be made, we email you a short note to say so.",
+			"A report takes about seven minutes, and its page fills in by itself once it is ready. We also email you the link, so you can close the page. If that day’s free reports are all taken, yours is made on the next day with room.",
 	},
 	{
 		question: "Is the report a one-time check?",
@@ -85,7 +77,7 @@ export const REPORT_FAQS: FaqItem[] = [
 	{
 		question: "How are my details used?",
 		answer:
-			"We use your details to make the report and to email it to you. Each request is kept for 12 months and then deleted. Our privacy policy sets out how we handle personal details and the rights you have over your own.",
+			"We use your email address to send you the report, and for our own updates only if you tick that box. Each request is kept for 12 months and then deleted. Our privacy policy sets out the rights you have over your details.",
 		links: [{ text: "privacy policy", href: "/legal/privacy" }],
 	},
 ];
