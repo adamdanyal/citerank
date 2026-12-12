@@ -39,6 +39,9 @@ const description = `CiteRank.com is an AEO platform: track your brand in ChatGP
 
 const ENGINES = toolsOnSale().map((tool) => ({ model: tool.icon ?? tool.id, label: tool.label }));
 
+// The column every part of this page keeps to, given to the one part drawn for the wider pages.
+const HOME_WRAP = "mx-auto w-full max-w-6xl px-4 md:px-6";
+
 export const Route = createFileRoute("/")({
 	// Passes every other param through untouched: ad clicks carry gclid and UTM
 	// tags that the conversion tags read from the landing URL.
@@ -111,7 +114,7 @@ function HomePage() {
 				<Reviews />
 				<ReportOffer />
 				<div className="cr-v2 border-t border-zinc-200/80">
-					<Faq items={HOME_FAQS} />
+					<Faq items={HOME_FAQS} wrap={HOME_WRAP} />
 				</div>
 				<ClosingPanel />
 			</main>

@@ -76,7 +76,7 @@ export function ReportPitch({
 export function ReportOffer() {
 	return (
 		<section data-cta="home-report" className="border-t border-zinc-200/80 bg-zinc-50/70">
-			<div className="mx-auto max-w-5xl px-4 py-16 md:px-6 lg:py-20">
+			<div className="mx-auto max-w-6xl px-4 py-16 md:px-6 lg:py-20">
 				<ReportPitch place="home-report" headingId="home-report-head" />
 			</div>
 		</section>

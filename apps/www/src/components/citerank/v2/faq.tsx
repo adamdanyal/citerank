@@ -2,18 +2,27 @@ import { Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import { externalRel } from "@/lib/external-link";
 import type { FaqItem } from "@/lib/faqs";
-import { BODY, CARD_LIFT, HEADING, LINK, PANEL, PANEL_PAD, Page, PanelHead } from "./kit";
+import { BODY, CARD_LIFT, HEADING, LINK, PANEL, PANEL_PAD, Page, PanelHead, WRAP } from "./kit";
 
 /*
  * Every answer stands open under its question from the start, and a visitor
  * can fold one away. An answer engine that reads the page as a browser draws
  * it, and not as its source, would miss an answer that began folded.
  */
-export function Faq({ items, title = "Frequently asked questions" }: { items: FaqItem[]; title?: string }) {
+export function Faq({
+	items,
+	title = "Frequently asked questions",
+	wrap = WRAP,
+}: {
+	items: FaqItem[];
+	title?: string;
+	/** The column the block keeps to, for a page whose other parts are narrower than the site's own. */
+	wrap?: string;
+}) {
 	if (items.length === 0) return null;
 	return (
 		<section id="questions" className={`${PANEL} ${PANEL_PAD}`}>
-			<Page className="grid gap-10 lg:grid-cols-12 lg:gap-8">
+			<div className={`${wrap} grid gap-10 lg:grid-cols-12 lg:gap-8`}>
 				<div className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
 					<PanelHead title={title}>
 						<p className={`${BODY} text-zinc-600`}>
@@ -41,7 +50,7 @@ export function Faq({ items, title = "Frequently asked questions" }: { items: Fa
 						</details>
 					))}
 				</div>
-			</Page>
+			</div>
 		</section>
 	);
 }
