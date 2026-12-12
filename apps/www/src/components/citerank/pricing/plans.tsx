@@ -20,7 +20,7 @@ import {
 	yearlyPerMonthUsd,
 } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
-import { PLAN_BUTTON } from "@/lib/sign-up";
+import { PLAN_BUTTON, SIGN_UP_BUTTON } from "@/lib/sign-up";
 import { AppLogo, appIconId } from "../v2/app-logo";
 import { ACTION, FOCUS } from "../v2/kit";
 
@@ -347,7 +347,8 @@ function PlanExtras({
 				<ExtraTools picked={picked} onToggle={onToggle} />
 			</div>
 			<p className={`${BLOCK_LABEL} mt-2.5`}>
-				Each adds {SLOTS_PER_PACK} questions a month on that tool. Add them in the app after you sign up.
+				Each adds {SLOTS_PER_PACK} questions a month on that tool. The free trial covers the plan’s own AI tools. You
+				add these in the app once your paid plan starts.
 			</p>
 		</>
 	);
@@ -405,7 +406,7 @@ export function PricingPlans({ from = "pricing" }: { from?: string }) {
 								onClick={() => trackEvent("plan_click", { plan: plan.key, from })}
 								className={`w-full ${top ? ACTION : ACTION_WHITE}`}
 							>
-								{PLAN_BUTTON}
+								{added > 0 ? SIGN_UP_BUTTON : PLAN_BUTTON}
 								<ArrowRight className="size-4" aria-hidden="true" />
 							</a>
 						}
