@@ -75,6 +75,9 @@ if [ -f .env.stripe ]; then
 	SAVED_URL=$(grep '^STRIPE_WEBHOOK_URL=' .env.stripe | cut -d= -f2-)
 	# Stripe shows a webhook's secret only when the webhook is made, so a new address needs a new one.
 	[ "$SAVED_URL" = "$WEBHOOK_URL" ] || SECRET=""
+	# So does a key of the other kind: a test key's webhook is unknown to the live account, and the saved secret is then the wrong one.
+	HAVE=$(api GET webhook_endpoints -G -d limit=100 | jq -r --arg url "$WEBHOOK_URL" '[.data[] | select(.url == $url and .status == "enabled")] | length')
+	[ "$HAVE" != "0" ] || SECRET=""
 fi
 if [ -z "$SECRET" ]; then
 	SECRET=$(api POST webhook_endpoints --data-urlencode "url=$WEBHOOK_URL" \
