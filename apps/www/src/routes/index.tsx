@@ -8,6 +8,7 @@ import { ClosingPanel } from "@/components/home/closing-panel";
 import { Features } from "@/components/home/features";
 import { Hero } from "@/components/home/hero";
 import { ReportOffer } from "@/components/home/report-pitch";
+import { ReportPopup } from "@/components/home/report-popup";
 import { Reviews } from "@/components/home/reviews";
 import { SOLUTION_STEPS } from "@/components/home/steps";
 import { HOME_FONT_CLASS, HomeStyles } from "@/components/home/styles";
@@ -85,7 +86,8 @@ function aiReferralHero(assistant: string): ComponentProps<typeof Hero> {
  * In order: the offer over the product in four tabs, who uses the platform,
  * the four parts of the product with a screen each, the AI tools it covers,
  * what AI tools say about it, the free report, the remaining objections, and
- * the offer a last time.
+ * the offer a last time. The free report is offered once more in a window
+ * over the page.
  */
 function HomePage() {
 	const explicit = getHeroVariant(Route.useSearch().v);
@@ -114,6 +116,7 @@ function HomePage() {
 				<ClosingPanel />
 			</main>
 			<Footer />
+			<ReportPopup />
 		</div>
 	);
 }
