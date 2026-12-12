@@ -7,7 +7,7 @@ import { MENU_NOTES } from "@/data/menu-notes";
 import { type AiTool, allTools, TOP_PLAN, toolsOnSale, usd, usdPerThousandAnswers } from "@/data/product";
 import { GLOSSARY_PATH } from "@/lib/glossary-paths";
 import { trackEvent } from "@/lib/posthog";
-import { PRICE_LINE, SIGN_UP_BUTTON, TRIAL_BUTTON } from "@/lib/sign-up";
+import { HEADER_BUTTON, PRICE_LINE, SIGN_UP_BUTTON, TRIAL_BUTTON } from "@/lib/sign-up";
 import { type MenuGroup, type MenuLink, REPORT_LINK, type SiteMenu, useSiteMenu } from "@/lib/site-menu";
 import { SignUpButton } from "./signup-panel";
 import { AppLogo, appIconId } from "./v2/app-logo";
@@ -859,7 +859,7 @@ export function Navbar({ wide = false }: { wide?: boolean } = {}) {
 						onClick={() => trackEvent("signup_click", { from: "nav-menu" })}
 						className={`${ACTION} w-full`}
 					>
-						Sign up
+						{HEADER_BUTTON}
 					</a>
 				</div>
 			</div>

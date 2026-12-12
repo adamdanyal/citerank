@@ -295,8 +295,10 @@ const STRIP_CSS = `
 export function PlatformUsersStrip() {
 	return (
 		<section className="relative bg-paper py-10 sm:py-14">
-			<p className={`${SMALL} px-4 text-center text-zinc-600`}>Built on an open-source platform used by:</p>
-			<div className="mt-6 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+			<p className="mx-auto max-w-[46rem] px-4 text-center text-[1.125rem] leading-[1.3] font-medium tracking-[-0.02em] text-balance text-ink sm:text-[1.375rem] lg:text-[1.5rem]">
+				Built on an open-source platform trusted by marketers, executives, and builders worldwide.
+			</p>
+			<div className="mt-8 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
 				<style>{STRIP_CSS}</style>
 				<ul className="sp-strip flex w-max items-center">
 					{[false, true].flatMap((copy) =>

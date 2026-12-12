@@ -76,7 +76,6 @@ export function Tools() {
 		<section className="border-t border-zinc-200/80 bg-zinc-50/70">
 			<div className="mx-auto max-w-6xl px-4 py-16 md:px-6 lg:py-20">
 				<SectionHeading
-					label="AI tools"
 					title="Every AI tool your buyers ask"
 					lede="Each of your questions is asked once a day on every AI tool in your plan, in the tool itself, so you see the answer a real person gets."
 				/>

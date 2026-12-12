@@ -9,13 +9,13 @@ import {
 	type ProductPlan,
 	planTools,
 	TOP_PLAN,
-	TRIAL,
 	toolsOnSale,
 	usd,
 	YEARLY_PERCENT_OFF,
 	yearlyPerMonthUsd,
 } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
+import { PLAN_BUTTON } from "@/lib/sign-up";
 import { AppLogo, appIconId } from "../v2/app-logo";
 import { ACTION, ACTION_QUIET, BODY, FOCUS, SMALL, SUBHEAD, Tick } from "../v2/kit";
 
@@ -245,11 +245,11 @@ export function PricingPlans({ from = "pricing" }: { from?: string }) {
 									onClick={() => trackEvent("plan_click", { plan: plan.key, from })}
 									className={`w-full ${picked ? ACTION : ACTION_QUIET}`}
 								>
-									Get started
+									{PLAN_BUTTON}
 									<ArrowRight className="size-4" aria-hidden="true" />
 								</a>
 							}
-							under={`${TRIAL.days}-day free trial. Cancel any time.`}
+							under="Cancel any time."
 							tools={planTools(plan)}
 							listLabel={before ? `Everything in ${before.name}, plus:` : "This includes:"}
 							items={lines(plan)}

@@ -3,7 +3,7 @@ import { ArrowRight, Cloud, LineChart, type LucideIcon, MessageCircle, Plug, Sli
 import { useEffect, useRef, useState } from "react";
 import { ENTRY_PLAN, FIRST_MONTH_OFFER, TRIAL, toolsOnSale } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
-import { SIGN_UP_BUTTON } from "@/lib/sign-up";
+import { HEADER_BUTTON, SIGN_UP_BUTTON } from "@/lib/sign-up";
 
 const SIGN_UP_URL = cloudSignupUrl("marketing-nav");
 const REST_MS = 300;
@@ -43,7 +43,7 @@ const OFFER = `block rounded-xl p-3.5 ring-1 transition-colors duration-200 ${FO
 const went = (place: string) => () => trackEvent("signup_click", { from: `nav-panel-${place}` });
 
 /*
- * The bar's Sign up button, and the panel that opens under it once a pointer
+ * The bar's sign-up button, and the panel that opens under it once a pointer
  * has rested on it for a moment, so a pointer only passing by does not cover
  * the page. The keyboard opens it at once. Everything in the panel leads to
  * sign-up, as the button itself does.
@@ -107,8 +107,8 @@ export function SignUpButton({
 		// As tall as the bar, so the pointer reaches the panel under it without leaving the button's own box.
 		<div ref={root} className="flex h-14 items-center max-[359px]:hidden">
 			<a href={SIGN_UP_URL} onClick={() => trackEvent("signup_click", { from: "nav" })} className={className}>
-				Sign up
-				<ArrowRight className="size-3.5" aria-hidden="true" />
+				{HEADER_BUTTON}
+				<ArrowRight className="size-3.5 max-sm:hidden" aria-hidden="true" />
 			</a>
 			<div
 				inert={!open}

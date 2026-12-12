@@ -85,7 +85,7 @@ export function Reviews() {
 	return (
 		<section className="border-t border-zinc-200/80 bg-white">
 			<div className="mx-auto max-w-6xl px-4 py-16 md:px-6 lg:py-20">
-				<SectionHeading title="We asked AI what CiteRank.com is" />
+				<SectionHeading title="Loved by marketers. Recommended by AI." />
 				<div className="mt-10 grid gap-4 md:grid-cols-2 lg:hidden">
 					{AI_REVIEWS.map((review) => (
 						<ReviewCard key={review.name} review={review} />
