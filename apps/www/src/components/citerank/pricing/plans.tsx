@@ -1,13 +1,17 @@
 import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { type ReactNode, useState } from "react";
+import { ACTION_WHITE } from "@/components/site-page-kit";
 import {
+	type AddOn,
 	type AiTool,
+	addOnsOnSale,
 	CUSTOM_PLAN,
 	FIRST_MONTH_OFFER,
 	PRODUCT_PLANS,
 	type ProductPlan,
 	planTools,
+	SLOTS_PER_PACK,
 	TOP_PLAN,
 	toolsOnSale,
 	usd,
@@ -17,7 +21,7 @@ import {
 import { trackEvent } from "@/lib/posthog";
 import { PLAN_BUTTON } from "@/lib/sign-up";
 import { AppLogo, appIconId } from "../v2/app-logo";
-import { ACTION, ACTION_QUIET, BODY, FOCUS, SMALL, SUBHEAD, Tick } from "../v2/kit";
+import { ACTION, FOCUS, SMALL, Tick } from "../v2/kit";
 
 type Billing = "monthly" | "annual";
 
@@ -85,44 +89,58 @@ const CUSTOM_LINES = [
 	"Invoice billing",
 ];
 
-function BillingSwitch({ billing, onChange }: { billing: Billing; onChange: (billing: Billing) => void }) {
-	const options: { value: Billing; label: string; tag?: string }[] = [
-		{ value: "monthly", label: "Monthly" },
-		{ value: "annual", label: "Yearly", tag: `Save ${YEARLY_PERCENT_OFF}%` },
-	];
+/* The AI tools a plan does not hold, each sold as a pack of extra tracking on that tool. */
+const TOOL_BY_ID = new Map(toolsOnSale().map((tool) => [tool.id, tool]));
+const TOOL_ORDER = toolsOnSale().map((tool) => tool.id);
+const EXTRA_PACKS = addOnsOnSale("slots")
+	.filter((pack) => !planTools(TOP_PLAN).some((tool) => tool.id === pack.toolId))
+	.sort((a, b) => TOOL_ORDER.indexOf(a.toolId ?? "") - TOOL_ORDER.indexOf(b.toolId ?? ""));
+
+/* A pack's price for one month, on the billing the visitor picked. A year of a pack is paid at once. */
+const packPerMonth = (pack: AddOn, billing: Billing) =>
+	billing === "monthly" ? (pack.monthlyUsd ?? 0) : (pack.yearlyUsd ?? 0) / 12;
+
+const names = (packs: AddOn[]) =>
+	packs.length <= 2 ? packs.map((pack) => pack.label).join(" and ") : `${packs.length} extra AI tools`;
+
+/* The switch between a month's price and a year's, inside each plan's box. Every box turns with it. */
+function YearlySwitch({ plan, on, onChange }: { plan: string; on: boolean; onChange: (on: boolean) => void }) {
 	return (
-		<fieldset className="mx-auto inline-flex w-fit max-w-full gap-1 rounded-full bg-zinc-100 p-1">
-			<legend className="sr-only">Billing period</legend>
-			{options.map((option) => (
-				<button
-					key={option.value}
-					type="button"
-					aria-pressed={billing === option.value}
-					onClick={() => onChange(option.value)}
-					className={`inline-flex h-11 items-center gap-2 rounded-full px-5 text-[0.9375rem] font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-150 ${FOCUS} ${
-						billing === option.value
-							? "bg-white text-ink shadow-card ring-1 ring-zinc-200"
-							: "text-zinc-600 hover:text-ink"
-					}`}
-				>
-					{option.label}
-					{option.tag ? (
-						<span className="rounded-full bg-rust px-2 py-0.5 text-[0.75rem] font-medium text-paper">{option.tag}</span>
-					) : null}
-				</button>
-			))}
-		</fieldset>
+		<button
+			type="button"
+			role="switch"
+			aria-checked={on}
+			aria-label={`Yearly billing for ${plan}, save ${YEARLY_PERCENT_OFF}%`}
+			onClick={() => onChange(!on)}
+			className={`flex shrink-0 items-center gap-2 rounded-full py-1.5 text-[0.8125rem] font-medium text-zinc-700 ${FOCUS}`}
+		>
+			<span
+				aria-hidden="true"
+				className={`relative h-5 w-9 rounded-full transition-colors duration-150 ${on ? "bg-rust" : "bg-zinc-300"}`}
+			>
+				<span
+					className={`absolute top-0.5 left-0.5 size-4 rounded-full bg-white shadow-[0_1px_2px_rgb(26_25_23/0.25)] transition-transform duration-150 motion-reduce:transition-none ${on ? "translate-x-4" : ""}`}
+				/>
+			</span>
+			<span aria-hidden="true">Yearly</span>
+			<span
+				aria-hidden="true"
+				className="rounded-full bg-blue-100 px-1.5 py-0.5 text-[0.6875rem] leading-4 font-medium text-blue-800"
+			>
+				−{YEARLY_PERCENT_OFF}%
+			</span>
+		</button>
 	);
 }
 
 function ToolMarks({ tools }: { tools: AiTool[] }) {
 	return (
-		<ul aria-label="AI tools in this plan" className="flex flex-wrap items-center gap-2">
+		<ul aria-label="AI tools in this plan" className="flex flex-wrap items-center gap-1.5">
 			{tools.map((tool) => (
 				<li
 					key={tool.id}
 					title={tool.label}
-					className="grid size-7 place-items-center rounded-full bg-white text-[0.75rem] font-medium text-zinc-600 ring-1 ring-zinc-200"
+					className="grid size-8 place-items-center rounded-lg bg-white text-[0.75rem] font-medium text-zinc-600 ring-1 ring-inset ring-zinc-200"
 				>
 					{tool.icon ? <AppLogo id={appIconId(tool.icon)} className="size-4" /> : tool.label.charAt(0)}
 					<span className="sr-only">{tool.label}</span>
@@ -132,64 +150,124 @@ function ToolMarks({ tools }: { tools: AiTool[] }) {
 	);
 }
 
+/* The AI tools a plan can add, as buttons that turn on and off. One that is on is counted into the box's price. */
+function ExtraTools({ picked, onToggle }: { picked: string[]; onToggle: (id: string) => void }) {
+	return (
+		<ul aria-label="Additional AI tools" className="flex flex-wrap items-center gap-1.5">
+			{EXTRA_PACKS.map((pack) => {
+				const on = picked.includes(pack.id);
+				const tool = TOOL_BY_ID.get(pack.toolId ?? "");
+				// A tool that shares its mark with one in the plan is told apart by the word its name adds.
+				const twin = planTools(TOP_PLAN).find((entry) => entry.icon === tool?.icon);
+				const price = `${usd(pack.monthlyUsd ?? 0)} a month for ${SLOTS_PER_PACK} questions`;
+				return (
+					<li key={pack.id}>
+						<button
+							type="button"
+							aria-pressed={on}
+							aria-label={`${pack.label}, ${price}`}
+							title={`${pack.label}: ${price}`}
+							onClick={() => onToggle(pack.id)}
+							className={`relative grid size-8 place-items-center rounded-lg bg-white ring-inset transition-shadow duration-150 ${FOCUS} ${
+								on ? "ring-2 ring-rust" : "ring-1 ring-zinc-200 hover:ring-zinc-400"
+							}`}
+						>
+							<span className={on ? "" : "opacity-50 grayscale"}>
+								{tool?.icon ? <AppLogo id={appIconId(tool.icon)} className="size-4" /> : pack.label.charAt(0)}
+							</span>
+							{twin ? (
+								<span
+									aria-hidden="true"
+									className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-sm bg-white px-0.5 text-[0.5625rem] leading-[0.75rem] font-medium text-zinc-600 ring-1 ring-zinc-200"
+								>
+									{pack.label.replace(twin.label, "").trim()}
+								</span>
+							) : null}
+							{on ? (
+								<span
+									aria-hidden="true"
+									className="absolute -top-1 -right-1 grid size-3.5 place-items-center rounded-full bg-rust text-white"
+								>
+									<Check className="size-2.5" strokeWidth={3.5} />
+								</span>
+							) : null}
+						</button>
+					</li>
+				);
+			})}
+		</ul>
+	);
+}
+
+const BLOCK_LABEL = "text-[0.8125rem] leading-5 text-zinc-600";
+
 function Card({
 	name,
 	about,
 	price,
+	billing,
 	note,
+	tools,
+	extras,
 	action,
 	under,
-	tools,
 	listLabel,
 	items,
-	tags,
-	tinted = false,
+	picked = false,
 }: {
 	name: string;
 	about: string;
 	price: ReactNode;
+	/** The yearly switch, on the plans that are sold by the month or the year. */
+	billing?: ReactNode;
 	note: ReactNode;
+	tools: AiTool[];
+	/** What the plan can add to its AI tools, or the sentence that says where they are added. */
+	extras?: ReactNode;
 	action: ReactNode;
 	/** One quiet line under the button. */
 	under: string;
-	tools: AiTool[];
 	listLabel: string;
 	items: string[];
-	/** Set on the plan to pick: the pills that sit on its top edge. */
-	tags?: string[];
-	tinted?: boolean;
+	/** Set on the plan to pick: its box is tinted and its name carries a tag. */
+	picked?: boolean;
 }) {
 	return (
 		<article
-			className={`relative flex min-w-0 flex-col rounded-card p-6 text-left shadow-lift lg:p-8 ${tinted ? "bg-paper-2" : "bg-white"} ${
-				tags ? "ring-2 ring-rust" : "ring-1 ring-zinc-200"
+			className={`flex min-w-0 flex-col rounded-2xl p-6 text-left ring-1 lg:row-span-9 lg:grid lg:grid-rows-subgrid lg:gap-y-0 ${
+				picked ? "bg-blue-50 ring-blue-200" : "bg-zinc-50 ring-zinc-200/70"
 			}`}
 		>
-			{tags ? (
-				<p className="absolute inset-x-0 -top-3.5 flex justify-center gap-1.5">
-					{tags.map((tag, index) => (
-						<span
-							key={tag}
-							className={`rounded-full px-3 py-1 text-[0.8125rem] leading-tight font-medium ${index === 0 ? "bg-rust text-paper" : "bg-white text-rust ring-1 ring-rust"}`}
-						>
-							{tag}
-						</span>
-					))}
-				</p>
-			) : null}
-			<h2 className={`${SUBHEAD} text-ink`}>{name}</h2>
-			<p className={`${SMALL} mt-2 min-h-[2.75rem] text-zinc-600`}>{about}</p>
-			<p className="mt-5 flex flex-wrap items-baseline gap-x-2">{price}</p>
-			<p className={`${SMALL} mt-3 min-h-[1.5rem] text-zinc-600`}>{note}</p>
-			<div className="mt-5">{action}</div>
-			<p className={`${SMALL} mt-3 text-center text-zinc-600`}>{under}</p>
-			<div className="mt-5">
-				<ToolMarks tools={tools} />
+			<div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+				<h2 className="font-heading text-[1.5rem] leading-[1.2] font-semibold text-ink">{name}</h2>
+				{picked ? (
+					<span className="rounded-full bg-rust px-2.5 py-0.5 text-[0.75rem] leading-5 font-medium text-paper">
+						Most popular
+					</span>
+				) : null}
 			</div>
-			<p className="mt-6 border-t border-zinc-200 pt-6 text-[0.9375rem] font-medium text-ink">{listLabel}</p>
-			<ul className="mt-4 space-y-3">
+			<p className={`${SMALL} mt-2 text-zinc-600`}>{about}</p>
+			<div className="mt-6 flex min-h-11 flex-wrap items-end justify-between gap-x-3 gap-y-2">
+				<p className="flex items-baseline gap-1.5">{price}</p>
+				{billing}
+			</div>
+			<p className={`${SMALL} mt-2 text-zinc-600`}>{note}</p>
+			<div className="mt-6">
+				<p className={BLOCK_LABEL}>Included</p>
+				<div className="mt-2">
+					<ToolMarks tools={tools} />
+				</div>
+				{extras ? <div className="mt-5">{extras}</div> : null}
+			</div>
+			<div className="mt-6">{action}</div>
+			<p className={`${SMALL} mt-3 text-center text-zinc-600`}>{under}</p>
+			<p className="mt-6 text-[0.9375rem] font-medium text-ink">{listLabel}</p>
+			<ul className="mt-3 border-t border-zinc-200">
 				{items.map((item) => (
-					<li key={item} className="flex items-start gap-3 text-[1rem] leading-snug text-zinc-700">
+					<li
+						key={item}
+						className="flex items-start gap-3 border-b border-zinc-200 py-3 text-[0.9375rem] leading-snug text-zinc-700 last:border-b-0"
+					>
 						<Tick tone="quiet" className="mt-px size-5" />
 						<span>{item}</span>
 					</li>
@@ -199,82 +277,139 @@ function Card({
 	);
 }
 
-const FIGURE =
-	"font-mono text-[clamp(2.25rem,1.2vw+1.625rem,2.75rem)] leading-none font-bold tracking-[-0.025em] text-ink tabular-nums";
+const FIGURE = "font-heading text-[2.75rem] leading-none font-semibold tracking-[-0.035em] text-ink";
+const PER = "text-[0.9375rem] leading-none text-zinc-600";
 
-/* The three plans as the first thing on the pricing page: a price, one button, the AI tools, then what the plan holds. */
+/* The line under a price: what the picked tools add, the year's bill, or the first month's offer. */
+function PriceNote({
+	plan,
+	yearly,
+	added,
+	picked,
+}: {
+	plan: ProductPlan;
+	yearly: boolean;
+	added: number;
+	picked: AddOn[];
+}) {
+	if (added > 0) {
+		const base = yearly ? yearlyPerMonthUsd(plan) : plan.monthlyUsd;
+		return `${usd(base)} plan + ${dollarsAndCents(added)} for ${names(picked)}${yearly ? ", billed yearly" : ""}`;
+	}
+	if (yearly) return `Billed ${usd(plan.yearlyUsd)} a year`;
+	return (
+		<>
+			First month {dollarsAndCents((plan.monthlyUsd * (100 - FIRST_MONTH_OFFER.percentOff)) / 100)} with code{" "}
+			<strong className="rounded bg-rust px-1.5 py-0.5 font-mono text-[0.8125rem] font-medium text-paper">
+				{FIRST_MONTH_OFFER.code}
+			</strong>
+		</>
+	);
+}
+
+/* The tools a plan can add, with what a pack holds and where it is bought; or where a plan without them finds them. */
+function PlanExtras({
+	plan,
+	picked,
+	onToggle,
+}: {
+	plan: ProductPlan;
+	picked: string[];
+	onToggle: (id: string) => void;
+}) {
+	if (!plan.addOns) return <p className={BLOCK_LABEL}>Additional AI tools can be added on {TOP_PLAN.name}.</p>;
+	return (
+		<>
+			<p className={BLOCK_LABEL}>Additional AI tools: select to see the price</p>
+			<div className="mt-2">
+				<ExtraTools picked={picked} onToggle={onToggle} />
+			</div>
+			<p className={`${BLOCK_LABEL} mt-2`}>
+				Each adds {SLOTS_PER_PACK} questions a month on that tool. Add them in the app after you sign up.
+			</p>
+		</>
+	);
+}
+
+/*
+ * The three plans as the first thing on the pricing page. Each box holds its
+ * price with the yearly switch beside it, the AI tools it tracks, the ones it
+ * can add, one button, then what the plan holds. A tool picked in a box is
+ * added to that box's price, so a visitor reads their own total.
+ */
 export function PricingPlans({ from = "pricing" }: { from?: string }) {
 	const [billing, setBilling] = useState<Billing>("monthly");
+	const [extras, setExtras] = useState<string[]>([]);
+	const yearly = billing === "annual";
+	const picked = EXTRA_PACKS.filter((pack) => extras.includes(pack.id));
+	const extraUsd = picked.reduce((sum, pack) => sum + packPerMonth(pack, billing), 0);
+
+	function turn(on: boolean) {
+		setBilling(on ? "annual" : "monthly");
+		trackEvent("plan_billing", { billing: on ? "annual" : "monthly", from });
+	}
+
+	function toggle(id: string) {
+		setExtras((now) => (now.includes(id) ? now.filter((entry) => entry !== id) : [...now, id]));
+		trackEvent("plan_extra_tool", { pack: id, from });
+	}
 
 	return (
-		<div>
-			<BillingSwitch billing={billing} onChange={setBilling} />
-			<div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-10 lg:grid-cols-3">
-				{PRODUCT_PLANS.map((plan, index) => {
-					const picked = plan.key === TOP_PLAN.key;
-					const before = PRODUCT_PLANS[index - 1];
-					return (
-						<Card
-							key={plan.key}
-							name={plan.name}
-							about={FOR[plan.key]}
-							price={
-								<>
-									<span className={FIGURE}>
-										{usd(billing === "monthly" ? plan.monthlyUsd : yearlyPerMonthUsd(plan))}
-									</span>
-									<span className={`${BODY} text-zinc-600`}>a month</span>
-								</>
-							}
-							note={
-								billing === "monthly" ? (
-									<>
-										First month {dollarsAndCents((plan.monthlyUsd * (100 - FIRST_MONTH_OFFER.percentOff)) / 100)} with
-										code{" "}
-										<strong className="rounded bg-rust px-1.5 py-0.5 font-mono text-[0.8125rem] font-medium text-paper">
-											{FIRST_MONTH_OFFER.code}
-										</strong>
-									</>
-								) : (
-									`Billed ${usd(plan.yearlyUsd)} a year`
-								)
-							}
-							action={
-								<a
-									href={cloudSignupUrl(SIGN_UP_FROM[plan.key])}
-									onClick={() => trackEvent("plan_click", { plan: plan.key, from })}
-									className={`w-full ${picked ? ACTION : ACTION_QUIET}`}
-								>
-									{PLAN_BUTTON}
-									<ArrowRight className="size-4" aria-hidden="true" />
-								</a>
-							}
-							under="Cancel any time."
-							tools={planTools(plan)}
-							listLabel={before ? `Everything in ${before.name}, plus:` : "This includes:"}
-							items={lines(plan)}
-							tags={picked ? ["Most popular", `${planTools(plan).length} AI tools`] : undefined}
-						/>
-					);
-				})}
-				<Card
-					name={CUSTOM_PLAN.name}
-					about="For large companies and agencies that manage AI visibility at scale."
-					price={<span className={FIGURE}>Custom</span>}
-					note={`From ${usd(CUSTOM_PLAN.fromMonthlyUsd)} a month, billed yearly`}
-					action={
-						<a href="mailto:team@citerank.com?subject=Custom%20plan" className={`w-full ${ACTION_QUIET}`}>
-							Contact us
-							<ArrowRight className="size-4" aria-hidden="true" />
-						</a>
-					}
-					under="Sold by contract. We reply by email."
-					tools={toolsOnSale()}
-					listLabel={`Everything in ${TOP_PLAN.name}, plus:`}
-					items={CUSTOM_LINES}
-					tinted
-				/>
-			</div>
+		<div className="grid grid-cols-[minmax(0,1fr)] gap-y-5 lg:grid-cols-3 lg:gap-x-5 lg:gap-y-0">
+			{PRODUCT_PLANS.map((plan, index) => {
+				const top = plan.key === TOP_PLAN.key;
+				const before = PRODUCT_PLANS[index - 1];
+				const added = plan.addOns ? extraUsd : 0;
+				return (
+					<Card
+						key={plan.key}
+						name={plan.name}
+						about={FOR[plan.key]}
+						price={
+							<>
+								<span className={FIGURE}>
+									{dollarsAndCents((yearly ? yearlyPerMonthUsd(plan) : plan.monthlyUsd) + added)}
+								</span>
+								<span className={PER}>/month</span>
+							</>
+						}
+						billing={<YearlySwitch plan={plan.name} on={yearly} onChange={turn} />}
+						note={<PriceNote plan={plan} yearly={yearly} added={added} picked={picked} />}
+						tools={planTools(plan)}
+						extras={<PlanExtras plan={plan} picked={extras} onToggle={toggle} />}
+						action={
+							<a
+								href={cloudSignupUrl(SIGN_UP_FROM[plan.key])}
+								onClick={() => trackEvent("plan_click", { plan: plan.key, from })}
+								className={`w-full ${top ? ACTION : ACTION_WHITE}`}
+							>
+								{PLAN_BUTTON}
+								<ArrowRight className="size-4" aria-hidden="true" />
+							</a>
+						}
+						under="Cancel any time."
+						listLabel={before ? `Everything in ${before.name}, plus:` : "This includes:"}
+						items={lines(plan)}
+						picked={top}
+					/>
+				);
+			})}
+			<Card
+				name={CUSTOM_PLAN.name}
+				about="For large companies and agencies that manage AI visibility at scale."
+				price={<span className={FIGURE}>Custom</span>}
+				note={`From ${usd(CUSTOM_PLAN.fromMonthlyUsd)} a month, billed yearly`}
+				tools={toolsOnSale()}
+				action={
+					<a href="mailto:team@citerank.com?subject=Custom%20plan" className={`w-full ${ACTION_WHITE}`}>
+						Contact us
+						<ArrowRight className="size-4" aria-hidden="true" />
+					</a>
+				}
+				under="Sold by contract. We reply by email."
+				listLabel={`Everything in ${TOP_PLAN.name}, plus:`}
+				items={CUSTOM_LINES}
+			/>
 		</div>
 	);
 }
