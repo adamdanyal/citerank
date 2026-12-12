@@ -8,8 +8,9 @@ const REPLY_TO = 'team@citerank.com';
  * The trial reminder as an e-mail sent straight through Resend's e-mail API,
  * which a key that may only send e-mails can use. Says what became of it the
  * way an event's sender does (lib/send-outcome.ts), so the reminder's claim
- * and retry rules hold unchanged. The same reminder asked for twice within a
- * day is sent once: Resend keeps the key below for 24 hours.
+ * and retry rules hold unchanged. Once per trial is that claim's work: no
+ * idempotency key is sent, as one made from an address is not always a header
+ * Resend takes.
  */
 export async function sendTrialReminderEmail(
   email: string,
@@ -25,7 +26,6 @@ export async function sendTrialReminderEmail(
       headers: {
         Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
-        'Idempotency-Key': `trial-reminder/${details.trial_ends_at ?? details.trial_ends_on}/${email}`,
       },
       body: JSON.stringify({
         from: process.env.RESEND_FROM_EMAIL || `CiteRank.com <${REPLY_TO}>`,
