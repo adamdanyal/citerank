@@ -55,7 +55,18 @@ const BLOCKS: Block[] = [
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
 
-/* The app's main area for one screen, without its side menu, as it stands on the colour panel. */
+const PANELS = [
+	{
+		surface: "bg-blue-600 bg-gradient-to-br from-blue-500 to-blue-700",
+		shot: "shadow-[0_24px_60px_-20px_rgb(26_25_23/0.5)]",
+	},
+	{
+		surface: "bg-zinc-200 bg-gradient-to-br from-zinc-200 to-zinc-300",
+		shot: "shadow-[0_24px_60px_-24px_rgb(26_25_23/0.3)]",
+	},
+];
+
+/* The app's main area for one screen, without its side menu, as it stands on its panel. */
 function Shot({ screen }: { screen: AppScreen }) {
 	return (
 		<img
@@ -95,8 +106,8 @@ function PageLink({
 
 /*
  * The four parts of the product, one block each: what it is in a few words on
- * one side, and its own screen on the brand's colour on the other. The sides
- * swap from block to block.
+ * one side, and its own screen on a panel on the other. From block to block
+ * the sides swap and the panel takes turns between the brand's colour and grey.
  */
 export function Features() {
 	const listed = useListedPaths();
@@ -115,6 +126,7 @@ export function Features() {
 				<ul className="mt-12 space-y-5 lg:mt-16">
 					{BLOCKS.map((block, index) => {
 						const flip = index % 2 === 1;
+						const panel = PANELS[index % PANELS.length];
 						return (
 							<li key={block.label} className="rounded-3xl bg-zinc-50 p-2 ring-1 ring-zinc-200/70">
 								<div className="grid items-stretch gap-2 lg:grid-cols-12">
@@ -158,10 +170,10 @@ export function Features() {
 									</div>
 									<div className={`lg:col-span-8 ${flip ? "lg:order-1" : ""}`}>
 										<div
-											className={`h-full overflow-hidden rounded-[1.25rem] bg-blue-600 bg-gradient-to-br from-blue-500 to-blue-700 pt-6 sm:pt-10 ${flip ? "pr-6 sm:pr-10" : "pl-6 sm:pl-10"}`}
+											className={`h-full overflow-hidden rounded-[1.25rem] pt-6 sm:pt-10 ${panel.surface} ${flip ? "pr-6 sm:pr-10" : "pl-6 sm:pl-10"}`}
 										>
 											<div
-												className={`h-full overflow-hidden bg-white shadow-[0_24px_60px_-20px_rgb(26_25_23/0.5)] ${flip ? "rounded-tr-xl" : "rounded-tl-xl"}`}
+												className={`h-full overflow-hidden bg-white ${panel.shot} ${flip ? "rounded-tr-xl" : "rounded-tl-xl"}`}
 											>
 												<Shot screen={block.screen} />
 											</div>
