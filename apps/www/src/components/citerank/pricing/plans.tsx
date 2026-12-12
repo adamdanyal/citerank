@@ -204,7 +204,7 @@ function ExtraTools({ picked, onToggle }: { picked: string[]; onToggle: (id: str
 								{on ? <TileTick /> : null}
 							</TooltipTrigger>
 							<TooltipContent sideOffset={6} className={TIP}>
-								{on ? "Remove" : "Add"} {pack.label}: {price}
+								{on ? `Remove ${pack.label}` : `Add ${pack.label} (additional cost)`}
 							</TooltipContent>
 						</Tooltip>
 					</li>

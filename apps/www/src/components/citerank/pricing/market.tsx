@@ -46,7 +46,7 @@ function CostRow({ row }: { row: Row }) {
 							style={{ width: `${(row.cost / HIGHEST) * 100}%` }}
 						/>
 					</span>
-					<p className="min-w-[4.5rem] text-right font-mono text-[1rem] leading-snug font-medium text-ink tabular-nums">
+					<p className="min-w-[4.5rem] text-right text-[1rem] leading-snug font-medium text-ink tabular-nums">
 						{cents(row.cost)}
 						<span className="sr-only"> for 1,000 AI answers</span>
 					</p>
@@ -56,30 +56,37 @@ function CostRow({ row }: { row: Row }) {
 	);
 }
 
+export const MARKET_TITLE = "How our price compares";
+export const MARKET_LEDE = "What each tool’s middle plan charges for 1,000 AI answers.";
+
 /* The same sum for every tool, so the bars can be compared. Ours comes first, in the brand colour. */
+export function MarketChart({ className = "" }: { className?: string }) {
+	return (
+		<figure className={`${CARD} ${className}`}>
+			<figcaption>
+				<h3 className={`${SUBHEAD} text-ink`}>Cost of 1,000 AI answers on the middle plan</h3>
+				<p className={`${SMALL} mt-1 text-zinc-600`}>Lower is better.</p>
+			</figcaption>
+			<ul className="mt-5">
+				{ROWS.map((row) => (
+					<CostRow key={row.tool} row={row} />
+				))}
+			</ul>
+			<p className={`${SMALL} border-t border-zinc-200 pt-5 text-zinc-600`}>
+				AI answers = questions × AI tools × days tracked, with 30 days to a month. Where a tool’s own page gives its
+				answers a month, we use that figure. List prices were read on each tool’s own site in {MARKET_READ_IN}, on its
+				middle plan or its only priced one. We did not test these tools.
+			</p>
+		</figure>
+	);
+}
+
+/* The chart as a part of the pricing page, with the way on to every comparison and to the cost calculator. */
 export function MarketComparison() {
 	return (
 		<div>
-			<SectionHead title="How our price compares">
-				What each tool’s middle plan charges for 1,000 AI answers.
-			</SectionHead>
-
-			<figure className={`${CARD} mx-auto mt-10 max-w-[60rem] lg:mt-12`}>
-				<figcaption>
-					<h3 className={`${SUBHEAD} text-ink`}>Cost of 1,000 AI answers on the middle plan</h3>
-					<p className={`${SMALL} mt-1 text-zinc-600`}>Lower is better.</p>
-				</figcaption>
-				<ul className="mt-5">
-					{ROWS.map((row) => (
-						<CostRow key={row.tool} row={row} />
-					))}
-				</ul>
-				<p className={`${SMALL} border-t border-zinc-200 pt-5 text-zinc-600`}>
-					AI answers = questions × AI tools × days tracked, with 30 days to a month. Where a tool’s own page gives its
-					answers a month, we use that figure. List prices were read on each tool’s own site in {MARKET_READ_IN}, on its
-					middle plan or its only priced one. We did not test these tools.
-				</p>
-			</figure>
+			<SectionHead title={MARKET_TITLE}>{MARKET_LEDE}</SectionHead>
+			<MarketChart className="mx-auto mt-10 max-w-[60rem] lg:mt-12" />
 
 			<p className={`${SMALL} mt-6 text-center`}>
 				<Link to="/compare" className={`${LINK} text-ink`}>

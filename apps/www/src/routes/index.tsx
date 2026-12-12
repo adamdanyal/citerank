@@ -7,6 +7,7 @@ import { Announcement } from "@/components/home/announcement";
 import { ClosingPanel } from "@/components/home/closing-panel";
 import { Features } from "@/components/home/features";
 import { Hero } from "@/components/home/hero";
+import { PriceComparison } from "@/components/home/price-comparison";
 import { ReportOffer } from "@/components/home/report-pitch";
 import { ReportPopup } from "@/components/home/report-popup";
 import { Reviews } from "@/components/home/reviews";
@@ -88,9 +89,9 @@ function aiReferralHero(assistant: string): ComponentProps<typeof Hero> {
 /*
  * In order: the offer over the product in four tabs, who uses the platform,
  * the four parts of the product with a screen each, the AI tools it covers,
- * what AI tools say about it, the free report, the remaining objections, and
- * the offer a last time. The free report is offered once more in a window
- * over the page.
+ * what they cost beside other tools, what AI tools say about it, the free
+ * report, the remaining objections, and the offer a last time. The free
+ * report is offered once more in a window over the page.
  */
 function HomePage() {
 	const explicit = getHeroVariant(Route.useSearch().v);
@@ -111,6 +112,7 @@ function HomePage() {
 				</div>
 				<Features />
 				<Tools />
+				<PriceComparison />
 				<Reviews />
 				<ReportOffer />
 				<div className="cr-v2 border-t border-zinc-200/80">

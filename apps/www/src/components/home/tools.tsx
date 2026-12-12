@@ -4,6 +4,7 @@ import { SoonTag } from "@/components/citerank/v2/kit";
 import { MARKET_TOOLS, marketUsdPerThousand } from "@/data/market-costs";
 import { type AiTool, allTools, TOOL_COUNT, TOP_PLAN, usdPerThousandAnswers } from "@/data/product";
 import { useSiteMenu } from "@/lib/site-menu";
+import { PRICE_SECTION_ID } from "./price-comparison";
 import { SectionHeading } from "./ui";
 
 const TOOLS = allTools();
@@ -92,7 +93,7 @@ export function Tools() {
 						))}
 					</ul>
 					<a
-						href="/pricing"
+						href={`#${PRICE_SECTION_ID}`}
 						className={`group flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-[14px] p-4 ${LIFT} hover:shadow-[0_14px_30px_-18px_rgb(26_25_23/0.4)] hover:ring-zinc-300 min-[480px]:col-span-2 min-[480px]:flex-nowrap min-[480px]:py-3 min-[480px]:pr-3.5 min-[480px]:pl-[18px] ${PRICE_TILE_SPAN} ${SURFACE} ${FOCUS}`}
 					>
 						<span className="text-[28px] font-semibold leading-none tracking-[-0.02em] text-blue-700 tabular-nums">
