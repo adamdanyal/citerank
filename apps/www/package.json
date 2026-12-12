@@ -41,6 +41,7 @@
 		"posthog-js": "catalog:",
 		"react": "catalog:",
 		"react-dom": "catalog:",
+		"react-is": "catalog:",
 		"react-markdown": "catalog:",
 		"recharts": "catalog:",
 		"remark-gfm": "catalog:",
