@@ -12,14 +12,9 @@ import { join } from "node:path";
 const ROOT = new URL("..", import.meta.url).pathname;
 
 const SCANNED = [
-	"apps/web/src",
-	"apps/web/public",
 	"apps/www/src",
 	"apps/www/public",
-	"packages/api-spec/src",
 	"packages/config/src",
-	"packages/deployment/scripts",
-	"packages/deployment/src",
 	"packages/docs/content",
 	"packages/og/src",
 	"packages/ui/src",
@@ -35,25 +30,16 @@ const NAME = /elmo/i;
 const ALLOWED_NAMES = [
 	/\bELMO_[A-Z0-9_]+/g, // constant and env var names
 	/\bisElmo\w*/g, // variable and function names
-	/\belmo_(orgs|admin|report_generator_access)\b/g, // whitelabel Auth0 claims
 	/\belmo_cloud_/g, // Stripe price lookup keys
-	/\belmo_catalog_key\b/g, // Stripe product metadata
 	/\belmo[.:][a-z][\w.-]*/g, // browser storage keys and symbols
-	/\bx-elmo-/g, // OpenAPI extension keys
 ];
 
 // Real names that happen to contain the letters, wherever they appear.
 const ALLOWED_WORDS = [/model\s?monitor/gi];
 
-const ALLOWED_TEXT = [
-	{ file: "packages/config/src/env-registry.ts", text: /`elmo init`|Elmo </g, why: "operator-only env descriptions" },
-	{ file: "packages/api-spec/src/openapi.json", text: /"x-elmo-[a-z-]+"/g, why: "machine-read spec extension keys" },
-];
+const ALLOWED_TEXT = [];
 
-const ALLOWED_FILES = {
-	"apps/web/src/routes/_authed/app/org/$org/settings/skill.tsx": "the sidebar links it in local mode only",
-	"apps/web/src/routes/_authed/app/org/$org/settings/api.tsx": "its Elmo SDK snippets render in local mode only",
-};
+const ALLOWED_FILES = {};
 
 function isComment(line) {
 	const start = line.trimStart();

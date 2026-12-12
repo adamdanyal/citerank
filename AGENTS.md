@@ -2,32 +2,27 @@
 
 ## What this is
 
-Elmo is an open-source AI visibility platform (Answer Engine Optimization): it tracks how AI answer engines like ChatGPT, Claude, Perplexity, Gemini, and Google AI Overviews mention, cite, and describe brands. It is a **pnpm + Turborepo monorepo** on **Node.js 24** (enforced via `engines`), **TypeScript**, and **PostgreSQL**.
+CiteRank.com is an AI visibility platform (Answer Engine Optimization): it tracks how AI answer engines like ChatGPT, Claude, Perplexity, Gemini, and Google AI Overviews mention, cite, and describe brands. This repository holds the product, its marketing site, and what the live server runs.
 
-- `apps/web` — product dashboard (TanStack Start + Vite, port 3000)
-- `apps/worker` — pg-boss background jobs (AI evaluations, citation tracking, reports)
+- `platform/` — the product (app and API server), kept as its publisher released it. Never edit it: our changes live in `deploy/platform/brand` and are applied when the images are built.
+- `deploy/platform` — what the live server runs
 - `apps/www` — marketing site, docs, and blog (port 3001)
-- `apps/cli` — `@elmohq/cli`, the Docker Compose deployment CLI
-- `packages/lib` — shared logic and the Drizzle schema/migrations
+- `packages/config` — plans, links, and shared constants
 - `packages/ui` — shared shadcn-based UI components
-- `packages/docs` — user-facing docs content (MDX), rendered by `apps/www`
-- `packages/deployment` — deployment-mode config, per-mode auth hooks, cloud billing/email
-- `packages/config` — env validation and shared constants/types
-- `packages/api-spec` — OpenAPI spec
-- `e2e/` — Playwright end-to-end tests
+- `packages/og` — share images
+- `packages/docs` — docs and blog content (MDX), rendered by `apps/www`
 
-Full setup instructions are in the developer guide at `packages/docs/content/docs/developer-guide/`.
+`apps/www` and `packages/*` are a **pnpm + Turborepo** workspace on **Node.js 24** (enforced via `engines`) and **TypeScript**. `platform/` is not part of that workspace: its dependencies are installed and built only inside the server's Docker builds.
 
 ## Commands
 
-- `pnpm dev` — all dev servers (turbo)
+- `pnpm dev` — the site's dev server (turbo)
 - `pnpm test` — Vitest unit tests
 - `pnpm build` — build all packages
 - `pnpm format` — Biome format
 - `pnpm lint` — Biome check (errors only; warnings are not gated)
 - `pnpm lint:fix` — apply everything Biome can fix on its own
-- Migrations: from `packages/lib`, `pnpm exec drizzle-kit migrate` (NEVER RUN THESE UNLESS EXPLICITLY INSTRUCTED BY THE USER)
-- E2E tests need Playwright browsers (`pnpm exec playwright install`) and a running app; they are separate from unit tests
+- Database: NEVER RUN MIGRATIONS OR CHANGE THE LIVE DATABASE'S STRUCTURE UNLESS EXPLICITLY INSTRUCTED BY THE USER
 - shadcn components: always install with the CLI (`pnpm dlx shadcn@latest add <component>`, from `packages/ui` or `apps/www` — each has its own `components.json`) — never hand-create them
 
 Don't run formatting, linting, type checks, or tests after every change — only to diagnose what you're working on, or when asked.
@@ -46,16 +41,11 @@ Before handing work back or opening a PR, run `pnpm lint` and get it passing; CI
 - This repo enforces [pnpm supply-chain security](https://pnpm.io/supply-chain-security) via `pnpm-workspace.yaml`: `minimumReleaseAge` (a multi-day cooldown on new releases), `trustPolicy: no-downgrade`, `blockExoticSubdeps`, and an `allowBuilds` allowlist for install scripts.
 - **Never weaken or bypass these controls**: don't add `minimumReleaseAgeExclude` entries, don't flip packages to `true` in `allowBuilds`, don't suppress `pnpm audit` advisories, and don't remove `overrides` (many are scoped security patches or dedup anchors). If an install fails because of these controls, that is the system working — report it instead of working around it.
 
-## Environment
-
-`.env` must exist at **both** the repo root and `apps/web/.env` (Vite reads its project root; the worker reads `apps/web/.env` via `--env-file`). Minimum for local mode: `DATABASE_URL`, `DEPLOYMENT_MODE=local`, `BETTER_AUTH_SECRET`, `ELMO_ENCRYPTION_KEY` (`openssl rand -base64 32`), `APP_URL`/`VITE_APP_URL`, `DISABLE_TELEMETRY=1`, and `SCRAPE_TARGETS` plus the keys of the providers it names. Env validation also requires one direct LLM key (`OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, or `MISTRAL_API_KEY`) for onboarding and the Opportunities report, and the worker needs `TYPESAFE_API_KEY`, or `OPENROUTER_API_KEY` to call Jev through OpenRouter (Jev judges mentions and sentiment). For UI-only work, `SCRAPE_TARGETS=stub:stub`, `ONBOARDING_LLM_TARGET=stub:stub` and `TYPESAFE_API_KEY=stub` need no keys at all.
-
 ## Git workflow
 
 - Work happens in PRs against `main`.
 - Commit as you go: small, atomic commits that show real progress. Don't rewrite history (amend, rebase, force-push) to make it look tidy afterward.
 - Commit subjects are plain imperative sentences — no conventional-commit prefixes. Write `paginate top cited domains`, not `feat(web): paginate top cited domains`.
-- Don't bump package versions; releases go through Changesets.
 - Don't add coding-agent attribution (such as "Generated with …" lines or `Co-Authored-By` trailers) to commit messages or PR descriptions.
 
 ## Private data
@@ -73,13 +63,5 @@ Before handing work back or opening a PR, run `pnpm lint` and get it passing; CI
 
 ## Copy and UI text
 
-- Use APA Style title case for all non-prose text: titles, headings, buttons, links used as actions, nav items, tabs, form labels, table headers, and chart titles.
-- Sentences and prose stay in sentence case.
-- Elmo has no dark mode. Never design or implement anything for one.
-
-## Changesets
-
-- Add one only for **user-facing** changes (something an end user of the product would notice). Internal refactors, dependency bumps, and CI tweaks don't get one.
-- Keep it to one short, product-focused sentence; default to `patch`; scope it to the packages actually affected.
-- If a non-package directory (like `e2e/`) breaks Changesets tooling, fix the tooling configuration rather than inventing versions.
-- Never create a changeset for `apps/www`.
+- The site (`apps/www`) uses sentence case for all text: titles, headings, buttons, links, nav items, tabs, form labels, table headers, chart titles, and prose.
+- The site has no dark mode. Never design or implement anything for one.

@@ -5,24 +5,15 @@
 	"license": "MIT",
 	"scripts": {
 		"check-types": "tsc --noEmit",
-		"test": "vitest run",
-		"docs:fanout": "tsx scripts/write-fanout-docs.ts"
+		"test": "vitest run"
 	},
 	"exports": {
 		"./constants": "./src/constants.ts",
-		"./entitlements": "./src/entitlements.ts",
-		"./env": "./src/env.ts",
-		"./env-registry": "./src/env-registry.ts",
-		"./fanout-support": "./src/fanout-support.ts",
-		"./legal": "./src/legal.ts",
-		"./model-filter": "./src/model-filter.ts",
 		"./models": "./src/models.ts",
 		"./plans": "./src/plans.ts",
 		"./ai-referral": "./src/ai-referral.ts",
 		"./referrals": "./src/referrals.ts",
-		"./roles": "./src/roles.ts",
-		"./scrape-targets": "./src/scrape-targets.ts",
-		"./types": "./src/types.ts"
+		"./scrape-targets": "./src/scrape-targets.ts"
 	},
 	"dependencies": {
 		"zod": "catalog:"

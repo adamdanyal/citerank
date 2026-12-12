@@ -28,7 +28,6 @@
 		"@tanstack/react-router": "catalog:",
 		"@tanstack/react-start": "catalog:",
 		"@upstash/redis": "^1.41.0",
-		"@workspace/api-spec": "workspace:*",
 		"@workspace/config": "workspace:*",
 		"@workspace/docs": "workspace:*",
 		"@workspace/og": "workspace:*",

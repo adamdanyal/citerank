@@ -66,15 +66,6 @@ docs
 !README.md
 !**/README.md
 
-# Docker (don't copy init scripts into build)
-docker/init-scripts
-
-# Directories not needed in Docker builds
-e2e
-.elmo
-**/.elmo
-apps/cli
-
 # pnpm config (use-node-version breaks Alpine/MUSL Docker builds)
 .npmrc
 
@@ -85,4 +76,3 @@ Thumbs.db
 **/Thumbs.db
 *.log
 **/*.log
-e2e/artifacts
