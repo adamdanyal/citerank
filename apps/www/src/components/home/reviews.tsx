@@ -1,7 +1,7 @@
 import { Popover, PopoverContent, PopoverTrigger } from "@workspace/ui/components/popover";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import { AI_ASKED, AI_PROMPT, REVIEWS, type Review } from "@/components/citerank/home/reviews";
-import { EngineIcon } from "./engines";
+import { AppLogo } from "@/components/citerank/v2/app-logo";
 import { HOME_FONT_CLASS } from "./styles";
 import { CARD, SectionHeading } from "./ui";
 
@@ -14,8 +14,8 @@ const COLUMNS = [0, 1, 2].map((column) => AI_REVIEWS.filter((_, index) => index 
 
 function Avatar({ review }: { review: AiReview }) {
 	return (
-		<span className="relative inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-zinc-950 text-white">
-			<EngineIcon iconId={review.iconId} className="size-5" />
+		<span className="relative inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-zinc-200">
+			<AppLogo id={review.iconId} className="size-5" />
 			<span className="absolute -bottom-0.5 -right-0.5 inline-flex size-4 items-center justify-center rounded-full bg-blue-600 ring-2 ring-white">
 				<Sparkles className="size-2.5 text-white" aria-hidden="true" />
 			</span>
