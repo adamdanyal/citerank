@@ -379,10 +379,10 @@
 			"replace": "  <p style=\"font-size:14px;margin:0 0 12px 0;\">${reportUrl ? t.online(site) : t.attached(site)}</p>\n${\n  reportUrl\n    ? `  <div style=\"margin:16px 0 20px 0;\">\n    <a href=\"${escapeHtml(reportUrl)}\" style=\"background:${INK};color:#ffffff;text-decoration:none;padding:8px 28px;border-radius:100px;font-size:15px;font-weight:500;display:inline-block;\">${t.open}</a>\n  </div>\n`\n    : ''\n}"
 		},
 		{
-			"why": "one-box report: an English report asked for from the one-box form is read on its page, so no PDF is drawn or attached for its e-mail; a request from the long form, or in another language, still gets the PDF",
+			"why": "one-box report: an English report asked for through the site's flow is read on its page, so no PDF is drawn or attached for its e-mail; a request from the long form, or in another language, still gets the PDF",
 			"file": "src/lib/report-card/deliver.js",
 			"find": "      const key = `${card.id}:${language ?? ''}`;\n      if (!pdfs.has(key)) {\n",
-			"replace": "      const key = `${card.id}:${language ?? ''}`;\n      // Read on its page: an English report asked for from the one-box form, which takes no name.\n      // A request from the long form is e-mailed its PDF as before.\n      const online = language === 'en' && !request.first_name;\n      if (!online && !pdfs.has(key)) {\n"
+			"replace": "      const key = `${card.id}:${language ?? ''}`;\n      // Read on its page: an English report asked for through the site's flow, which asks for\n      // no LinkedIn link. A request from the long form is e-mailed its PDF as before.\n      const online = language === 'en' && !request.linkedin_url;\n      if (!online && !pdfs.has(key)) {\n"
 		},
 		{
 			"why": "one-box report: an English report's e-mail carries the link to its page and no attachment",
@@ -394,7 +394,13 @@
 			"why": "one-box report: the report's page reads a report by its link",
 			"file": "src/routes/public-report-card.js",
 			"find": "import { submitReportCardRequest } from '../lib/report-card/intake.js';\n",
-			"replace": "import { submitReportCardRequest } from '../lib/report-card/intake.js';\nimport { addReportViews } from './public-report-view.js';\n"
+			"replace": "import { submitReportCardRequest } from '../lib/report-card/intake.js';\nimport { addReportViews, directRequestRefusal } from './public-report-view.js';\n"
+		},
+		{
+			"why": "one-box report: a request sent straight to the form's address keeps the long form's rules (every detail, a work e-mail on the website's own domain), so the only way past them is the code sent to the address",
+			"file": "src/routes/public-report-card.js",
+			"find": "    const { status, body: answer } = await submitReportCardRequest(req.body, { ip: req.ip });\n",
+			"replace": "    const refused = directRequestRefusal(req.body);\n    if (refused) return res.status(refused.status).json(refused.body);\n    const { status, body: answer } = await submitReportCardRequest(req.body, { ip: req.ip });\n"
 		},
 		{
 			"why": "one-box report: the report's page reads a report by its link (the browser is told reading is allowed)",
@@ -403,10 +409,16 @@
 			"replace": "      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',\n"
 		},
 		{
-			"why": "one-box report: the report's page reads a report by its link, and offers its PDF",
+			"why": "one-box report: the site's flow confirms an e-mail address with a code, then the report's page reads the report by its link and offers its PDF",
 			"file": "src/routes/public-report-card.js",
 			"find": "// A body that isn't JSON, or is too large.\n",
-			"replace": "addReportViews(router, corsHeaders, refuseOtherOrigins);\n\n// A body that isn't JSON, or is too large.\n"
+			"replace": "addReportViews(router, {\n  guards: [corsHeaders, refuseOtherOrigins],\n  body,\n  limiter: reportCardLimiter,\n});\n\n// A body that isn't JSON, or is too large.\n"
+		},
+		{
+			"why": "one-box report: the e-mail sweep reads whether a request came from the long form, which is the one that gives a LinkedIn link",
+			"file": "src/lib/report-card/store.js",
+			"find": "          'id, first_name, email, country, report_language, outcome, email_attempts, report_cards!report_card_requests_report_card_id_fkey!inner(id, status, payload, site, created_at)',\n",
+			"replace": "          'id, first_name, linkedin_url, email, country, report_language, outcome, email_attempts, report_cards!report_card_requests_report_card_id_fkey!inner(id, status, payload, site, created_at)',\n"
 		}
 	]
 }
