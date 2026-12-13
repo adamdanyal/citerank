@@ -535,16 +535,76 @@
 			"replace": "        const { intent, keywords } = await extractIntentKeywords(promptText, aiModel, brand);\n"
 		},
 		{
-			"why": "every e-mail: our logo and name, linked to the site, at the top of each one the server sends, from a file of our own",
+			"why": "every e-mail: our logo and name at the top, and the platform's own e-mails in our look, both from files of our own",
 			"file": "src/lib/email.js",
 			"find": "import { logger } from './logger.js';\n",
-			"replace": "import { logger } from './logger.js';\nimport { withLogo } from './email-logo.js';\n"
+			"replace": "import { logger } from './logger.js';\nimport { withLogo } from './email-logo.js';\nimport { ourLook } from './email-look.js';\n"
 		},
 		{
-			"why": "every e-mail: the sender adds the logo header, so each template carries the same one; an e-mail sent under a white label company's name is left as it is",
+			"why": "every e-mail: the sender gives each one our look and the logo header, so every template leaves as ours do; an e-mail sent under a white label company's name is left as it is",
 			"file": "src/lib/email.js",
 			"find": "        subject,\n        html,\n        ...(headers ? { headers } : {}),\n",
-			"replace": "        subject,\n        html: withLogo(html, { fromName }),\n        ...(headers ? { headers } : {}),\n"
+			"replace": "        subject,\n        html: withLogo(ourLook(html, { fromName, subject }), { fromName }),\n        ...(headers ? { headers } : {}),\n"
+		},
+		{
+			"why": "weekly traffic e-mail: our colours in place of the platform's near-black and sand",
+			"file": "src/lib/traffic-digest/email.js",
+			"find": "const INK = '#1C1A17';\nconst MUTED = '#464442';\nconst SAND = '#F0EEEA';\nconst LINE = '#EBE6DE';\nconst WHITE = '#FFFFFF';\n",
+			"replace": "const INK = '#1a1917';\nconst MUTED = '#5f594f';\nconst SAND = '#f7f4ee';\nconst LINE = '#e7e2d9';\nconst WHITE = '#FFFFFF';\nconst RUST = '#b84d25';\n"
+		},
+		{
+			"why": "weekly traffic e-mail: the type our other e-mails use",
+			"file": "src/lib/traffic-digest/email.js",
+			"find": "const FONT = \"Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif\";\n",
+			"replace": "const FONT = \"-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif\";\n"
+		},
+		{
+			"why": "weekly traffic e-mail: it draws the logo header itself, in line with its figures",
+			"file": "src/lib/traffic-digest/email.js",
+			"find": "import { changeText, platformName } from './summary.js';\n",
+			"replace": "import { changeText, platformName } from './summary.js';\nimport { logoHeader } from '../email-logo.js';\n"
+		},
+		{
+			"why": "weekly traffic e-mail: a figure's label is written as a sentence, not in tracked capitals, and the figure is set as in the report e-mail",
+			"file": "src/lib/traffic-digest/email.js",
+			"find": "        <div style=\"font-size:11px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;color:${MUTED};\">${escapeHtml(label)}</div>\n        <div style=\"font-size:26px;font-weight:500;letter-spacing:-0.03em;color:${INK};margin:6px 0 2px 0;line-height:1.2;\">${escapeHtml(value)}</div>\n",
+			"replace": "        <div style=\"font-size:13px;line-height:1.4;color:${MUTED};\">${escapeHtml(label)}</div>\n        <div style=\"font-size:24px;font-weight:700;letter-spacing:-0.02em;color:${INK};margin:6px 0 2px 0;line-height:1.2;\">${escapeHtml(value)}</div>\n"
+		},
+		{
+			"why": "weekly traffic e-mail: the bars for each day are rust",
+			"file": "src/lib/traffic-digest/email.js",
+			"find": "background:${d.visits > 0 ? INK : LINE};",
+			"replace": "background:${d.visits > 0 ? RUST : LINE};"
+		},
+		{
+			"why": "weekly traffic e-mail: the bar for each AI tool is rust",
+			"file": "src/lib/traffic-digest/email.js",
+			"find": "style=\"height:8px;line-height:8px;font-size:0;background:${INK};border-radius:4px;\">",
+			"replace": "style=\"height:8px;line-height:8px;font-size:0;background:${RUST};border-radius:4px;\">"
+		},
+		{
+			"why": "weekly traffic e-mail: a white page with the logo header and the brand's name, in place of a card on sand with a black band and a line in tracked capitals",
+			"file": "src/lib/traffic-digest/email.js",
+			"find": "<body style=\"margin:0;padding:0;background:${SAND};\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:${SAND};\">\n<tr><td align=\"center\" style=\"padding:24px 12px;\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;background:${WHITE};border:1px solid ${LINE};border-radius:16px;overflow:hidden;font-family:${FONT};\">\n  <tr><td class=\"pad\" style=\"background:${INK};padding:26px 28px;\">\n    <div style=\"font-size:11px;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:${LINE};\">${t('trafficDigest.eyebrow')}</div>\n    <div style=\"font-size:26px;font-weight:500;letter-spacing:-0.03em;color:${WHITE};margin:8px 0 4px 0;\">${escapeHtml(brandName)}</div>\n    <div style=\"font-size:14px;color:${SAND};opacity:0.8;\">${t('trafficDigest.intro', { range: escapeHtml(range) })}</div>\n  </td></tr>\n  <tr><td class=\"pad\" style=\"padding:24px 28px 8px 28px;\">\n",
+			"replace": "<body style=\"margin:0;padding:0;background:${WHITE};\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:${WHITE};\">\n<tr><td align=\"center\" style=\"padding:32px 0;\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:560px;background:${WHITE};font-family:${FONT};\">\n  <tr><td class=\"pad\" align=\"left\" style=\"padding:0 24px;\">\n    ${logoHeader()}\n    <div style=\"font-size:18px;line-height:1.3;font-weight:700;letter-spacing:-0.01em;color:${INK};margin:0 0 4px 0;\">${escapeHtml(brandName)}</div>\n    <div style=\"font-size:16px;line-height:1.6;color:${MUTED};\">${t('trafficDigest.intro', { range: escapeHtml(range) })}</div>\n  </td></tr>\n  <tr><td class=\"pad\" align=\"left\" style=\"padding:24px 24px 8px 24px;\">\n"
+		},
+		{
+			"why": "weekly traffic e-mail: the button is ours: rust, with our corners",
+			"file": "src/lib/traffic-digest/email.js",
+			"find": "      <tr><td style=\"background:${INK};border-radius:100px;\">\n        <a href=\"${escapeHtml(trafficUrl)}\" style=\"display:inline-block;padding:12px 28px;font-size:15px;font-weight:500;color:${WHITE};text-decoration:none;border-radius:100px;\">${t('trafficDigest.button')}</a>\n",
+			"replace": "      <tr><td style=\"background:${RUST};border-radius:10px;\">\n        <a href=\"${escapeHtml(trafficUrl)}\" style=\"display:inline-block;background:${RUST};padding:14px 22px;font-size:15px;line-height:1;font-weight:600;color:${WHITE};text-decoration:none;border-radius:10px;\">${t('trafficDigest.button')}</a>\n"
+		},
+		{
+			"why": "weekly traffic e-mail: the closing line lines up with the rest and is set as in our other e-mails",
+			"file": "src/lib/traffic-digest/email.js",
+			"find": "  <tr><td class=\"pad\" style=\"padding:18px 28px 24px 28px;border-top:1px solid ${LINE};font-size:12px;line-height:1.6;color:${MUTED};\">",
+			"replace": "  <tr><td class=\"pad\" align=\"left\" style=\"padding:20px 24px 24px 24px;border-top:1px solid ${LINE};font-size:13px;line-height:1.5;color:${MUTED};\">"
+		},
+		{
+			"why": "weekly traffic e-mail: no font is fetched from another company for a face the e-mail no longer uses",
+			"file": "src/lib/traffic-digest/email.js",
+			"find": "<link href=\"https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap\" rel=\"stylesheet\">\n",
+			"replace": ""
 		}
 	]
 }
