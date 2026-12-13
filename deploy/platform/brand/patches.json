@@ -354,6 +354,30 @@
 			"replace": "  const { domain, site, country, language } = card;\n  const dealValue = card.dealValue ?? null;\n  const html = await readHome(site, fetcher);\n  const companyName = reportName(card.companyName, html, site);\n"
 		},
 		{
+			"why": "free report: a site built as a browser app serves an almost empty page, sometimes with its builder's own line in it; the report reads such a page as a browser shows it",
+			"file": "src/lib/report-card/run.js",
+			"find": "import { sortNames } from './names.js';\n",
+			"replace": "import { sortNames } from './names.js';\nimport { nestsTooDeep } from '../html-depth.js';\nimport { browserRead, nearlyEmpty, pageAsShown } from './shown-page.js';\n"
+		},
+		{
+			"why": "free report: the browser read of an almost empty home page, turned away when it nests deeper than a browser keeps",
+			"file": "src/lib/report-card/run.js",
+			"find": "    fetcher = fetchPage,\n",
+			"replace": "    fetcher = fetchPage,\n    browser = (url) => browserRead(url, { tooDeep: nestsTooDeep }),\n"
+		},
+		{
+			"why": "free report: the home page is read as served, and again in a browser when it serves too few words",
+			"file": "src/lib/report-card/run.js",
+			"find": "  const html = await readHome(site, fetcher);\n",
+			"replace": "  const html = await pageAsShown(await readHome(site, fetcher), site, browser);\n"
+		},
+		{
+			"why": "free report: a card made from a page that shows almost no words, even in a browser, is marked for staff to check",
+			"file": "src/lib/report-card/run.js",
+			"find": "candidate questions matched the site well enough to ask.`,\n        }\n      : null;\n",
+			"replace": "candidate questions matched the site well enough to ask.`,\n        }\n      : nearlyEmpty(html)\n        ? {\n            reason:\n              'The home page could not be read, or shows almost no words even in a browser: the questions may not match what the site sells.',\n          }\n        : null;\n"
+		},
+		{
 			"why": "one-box report: an answer that writes the company's name as its address does (\"Northpens\" for North Pens) counts as naming it",
 			"file": "src/lib/report-card/analyze.js",
 			"find": "import { reportCardModelId } from './questions.js';\n",
