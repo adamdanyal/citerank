@@ -86,7 +86,7 @@ export function CookieConsentBanner({ consentRequired, policyHref }: { consentRe
 		// On a phone it sits above the support chat's bubble, which shares that edge.
 		<section
 			aria-label="Cookie consent"
-			className="fixed inset-x-3 bottom-20 z-50 animate-in fade-in slide-in-from-bottom-2 duration-200 sm:inset-x-auto sm:bottom-4 sm:left-4 sm:max-w-sm"
+			className="fixed inset-x-3 bottom-20 z-50 animate-in fade-in slide-in-from-bottom-2 duration-200 sm:inset-x-auto sm:bottom-4 sm:left-4 sm:max-w-sm print:hidden"
 		>
 			<div className="rounded-lg border bg-popover p-4 text-popover-foreground shadow-lg">
 				<p className="text-[13px] leading-relaxed">

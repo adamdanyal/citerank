@@ -852,6 +852,15 @@ html {
 	margin: 48px;
 }
 @media print {
+	/*
+	 * The root takes the report's page too. An element outside the report, such
+	 * as one a browser extension adds to the body, would otherwise open the print
+	 * on a default page: a blank first sheet, and the whole report laid out at
+	 * that sheet's width.
+	 */
+	:root:has(.report-doc) {
+		page: report;
+	}
 	.report-doc {
 		page: report;
 		-webkit-print-color-adjust: exact;
