@@ -1,3 +1,4 @@
+import { withLogo } from '@/lib/email-logo';
 import { answered, notSent, threw, type SendOutcome } from '@/lib/send-outcome';
 
 const TIMEOUT_MS = 8000;
@@ -28,6 +29,7 @@ export async function sendEmail(to: string, mail: Mail): Promise<SendOutcome> {
         to: [to],
         reply_to: TEAM_ADDRESS,
         ...mail,
+        ...(mail.html ? { html: withLogo(mail.html) } : {}),
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });

@@ -7,7 +7,6 @@ import { reportEmailHtml } from "../assets/server/src/lib/report-card/report-ema
 const REPORT = "https://citerank.com/report/abc";
 const TRIAL = "https://app.citerank.com/sign-up";
 const words = {
-	title: "Your AI visibility report",
 	hello: "Hi Sam,",
 	lead: "Your AI visibility report for northpens.com is ready to read online.",
 	open: { url: REPORT, label: "Open your report" },
@@ -45,13 +44,17 @@ test("a report sent as an attachment has one button, the trial, filled", () => {
 	assert.match(linkTo(html, TRIAL)[1], /background:#b84d25;color:#ffffff/);
 });
 
-test("it carries our name, every figure in the order given, and every line", () => {
+test("it opens on the greeting, with no heading over it", () => {
+	const text = reportEmailHtml(words).replace(/<[^>]*>/g, " ").trim();
+	assert.ok(text.startsWith("Hi Sam,"), text.slice(0, 60));
+});
+
+test("it carries every figure in the order given, and every line", () => {
 	const html = reportEmailHtml(words);
-	assert.ok(html.includes(">CiteRank.com</p>"));
 	const at = words.figures.map((figure) => html.indexOf(`>${figure.value}</div>`));
 	assert.ok(at.every((position) => position > 0));
 	assert.deepEqual(at, [...at].sort((a, b) => a - b));
-	for (const line of [words.title, words.hello, words.lead, words.intro, words.pages, words.work, words.own, words.footer]) {
+	for (const line of [words.hello, words.lead, words.intro, words.pages, words.work, words.own, words.footer]) {
 		assert.ok(html.includes(line), line);
 	}
 });

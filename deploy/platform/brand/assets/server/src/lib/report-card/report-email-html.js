@@ -1,8 +1,9 @@
 /**
  * The look of the e-mail that carries a finished report: ours, as the welcome
- * and trial e-mails have it. The wordmark, one filled button in the brand's
- * rust, and the figures in a single column that still reads on a phone,
- * where three boxes side by side squeezed a competitor's name.
+ * and trial e-mails have it. One filled button in the brand's rust, and the
+ * figures in a single column that still reads on a phone, where three boxes
+ * side by side squeezed a competitor's name. The logo at its top is the
+ * sender's to add (email-logo.js), as on every e-mail.
  *
  * Every word comes in already written in the reader's language and escaped;
  * this file only lays them out.
@@ -36,7 +37,7 @@ const figure = ({ value, label }) =>
 
 /**
  * @param {{
- *   title: string, hello: string, lead: string,
+ *   hello: string, lead: string,
  *   open: { url: string, label: string } | null,
  *   intro: string, figures: { value: string, label: string }[],
  *   pages: string, work: string,
@@ -45,11 +46,9 @@ const figure = ({ value, label }) =>
  * }} words `open` is null for a report that travels as an attachment.
  * @returns {string}
  */
-export function reportEmailHtml({ title, hello, lead, open, intro, figures, pages, work, trial, own, footer }) {
+export function reportEmailHtml({ hello, lead, open, intro, figures, pages, work, trial, own, footer }) {
   return [
     `<div style="font-family:${FONT};max-width:560px;margin:0 auto;padding:32px 24px;color:${INK};">`,
-    `  <p style="margin:0 0 28px;font-size:18px;line-height:1.3;font-weight:700;color:${INK};">CiteRank.com</p>`,
-    `  <h1 style="font-size:24px;line-height:1.25;font-weight:700;letter-spacing:-0.02em;margin:0 0 20px;color:${INK};">${title}</h1>`,
     paragraph(hello),
     paragraph(lead),
     open ? mainButton(open) : '',

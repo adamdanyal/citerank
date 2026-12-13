@@ -49,7 +49,6 @@ export function renderTrialReminder(details: Record<string, string>): TrialRemin
       '<!doctype html>',
       '<html lang="en"><body style="margin:0;padding:0;background:#ffffff;">',
       `<div style="max-width:520px;margin:0 auto;padding:32px 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">`,
-      `<p style="margin:0 0 28px;font-size:18px;line-height:1.3;font-weight:700;color:${INK};">CiteRank.com</p>`,
       paragraph(hello),
       paragraph(ends),
       paragraph(starts),

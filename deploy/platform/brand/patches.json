@@ -457,16 +457,10 @@
 			"replace": "import { reportCardStore } from './store.js';\nimport { reportEmailHtml } from './report-email-html.js';\n"
 		},
 		{
-			"why": "report e-mail: the wordmark, a rust button and the figures in one column, in place of the plain layout with black buttons and three squeezed boxes; the words are passed through unchanged",
+			"why": "report e-mail: a rust button and the figures in one column, in place of the plain layout with black buttons and three squeezed boxes; it opens on the greeting, with no heading over it; the words are passed through unchanged",
 			"file": "src/lib/report-card/deliver.js",
 			"find": "  const html = shell(\n    `  <h1 style=\"font-size:22px;font-weight:600;letter-spacing:-0.03em;margin:0 0 16px 0;\">${t.title}</h1>\n  <p style=\"font-size:14px;margin:0 0 12px 0;\">${firstName ? t.hi(escapeHtml(firstName)) : 'Hello,'}</p>\n  <p style=\"font-size:14px;margin:0 0 12px 0;\">${reportUrl ? t.online(site) : t.attached(site)}</p>\n${\n  reportUrl\n    ? `  <div style=\"margin:16px 0 20px 0;\">\n    <a href=\"${escapeHtml(reportUrl)}\" style=\"background:${INK};color:#ffffff;text-decoration:none;padding:8px 28px;border-radius:100px;font-size:15px;font-weight:500;display:inline-block;\">${t.open}</a>\n  </div>\n`\n    : ''\n}  <p style=\"font-size:14px;margin:0 0 16px 0;\">${intro}</p>\n  <table role=\"presentation\" cellspacing=\"8\" style=\"width:100%;border-collapse:separate;margin:0 -8px 8px -8px;\">\n    <tr>\n    ${stat(percentIn(t.locale, visibility), t.visibility(banded ? engines : null, named, answers))}\n    ${stat(leader ? escapeHtml(leader.name) : t.noLeader, leader ? t.leader(leader.answers) : t.noLeaderLabel)}\n    ${stat(String(payload.ownCitations), t.cited(answers))}\n    </tr>\n  </table>\n  <p style=\"font-size:14px;margin:8px 0 12px 0;\">${t.pages(payload.questionRows?.length || payload.questionCount)}</p>\n  <p style=\"font-size:14px;margin:0 0 16px 0;\">${t.work}</p>\n  <div style=\"margin:24px 0;\">\n    <a href=\"${escapeHtml(signUpUrl(origin))}\" style=\"background:${INK};color:#ffffff;text-decoration:none;padding:8px 28px;border-radius:100px;font-size:15px;font-weight:500;display:inline-block;\">${t.button}</a>\n  </div>\n  <p style=\"font-size:14px;color:${GREY};margin:0;\">${t.own}</p>`,\n    t,\n  );\n\n  return { subject: t.subject(payload.domain), html };",
-			"replace": "  const html = reportEmailHtml({\n    title: t.title,\n    hello: firstName ? t.hi(escapeHtml(firstName)) : 'Hello,',\n    lead: reportUrl ? t.online(site) : t.attached(site),\n    open: reportUrl ? { url: escapeHtml(reportUrl), label: t.open } : null,\n    intro,\n    figures: [\n      {\n        value: percentIn(t.locale, visibility),\n        label: t.visibility(banded ? engines : null, named, answers),\n      },\n      {\n        value: leader ? escapeHtml(leader.name) : t.noLeader,\n        label: leader ? t.leader(leader.answers) : t.noLeaderLabel,\n      },\n      { value: String(payload.ownCitations), label: t.cited(answers) },\n    ],\n    pages: t.pages(payload.questionRows?.length || payload.questionCount),\n    work: t.work,\n    trial: { url: escapeHtml(signUpUrl(origin)), label: t.button },\n    own: t.own,\n    footer: t.footer,\n  });\n\n  return { subject: t.subject(payload.domain), html };"
-		},
-		{
-			"why": "report e-mail: the English e-mail calls it a report, as the site and the report's own page do",
-			"file": "src/lib/report-card/deliver.js",
-			"find": "    title: 'Your AI visibility report card',\n",
-			"replace": "    title: 'Your AI visibility report',\n"
+			"replace": "  const html = reportEmailHtml({\n    hello: firstName ? t.hi(escapeHtml(firstName)) : 'Hello,',\n    lead: reportUrl ? t.online(site) : t.attached(site),\n    open: reportUrl ? { url: escapeHtml(reportUrl), label: t.open } : null,\n    intro,\n    figures: [\n      {\n        value: percentIn(t.locale, visibility),\n        label: t.visibility(banded ? engines : null, named, answers),\n      },\n      {\n        value: leader ? escapeHtml(leader.name) : t.noLeader,\n        label: leader ? t.leader(leader.answers) : t.noLeaderLabel,\n      },\n      { value: String(payload.ownCitations), label: t.cited(answers) },\n    ],\n    pages: t.pages(payload.questionRows?.length || payload.questionCount),\n    work: t.work,\n    trial: { url: escapeHtml(signUpUrl(origin)), label: t.button },\n    own: t.own,\n    footer: t.footer,\n  });\n\n  return { subject: t.subject(payload.domain), html };"
 		},
 		{
 			"why": "report e-mail: the English subject calls it a report, as the site and the report's own page do",
@@ -539,6 +533,18 @@
 			"file": "src/lib/volume-analysis.js",
 			"find": "        const { intent, keywords } = await extractIntentKeywords(promptText, aiModel);\n",
 			"replace": "        const { intent, keywords } = await extractIntentKeywords(promptText, aiModel, brand);\n"
+		},
+		{
+			"why": "every e-mail: our logo and name, linked to the site, at the top of each one the server sends, from a file of our own",
+			"file": "src/lib/email.js",
+			"find": "import { logger } from './logger.js';\n",
+			"replace": "import { logger } from './logger.js';\nimport { withLogo } from './email-logo.js';\n"
+		},
+		{
+			"why": "every e-mail: the sender adds the logo header, so each template carries the same one; an e-mail sent under a white label company's name is left as it is",
+			"file": "src/lib/email.js",
+			"find": "        subject,\n        html,\n        ...(headers ? { headers } : {}),\n",
+			"replace": "        subject,\n        html: withLogo(html, { fromName }),\n        ...(headers ? { headers } : {}),\n"
 		}
 	]
 }
