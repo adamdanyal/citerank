@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { Fragment } from "react";
 import { APP_SCREENS } from "@/components/app-shot";
 import { BODY, FOCUS, HEADING, LEAD, LINK, PANEL, SMALL } from "@/components/citerank/v2/kit";
+import { Rich } from "@/components/features/parts";
 import { ACTION_WHITE, TITLE, TrialLink, WRAP_WIDE } from "@/components/site-page-kit";
 import type { Integration, IntegrationCard, NotConnected } from "@/data/integrations";
 import { TRIAL_NOTE } from "@/lib/sign-up";
@@ -193,7 +194,9 @@ export function Article({ integration }: { integration: Integration }) {
 					{does.after ? (
 						<>
 							<h3 className={ARTICLE_SUBHEAD}>{does.after.title}</h3>
-							<p className={`${ARTICLE_TEXT} mt-2`}>{does.after.text}</p>
+							<p className={`${ARTICLE_TEXT} mt-2`}>
+								<Rich text={does.after.text} />
+							</p>
 						</>
 					) : null}
 

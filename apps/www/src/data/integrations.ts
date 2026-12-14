@@ -431,7 +431,7 @@ export const integrations: Integration[] = [
 			},
 			after: {
 				title: "Search demand beside AI answers",
-				text: "Search Console shows what people type into Google and which of your pages they reach. CiteRank.com sets that beside what AI tools answer, so you know which questions to track and which pages to defend.",
+				text: "Search Console shows what people type into Google and which of your pages they reach. CiteRank.com sets that beside what AI tools answer, so you know which questions to track and which pages to defend. Track your performance in Google Search and AI Overviews using the official API protocols and data standards defined on [developers.google.com](https://developers.google.com/webmaster-tools).",
 			},
 		},
 		flow: {
