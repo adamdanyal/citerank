@@ -564,10 +564,11 @@ function YouStep({
 				<div className="sm:col-span-2">
 					<Field label="LinkedIn profile link" problem={problems.linkedinUrl}>
 						{(ids) => (
-							<div
-								className={`flex h-11 items-center rounded-[10px] bg-white px-3.5 ring-inset focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-rust ${problems.linkedinUrl ? "ring-2 ring-rust" : "ring-1 ring-zinc-300 hover:ring-zinc-400"}`}
-							>
-								<span aria-hidden="true" className="text-[1rem] text-zinc-500">
+							<div className="flex">
+								<span
+									aria-hidden="true"
+									className="flex h-11 shrink-0 items-center rounded-l-[10px] border border-r-0 border-zinc-300 bg-zinc-200 px-3 text-[1rem] text-zinc-700 select-none"
+								>
 									linkedin.com/in/
 								</span>
 								<input
@@ -582,7 +583,7 @@ function YouStep({
 									value={answers.linkedinUrl}
 									// A whole link pasted in is cut down to the part the box asks for.
 									onChange={(event) => onChange({ linkedinUrl: linkedinName(event.target.value) })}
-									className="h-11 min-w-0 flex-1 bg-transparent text-[1rem] text-ink outline-none placeholder:text-zinc-500"
+									className={`${FIELD_LOOK} min-w-0 flex-1 rounded-l-none`}
 								/>
 							</div>
 						)}
