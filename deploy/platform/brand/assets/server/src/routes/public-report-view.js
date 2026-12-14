@@ -27,9 +27,9 @@ import { anonymousIpKey } from '../middleware/rate-limiter.js';
  *   GET  /public/report-card/{id}      where the report stands, and its figures once ready
  *   GET  /public/report-card/{id}/pdf  the same report as a PDF, drawn when asked for
  *
- * A report is asked for with a website and an e-mail address, and made only
- * once that address has given back the code sent to it (lib/report-card/
- * email-code.js). The id is the card's own, a random UUID nobody can guess:
+ * A report is asked for with the form's details and any e-mail address, and
+ * made only once that address has given back the code sent to it
+ * (lib/report-card/email-code.js). The id is the card's own, a random UUID nobody can guess:
  * whoever holds the link reads the report, as with a shared document. Only
  * the card's figures are answered, never who asked for it.
  */
@@ -111,8 +111,15 @@ const CARRIED = [
   'firstName',
   'lastName',
   'title',
+  'linkedinUrl',
+  'companyName',
+  'companySize',
   'targetCountry',
+  'industry',
+  'dealValue',
+  'reportLanguage',
   'consentPrivacy',
+  'consentOwnSite',
   'consentMarketing',
   'page',
   'utm',
