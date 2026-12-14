@@ -611,6 +611,18 @@
 			"file": "src/lib/report-card/questions.js",
 			"find": "- A seller's buyers: finding options (\"best …\", \"where to buy …\"), comparing kinds of options, how to choose, prices and costs, and problems the product solves.",
 			"replace": "- A seller's buyers, at the moment they look for someone to buy from or hire: who offers it (\"best …\", \"top … companies in …\", \"where to buy …\", \"who can …\"), which one suits a given kind of buyer, need or budget, what it costs, and how the kinds of option compare.\n- For a seller, every question is one a good answer settles by naming companies, products or providers the buyer could choose. Vary them by product, kind of buyer, need and budget, not by rewording. Where buyers look locally, name the target country, and a city only if the home page names it.\n- For a seller, never a definition, a how-to or an essay question (\"what is …\", \"how to …\", \"difference between …\", \"benefits of …\", \"role of …\", \"steps to …\", \"why do …\"): textbooks answer those and name nobody.\n- Never a question built on the company's own method, slogan or coined terms, such as a named framework or a numbered-phase approach.\n- A blog post, article or guide on a seller's site is never a product."
+		},
+		{
+			"why": "research publishers were sorted as publications a company could get into",
+			"file": "src/lib/report-card/names.js",
+			"find": "- \"publication\": a news site, magazine, trade publication or independent blog;",
+			"replace": "- \"publication\": a news site, magazine, trade publication or independent blog; never an academic journal, a research database or a preprint server, which are \"other\";"
+		},
+		{
+			"why": "general government portals and international bodies were sorted as official sources, and the report told a company to correct its listing there; an official source is now a body that keeps a list a company can be on",
+			"file": "src/lib/report-card/names.js",
+			"find": "- \"official\": a government body, public agency, tourism board, trade association or standards body;",
+			"replace": "- \"official\": a body where a company like this one can be registered, licensed, accredited or listed as a member or partner: a trade association, a regulator's register, a tourism board, a standards or certification body, a public agency that keeps such a list. A general government portal, a ministry's general site, an international organisation or a statistics office is \"other\";"
 		}
 	]
 }
