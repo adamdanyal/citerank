@@ -623,6 +623,18 @@
 			"file": "src/lib/report-card/names.js",
 			"find": "- \"official\": a government body, public agency, tourism board, trade association or standards body;",
 			"replace": "- \"official\": a body where a company like this one can be registered, licensed, accredited or listed as a member or partner: a trade association, a regulator's register, a tourism board, a standards or certification body, a public agency that keeps such a list. A general government portal, a ministry's general site, an international organisation or a statistics office is \"other\";"
+		},
+		{
+			"why": "one firm written two ways in the answers was counted as two, which split its answers and put a smaller name on top",
+			"file": "src/lib/report-card/run.js",
+			"find": "import { pickQuestions, writeQuestions } from './questions.js';\n",
+			"replace": "import { pickQuestions, writeQuestions } from './questions.js';\nimport { oneSpelling } from './spellings.js';\n"
+		},
+		{
+			"why": "one firm written two ways in the answers was counted as two, which split its answers and put a smaller name on top",
+			"file": "src/lib/report-card/run.js",
+			"find": "  const { named, others, siteKinds } = await sortCard(read, readOthers, asked.answers, {\n    sort,\n    meter,\n    company: { companyName, site, about, audience: written.audience ?? 'buyers' },\n  });\n",
+			"replace": "  const sorted = await sortCard(read, readOthers, asked.answers, {\n    sort,\n    meter,\n    company: { companyName, site, about, audience: written.audience ?? 'buyers' },\n  });\n  const { others, siteKinds } = sorted;\n  const named = oneSpelling(sorted.named, country, countryName(country));\n"
 		}
 	]
 }
