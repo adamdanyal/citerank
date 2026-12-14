@@ -349,6 +349,12 @@ export function worthVerdict(card: ReportCard, money: (amount: number) => string
 }
 
 /** How many of a group's questions got an answer that names the company, from the headline's AI tools. */
+/** The competitor under a question: named "instead" only where no AI tool named the company. */
+export function otherName(line: QuestionLine): string | null {
+	if (!line.instead) return null;
+	return Object.values(line.named).includes("named") ? QUESTIONS.also(line.instead) : QUESTIONS.instead(line.instead);
+}
+
 export function namedIn(card: ReportCard, lines: readonly QuestionLine[]): number {
 	const main = new Set(mainEngineRows(card).map((e) => e.engine));
 	return lines.filter((line) => namedByMain(line.named, main)).length;

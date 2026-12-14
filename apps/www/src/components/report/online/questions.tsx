@@ -8,6 +8,7 @@ import {
 	growthEngineRows,
 	mainEngineRows,
 	namedIn,
+	otherName,
 	type QuestionGroup,
 	type QuestionLine,
 	questionGroups,
@@ -98,10 +99,7 @@ function Row({ line, tools }: { line: QuestionLine; tools: Tools }) {
 					))}
 				</ul>
 				<p className={`${SMALL} mt-2 text-zinc-600`}>
-					{[
-						line.instead ? QUESTIONS.instead(line.instead) : null,
-						tools.withVolume ? `${QUESTIONS.colSearches}: ${searchesLabel(line.volume)}` : null,
-					]
+					{[otherName(line), tools.withVolume ? `${QUESTIONS.colSearches}: ${searchesLabel(line.volume)}` : null]
 						.filter(Boolean)
 						.join(". ")}
 				</p>

@@ -218,6 +218,7 @@ export const QUESTIONS = {
 	legendNone: "No answer",
 	colSearches: "Searches a month",
 	instead: (name: string) => `Named instead: ${name}`,
+	also: (name: string) => `Also named: ${name}`,
 	groupNamed: (named: number, total: number) => `Named you in ${named} of ${total}`,
 	winsTitle: "The questions your competitors win most",
 	allTitle: "Every question, by what it is about",
