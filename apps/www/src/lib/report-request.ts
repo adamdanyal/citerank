@@ -13,7 +13,8 @@ import { reportSource } from "@/lib/report-source";
 const EMAIL = /^[^@\s]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
 const HOST = /^(?=.{3,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 const PERSON_NAME = /^\p{L}[\p{L}\p{M} '’-]*$/u;
-const LINKEDIN_PROFILE = /^(?:https?:\/\/)?(?:[a-z]{2,3}\.|www\.)?linkedin\.com\/in\/([^/?#\s]{2,100})\/?(?:[?#].*)?$/i;
+const LINKEDIN_PROFILE = /^(?:https?:\/\/)?(?:[a-z]{2,3}\.|www\.)?linkedin\.com\/in\/([^/?#\s]*)/i;
+const LINKEDIN_NAME = /^[^/?#\s:@]{2,100}$/;
 
 export const COMPANY_SIZES = [
 	{ value: "1-10", label: "1 to 10 people" },
@@ -88,7 +89,7 @@ const PROBLEMS: Record<ReportField, string> = {
 	firstName: "Enter your first name, in letters only.",
 	lastName: "Enter your last name.",
 	title: "Enter your job title.",
-	linkedinUrl: "Paste the link to your LinkedIn profile. It starts with linkedin.com/in/.",
+	linkedinUrl: "Enter the end of your LinkedIn profile’s address, after linkedin.com/in/.",
 	industry: "Choose an industry from the list, or leave it empty.",
 	reportLanguage: "Choose a language from the list.",
 	dealValue: "Enter an amount above zero, or leave it empty.",
@@ -163,9 +164,19 @@ export function titleProblem(title: string): string | undefined {
 	return title.length > 0 && title.length <= 100 ? undefined : PROBLEMS.title;
 }
 
-export function linkedinProblem(link: string): string | undefined {
-	return link.length <= 300 && LINKEDIN_PROFILE.test(link) ? undefined : PROBLEMS.linkedinUrl;
+/** The end of a LinkedIn profile's address: "jane-doe" in linkedin.com/in/jane-doe. A whole link is cut down to it. */
+export function linkedinName(typed: string): string {
+	const text = typed.trim();
+	const profile = LINKEDIN_PROFILE.exec(text);
+	return profile ? (profile[1] ?? "") : text;
 }
+
+export function linkedinNameProblem(name: string): string | undefined {
+	return LINKEDIN_NAME.test(name) ? undefined : PROBLEMS.linkedinUrl;
+}
+
+/** The profile's whole address, as the API takes it. */
+export const linkedinProfile = (name: string): string => `https://www.linkedin.com/in/${name}`;
 
 /** An amount left empty is no answer, which is allowed. */
 export function dealValueProblem(typed: string): string | undefined {

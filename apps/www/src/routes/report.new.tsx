@@ -21,7 +21,9 @@ import {
 	emailProblem,
 	firstNameProblem,
 	lastNameProblem,
-	linkedinProblem,
+	linkedinName,
+	linkedinNameProblem,
+	linkedinProfile,
 	REPORT_LANGUAGES,
 	type RefusalCode,
 	type ReportField,
@@ -113,7 +115,9 @@ const WHOSE = [
 
 const HEAD = "mt-3 font-heading text-[1.875rem] leading-[1.1] font-semibold tracking-[-0.03em] text-balance text-ink";
 const SUB = "mt-2 text-[0.9375rem] leading-relaxed text-zinc-600";
-const FIELD = `h-11 w-full rounded-[10px] bg-white px-3.5 text-[1rem] text-ink ring-1 ring-zinc-300 ring-inset transition-shadow duration-150 placeholder:text-zinc-500 hover:ring-zinc-400 aria-invalid:ring-2 aria-invalid:ring-rust ${FOCUS}`;
+/* A field's look without a width, for the two that share a row. */
+const FIELD_LOOK = `h-11 rounded-[10px] bg-white px-3.5 text-[1rem] text-ink ring-1 ring-zinc-300 ring-inset transition-shadow duration-150 placeholder:text-zinc-500 hover:ring-zinc-400 aria-invalid:ring-2 aria-invalid:ring-rust ${FOCUS}`;
+const FIELD = `w-full ${FIELD_LOOK}`;
 const LABEL = "block text-[0.8125rem] font-medium text-zinc-700";
 const CONTINUE = `mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-rust text-[0.9375rem] font-medium text-paper transition-colors duration-150 hover:bg-blue-700 active:bg-blue-800 disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-500 disabled:opacity-100! ${FOCUS}`;
 
@@ -558,21 +562,29 @@ function YouStep({
 					</Field>
 				</div>
 				<div className="sm:col-span-2">
-					<Field label="LinkedIn profile link" hint="It starts with linkedin.com/in/" problem={problems.linkedinUrl}>
+					<Field label="LinkedIn profile link" problem={problems.linkedinUrl}>
 						{(ids) => (
-							<input
-								{...ids}
-								name="linkedinUrl"
-								type="text"
-								inputMode="url"
-								autoCapitalize="none"
-								autoCorrect="off"
-								spellCheck={false}
-								maxLength={300}
-								value={answers.linkedinUrl}
-								onChange={(event) => onChange({ linkedinUrl: event.target.value })}
-								className={FIELD}
-							/>
+							<div
+								className={`flex h-11 items-center rounded-[10px] bg-white px-3.5 ring-inset focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-rust ${problems.linkedinUrl ? "ring-2 ring-rust" : "ring-1 ring-zinc-300 hover:ring-zinc-400"}`}
+							>
+								<span aria-hidden="true" className="text-[1rem] text-zinc-500">
+									linkedin.com/in/
+								</span>
+								<input
+									{...ids}
+									name="linkedinUrl"
+									type="text"
+									autoCapitalize="none"
+									autoCorrect="off"
+									spellCheck={false}
+									maxLength={300}
+									placeholder="your-name"
+									value={answers.linkedinUrl}
+									// A whole link pasted in is cut down to the part the box asks for.
+									onChange={(event) => onChange({ linkedinUrl: linkedinName(event.target.value) })}
+									className="h-11 min-w-0 flex-1 bg-transparent text-[1rem] text-ink outline-none placeholder:text-zinc-500"
+								/>
+							</div>
 						)}
 					</Field>
 				</div>
@@ -607,7 +619,7 @@ function MoreStep({
 		>
 			<h1 className={HEAD}>More choices (optional)</h1>
 			<p className={SUB}>Leave any of these empty.</p>
-			<div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
+			<div className="mt-6 space-y-4">
 				<Field label="Industry" problem={problems.industry}>
 					{(ids) => (
 						<select
@@ -637,8 +649,9 @@ function MoreStep({
 							onChange={(event) => onChange({ reportLanguage: event.target.value })}
 							className={FIELD}
 						>
-							<option value="">English, or Turkish for Türkiye</option>
-							{REPORT_LANGUAGES.map((language) => (
+							{/* English when nothing is chosen, so it is listed once, as the choice already made. */}
+							<option value="">English</option>
+							{REPORT_LANGUAGES.filter((language) => language.value !== "en").map((language) => (
 								<option key={language.value} value={language.value}>
 									{language.label}
 								</option>
@@ -646,42 +659,41 @@ function MoreStep({
 						</select>
 					)}
 				</Field>
-				<div className="sm:col-span-2">
-					<Field
-						label="What one sale is worth"
-						hint="With it, the last page also works out what visits from AI could earn you."
-						problem={problems.dealValue}
-					>
-						{(ids) => (
-							<div className="flex gap-3">
-								<input
-									{...ids}
-									name="dealValue"
-									type="number"
-									inputMode="decimal"
-									min="0"
-									step="any"
-									value={answers.dealValue}
-									onChange={(event) => onChange({ dealValue: event.target.value })}
-									className={`${FIELD} min-w-0 flex-1 tabular-nums`}
-								/>
-								<select
-									name="dealCurrency"
-									aria-label="Currency"
-									value={answers.dealCurrency}
-									onChange={(event) => onChange({ dealCurrency: event.target.value })}
-									className={`${FIELD} w-28 shrink-0`}
-								>
-									{SALE_CURRENCIES.map((currency) => (
-										<option key={currency} value={currency}>
-											{currency}
-										</option>
-									))}
-								</select>
-							</div>
-						)}
-					</Field>
-				</div>
+				<Field
+					label="What one sale is worth"
+					hint="With it, the last page also works out what visits from AI could earn you."
+					problem={problems.dealValue}
+				>
+					{(ids) => (
+						<div className="flex gap-3">
+							<input
+								{...ids}
+								name="dealValue"
+								type="number"
+								inputMode="decimal"
+								min="0"
+								step="any"
+								placeholder="Amount"
+								value={answers.dealValue}
+								onChange={(event) => onChange({ dealValue: event.target.value })}
+								className={`${FIELD_LOOK} min-w-0 flex-1 tabular-nums`}
+							/>
+							<select
+								name="dealCurrency"
+								aria-label="Currency"
+								value={answers.dealCurrency}
+								onChange={(event) => onChange({ dealCurrency: event.target.value })}
+								className={`${FIELD_LOOK} w-28 shrink-0`}
+							>
+								{SALE_CURRENCIES.map((currency) => (
+									<option key={currency} value={currency}>
+										{currency}
+									</option>
+								))}
+							</select>
+						</div>
+					)}
+				</Field>
 			</div>
 			<button type="submit" className={CONTINUE}>
 				Continue
@@ -919,6 +931,7 @@ interface Answers {
 	firstName: string;
 	lastName: string;
 	title: string;
+	/** The end of the profile's address, after linkedin.com/in/. */
 	linkedinUrl: string;
 	industry: string;
 	reportLanguage: string;
@@ -965,7 +978,7 @@ const PROBLEMS_ON: Record<Asked, (answers: Answers) => ReportProblems> = {
 		firstName: firstNameProblem(a.firstName.trim()),
 		lastName: lastNameProblem(a.lastName.trim()),
 		title: titleProblem(a.title.trim()),
-		linkedinUrl: linkedinProblem(a.linkedinUrl.trim()),
+		linkedinUrl: linkedinNameProblem(a.linkedinUrl.trim()),
 	}),
 	more: (a) => ({ dealValue: dealValueProblem(a.dealValue.trim()) }),
 	contact: (a) => ({
@@ -1110,7 +1123,7 @@ function useFlow(search: FlowSearch) {
 							firstName: answers.firstName.trim(),
 							lastName: answers.lastName.trim(),
 							title: answers.title.trim(),
-							linkedinUrl: answers.linkedinUrl.trim(),
+							linkedinUrl: linkedinProfile(answers.linkedinUrl.trim()),
 							industry: answers.industry,
 							reportLanguage: answers.reportLanguage,
 							dealValue: answers.dealValue.trim(),
