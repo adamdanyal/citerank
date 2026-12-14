@@ -108,23 +108,100 @@ function ownerKey(label) {
   return before !== bare ? before : bare.replace(ADDED_AFTER, '');
 }
 
-/** A title's first and last parts, where a page names its owner: "Acme" in "Acme | Invoicing". */
-function titleEnds(title) {
-  const parts = title
+/** A text's parts, as its marks divide it: "Acme" and "Invoicing" in "Acme | Invoicing". */
+function partsOf(text) {
+  return String(text ?? '')
     .split(/\s+[|·•–—:-]\s+|\s*[|·•]\s*/)
     .map((part) => part.trim())
     .filter(Boolean);
+}
+
+/** A title's first and last parts, where a page names its owner: "Acme" in "Acme | Invoicing". */
+function titleEnds(title) {
+  const parts = partsOf(title);
   return parts.length > 1 ? [parts[0], parts[parts.length - 1]] : parts;
+}
+
+/** A company's legal form after its name, which no answer writes: "Ltd", "Sdn Bhd". */
+const LEGAL_FORM =
+  /[\s,]+(sdn\.?\s*bhd|pte\.?\s*ltd|pvt\.?\s*ltd|pty\.?\s*ltd|ltd|limited|llc|inc|incorporated|corp|corporation|gmbh|plc|llp)\.?$/i;
+
+/** Two names one letter apart, long enough that it is no chance: "bakersncream" beside "bakerncream". */
+function near(a, b) {
+  if (Math.min(a.length, b.length) < 8 || Math.abs(a.length - b.length) > 1) return false;
+  const [long, short] = a.length >= b.length ? [a, b] : [b, a];
+  let same = 0;
+  while (same < short.length && long[same] === short[same]) same += 1;
+  return long.slice(same + 1) === short.slice(long.length === short.length ? same + 1 : same);
+}
+
+/** The names a page's structured data gives its owner: an organisation's, a business's or the website's. */
+function structuredNames(html) {
+  const names = [];
+  const blocks = String(html).matchAll(
+    /<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
+  );
+  const read = (node, depth) => {
+    if (!node || typeof node !== 'object' || depth > 6) return;
+    if (Array.isArray(node)) {
+      for (const item of node) read(item, depth + 1);
+      return;
+    }
+    const types = [node['@type']].flat().map(String);
+    if (types.some((type) => /organization|business|corporation|website/i.test(type))) {
+      for (const value of [node.name, node.legalName, node.alternateName].flat()) {
+        if (typeof value === 'string') names.push(plain(value));
+      }
+    }
+    for (const value of Object.values(node)) read(value, depth + 1);
+  };
+  for (const [, body] of blocks) {
+    try {
+      read(JSON.parse(body), 0);
+    } catch {
+      // Not JSON: the page's other names still count.
+    }
+  }
+  return names;
+}
+
+/**
+ * The owner's name in full, where the page states it and it holds the
+ * address's name: "Northpens Solutions" for northpens.com. Only a name the
+ * page gives on purpose counts (its site name, its structured data), a part
+ * at a time, never a title, whose words after the name are a slogan.
+ */
+function statedName(candidates, wanted) {
+  if (wanted.length < 4) return null;
+  for (const candidate of candidates) {
+    for (const part of partsOf(candidate)) {
+      const name = part
+        .replace(/^welcome to\s+/i, '')
+        .replace(LEGAL_FORM, '')
+        .trim();
+      const own = key(name);
+      if (
+        usable(name) &&
+        name.split(' ').length <= 5 &&
+        (own.includes(wanted) || near(own, wanted))
+      ) {
+        return name;
+      }
+    }
+  }
+  return null;
 }
 
 /**
  * The company's name as its home page writes it, else as its address gives it.
  *
- * The page's own spelling of the address's name wins: in its site name, then
- * its title. Where the address adds a word ("getacme.com"), the name without
- * it is taken when the page stands it alone. A site name that differs from
- * the address is taken only when one holds the other, so a page that calls
- * itself "Home" never names the report.
+ * A name the page states for its owner wins in full where it holds the
+ * address's name: "Northpens Solutions", not "Northpens", which may be
+ * another company. Otherwise the page's own spelling of the address's name
+ * is taken from its title. Where the address adds a word ("getacme.com"),
+ * the name without it is taken when the page stands it alone. A site name
+ * that differs from the address is taken only when one holds the other, so
+ * a page that calls itself "Home" never names the report.
  */
 export function nameOnPage(html, site) {
   const fallback = nameFromSite(site);
@@ -135,10 +212,17 @@ export function nameOnPage(html, site) {
   const siteName =
     metaContent(head, 'property', 'og:site_name') ?? metaContent(head, 'name', 'application-name');
   const title = plain(/<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(head)?.[1]);
+  const stated = statedName(
+    [siteName, ...structuredNames(String(html).slice(0, 600_000))].filter(Boolean),
+    wanted,
+  );
+  if (stated) return stated;
   for (const text of [siteName, title, metaContent(head, 'property', 'og:title')]) {
     const spelled = text ? spelledAs(text, wanted) : null;
     if (usable(spelled)) return spelled;
   }
+  const close = titleEnds(title).find((text) => near(key(text), wanted));
+  if (usable(close)) return close;
   const owner = ownerKey(label);
   if (owner !== wanted) {
     const alone = [siteName, ...titleEnds(title)].find((text) => text && key(text) === owner);
@@ -163,11 +247,14 @@ export function reportName(given, html, site) {
 }
 
 /**
- * The address's own name, as another name the answers may use: "Northpens"
- * beside "North Pens". None when it is the name already, or too short to
- * search for safely.
+ * The address's own spelling of the name, as another the answers may use:
+ * "Northpens" beside "North Pens". None when it is the name already, too
+ * short to search for safely, or only a part of the name: "harbour" for
+ * Harbour Dental is a word any answer may hold, and "northpens" for
+ * Northpens Solutions may be another company.
  */
 export function addressNames(name, site) {
   const label = siteLabel(site);
-  return label.length >= 4 && label !== String(name).toLowerCase() ? [label] : [];
+  const same = key(label) === key(name);
+  return label.length >= 4 && same && label !== String(name).toLowerCase() ? [label] : [];
 }
