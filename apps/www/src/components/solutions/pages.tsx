@@ -23,6 +23,7 @@ import { Rich } from "@/components/features/parts";
 import { ClosingBand, FaqRows, HeroActions, PlatformUsersStrip, TrialLink } from "@/components/site-page-kit";
 import { ENTRY_PLAN, TOOL_COUNT, usd } from "@/data/product";
 import {
+	type ExtraSection,
 	type PageRef,
 	type Point,
 	type Solution,
@@ -169,7 +170,11 @@ function UseCaseHero({ solution, screen }: { solution: UseCaseSolution; screen: 
 					<p data-speakable className={`${LEAD} mt-6 max-w-[52ch] text-zinc-600`}>
 						{solution.lede}
 					</p>
-					{solution.note ? <p className={`${BODY} mt-4 max-w-[52ch] text-zinc-600`}>{solution.note}</p> : null}
+					{solution.note ? (
+						<p className={`${BODY} mt-4 max-w-[52ch] text-zinc-600`}>
+							<Rich text={solution.note} />
+						</p>
+					) : null}
 					<div className="mt-8">
 						<HeroActions from={FROM} quiet={{ href: "/pricing", label: "See pricing" }} arrow />
 					</div>
@@ -288,6 +293,45 @@ function QuestionCards({ items }: { items: Point[] }) {
 	);
 }
 
+/* What an added section carries under its answer: points as cards, or a table. */
+function ExtraBody({ section }: { section: ExtraSection }) {
+	if (section.points?.length) return <QuestionCards items={section.points} />;
+	if (!section.table) return null;
+	const { head, rows } = section.table;
+	return (
+		<div className="overflow-x-auto rounded-[18px] bg-white ring-1 ring-zinc-200">
+			<table className="w-full min-w-[40rem] border-collapse text-left text-[0.9375rem] leading-[1.55]">
+				<thead>
+					<tr className="border-b border-zinc-200">
+						{head.map((cell) => (
+							<th key={cell} scope="col" className="px-6 py-4 font-semibold text-ink">
+								{cell}
+							</th>
+						))}
+					</tr>
+				</thead>
+				<tbody>
+					{rows.map((row) => (
+						<tr key={row[0]} className="border-b border-zinc-100 last:border-0">
+							{row.map((cell, i) =>
+								i === 0 ? (
+									<th key={cell} scope="row" className="px-6 py-4 align-top font-semibold text-ink">
+										{cell}
+									</th>
+								) : (
+									<td key={cell} className="px-6 py-4 align-top text-pretty text-zinc-600">
+										{cell}
+									</td>
+								),
+							)}
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+	);
+}
+
 /* The folded questions, then the pages to read next on a row of pills. */
 function UseCaseFaq({ solution, screen }: { solution: UseCaseSolution; screen: AppScreen }) {
 	const featured = SCREEN_PAGE[screen];
@@ -369,12 +413,17 @@ function UseCasePage({ solution }: { solution: UseCaseSolution }) {
 				<NumberedCards points={solution.shift.cards} />
 			</Section>
 			<TrackSplit solution={solution} />
-			<Section title={solution.agents.title}>
+			<Section title={solution.agents.title} lede={solution.agents.intro}>
 				<AgentCards solution={solution} />
 			</Section>
-			<Section title={solution.questions.title}>
+			<Section title={solution.questions.title} lede={solution.questions.intro}>
 				<QuestionCards items={solution.questions.items} />
 			</Section>
+			{(solution.more ?? []).map((extra) => (
+				<Section key={extra.title} title={extra.title} lede={extra.text}>
+					<ExtraBody section={extra} />
+				</Section>
+			))}
 			<UseCaseFaq solution={solution} screen={screen} />
 			<section className={`${PANEL} ${PANEL_PAD}`}>
 				<Page>

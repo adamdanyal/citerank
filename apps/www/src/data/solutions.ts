@@ -122,6 +122,13 @@ export interface TeamSolution extends SolutionBase {
 	faq: { title: string; items: FaqItem[] };
 }
 
+export interface ExtraSection {
+	title: string;
+	text: string;
+	points?: Point[];
+	table?: { head: string[]; rows: string[][] };
+}
+
 export interface UseCaseSolution extends SolutionBase {
 	kind: "use-case";
 	/** Example questions this audience would track, shown under the hero. */
@@ -131,9 +138,11 @@ export interface UseCaseSolution extends SolutionBase {
 	/** `intro` may carry Markdown links. */
 	shift: { title: string; intro?: string; cards: Point[] };
 	workflow: { title: string; intro?: string; cards: Point[] };
-	agents: { title: string; first: Point; second: Point & { points: string[] } };
+	agents: { title: string; intro?: string; first: Point; second: Point & { points: string[] } };
 	/** Each title is a question the team asks, each text where the product answers it. */
-	questions: { title: string; items: Point[] };
+	questions: { title: string; intro?: string; items: Point[] };
+	/** Sections the page adds after its questions: a heading with a direct answer, and points or a table under it. `text` may carry Markdown links. */
+	more?: ExtraSection[];
 	faqs: FaqItem[];
 }
 
@@ -1467,6 +1476,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 		metaDescription:
 			"Track every mention of your brand in ChatGPT, Gemini and Google's AI: what is said, in what tone and from which sources, checked once a day.",
 		lede: "Track every mention of your brand in AI answers: what is said, in what tone and from which source, checked once a day.",
+		note: "Buyers now ask AI tools about vendors before they visit a site. Gartner's survey of B2B buyers, run from [August through September 2025](https://www.gartner.com/en/newsroom/press-releases/2026-05-20-gartner-survey-finds-sixty-nine-percent-of-b-two-b-buyers-turn-to-sales-reps-to-validate-ai-generated-insights), shows that 45% turned to GenAI chiefly for vendor and product details.",
 		summary: "Every mention of your brand in AI answers, with its tone and its source.",
 		prompts: [
 			"Is Quaildesk any good?",
@@ -1475,6 +1485,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 		],
 		shift: {
 			title: "AI now describes your brand for you",
+			intro: "AI tools now write one description of your brand for buyers. Monitoring shows you what it says.",
 			cards: [
 				{ title: "One answer, not ten links", text: "A buyer asks one question and reads one description of you." },
 				{
@@ -1489,6 +1500,8 @@ const useCaseSolutions: UseCaseSolution[] = [
 		},
 		workflow: {
 			title: "What monitoring takes",
+			intro:
+				"Monitoring means asking AI the questions buyers ask, every day, and keeping each answer with its tone and sources.",
 			cards: [
 				{
 					title: "Daily mentions",
@@ -1503,6 +1516,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 		},
 		agents: {
 			title: "Let the routine run itself",
+			intro: "Agents and signals handle the daily check, so you only act on what moved.",
 			first: {
 				title: "Visibility Watch",
 				text: "A ready-made agent checks your numbers on a schedule and reports what moved.",
@@ -1515,6 +1529,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 		},
 		questions: {
 			title: "Questions brand monitoring answers",
+			intro: "Each question below matches one view in CiteRank.com.",
 			items: [
 				{ title: "Is AI naming us?", text: "Visibility shows how often, for each AI tool and each question." },
 				{ title: "What does it say?", text: "Mentions quote the sentence, word for word." },
@@ -1543,10 +1558,35 @@ const useCaseSolutions: UseCaseSolution[] = [
 				answer:
 					"Not directly, but you can change the pages it reads. The citations show which pages each answer was built from. Fixing those pages, or publishing a clearer one, is what changes the wording over the following weeks.",
 			},
+			{
+				question: "How much does AI brand monitoring cost?",
+				answer: `CiteRank.com starts with a ${TRIAL.days}-day free trial, then plans begin at ${usd(ENTRY_PLAN.monthlyUsd)} a month. Card required.`,
+			},
+		],
+		more: [
+			{
+				title: "What to look for in a platform for managing AI answer reputation in 2027",
+				text: "A good platform shows what AI tools such as Gemini say about your brand, and where each answer came from, so you can correct what is wrong. CiteRank.com asks the questions buyers ask once a day on ChatGPT and Gemini on Starter, and on Google AI Overviews, Google AI Mode and Bing AI Mode as well with Growth. It keeps every answer with its tone and the pages it quoted. AI answers can't be edited directly, so inaccurate ones are fixed by correcting or clarifying the pages they were built from.",
+				points: [
+					{ title: "Coverage", text: "The AI tools your buyers actually use, all asked the same questions." },
+					{ title: "Daily checks with history", text: "Answers kept for every run, so you can compare any two days." },
+					{
+						title: "Exact wording and tone",
+						text: "The sentence quoted word for word, marked positive, neutral or negative.",
+					},
+					{ title: "Sources", text: "The pages behind each answer, so you know what to fix." },
+					{ title: "Signals you can act on", text: "A drop in visibility or a lost citation flagged after each run." },
+				],
+			},
 		],
 		closing: {
 			title: "Read what AI says about your brand",
 			text: "Add your website and see every mention, its tone and its source.",
+			steps: [
+				"Add your website.",
+				"Pick the questions buyers ask about you.",
+				"Review mentions, tone and sources each day.",
+			],
 		},
 	},
 	{
@@ -1557,7 +1597,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 		metaTitle: "AI Competitor Analysis: Who AI Recommends in Your Market · CiteRank.com",
 		metaDescription:
 			"See which competitors AI tools name in your market, how often, in which answers and from which sources, and where they beat you.",
-		lede: "See which competitors AI tools name in your market, how often, in which answers, and which sources put them there.",
+		lede: "See which competitors AI tools name in your market in 2027, how often, in which answers, and which sources put them there.",
 		summary: "Who AI recommends in your market, how often, and why.",
 		prompts: [
 			"What are the best alternatives to Asana?",
@@ -1566,6 +1606,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 		],
 		shift: {
 			title: "The comparison happens before you hear about it",
+			intro: "AI answers name only a few brands, so the first job is seeing which ones and why.",
 			cards: [
 				{
 					title: "AI builds the shortlist",
@@ -1647,10 +1688,37 @@ const useCaseSolutions: UseCaseSolution[] = [
 				question: "Does it work for every AI tool?",
 				answer: `It works for each tool in your plan. ${ENTRY_PLAN.name} covers ${STARTER_TOOLS}, and ${TOP_PLAN.name} adds ${GROWTH_ONLY_TOOLS}. Shares are shown for each tool and for all of them together, over any period.`,
 			},
+			{
+				question: "Which AI share of voice tools can I compare in 2027?",
+				answer: "Compare tool coverage, question frequency and kept answers. CiteRank.com asks daily.",
+			},
+			{
+				question: "How is AI share of voice different from SEO share of voice?",
+				answer: "SEO counts Google rankings; AI counts how often answers name you.",
+			},
+		],
+		more: [
+			{
+				title: "Which AI share of voice tools should you compare in 2027?",
+				text: "Check which AI tools are covered, how often questions run, and whether [share of voice](https://www.shadow.inc/resources/how-to-measure-ai-share-of-voice) comes with sources. CiteRank.com asks daily.",
+			},
+			{
+				title: "AI share of voice vs traditional SEO share of voice",
+				text: "Traditional share of voice follows Google rankings. [AI share of voice](https://previsible.com/seo-strategy/share-of-model-vs-share-of-voice/) counts how often answers name you.",
+			},
+			{
+				title: "Best software to monitor competitor citations in LLMs",
+				text: "CiteRank.com shows which competitors AI tools name and cite instead of you, with share of voice by AI tool and topic and competitor gaps. Unlike manual prompting, it asks each question daily and keeps every answer with its sources. Compare any tool on AI tools covered, how often questions run, and sources shown.",
+			},
 		],
 		closing: {
 			title: "See who AI recommends in your market",
 			text: "Add your website and get your competitors' share of the answers.",
+			steps: [
+				"Add your website and confirm the suggested rivals.",
+				"Track the questions buyers ask each AI tool.",
+				"Read share of voice and gaps, then fix them.",
+			],
 		},
 	},
 	{
@@ -2429,7 +2497,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 		metaDescription:
 			"GEO software that measures how generative AI tools name, describe and cite your brand, and gives you the pages, fixes and sources to improve it.",
 		lede: "Measure how generative AI tools name, describe and cite your brand, then work on the pages and sources behind their answers.",
-		note: "In 2026, CiteRank.com asks each question once a day on 13 AI tools and keeps every answer.",
+		note: "In 2027, CiteRank.com asks each question once a day on 13 AI tools and keeps every answer.",
 		summary: "Measure how generative AI names, describes and cites you.",
 		prompts: [
 			"What are the best data science programs?",
@@ -2437,7 +2505,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			"What is expense management software?",
 		],
 		shift: {
-			title: "Generated answers have their own rules",
+			title: "How do GEO tools differ from traditional SEO tools in 2027?",
 			intro:
 				"Each AI tool writes its own answer from sources, so [GEO differs from traditional SEO](https://online.hbs.edu/blog/post/generative-engine-optimization): you track presence, not rank.",
 			cards: [
@@ -2453,7 +2521,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			],
 		},
 		workflow: {
-			title: "How to measure generative engine optimization",
+			title: "How does B2B generative engine optimization software measure AI search visibility?",
 			intro: "Ask real questions every day and track mentions, citations and share of voice across AI tools.",
 			cards: [
 				{
@@ -2472,6 +2540,8 @@ const useCaseSolutions: UseCaseSolution[] = [
 		},
 		agents: {
 			title: "Let agents keep it moving",
+			intro:
+				"Agents turn each daily run into work: they win back lost citations and act on the signals CiteRank.com finds.",
 			first: {
 				title: "Citation Win-back",
 				text: "A ready-made agent works on the pages that used to be quoted and no longer are.",
@@ -2488,6 +2558,8 @@ const useCaseSolutions: UseCaseSolution[] = [
 		},
 		questions: {
 			title: "Questions GEO answers",
+			intro:
+				"GEO shows whether AI tools name you, how they describe you, which sources they use and what to publish next.",
 			items: [
 				{ title: "Do generated answers name us?", text: "Visibility shows how often, for each tool." },
 				{ title: "How are we described?", text: "Mentions quote the wording and mark its tone." },
@@ -2521,6 +2593,41 @@ const useCaseSolutions: UseCaseSolution[] = [
 				question: "How do you measure GEO with AI citations and share of voice?",
 				answer:
 					"Ask the same questions daily and count how often answers name you and which pages they cite. Share of voice compares your presence with other brands over time.",
+			},
+			{
+				question: "What should B2B GEO software track for AI search visibility?",
+				answer:
+					"Look for daily tracking of mentions, citations and competitors across several AI tools, with every answer kept. CiteRank.com does this on 13 AI tools.",
+			},
+			{
+				question: "Which GEO analysis tools should you compare in 2027, by features and pricing?",
+				answer: `Compare how many AI tools each covers, how often it asks, whether it keeps answers, and what it costs. CiteRank.com costs from ${usd(ENTRY_PLAN.monthlyUsd)} a month after the ${TRIAL.days}-day free trial.`,
+			},
+		],
+		more: [
+			{
+				title: "Top GEO tools to improve AI search ranking results",
+				text: "The right GEO tool asks real questions every day on several AI tools, keeps every answer, and turns what it finds into work on your pages; compare more AI visibility tools by the same criteria.",
+				table: {
+					head: ["Tool", "What it tracks", "How it helps"],
+					rows: [
+						[
+							"CiteRank.com",
+							"Mentions, citations and share of voice on 13 AI tools, asked once a day with every answer kept.",
+							"Turns each daily run into tasks, briefs and drafts, and agents work to win back lost citations. Every step waits for your approval.",
+						],
+						[
+							"Dedicated AI visibility trackers",
+							"Whether AI answers name your brand and which sources they cite.",
+							"Show where you appear and where competitors do. Check how many AI tools they cover, how often they ask and whether they keep answers.",
+						],
+						[
+							"Traditional SEO suites with AI add-ons",
+							"Page rankings in result lists, plus some AI answer signals.",
+							"Keep classic SEO work in one place. Position and clicks do not show whether a written answer names you.",
+						],
+					],
+				},
 			},
 		],
 		closing: {
