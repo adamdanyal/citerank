@@ -605,6 +605,12 @@
 			"file": "src/lib/traffic-digest/email.js",
 			"find": "<link href=\"https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap\" rel=\"stylesheet\">\n",
 			"replace": ""
+		},
+		{
+			"why": "for a firm that sells advice, the report asked essay questions (what is, how to, difference between) that AI answers from textbooks without naming any company, so it showed 0% and government and research sites; a seller's questions are now the ones a buyer asks when looking for someone to hire or buy from",
+			"file": "src/lib/report-card/questions.js",
+			"find": "- A seller's buyers: finding options (\"best …\", \"where to buy …\"), comparing kinds of options, how to choose, prices and costs, and problems the product solves.",
+			"replace": "- A seller's buyers, at the moment they look for someone to buy from or hire: who offers it (\"best …\", \"top … companies in …\", \"where to buy …\", \"who can …\"), which one suits a given kind of buyer, need or budget, what it costs, and how the kinds of option compare.\n- For a seller, every question is one a good answer settles by naming companies, products or providers the buyer could choose. Vary them by product, kind of buyer, need and budget, not by rewording. Where buyers look locally, name the target country, and a city only if the home page names it.\n- For a seller, never a definition, a how-to or an essay question (\"what is …\", \"how to …\", \"difference between …\", \"benefits of …\", \"role of …\", \"steps to …\", \"why do …\"): textbooks answer those and name nobody.\n- Never a question built on the company's own method, slogan or coined terms, such as a named framework or a numbered-phase approach.\n- A blog post, article or guide on a seller's site is never a product."
 		}
 	]
 }
