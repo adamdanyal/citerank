@@ -886,7 +886,8 @@ function FlowShell({
 }) {
 	return (
 		<div className="cr-v2 grid min-h-screen bg-white antialiased lg:grid-cols-2">
-			<div className="relative flex min-h-screen flex-col px-5 sm:px-10 lg:px-20">
+			{/* min-w-0: without it a field's own width can push the step wider than a narrow phone. */}
+			<div className="relative flex min-h-screen min-w-0 flex-col px-5 sm:px-10 lg:px-20">
 				<div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-paper-2">
 					<div
 						className="h-full bg-rust transition-[width] duration-300 ease-out motion-reduce:transition-none"
