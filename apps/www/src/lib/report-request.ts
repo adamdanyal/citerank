@@ -13,16 +13,92 @@ import { reportSource } from "@/lib/report-source";
 const EMAIL = /^[^@\s]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
 const HOST = /^(?=.{3,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 const PERSON_NAME = /^\p{L}[\p{L}\p{M} '’-]*$/u;
+const LINKEDIN_PROFILE = /^(?:https?:\/\/)?(?:[a-z]{2,3}\.|www\.)?linkedin\.com\/in\/([^/?#\s]{2,100})\/?(?:[?#].*)?$/i;
 
-export type ReportField = "website" | "email" | "firstName" | "lastName";
+export const COMPANY_SIZES = [
+	{ value: "1-10", label: "1 to 10 people" },
+	{ value: "11-50", label: "11 to 50 people" },
+	{ value: "51-200", label: "51 to 200 people" },
+	{ value: "201-500", label: "201 to 500 people" },
+	{ value: "501-1000", label: "501 to 1,000 people" },
+	{ value: "1001-5000", label: "1,001 to 5,000 people" },
+	{ value: "5000+", label: "More than 5,000 people" },
+];
+
+/** The languages the PDF and its email can be written in, each under its own name. */
+export const REPORT_LANGUAGES = [
+	{ value: "en", label: "English" },
+	{ value: "de", label: "Deutsch" },
+	{ value: "es", label: "Español" },
+	{ value: "fr", label: "Français" },
+	{ value: "it", label: "Italiano" },
+	{ value: "nl", label: "Nederlands" },
+	{ value: "pt", label: "Português" },
+	{ value: "tr", label: "Türkçe" },
+];
+
+export const SALE_CURRENCIES = ["USD", "EUR", "GBP", "AUD", "CAD", "CHF", "JPY", "INR", "SGD", "AED", "SEK", "BRL"];
+
+const COUNTRY_CODES =
+	"AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW".split(
+		" ",
+	);
+
+export interface Country {
+	code: string;
+	name: string;
+}
+
+/** Every country, under its English name, in A to Z order. */
+export function countryOptions(): Country[] {
+	let nameOf = (code: string): string | undefined => code;
+	try {
+		const names = new Intl.DisplayNames(["en"], { type: "region" });
+		nameOf = (code) => names.of(code);
+	} catch {
+		// A browser without the names lists the codes.
+	}
+	return COUNTRY_CODES.map((code) => ({ code, name: nameOf(code) ?? code })).sort((a, b) =>
+		a.name.localeCompare(b.name, "en"),
+	);
+}
+
+export type ReportField =
+	| "website"
+	| "companyName"
+	| "companySize"
+	| "targetCountry"
+	| "firstName"
+	| "lastName"
+	| "title"
+	| "linkedinUrl"
+	| "industry"
+	| "reportLanguage"
+	| "dealValue"
+	| "email"
+	| "consentPrivacy"
+	| "consentOwnSite";
 export type ReportProblems = Partial<Record<ReportField, string>>;
 
 const PROBLEMS: Record<ReportField, string> = {
 	website: "Enter a website, such as example.com.",
-	email: "Enter your email address, such as jane@example.com.",
+	companyName: "Enter the company’s name.",
+	companySize: "Choose the company’s size.",
+	targetCountry: "Choose a country.",
 	firstName: "Enter your first name, in letters only.",
 	lastName: "Enter your last name.",
+	title: "Enter your job title.",
+	linkedinUrl: "Paste the link to your LinkedIn profile. It starts with linkedin.com/in/.",
+	industry: "Choose an industry from the list, or leave it empty.",
+	reportLanguage: "Choose a language from the list.",
+	dealValue: "Enter an amount above zero, or leave it empty.",
+	email: "Enter your email address, such as jane@example.com.",
+	consentPrivacy: "Tick this box so we may make your report.",
+	consentOwnSite: "Tick this box to confirm the website is your company’s.",
 };
+
+/* An agency asking about a client's website confirms something else in the same box. */
+const CLIENT_AGREES = "Tick this box to confirm your client agrees.";
 
 const unreachable = (site?: string) =>
 	`We could not open ${site ?? "that website"}. Check the address is right and the website is online.`;
@@ -54,6 +130,15 @@ export function emailProblem(email: string): string | undefined {
 	return email.length <= 254 && EMAIL.test(email) ? undefined : PROBLEMS.email;
 }
 
+export function consentProblem(
+	field: "consentPrivacy" | "consentOwnSite",
+	ticked: boolean,
+	forClient = false,
+): string | undefined {
+	if (ticked) return undefined;
+	return field === "consentOwnSite" && forClient ? CLIENT_AGREES : PROBLEMS[field];
+}
+
 export function firstNameProblem(name: string): string | undefined {
 	return name.length > 0 && name.length <= 60 && PERSON_NAME.test(name) ? undefined : PROBLEMS.firstName;
 }
@@ -62,22 +147,68 @@ export function lastNameProblem(name: string): string | undefined {
 	return name.length > 0 && name.length <= 60 ? undefined : PROBLEMS.lastName;
 }
 
+export function companyNameProblem(name: string): string | undefined {
+	return name.length > 0 && name.length <= 100 ? undefined : PROBLEMS.companyName;
+}
+
+export function companySizeProblem(size: string): string | undefined {
+	return COMPANY_SIZES.some((option) => option.value === size) ? undefined : PROBLEMS.companySize;
+}
+
+export function countryProblem(code: string): string | undefined {
+	return COUNTRY_CODES.includes(code) ? undefined : PROBLEMS.targetCountry;
+}
+
+export function titleProblem(title: string): string | undefined {
+	return title.length > 0 && title.length <= 100 ? undefined : PROBLEMS.title;
+}
+
+export function linkedinProblem(link: string): string | undefined {
+	return link.length <= 300 && LINKEDIN_PROFILE.test(link) ? undefined : PROBLEMS.linkedinUrl;
+}
+
+/** An amount left empty is no answer, which is allowed. */
+export function dealValueProblem(typed: string): string | undefined {
+	if (typed === "") return undefined;
+	const amount = Number(typed);
+	return Number.isFinite(amount) && amount > 0 && amount <= 1_000_000_000 ? undefined : PROBLEMS.dealValue;
+}
+
 /** Who is asking: a brand for itself, or an agency for itself or for a client. */
 export type Audience = "brand" | "agency" | "agency-client";
 
-/* Kept with the request as what the person is, in the request's own words. */
+/* Kept beside the job title, which is the one place a request can say it. */
 const AUDIENCE_NOTE: Record<Audience, string> = {
-	brand: "Brand",
+	brand: "",
 	agency: "Agency, for itself",
 	"agency-client": "Agency, for a client",
 };
 
 export interface ReportAsk {
 	website: string;
-	email: string;
+	companyName: string;
+	companySize: string;
+	targetCountry: string;
 	firstName: string;
 	lastName: string;
+	title: string;
+	linkedinUrl: string;
+	/** Empty when no industry is chosen. */
+	industry: string;
+	/** Empty for English. */
+	reportLanguage: string;
+	/** The amount as typed; empty when no sale value is given. */
+	dealValue: string;
+	dealCurrency: string;
+	email: string;
+	consentMarketing: boolean;
 	audience: Audience;
+}
+
+/** The job title as kept: an agency's says whose website it asked about. The API takes 100 characters. */
+function titleKept({ title, audience }: ReportAsk): string {
+	const note = AUDIENCE_NOTE[audience];
+	return note ? `${title.slice(0, 97 - note.length)} (${note})` : title;
 }
 
 const CAMPAIGN_TAGS = ["source", "medium", "campaign", "term", "content"];
@@ -125,7 +256,7 @@ function refusedFields(
 ): { kind: "fields"; problems: ReportProblems } | { kind: "refused"; code: "invalid" } {
 	const named = fields && typeof fields === "object" ? Object.keys(fields) : [];
 	const problems: ReportProblems = {};
-	for (const field of ["website", "email", "firstName", "lastName"] as const) {
+	for (const field of Object.keys(PROBLEMS) as ReportField[]) {
 		if (named.includes(field)) problems[field] = PROBLEMS[field];
 	}
 	return Object.keys(problems).length > 0 ? { kind: "fields", problems } : { kind: "refused", code: "invalid" };
@@ -161,26 +292,31 @@ function refusal(code: unknown): { kind: "refused"; code: RefusalCode } {
 
 /**
  * Sends the details and has a code emailed to the address. Where the visitor
- * started rides in the steps' own address. The country is the visitor's own
- * when the site could read it: the API asks the AI tools from there, and from
- * the United States when it is left out.
+ * started rides in the steps' own address. A choice left empty is left out,
+ * since the API refuses an empty one.
  */
-export async function requestCode(
-	ask: ReportAsk,
-	sent: { botToken?: string; country?: string | null },
-): Promise<CodeOutcome> {
+export async function requestCode(ask: ReportAsk, sent: { botToken?: string }): Promise<CodeOutcome> {
 	const { page, referral } = reportSource(window.location.search);
 	const utm = campaign(window.location.search) ?? referral;
 	const answer = await post("/code", {
 		website: ask.website,
-		email: ask.email,
+		companyName: ask.companyName,
+		companySize: ask.companySize,
+		targetCountry: ask.targetCountry,
 		firstName: ask.firstName,
 		lastName: ask.lastName,
-		title: AUDIENCE_NOTE[ask.audience],
-		...(sent.country ? { targetCountry: sent.country } : {}),
-		// Every step says the report is emailed along with our occasional updates, under a link to the privacy policy.
+		title: titleKept(ask),
+		linkedinUrl: ask.linkedinUrl,
+		...(ask.industry ? { industry: ask.industry } : {}),
+		...(ask.reportLanguage ? { reportLanguage: ask.reportLanguage } : {}),
+		...(ask.dealValue
+			? { dealValue: { amount: Number(ask.dealValue), currency: ask.dealCurrency || SALE_CURRENCIES[0] } }
+			: {}),
+		email: ask.email,
+		// The last step sends nothing until both of its required boxes are ticked. An agency's client's website is not its own.
 		consentPrivacy: true,
-		consentMarketing: true,
+		consentOwnSite: ask.audience !== "agency-client",
+		consentMarketing: ask.consentMarketing,
 		...(sent.botToken ? { botToken: sent.botToken } : {}),
 		page,
 		...(utm ? { utm } : {}),

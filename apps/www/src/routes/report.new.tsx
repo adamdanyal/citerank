@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Spinner } from "@workspace/ui/components/spinner";
 import { Globe } from "lucide-react";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 import { FOCUS, LINK, SMALL } from "@/components/citerank/v2/kit";
 import { Logo } from "@/components/logo";
 import { useBotCheck } from "@/components/report/bot-check";
@@ -9,23 +9,36 @@ import { trackGoal } from "@/lib/google-analytics";
 import {
 	type AcceptedCode,
 	type Audience,
+	COMPANY_SIZES,
 	type CodeOutcome,
+	companyNameProblem,
+	companySizeProblem,
 	confirmCode,
+	consentProblem,
+	countryOptions,
+	countryProblem,
+	dealValueProblem,
 	emailProblem,
 	firstNameProblem,
 	lastNameProblem,
+	linkedinProblem,
+	REPORT_LANGUAGES,
 	type RefusalCode,
+	type ReportField,
 	type ReportProblems,
 	requestCode,
+	SALE_CURRENCIES,
+	titleProblem,
 	type VerifyOutcome,
 	websiteHost,
 	websiteProblem,
 } from "@/lib/report-request";
 import type { FlowSource } from "@/lib/report-source";
+import { useSiteMenu } from "@/lib/site-menu";
 import { TURNSTILE_SITE_KEY } from "@/lib/turnstile";
 import { getVisitorCountry } from "@/lib/visitor-country";
 
-const STEPS = ["audience", "target", "website", "contact", "code"] as const;
+const STEPS = ["audience", "target", "website", "company", "buyers", "you", "more", "contact", "code"] as const;
 type Step = (typeof STEPS)[number];
 
 /* What rides in the address: the website from the box, the step, and where the visitor started. */
@@ -105,8 +118,8 @@ const LABEL = "block text-[0.8125rem] font-medium text-zinc-700";
 const CONTINUE = `mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-rust text-[0.9375rem] font-medium text-paper transition-colors duration-150 hover:bg-blue-700 active:bg-blue-800 disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-500 disabled:opacity-100! ${FOCUS}`;
 
 /* Puts the cursor in a step's first field when the step opens. */
-function useFirstField() {
-	const field = useRef<HTMLInputElement>(null);
+function useFirstField<Element extends HTMLElement = HTMLInputElement>() {
+	const field = useRef<Element>(null);
 	useEffect(() => field.current?.focus(), []);
 	return field;
 }
@@ -198,28 +211,65 @@ function Choices<Value extends string>({
 
 function Field({
 	label,
+	hint,
 	problem,
 	children,
 }: {
 	label: string;
+	hint?: string;
 	problem?: string;
 	children: (ids: { id: string; "aria-describedby"?: string; "aria-invalid"?: true }) => ReactNode;
 }) {
 	const id = useId();
+	const note = problem ? `${id}-problem` : hint ? `${id}-hint` : undefined;
 	return (
 		<div className="min-w-0">
 			<label htmlFor={id} className={LABEL}>
 				{label}
 			</label>
 			<div className="mt-1.5">
-				{children({
-					id,
-					"aria-describedby": problem ? `${id}-problem` : undefined,
-					"aria-invalid": problem ? true : undefined,
-				})}
+				{children({ id, "aria-describedby": note, "aria-invalid": problem ? true : undefined })}
 			</div>
 			{problem ? (
 				<p id={`${id}-problem`} role="alert" className="mt-1.5 text-[0.8125rem] font-medium text-blue-800">
+					{problem}
+				</p>
+			) : hint ? (
+				<p id={`${id}-hint`} className="mt-1.5 text-[0.8125rem] text-zinc-600">
+					{hint}
+				</p>
+			) : null}
+		</div>
+	);
+}
+
+function TickBox({
+	ticked,
+	problem,
+	onChange,
+	children,
+}: {
+	ticked: boolean;
+	problem?: string;
+	onChange: (ticked: boolean) => void;
+	children: ReactNode;
+}) {
+	const id = useId();
+	return (
+		<div>
+			<label className="flex cursor-pointer items-start gap-3 text-[0.875rem] leading-relaxed text-zinc-700">
+				<input
+					type="checkbox"
+					checked={ticked}
+					onChange={(event) => onChange(event.target.checked)}
+					aria-invalid={problem ? true : undefined}
+					aria-describedby={problem ? `${id}-problem` : undefined}
+					className={`mt-1 size-4 shrink-0 accent-rust ${FOCUS}`}
+				/>
+				<span>{children}</span>
+			</label>
+			{problem ? (
+				<p id={`${id}-problem`} role="alert" className="mt-1 ml-7 text-[0.8125rem] font-medium text-blue-800">
 					{problem}
 				</p>
 			) : null}
@@ -316,37 +366,154 @@ function WebsiteStep({
 	);
 }
 
-interface Contact {
-	firstName: string;
-	lastName: string;
-	email: string;
-}
+type Change = (changed: Partial<Answers>) => void;
 
-function ContactStep({
-	contact,
+function CompanyStep({
+	client,
+	answers,
 	problems,
-	sending,
 	onChange,
-	onSubmit,
+	onContinue,
 }: {
-	contact: Contact;
+	client: boolean;
+	answers: Answers;
 	problems: ReportProblems;
-	sending: boolean;
-	onChange: (changed: Partial<Contact>) => void;
-	onSubmit: () => void;
+	onChange: Change;
+	onContinue: () => void;
 }) {
 	const field = useFirstField();
-	const filled = Boolean(contact.firstName.trim() && contact.lastName.trim() && contact.email.trim());
 	return (
 		<form
 			noValidate
-			aria-busy={sending}
 			onSubmit={(event) => {
 				event.preventDefault();
-				onSubmit();
+				onContinue();
 			}}
 		>
-			<h1 className={HEAD}>Where do we send your report?</h1>
+			<h1 className={HEAD}>{client ? "What’s your client’s company called?" : "What’s your company called?"}</h1>
+			<p className={SUB}>The report looks for this name in AI answers, so write it the way people say it.</p>
+			<div className="mt-6 space-y-4">
+				<Field label="Company name" problem={problems.companyName}>
+					{(ids) => (
+						<input
+							{...ids}
+							ref={field}
+							name="companyName"
+							autoComplete="organization"
+							maxLength={100}
+							value={answers.companyName}
+							onChange={(event) => onChange({ companyName: event.target.value })}
+							className={FIELD}
+						/>
+					)}
+				</Field>
+				<Field label="Company size" problem={problems.companySize}>
+					{(ids) => (
+						<select
+							{...ids}
+							name="companySize"
+							value={answers.companySize}
+							onChange={(event) => onChange({ companySize: event.target.value })}
+							className={FIELD}
+						>
+							<option value="">Choose a size</option>
+							{COMPANY_SIZES.map((size) => (
+								<option key={size.value} value={size.value}>
+									{size.label}
+								</option>
+							))}
+						</select>
+					)}
+				</Field>
+			</div>
+			<button type="submit" className={CONTINUE}>
+				Continue
+			</button>
+		</form>
+	);
+}
+
+function BuyersStep({
+	country,
+	suggested,
+	problem,
+	onChange,
+	onContinue,
+}: {
+	country: string;
+	/** The visitor's own country, offered once for them to keep or change. */
+	suggested: string | null;
+	problem?: string;
+	onChange: (country: string) => void;
+	onContinue: () => void;
+}) {
+	const field = useFirstField<HTMLSelectElement>();
+	const countries = useMemo(countryOptions, []);
+	const offered = useRef(false);
+	useEffect(() => {
+		if (offered.current || country || !suggested) return;
+		offered.current = true;
+		onChange(suggested);
+	}, [country, suggested, onChange]);
+	return (
+		<form
+			noValidate
+			onSubmit={(event) => {
+				event.preventDefault();
+				onContinue();
+			}}
+		>
+			<h1 className={HEAD}>Which country are your buyers in?</h1>
+			<div className="mt-6">
+				<Field label="Country your buyers are in" hint="We ask the AI tools from this country." problem={problem}>
+					{(ids) => (
+						<select
+							{...ids}
+							ref={field}
+							name="targetCountry"
+							autoComplete="country"
+							value={country}
+							onChange={(event) => onChange(event.target.value)}
+							className={FIELD}
+						>
+							<option value="">Choose a country</option>
+							{countries.map((option) => (
+								<option key={option.code} value={option.code}>
+									{option.name}
+								</option>
+							))}
+						</select>
+					)}
+				</Field>
+			</div>
+			<button type="submit" className={CONTINUE}>
+				Continue
+			</button>
+		</form>
+	);
+}
+
+function YouStep({
+	answers,
+	problems,
+	onChange,
+	onContinue,
+}: {
+	answers: Answers;
+	problems: ReportProblems;
+	onChange: Change;
+	onContinue: () => void;
+}) {
+	const field = useFirstField();
+	return (
+		<form
+			noValidate
+			onSubmit={(event) => {
+				event.preventDefault();
+				onContinue();
+			}}
+		>
+			<h1 className={HEAD}>What’s your name and job title?</h1>
 			<div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
 				<Field label="First name" problem={problems.firstName}>
 					{(ids) => (
@@ -356,8 +523,7 @@ function ContactStep({
 							name="firstName"
 							autoComplete="given-name"
 							maxLength={60}
-							placeholder="First name"
-							value={contact.firstName}
+							value={answers.firstName}
 							onChange={(event) => onChange({ firstName: event.target.value })}
 							className={FIELD}
 						/>
@@ -370,36 +536,233 @@ function ContactStep({
 							name="lastName"
 							autoComplete="family-name"
 							maxLength={60}
-							placeholder="Last name"
-							value={contact.lastName}
+							value={answers.lastName}
 							onChange={(event) => onChange({ lastName: event.target.value })}
 							className={FIELD}
 						/>
 					)}
 				</Field>
 				<div className="sm:col-span-2">
-					<Field label="Work email" problem={problems.email}>
+					<Field label="Job title" problem={problems.title}>
 						{(ids) => (
 							<input
 								{...ids}
-								name="email"
-								type="email"
-								inputMode="email"
-								autoComplete="email"
+								name="title"
+								autoComplete="organization-title"
+								maxLength={100}
+								value={answers.title}
+								onChange={(event) => onChange({ title: event.target.value })}
+								className={FIELD}
+							/>
+						)}
+					</Field>
+				</div>
+				<div className="sm:col-span-2">
+					<Field label="LinkedIn profile link" hint="It starts with linkedin.com/in/" problem={problems.linkedinUrl}>
+						{(ids) => (
+							<input
+								{...ids}
+								name="linkedinUrl"
+								type="text"
+								inputMode="url"
 								autoCapitalize="none"
 								autoCorrect="off"
 								spellCheck={false}
-								maxLength={254}
-								placeholder="jane@example.com"
-								value={contact.email}
-								onChange={(event) => onChange({ email: event.target.value })}
+								maxLength={300}
+								value={answers.linkedinUrl}
+								onChange={(event) => onChange({ linkedinUrl: event.target.value })}
 								className={FIELD}
 							/>
 						)}
 					</Field>
 				</div>
 			</div>
-			<button type="submit" disabled={sending || !filled} className={CONTINUE}>
+			<button type="submit" className={CONTINUE}>
+				Continue
+			</button>
+		</form>
+	);
+}
+
+function MoreStep({
+	answers,
+	problems,
+	onChange,
+	onContinue,
+}: {
+	answers: Answers;
+	problems: ReportProblems;
+	onChange: Change;
+	onContinue: () => void;
+}) {
+	const industries = useSiteMenu().industries;
+	const field = useFirstField<HTMLSelectElement>();
+	return (
+		<form
+			noValidate
+			onSubmit={(event) => {
+				event.preventDefault();
+				onContinue();
+			}}
+		>
+			<h1 className={HEAD}>More choices (optional)</h1>
+			<p className={SUB}>Leave any of these empty.</p>
+			<div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
+				<Field label="Industry" problem={problems.industry}>
+					{(ids) => (
+						<select
+							{...ids}
+							ref={field}
+							name="industry"
+							value={answers.industry}
+							onChange={(event) => onChange({ industry: event.target.value })}
+							className={FIELD}
+						>
+							<option value="">No choice</option>
+							{industries.map((industry) => (
+								<option key={industry.href} value={industry.label}>
+									{industry.label}
+								</option>
+							))}
+							<option value="Other">Other</option>
+						</select>
+					)}
+				</Field>
+				<Field label="Language of the PDF" problem={problems.reportLanguage}>
+					{(ids) => (
+						<select
+							{...ids}
+							name="reportLanguage"
+							value={answers.reportLanguage}
+							onChange={(event) => onChange({ reportLanguage: event.target.value })}
+							className={FIELD}
+						>
+							<option value="">English, or Turkish for Türkiye</option>
+							{REPORT_LANGUAGES.map((language) => (
+								<option key={language.value} value={language.value}>
+									{language.label}
+								</option>
+							))}
+						</select>
+					)}
+				</Field>
+				<div className="sm:col-span-2">
+					<Field
+						label="What one sale is worth"
+						hint="With it, the last page also works out what visits from AI could earn you."
+						problem={problems.dealValue}
+					>
+						{(ids) => (
+							<div className="flex gap-3">
+								<input
+									{...ids}
+									name="dealValue"
+									type="number"
+									inputMode="decimal"
+									min="0"
+									step="any"
+									value={answers.dealValue}
+									onChange={(event) => onChange({ dealValue: event.target.value })}
+									className={`${FIELD} min-w-0 flex-1 tabular-nums`}
+								/>
+								<select
+									name="dealCurrency"
+									aria-label="Currency"
+									value={answers.dealCurrency}
+									onChange={(event) => onChange({ dealCurrency: event.target.value })}
+									className={`${FIELD} w-28 shrink-0`}
+								>
+									{SALE_CURRENCIES.map((currency) => (
+										<option key={currency} value={currency}>
+											{currency}
+										</option>
+									))}
+								</select>
+							</div>
+						)}
+					</Field>
+				</div>
+			</div>
+			<button type="submit" className={CONTINUE}>
+				Continue
+			</button>
+		</form>
+	);
+}
+
+function ContactStep({
+	client,
+	answers,
+	problems,
+	sending,
+	onChange,
+	onSubmit,
+}: {
+	client: boolean;
+	answers: Answers;
+	problems: ReportProblems;
+	sending: boolean;
+	onChange: Change;
+	onSubmit: () => void;
+}) {
+	const field = useFirstField();
+	return (
+		<form
+			noValidate
+			aria-busy={sending}
+			onSubmit={(event) => {
+				event.preventDefault();
+				onSubmit();
+			}}
+		>
+			<h1 className={HEAD}>Where do we send your report?</h1>
+			<div className="mt-6">
+				<Field label="Work email" problem={problems.email}>
+					{(ids) => (
+						<input
+							{...ids}
+							ref={field}
+							name="email"
+							type="email"
+							inputMode="email"
+							autoComplete="email"
+							autoCapitalize="none"
+							autoCorrect="off"
+							spellCheck={false}
+							maxLength={254}
+							value={answers.email}
+							onChange={(event) => onChange({ email: event.target.value })}
+							className={FIELD}
+						/>
+					)}
+				</Field>
+			</div>
+			<div className="mt-6 space-y-4">
+				<TickBox
+					ticked={answers.consentPrivacy}
+					problem={problems.consentPrivacy}
+					onChange={(consentPrivacy) => onChange({ consentPrivacy })}
+				>
+					I agree that CiteRank.com uses these details to make my report and email it to me, as the{" "}
+					<a href="/legal/privacy" target="_blank" rel="noopener" className={`${LINK} text-ink`}>
+						privacy policy
+					</a>{" "}
+					explains.
+				</TickBox>
+				<TickBox
+					ticked={answers.consentOwnSite}
+					problem={problems.consentOwnSite}
+					onChange={(consentOwnSite) => onChange({ consentOwnSite })}
+				>
+					{client
+						? "I have this company’s agreement to ask for its report."
+						: "This website belongs to the company I work for."}
+				</TickBox>
+				<TickBox ticked={answers.consentMarketing} onChange={(consentMarketing) => onChange({ consentMarketing })}>
+					Also send me CiteRank.com updates by email. You can leave this box empty.
+				</TickBox>
+			</div>
+			<button type="submit" disabled={sending || !answers.email.trim()} className={CONTINUE}>
 				{sending ? <Spinner /> : null}
 				{sending ? "Sending your code…" : "Get my free report"}
 			</button>
@@ -546,59 +909,130 @@ function FlowShell({
 	);
 }
 
-interface Answers extends Contact {
+interface Answers {
 	who?: "brand" | "agency";
 	whose?: "own" | "client";
 	website: string;
+	companyName: string;
+	companySize: string;
+	targetCountry: string;
+	firstName: string;
+	lastName: string;
+	title: string;
+	linkedinUrl: string;
+	industry: string;
+	reportLanguage: string;
+	dealValue: string;
+	dealCurrency: string;
+	email: string;
+	consentPrivacy: boolean;
+	consentOwnSite: boolean;
+	consentMarketing: boolean;
 }
+
+type Asked = Exclude<Step, "code">;
 
 /* The steps a visitor passes, by who they are: an agency is also asked whose website it is. */
-const stepsFor = (who: Answers["who"]): Step[] =>
-	who === "agency" ? ["audience", "target", "website", "contact"] : ["audience", "website", "contact"];
+const stepsFor = (who: Answers["who"]): Asked[] => [
+	"audience",
+	...(who === "agency" ? (["target"] as const) : []),
+	"website",
+	"company",
+	"buyers",
+	"you",
+	"more",
+	"contact",
+];
 
-function audienceOf({ who, whose }: Answers): Audience {
-	if (who !== "agency") return "brand";
-	return whose === "client" ? "agency-client" : "agency";
+const forClient = ({ who, whose }: Answers) => who === "agency" && whose === "client";
+
+function audienceOf(answers: Answers): Audience {
+	if (answers.who !== "agency") return "brand";
+	return forClient(answers) ? "agency-client" : "agency";
 }
 
-const contactProblems = ({ firstName, lastName, email }: Contact): ReportProblems => ({
-	firstName: firstNameProblem(firstName.trim()),
-	lastName: lastNameProblem(lastName.trim()),
-	email: emailProblem(email.trim()),
-});
+/* What is still wrong on a step, by field. A step with nothing wrong is answered. */
+const PROBLEMS_ON: Record<Asked, (answers: Answers) => ReportProblems> = {
+	audience: () => ({}),
+	target: () => ({}),
+	website: (a) => ({ website: websiteProblem(a.website.trim()) }),
+	company: (a) => ({
+		companyName: companyNameProblem(a.companyName.trim()),
+		companySize: companySizeProblem(a.companySize),
+	}),
+	buyers: (a) => ({ targetCountry: countryProblem(a.targetCountry) }),
+	you: (a) => ({
+		firstName: firstNameProblem(a.firstName.trim()),
+		lastName: lastNameProblem(a.lastName.trim()),
+		title: titleProblem(a.title.trim()),
+		linkedinUrl: linkedinProblem(a.linkedinUrl.trim()),
+	}),
+	more: (a) => ({ dealValue: dealValueProblem(a.dealValue.trim()) }),
+	contact: (a) => ({
+		email: emailProblem(a.email.trim()),
+		consentPrivacy: consentProblem("consentPrivacy", a.consentPrivacy),
+		consentOwnSite: consentProblem("consentOwnSite", a.consentOwnSite, forClient(a)),
+	}),
+};
+
+/* The step each field stands on, so a problem the API finds opens the step that holds it. */
+const STEP_OF: Record<ReportField, Asked> = {
+	website: "website",
+	companyName: "company",
+	companySize: "company",
+	targetCountry: "buyers",
+	firstName: "you",
+	lastName: "you",
+	title: "you",
+	linkedinUrl: "you",
+	industry: "more",
+	reportLanguage: "more",
+	dealValue: "more",
+	email: "contact",
+	consentPrivacy: "contact",
+	consentOwnSite: "contact",
+};
 
 const hasProblem = (problems: ReportProblems) => Object.values(problems).some(Boolean);
 
 /* The first step whose answer is still missing, so a reloaded or shared address never opens on a later one. */
-function firstOpen(answers: Answers, token: string | undefined): Step {
+function firstOpen(answers: Answers, order: Asked[], token: string | undefined): Step {
 	if (!answers.who) return "audience";
 	if (answers.who === "agency" && !answers.whose) return "target";
-	if (websiteProblem(answers.website.trim())) return "website";
-	return token && !hasProblem(contactProblems(answers)) ? "code" : "contact";
+	const open = order.find((step) => hasProblem(PROBLEMS_ON[step](answers)));
+	return open ?? (token ? "code" : "contact");
 }
 
 /* The step to show: the one in the address, unless an earlier one is still unanswered. */
-function stepShown(wanted: Step | undefined, order: Step[], open: Step): Step {
+function stepShown(wanted: Step | undefined, order: Asked[], open: Step): Step {
 	const reachable: Step[] = [...order, "code"];
 	const at = reachable.indexOf(wanted ?? "audience");
 	return at >= 0 && at <= reachable.indexOf(open) ? (reachable[at] ?? open) : open;
 }
 
-/* The visitor's country, or none if the site takes too long to say. */
-const within = (country: Promise<string | null> | null, ms: number) =>
-	Promise.race([country, new Promise<null>((resolve) => window.setTimeout(() => resolve(null), ms))]);
-
 /* The steps' answers, where they stand, and what each button does. */
 function useFlow(search: FlowSearch) {
 	const navigate = useNavigate();
 	const check = useBotCheck();
-	const country = useRef<Promise<string | null>>(null);
 	const [answers, setAnswers] = useState<Answers>({
 		website: search.domain ?? "",
+		companyName: "",
+		companySize: "",
+		targetCountry: "",
 		firstName: "",
 		lastName: "",
+		title: "",
+		linkedinUrl: "",
+		industry: "",
+		reportLanguage: "",
+		dealValue: "",
+		dealCurrency: SALE_CURRENCIES[0] ?? "USD",
 		email: "",
+		consentPrivacy: false,
+		consentOwnSite: false,
+		consentMarketing: false,
 	});
+	const [visitorCountry, setVisitorCountry] = useState<string | null>(null);
 	const [token, setToken] = useState<string>();
 	const [problems, setProblems] = useState<ReportProblems>({});
 	const [notice, setNotice] = useState<string>();
@@ -608,13 +1042,22 @@ function useFlow(search: FlowSearch) {
 	const [onItsWay, setOnItsWay] = useState<string>();
 
 	const order = stepsFor(answers.who);
-	const step = stepShown(search.step, order, firstOpen(answers, token));
+	const step = stepShown(search.step, order, firstOpen(answers, order, token));
 	const at = step === "code" ? order.length : order.indexOf(step);
 	const email = answers.email.trim().toLowerCase();
 	const startCheck = check.start;
 
+	// The visitor's own country is offered on its step, for them to keep or change.
 	useEffect(() => {
-		country.current ??= getVisitorCountry().catch(() => null);
+		let asked = true;
+		getVisitorCountry()
+			.then((code) => {
+				if (asked && code && !countryProblem(code)) setVisitorCountry(code);
+			})
+			.catch(() => undefined);
+		return () => {
+			asked = false;
+		};
 	}, []);
 	// The address follows the step on show, so an address that names a later step does not skip ahead as answers come in.
 	useEffect(() => {
@@ -641,11 +1084,12 @@ function useFlow(search: FlowSearch) {
 	};
 	const back = () => go(order[Math.max(at - 1, 0)] ?? "audience");
 
-	// A problem with a field sends the visitor back to the step that holds it.
+	// A problem with a field sends the visitor back to the first step that holds one.
 	const showProblems = (found: ReportProblems) => {
 		setProblems(found);
 		setToken(undefined);
-		go(found.website ? "website" : "contact");
+		const fields = Object.keys(found) as ReportField[];
+		go(order.find((asked) => fields.some((field) => found[field] && STEP_OF[field] === asked)) ?? "contact");
 	};
 
 	/* Sends the details and has a code emailed to the address. */
@@ -653,19 +1097,29 @@ function useFlow(search: FlowSearch) {
 		setSending(true);
 		setNotice(undefined);
 		setCodeProblem(undefined);
-		const [botToken, visitorCountry] = await Promise.all([check.token(), within(country.current, 2500)]);
+		const botToken = await check.token();
 		const outcome: CodeOutcome =
 			TURNSTILE_SITE_KEY && !botToken
 				? { kind: "refused", code: "bot_check" }
 				: await requestCode(
 						{
 							website: answers.website.trim(),
-							email,
+							companyName: answers.companyName.trim(),
+							companySize: answers.companySize,
+							targetCountry: answers.targetCountry,
 							firstName: answers.firstName.trim(),
 							lastName: answers.lastName.trim(),
+							title: answers.title.trim(),
+							linkedinUrl: answers.linkedinUrl.trim(),
+							industry: answers.industry,
+							reportLanguage: answers.reportLanguage,
+							dealValue: answers.dealValue.trim(),
+							dealCurrency: answers.dealCurrency,
+							email,
+							consentMarketing: answers.consentMarketing,
 							audience: audienceOf(answers),
 						},
-						{ botToken, country: visitorCountry },
+						{ botToken },
 					);
 		check.reset();
 		setSending(false);
@@ -678,15 +1132,17 @@ function useFlow(search: FlowSearch) {
 		return false;
 	};
 
-	const submitWebsite = () => {
-		const found = websiteProblem(answers.website.trim());
-		setProblems({ website: found });
-		if (!found) go("contact");
+	/* Moves on from a step once nothing on it is wrong. */
+	const submit = (asked: Asked) => {
+		const found = PROBLEMS_ON[asked](answers);
+		setProblems(found);
+		const next = order[order.indexOf(asked) + 1];
+		if (!hasProblem(found) && next) go(next);
 	};
 
 	const submitContact = async () => {
 		if (sending) return;
-		const found = contactProblems(answers);
+		const found = PROBLEMS_ON.contact(answers);
 		setProblems(found);
 		if (hasProblem(found)) return;
 		setSentAgain(false);
@@ -731,6 +1187,7 @@ function useFlow(search: FlowSearch) {
 		at,
 		steps: order.length,
 		email,
+		visitorCountry,
 		problems,
 		notice,
 		codeProblem,
@@ -741,7 +1198,7 @@ function useFlow(search: FlowSearch) {
 		check,
 		go,
 		back,
-		submitWebsite,
+		submit,
 		submitContact: () => void submitContact(),
 		submitCode: (code: string) => void submitCode(code),
 		sendAgain: () => void sendAgain(),
@@ -751,7 +1208,8 @@ function useFlow(search: FlowSearch) {
 type Flow = ReturnType<typeof useFlow>;
 
 function StepBody({ flow }: { flow: Flow }) {
-	const { answers, set } = flow;
+	const { answers, set, problems } = flow;
+	const client = forClient(answers);
 	switch (flow.step) {
 		case "audience":
 			return (
@@ -783,18 +1241,43 @@ function StepBody({ flow }: { flow: Flow }) {
 		case "website":
 			return (
 				<WebsiteStep
-					client={answers.who === "agency" && answers.whose === "client"}
+					client={client}
 					website={answers.website}
-					problem={flow.problems.website}
+					problem={problems.website}
 					onChange={(website) => set({ website })}
-					onContinue={flow.submitWebsite}
+					onContinue={() => flow.submit("website")}
 				/>
 			);
+		case "company":
+			return (
+				<CompanyStep
+					client={client}
+					answers={answers}
+					problems={problems}
+					onChange={set}
+					onContinue={() => flow.submit("company")}
+				/>
+			);
+		case "buyers":
+			return (
+				<BuyersStep
+					country={answers.targetCountry}
+					suggested={flow.visitorCountry}
+					problem={problems.targetCountry}
+					onChange={(targetCountry) => set({ targetCountry })}
+					onContinue={() => flow.submit("buyers")}
+				/>
+			);
+		case "you":
+			return <YouStep answers={answers} problems={problems} onChange={set} onContinue={() => flow.submit("you")} />;
+		case "more":
+			return <MoreStep answers={answers} problems={problems} onChange={set} onContinue={() => flow.submit("more")} />;
 		case "contact":
 			return (
 				<ContactStep
-					contact={answers}
-					problems={flow.problems}
+					client={client}
+					answers={answers}
+					problems={problems}
 					sending={flow.sending}
 					onChange={set}
 					onSubmit={flow.submitContact}
@@ -856,12 +1339,6 @@ function FlowPage() {
 							</button>
 						</p>
 					) : null}
-					<p className="mt-8 text-[0.75rem] leading-relaxed text-zinc-600">
-						We’ll email your report and, now and then, tips and updates from CiteRank.com. Unsubscribe anytime.{" "}
-						<a href="/legal/privacy" target="_blank" rel="noopener" className="underline underline-offset-2">
-							Privacy policy
-						</a>
-					</p>
 					<noscript>
 						<p className="mt-3 text-[0.875rem] font-medium text-ink">
 							These steps need JavaScript. Turn it on in your browser to get your report.

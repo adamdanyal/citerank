@@ -35,17 +35,17 @@ export const REPORT_FAQS: FaqItem[] = [
 	{
 		question: "Can I use any email address?",
 		answer:
-			"Yes, any email address works, and a Gmail or Outlook address is fine. We send a 6-digit code to it first, to check the address is yours, and then the link to your finished report. You can ask about any website.",
+			"Yes, any email address works, and a Gmail or Outlook address is fine. We send a 6-digit code to it first, to check the address is yours, and then the link to your finished report. The website must be your company’s or a client’s.",
 	},
 	{
 		question: "Which AI tools does the report check?",
 		answer:
-			"The report checks ChatGPT, Gemini, Google AI Overviews and Google AI Mode. Each question is asked once in each tool, from the country you are in. A tool that does not answer from that country is left out of your report.",
+			"The report checks ChatGPT, Gemini, Google AI Overviews and Google AI Mode. Each question is asked once in each tool, from the country you choose. A tool that does not answer from that country is left out of your report.",
 	},
 	{
 		question: "What questions do you ask the AI tools?",
 		answer:
-			"We ask up to 25 questions a buyer might ask AI about what you sell. We write them from the products on your home page, without brand names. They are asked in your country’s main language, or in English where none is set.",
+			"We ask up to 25 questions a buyer might ask AI about what you sell. We write them from the products on your home page, without brand names. They are asked in the language your website is written in, from the country you choose.",
 	},
 	{
 		question: "How long does the report take?",
@@ -60,7 +60,7 @@ export const REPORT_FAQS: FaqItem[] = [
 	{
 		question: "How are my details used?",
 		answer:
-			"We use your name and email address to send you the report, and now and then our own tips and updates, which you can stop at any time. Each request is kept for 12 months and then deleted. Our privacy policy sets out your rights.",
+			"We use your details to make your report and email it to you. We send our own updates only if you tick that box, and you can stop them at any time. Each request is kept for 12 months and then deleted, as our privacy policy sets out.",
 		links: [{ text: "privacy policy", href: "/legal/privacy" }],
 	},
 ];
