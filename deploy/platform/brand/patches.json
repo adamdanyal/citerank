@@ -342,16 +342,16 @@
 			"replace": "    ? answer(429, 'daily_cap', { domain: site, id: card.id })\n    : answer(200, 'queued', { domain: site, id: card.id });\n"
 		},
 		{
-			"why": "one-box report: the company's name is read from its home page, as people write it",
+			"why": "one-box report: the company's name and the questions' language are read from its home page",
 			"file": "src/lib/report-card/run.js",
 			"find": "import { siteOutline } from './site.js';\n",
-			"replace": "import { siteOutline } from './site.js';\nimport { reportName } from './site-name.js';\n"
+			"replace": "import { siteOutline } from './site.js';\nimport { questionLanguage } from './site-language.js';\nimport { reportName } from './site-name.js';\n"
 		},
 		{
-			"why": "one-box report: the company's name is read from its home page, as people write it; a name a person typed is kept",
+			"why": "one-box report: the company's name is read from its home page, as people write it, and a name a person typed is kept; the questions are asked in the language the page is written in, the country's where that is unclear",
 			"file": "src/lib/report-card/run.js",
 			"find": "  const { companyName, domain, site, country, language } = card;\n  const dealValue = card.dealValue ?? null;\n  const html = await readHome(site, fetcher);\n",
-			"replace": "  const { domain, site, country, language } = card;\n  const dealValue = card.dealValue ?? null;\n  const html = await readHome(site, fetcher);\n  const companyName = reportName(card.companyName, html, site);\n"
+			"replace": "  const { domain, site, country } = card;\n  const dealValue = card.dealValue ?? null;\n  const html = await readHome(site, fetcher);\n  const companyName = reportName(card.companyName, html, site);\n  const language = questionLanguage(html, card.language);\n"
 		},
 		{
 			"why": "free report: a site built as a browser app serves an almost empty page, sometimes with its builder's own line in it; the report reads such a page as a browser shows it",
