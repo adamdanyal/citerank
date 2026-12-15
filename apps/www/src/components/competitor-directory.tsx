@@ -77,6 +77,11 @@ export function CompetitorDirectory() {
 					</div>
 				}
 			>
+				<p className={`${BODY} mb-4 max-w-2xl text-zinc-700`}>
+					The field is moving fast: Searchable acquired Meridian in 2026, and OtterlyAI was a Gartner Cool Vendor in
+					2025. An AI visibility tool tracks how AI answers mention and cite your brand. To pick one, compare which
+					engines it covers, whether it keeps full answers, how it prices, and whether it helps you fix gaps.
+				</p>
 				<DirectoryUpdated />
 			</DirectoryHero>
 

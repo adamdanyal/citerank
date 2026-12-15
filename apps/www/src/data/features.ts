@@ -2,6 +2,7 @@ import type { AppScreen } from "@/components/app-shot";
 import { cents, LOWEST_RATE, OUR_RATE } from "@/components/cost-calculator-rates";
 import { SKILL_PICKS } from "@/components/features/data-agents";
 import { BRAND } from "@/components/features/sample";
+import { MARKET_READ_IN } from "@/data/market-costs";
 import {
 	type AiTool,
 	addOnsOnSale,
@@ -280,7 +281,7 @@ export type FeatureSection = SectionFrame &
 				note?: string;
 		  }
 		/** What the page's AI tool costs beside what other tools charge, then the trial on a card of its own. */
-		| { kind: "cost"; title: string; check?: { title: string; text: string } }
+		| { kind: "cost"; title: string; intro?: string; check?: { title: string; text: string } }
 		/** For an AI tool that is not running yet: the trial on the tools that run today, a way to hear when it opens, and three figures. */
 		| { kind: "early"; title: string; text: string; counts: FeatureCount[] }
 		/** A drawn sample with a card of points beside it. */
@@ -3565,7 +3566,10 @@ const FEATURES: ProductFeature[] = [
 ];
 
 /** What is particular to each AI tool: how it is asked, and one thing worth knowing about it. */
-const TRACKER_NOTES: Record<string, { asks: string; note: string }> = {
+const TRACKER_NOTES: Record<
+	string,
+	{ asks: string; note: string; dated?: string; costIntro?: string; sections?: FeatureSection[] }
+> = {
 	chatgpt: {
 		asks: "CiteRank.com asks ChatGPT, with web search on, your buyers' questions once a day.",
 		note: "ChatGPT also shares a sample of the web searches it ran, so you can see what was behind an answer.",
@@ -3577,6 +3581,35 @@ const TRACKER_NOTES: Record<string, { asks: string; note: string }> = {
 	"google-ai-overviews": {
 		asks: "CiteRank.com runs your buyers' questions as Google searches once a day and reads the AI Overview at the top.",
 		note: "Google does not show an AI Overview for every search. A day without one is recorded as no answer.",
+		dated: `As of ${MARKET_READ_IN}, 1,000 AI answers on ${GROWTH} cost ${ANSWER_RATE} at public prices.`,
+		costIntro: `Google AI Overviews is in ${GROWTH} at ${GROWTH_PRICE} a month and in every ${CUSTOM} plan. ${STARTER}, at ${STARTER_PRICE} a month, does not include it.`,
+		sections: [
+			{
+				kind: "prose",
+				title: "How do you monitor brand mentions and citations in AI answer engines?",
+				text: [
+					"Ask the questions your buyers ask in each engine, repeat them daily and record who is named and which pages are cited. CiteRank.com does this for ChatGPT, Gemini and Google AI Overviews. For methods, see [Adobe's guide to tracking brand mentions in AI search](https://business.adobe.com/blog/track-brand-mentions-in-ai-search) and [Built In's overview of tools and methods](https://builtin.com/articles/track-brand-mentions-ai-search).",
+				],
+			},
+			{
+				kind: "table",
+				title: "How CiteRank.com compares with other ways to track",
+				columns: ["Option", "How it works", "Watch for"],
+				rows: [
+					["Checking by hand", "You search each question yourself", "Hard to repeat every day"],
+					[
+						"A classic SEO rank tracker",
+						"Follows where your links rank",
+						"May not read mentions or citations in the AI answer",
+					],
+					[
+						"CiteRank.com",
+						"Asks each question once a day and reads the answer",
+						`Google AI Overviews needs ${GROWTH} or ${CUSTOM}`,
+					],
+				],
+			},
+		],
 	},
 	"google-ai-mode": {
 		asks: "CiteRank.com asks Google's AI Mode your buyers' questions once a day.",
@@ -3828,7 +3861,7 @@ function tracker(tool: AiTool): ProductFeature {
 		mark: label,
 		metaTitle: `${tool.label} Visibility Tracker · CiteRank.com`,
 		metaDescription: `See whether ${label} names your brand, what it says about you and which pages it cites, for the questions your buyers ask, every day.`,
-		lede: `See whether ${label} names your brand, which pages it cites and which competitors it names in your place. ${facts.asks}`,
+		lede: `See whether ${label} names your brand, which pages it cites and which competitors it names in your place. ${facts.asks}${facts.dated ? ` ${facts.dated}` : ""}`,
 		summary: `Whether ${label} names your brand, what it says and which pages it cites.`,
 		graphic: "tracker",
 		tool: { id: tool.id, label: tool.label },
@@ -3842,12 +3875,14 @@ function tracker(tool: AiTool): ProductFeature {
 			{
 				kind: "shots",
 				title: `What can a ${label} tracker follow?`,
-				intro: `A ${label} tracker follows how your brand appears in the answers to the questions you track: mentions, citations, competitors, the pages cited and your visibility over time.`,
+				intro: `A ${label} tracker follows how your brand appears in the answers to your questions. It tracks mentions, citations, competitors, the pages cited and your visibility over time.`,
 				items: trackerShots(label),
 			},
 			{
 				kind: "shots",
 				title: `From ${label} tracking to action`,
+				intro:
+					"CiteRank.com asks your questions every day, finds where rivals are named instead of you, ranks the fixes and measures the result.",
 				items: trackerPath(label),
 				steps: true,
 				links: [
@@ -3857,9 +3892,11 @@ function tracker(tool: AiTool): ProductFeature {
 				],
 				note: facts.note,
 			},
+			...(facts.sections ?? []),
 			{
 				kind: "cost",
 				title: trackerCostTitle(tool),
+				intro: facts.costIntro,
 				check: {
 					title: `Start tracking your visibility in ${label}`,
 					text: trackerCheckText(tool, label),

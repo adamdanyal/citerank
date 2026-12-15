@@ -1043,7 +1043,7 @@ function Section({ section, look, tool }: { section: ShownSection; look: Look; t
 		case "cost":
 			return (
 				<Band frame={section}>
-					<Head look={look} title={section.title} wide />
+					<Head look={look} title={section.title} intro={section.intro} wide />
 					<div className={BODY_GAP}>
 						<ToolCost tool={tool ?? { id: "", label: "" }} />
 						{section.check ? <CheckCard {...section.check} row={sampleRow(tool)} from={MIDDLE} /> : null}

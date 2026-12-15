@@ -244,4 +244,14 @@ export const DIRECTORY_FAQS: FaqItem[] = [
 		answer:
 			"Yes. AI visibility software asks ChatGPT your prompts on a schedule and records whether it mentions or cites your brand. Answers vary between runs, so one manual check is unreliable. CiteRank.com does this on every plan.",
 	},
+	{
+		question: "How do GEO tools compare with traditional SEO tools like Semrush and Ahrefs?",
+		answer:
+			"Traditional SEO tools track rankings on a results page, while GEO tools sample AI answers and record mentions, citations, and competitor share. Semrush and Ahrefs now offer AI tracking, and Profound, Peec AI, and OtterlyAI focus on it.",
+	},
+	{
+		question: "Which software tracks brand sentiment in AI search across ChatGPT, Perplexity, and Gemini?",
+		answer:
+			"Choose a tool that reports how each engine describes your brand, not only whether it mentions you. On this list, ZipTie and Gumshoe both report sentiment. CiteRank.com tracks AI answers daily and keeps every answer in full.",
+	},
 ];

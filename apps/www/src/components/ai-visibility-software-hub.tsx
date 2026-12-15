@@ -56,15 +56,15 @@ export function AiVisibilitySoftwareHub() {
 				<ul className={LIST_CARD}>
 					<Topic title="What AI visibility software does">
 						<p className={PROSE}>
-							AI visibility software tracks how your brand appears in AI search: how often it’s mentioned, cited, and
-							accurately described across ChatGPT, Perplexity, Gemini, and Google AI Overviews. It answers a question
-							traditional analytics can’t: when someone asks an AI engine about your category, does it mention you, and
-							is it right?
+							AI visibility software tracks how your brand appears in AI search. It shows how often you’re mentioned,
+							cited, and accurately described across ChatGPT, Perplexity, Gemini, and Google AI Overviews. It answers a
+							question traditional analytics can’t: when someone asks an AI engine about your category, does it mention
+							you, and is it right?
 						</p>
 						<p className={PROSE}>
 							Instead of tracking rankings on a results page, it samples the answers themselves. It runs a defined set
-							of prompts across multiple AI engines on a schedule and records what comes back: whether your brand is
-							mentioned, whether it’s{" "}
+							of prompts across multiple AI engines on a schedule and records what comes back. That means whether your
+							brand is mentioned, whether it’s{" "}
 							<a className={INLINE_LINK} href="/blog/ai-citations">
 								cited with a link
 							</a>
@@ -79,8 +79,8 @@ export function AiVisibilitySoftwareHub() {
 							<a className={INLINE_LINK} href="/ai-search/google-ai-overviews">
 								AI Overviews
 							</a>{" "}
-							above the results for many queries, and tools like Perplexity and ChatGPT Search resolve questions without
-							a results page at all. For a growing share of searches, buyers read an answer and never click.
+							above the results for many queries. Tools like Perplexity and ChatGPT Search resolve questions without a
+							results page at all. For a growing share of searches, buyers read an answer and never click.
 						</p>
 						<p className={PROSE}>
 							That changes the unit of visibility. There’s often no ranking to hold. There’s one answer, and your brand
@@ -89,6 +89,15 @@ export function AiVisibilitySoftwareHub() {
 								answer engine optimization
 							</a>
 							, and AI visibility software is how you measure whether it’s working.
+						</p>
+					</Topic>
+
+					<Topic title="How do GEO tools differ from traditional SEO tools like Semrush and Ahrefs?">
+						<p className={PROSE}>
+							Traditional SEO tools track rankings on a results page. GEO tools sample the AI answers themselves and
+							record mentions, citations, and competitor share. Semrush and Ahrefs have added AI tracking, as the
+							Semrush AI Toolkit (from $99/mo) and Ahrefs Brand Radar (from $129/mo). Profound, Peec AI, and OtterlyAI
+							focus on AI visibility tracking.
 						</p>
 					</Topic>
 
@@ -109,11 +118,20 @@ export function AiVisibilitySoftwareHub() {
 						</ul>
 					</Topic>
 
+					<Topic title="Which tools track brand sentiment in ChatGPT, Perplexity, and Gemini?">
+						<p className={PROSE}>
+							Look for tools that report how each engine describes your brand, not just whether it names you. On this
+							list, ZipTie rolls citations, mentions, and sentiment into one AI Success Score, and Gumshoe reports
+							sentiment and citations. CiteRank.com tracks mentions, citations, and competitor share across ChatGPT,
+							Gemini, and Perplexity, and keeps every answer in full so you can read how each one describes you.
+						</p>
+					</Topic>
+
 					<Topic title="CiteRank.com’s approach">
 						<p className={PROSE}>
 							CiteRank.com is an AI visibility tracker. It tracks mentions, citations, and competitor share across{" "}
-							{toolNames(toolsOnSale())}, and because it keeps every answer in full, you can read exactly what every
-							metric is based on.
+							{toolNames(toolsOnSale())}. Because it keeps every answer in full, you can read exactly what every metric
+							is based on.
 						</p>
 						<p className={PROSE}>
 							The market is full of opaque scoring and inflated pricing. With CiteRank.com you keep every answer and can
