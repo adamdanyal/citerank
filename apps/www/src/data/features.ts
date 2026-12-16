@@ -3568,7 +3568,14 @@ const FEATURES: ProductFeature[] = [
 /** What is particular to each AI tool: how it is asked, and one thing worth knowing about it. */
 const TRACKER_NOTES: Record<
 	string,
-	{ asks: string; note: string; dated?: string; costIntro?: string; sections?: FeatureSection[] }
+	{
+		asks: string;
+		note: string;
+		dated?: string;
+		costIntro?: string;
+		sections?: FeatureSection[];
+		faqs?: FaqItem[];
+	}
 > = {
 	chatgpt: {
 		asks: "CiteRank.com asks ChatGPT, with web search on, your buyers' questions once a day.",
@@ -3577,6 +3584,39 @@ const TRACKER_NOTES: Record<
 	gemini: {
 		asks: "CiteRank.com asks Gemini, Google's assistant, your buyers' questions once a day.",
 		note: "Gemini is in every plan, so it is tracked from your first day.",
+		dated: `As of ${MARKET_READ_IN}, 1,000 AI answers on the ${GROWTH} plan cost ${ANSWER_RATE} on CiteRank.com${RATE_NOTE}. We used public prices read that month.`,
+		sections: [
+			{
+				kind: "table",
+				title: "How CiteRank.com compares with other ways to track Gemini",
+				intro:
+					"You can follow Gemini by hand, with a traditional rank tracker, or with a tracker built for AI answers. Here is how the three differ on what matters for Gemini.",
+				columns: ["Option", "What it follows", "How often", "Full answer kept", "Next steps"],
+				rows: [
+					[
+						"Checking Gemini by hand",
+						"The answers you read yourself, one question at a time",
+						"Whenever you remember to ask",
+						"Only if you save it",
+						"You work out the gaps yourself",
+					],
+					[
+						"Traditional rank tracking",
+						"Link positions in search results, not the words of an AI answer",
+						"Depends on the tool",
+						"No, it follows positions",
+						"Position changes, not answer gaps",
+					],
+					[
+						"CiteRank.com",
+						"Mentions, citations, competitors named and the pages cited in Gemini",
+						"Every question asked once a day",
+						"Yes, every figure opens the full answer with its date",
+						"Gaps become ranked tasks, and agents draft the work for your approval",
+					],
+				],
+			},
+		],
 	},
 	"google-ai-overviews": {
 		asks: "CiteRank.com runs your buyers' questions as Google searches once a day and reads the AI Overview at the top.",
@@ -3613,7 +3653,40 @@ const TRACKER_NOTES: Record<
 	},
 	"google-ai-mode": {
 		asks: "CiteRank.com asks Google's AI Mode your buyers' questions once a day.",
-		note: "AI Mode is tracked apart from AI Overviews, because the two give different answers.",
+		note: "AI Mode is tracked apart from AI Overviews, because the two give different answers. Tracking it is one part of [answer engine optimization](https://aisearch.similarweb.com/blog/answer-engine-optimization/).",
+		dated: `In ${MARKET_READ_IN}, public prices put 1,000 AI answers on CiteRank.com's ${GROWTH} plan at ${ANSWER_RATE}${RATE_NOTE}.`,
+		costIntro: `Google AI Mode tracking is included in ${GROWTH}, at ${GROWTH_PRICE} a month, and in every ${CUSTOM} plan. ${STARTER}, at ${STARTER_PRICE} a month, does not include it.`,
+		sections: [
+			{
+				kind: "table",
+				title: "What are the alternatives to rank tracking for answer engines in 2027?",
+				intro:
+					"Classic rank trackers report where a page sits in a results list. [AI rank tracking](https://www.elsner.com/blog/ai-rank-tracking-explained/) reads the answer itself: who is named and which pages are cited. The table compares the kinds of tool by what they check.",
+				columns: [
+					"Kind of tool",
+					"What it checks",
+					"Reads the full Google AI Mode answer",
+					"Shows cited pages and competitors",
+				],
+				rows: [
+					["Classic rank tracker", "Page position in search results", "No", "No"],
+					["Single-surface AI tracker", "Answers on one AI surface only", "Depends on the surface", "Partly"],
+					[
+						"AI visibility platform such as CiteRank.com",
+						"Mentions, citations and competitors across AI tools, asked once a day",
+						`Yes, on ${GROWTH} and ${CUSTOM}`,
+						"Yes, with the full answer kept",
+					],
+				],
+			},
+		],
+		faqs: [
+			{
+				question: "Which AI search visibility tracking tools are alternatives to rank tracking?",
+				answer:
+					"Rank tracking shows a page's position, not what an answer engine says. The alternatives are single-surface AI trackers and AI visibility platforms that read answers across several AI tools. CiteRank.com is the second kind: it asks your questions daily and shows mentions, citations and competitors.",
+			},
+		],
 	},
 	"bing-ai-mode": {
 		asks: "CiteRank.com runs your buyers' questions on Bing once a day and reads the Copilot answer.",
@@ -3638,6 +3711,43 @@ const TRACKER_NOTES: Record<
 	perplexity: {
 		asks: "CiteRank.com asks Perplexity your buyers' questions once a day and keeps the pages it cites.",
 		note: "Perplexity lists its sources under every answer, so its citations are among the easiest to act on.",
+		dated: `In public prices read in ${MARKET_READ_IN}, 1,000 AI answers on ${GROWTH} cost ${ANSWER_RATE}${RATE_NOTE}.`,
+		sections: [
+			{
+				kind: "table",
+				title: "How CiteRank.com compares with other ways to track Perplexity",
+				intro:
+					"You can track Perplexity by hand, with a tool that only reports a score, or with CiteRank.com. This table compares the three by the same criteria.",
+				columns: ["What you need", "Checking by hand", "A tool that only reports a score", "CiteRank.com"],
+				rows: [
+					["How often questions are asked", "When you remember to", "Varies by tool, so check", "Once a day"],
+					[
+						"Full answer behind each figure",
+						"Only if you save it yourself",
+						"Varies by tool, so check",
+						"Yes, every figure opens the full answer with its date and cited pages",
+					],
+					[
+						"Mentions, citations and competitors",
+						"You read and count them yourself",
+						"Often a score without the sources behind it",
+						"Counted separately, with the pages cited and the competitors named",
+					],
+					[
+						"Next steps",
+						"You decide what to fix",
+						"Often left to you",
+						"Gaps become ranked actions, and agents draft the work for your approval",
+					],
+					[
+						"Cost",
+						"Your time",
+						"Varies by tool, so check",
+						`From ${STARTER_PRICE} a month; Perplexity is a ${trackerPackPrice("perplexity")} add-on on ${GROWTH} for each ${SLOTS_PER_PACK} tracked questions`,
+					],
+				],
+			},
+		],
 	},
 	copilot: {
 		asks: "CiteRank.com asks the Microsoft Copilot app your buyers' questions once a day.",
@@ -3687,19 +3797,19 @@ function trackerAvailability(tool: AiTool, label: string): string {
 	return `${label} is a ${GROWTH} add-on.`;
 }
 
-function trackerPackPrice(tool: AiTool): string {
-	const addOn = addOnsOnSale("slots").find((entry) => entry.toolId === tool.id);
+function trackerPackPrice(toolId: string): string {
+	const addOn = addOnsOnSale("slots").find((entry) => entry.toolId === toolId);
 	return addOn?.monthlyUsd ? usd(addOn.monthlyUsd) : "a set price";
 }
 
 function trackerCostAnswer(tool: AiTool, label: string): string {
 	if (tool.tier === "starter") {
-		return `${label} is in every plan: ${STARTER} at ${STARTER_PRICE} a month, ${GROWTH} at ${GROWTH_PRICE} a month and ${CUSTOM}. On ${GROWTH}, 1,000 AI answers cost ${ANSWER_RATE}${RATE_NOTE}. Extra ${label} questions cost ${trackerPackPrice(tool)} a month for every ${SLOTS_PER_PACK}.`;
+		return `${label} is in every plan: ${STARTER} at ${STARTER_PRICE} a month, ${GROWTH} at ${GROWTH_PRICE} a month and ${CUSTOM}. On ${GROWTH}, 1,000 AI answers cost ${ANSWER_RATE}${RATE_NOTE}. Extra ${label} questions cost ${trackerPackPrice(tool.id)} a month for every ${SLOTS_PER_PACK}.`;
 	}
 	if (tool.tier === "growth") {
 		return `${label} is in ${GROWTH}, at ${GROWTH_PRICE} a month, and in every ${CUSTOM} plan. On ${GROWTH}, 1,000 AI answers cost ${ANSWER_RATE}${RATE_NOTE}. ${STARTER}, at ${STARTER_PRICE} a month, covers ${STARTER_TOOLS} and not this AI tool.`;
 	}
-	return `${label} is a ${GROWTH} add-on at ${trackerPackPrice(tool)} a month for each ${SLOTS_PER_PACK} tracked questions, each asked once a day. ${GROWTH} itself costs ${GROWTH_PRICE} a month and includes ${GROWTH_TOOL_COUNT} AI tools. ${CUSTOM} plans include every AI tool we track, by contract.`;
+	return `${label} is a ${GROWTH} add-on at ${trackerPackPrice(tool.id)} a month for each ${SLOTS_PER_PACK} tracked questions, each asked once a day. ${GROWTH} itself costs ${GROWTH_PRICE} a month and includes ${GROWTH_TOOL_COUNT} AI tools. ${CUSTOM} plans include every AI tool we track, by contract.`;
 }
 
 function trackerCostTitle(tool: AiTool): string {
@@ -3910,7 +4020,7 @@ function tracker(tool: AiTool): ProductFeature {
 			},
 			{ kind: "strip", title: "The AI tools tracked today" },
 		],
-		faqs: trackerFaqs(tool, label),
+		faqs: [...trackerFaqs(tool, label), ...(facts.faqs ?? [])],
 	};
 }
 

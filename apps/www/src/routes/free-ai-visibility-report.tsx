@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
 import { Faq } from "@/components/citerank/v2/faq";
 import {
 	BODY,
+	CARD,
 	DISPLAY_S,
 	FOCUS,
 	HEADING,
@@ -10,6 +11,7 @@ import {
 	LINK,
 	PANEL,
 	PANEL_PAD,
+	PANEL_PAD_TIGHT,
 	Page,
 	SMALL,
 } from "@/components/citerank/v2/kit";
@@ -60,6 +62,23 @@ function Opening() {
 				</p>
 				<div className="mt-9 w-full max-w-[38.75rem]">
 					<QuickReportForm place="report-page" />
+				</div>
+			</Page>
+		</section>
+	);
+}
+
+function WhatIsAiVisibility() {
+	return (
+		<section className={`${PANEL} ${PANEL_PAD_TIGHT}`}>
+			<Page>
+				<div className={`${CARD} max-w-[52rem]`}>
+					<h2 className={`${HEADING} text-ink`}>What is AI visibility?</h2>
+					<p data-speakable className={`${BODY} mt-4 max-w-[62ch] text-zinc-700`}>
+						AI visibility is a metric that tracks how frequently and accurately your brand is mentioned or cited as a
+						source by AI search engines and LLMs like ChatGPT, Claude, and Perplexity. Measuring AI visibility allows
+						brands to quantify their share of voice in AI-generated answers and optimize for lost search traffic.
+					</p>
 				</div>
 			</Page>
 		</section>
@@ -157,13 +176,14 @@ function CallToAction() {
 	);
 }
 
-/* In their page's order: the box, who uses the platform, the example report with what it holds, the offer again, the questions. */
+/* In their page's order: the box, who uses the platform, what AI visibility is, the example report with what it holds, the offer again, the questions. */
 function ReportPage() {
 	const { faqs } = Route.useLoaderData();
 	return (
 		<PageShell>
 			<Opening />
 			<PlatformUsersStrip />
+			<WhatIsAiVisibility />
 			<Inside />
 			<CallToAction />
 			<Faq items={faqs} title="Free AI visibility report FAQs" />
