@@ -13,7 +13,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { AiReferralBanner } from "@/components/ai-referral-banner";
 import v3Css from "@/components/citerank/v3/v3.css?url";
 import { NotFound } from "@/components/not-found";
-import { API_URL } from "@/lib/api";
+import { AI_TRAFFIC_SCRIPTS, initAiTrafficConsent } from "@/lib/ai-traffic";
 import { getConsentRegion } from "@/lib/consent-region";
 import { initCrisp } from "@/lib/crisp";
 import { initGoogleAnalytics } from "@/lib/google-analytics";
@@ -26,8 +26,6 @@ import appCss from "../styles.css?url";
 const ROOT_TITLE = `${SITE_NAME} · AI Visibility Tracker`;
 /* The designed brand card; pages with their own title still get a generated card from /og.png. */
 const ROOT_OG_IMAGE = `${SITE_URL}${BRAND_SHARE_IMAGE}`;
-/* The app's AI traffic tag acts only on visits from an AI assistant and keeps nothing in the browser, so it runs without cookie consent. */
-const AI_TRAFFIC_TAG = { src: `${API_URL}/t.js`, defer: true, "data-t": "c7fb3a5cd9d3de4545e3708e708e1729" };
 
 export const Route = createRootRoute({
 	notFoundComponent: NotFound,
@@ -81,7 +79,7 @@ export const Route = createRootRoute({
 			{ rel: "stylesheet", href: appCss },
 			{ rel: "stylesheet", href: v3Css },
 		],
-		scripts: [websiteJsonLd(), organizationJsonLd(), AI_TRAFFIC_TAG],
+		scripts: [websiteJsonLd(), organizationJsonLd(), ...AI_TRAFFIC_SCRIPTS],
 	}),
 	loader: async () => {
 		// A page still works without the menu's lists, so a failed read of them must not take the page down.
@@ -102,7 +100,12 @@ function RootComponent() {
 		const required = isConsentRequired(consentRegion);
 		setConsentRequired(required);
 		initCrisp();
-		const stops = [initAnalytics(required), initAdTags(required), initGoogleAnalytics(required)];
+		const stops = [
+			initAnalytics(required),
+			initAdTags(required),
+			initGoogleAnalytics(required),
+			initAiTrafficConsent(required),
+		];
 		return () => {
 			for (const stop of stops) stop();
 		};
