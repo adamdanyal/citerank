@@ -10,7 +10,7 @@ import { TURNSTILE_CSP } from "@/lib/turnstile";
 const SECURITY_HEADERS: Record<string, string> = {
 	"Content-Security-Policy": [
 		"default-src 'self'",
-		`script-src 'self' 'unsafe-inline' https://*.posthog.com https://*.crisp.chat ${CAL_EMBED_CSP} ${TURNSTILE_CSP} ${AD_TAG_CSP.script}`,
+		`script-src 'self' 'unsafe-inline' ${API_URL} https://*.posthog.com https://*.crisp.chat ${CAL_EMBED_CSP} ${TURNSTILE_CSP} ${AD_TAG_CSP.script}`,
 		`style-src 'self' 'unsafe-inline' https://*.crisp.chat ${AD_TAG_CSP.style}`,
 		"img-src 'self' data: https:",
 		`font-src 'self' data: https://*.crisp.chat ${AD_TAG_CSP.font}`,
