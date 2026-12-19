@@ -58,7 +58,7 @@ function Intro({ title, lede }: { title: string; lede?: string }) {
 
 const SUMMARY = `flex cursor-pointer list-none items-start justify-between gap-5 rounded-sm text-[1.0625rem] leading-[1.4] font-semibold text-ink select-none [&::-webkit-details-marker]:hidden ${FOCUS}`;
 
-/* The questions in one centred column, a white card each. Every answer stands open, and a visitor can fold one away. */
+/* The questions in one centred column, a white card each. The first answer stands open and the rest are folded. */
 function FaqColumn({ items }: { items: FaqItem[] }) {
 	if (items.length === 0) return null;
 	return (
@@ -69,10 +69,10 @@ function FaqColumn({ items }: { items: FaqItem[] }) {
 					<p className={`${BODY} mt-2 text-zinc-600`}>Frequently asked questions.</p>
 				</div>
 				<div className="mx-auto mt-10 flex max-w-[39.25rem] flex-col gap-4">
-					{items.map((item) => (
+					{items.map((item, index) => (
 						<details
 							key={item.question}
-							open
+							open={index === 0}
 							className="group rounded-[10px] bg-white px-5 py-5 ring-1 ring-zinc-200 sm:px-6"
 						>
 							<summary className={SUMMARY}>

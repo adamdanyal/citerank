@@ -5,9 +5,9 @@ import type { FaqItem } from "@/lib/faqs";
 import { BODY, EASE, FOCUS, LINK, Page, SECTION, SectionHead, TEXT, TEXT_2, TEXT_3 } from "./kit";
 
 /*
- * Every answer stands open under its question from the start, and a visitor
- * can fold one away. An answer engine that reads the page as a browser draws
- * it, and not as its source, would miss an answer that began folded.
+ * The first answer stands open and the rest are folded, as on every FAQ list
+ * of the site. Every answer is in the page's source and in its FAQ data
+ * whether it is open or not.
  */
 export function Faq({ items, title = "Frequently asked questions" }: { items: FaqItem[]; title?: string }) {
 	if (items.length === 0) return null;
@@ -26,8 +26,8 @@ export function Faq({ items, title = "Frequently asked questions" }: { items: Fa
 					</SectionHead>
 				</div>
 				<div className="border-b border-(--v3-line) lg:col-span-8">
-					{items.map((item) => (
-						<details key={item.question} open className="group border-t border-(--v3-line)">
+					{items.map((item, index) => (
+						<details key={item.question} open={index === 0} className="group border-t border-(--v3-line)">
 							<summary
 								className={`flex cursor-pointer list-none select-none items-start justify-between gap-6 rounded-[4px] py-6 text-[1.125rem] leading-[1.4] font-medium [&::-webkit-details-marker]:hidden ${TEXT} ${FOCUS}`}
 							>

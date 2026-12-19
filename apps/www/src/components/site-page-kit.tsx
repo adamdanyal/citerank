@@ -223,8 +223,8 @@ const SUMMARY = `flex cursor-pointer list-none items-center justify-between gap-
 export function FaqRows({ items, className = "" }: { items: FaqItem[]; className?: string }) {
 	return (
 		<div className={`border-b border-zinc-200 ${className}`}>
-			{items.map((item) => (
-				<details key={item.question} className="group border-t border-zinc-200">
+			{items.map((item, index) => (
+				<details key={item.question} open={index === 0} className="group border-t border-zinc-200">
 					<summary className={`${SUMMARY} py-5 text-[1.125rem] leading-[1.4] font-semibold`}>
 						{item.question}
 						<Plus

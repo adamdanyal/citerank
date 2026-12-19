@@ -585,8 +585,8 @@ function Questions({ items }: { items: FaqItem[] }) {
 		<Section id="questions">
 			<h2 className={QUESTION}>Questions about cost</h2>
 			<div className="mt-6 max-w-[53.75rem] border-t border-zinc-200 lg:mt-8">
-				{items.map((item) => (
-					<details key={item.question} className="group border-b border-zinc-200">
+				{items.map((item, index) => (
+					<details key={item.question} open={index === 0} className="group border-b border-zinc-200">
 						<summary
 							className={`flex cursor-pointer list-none items-start justify-between gap-6 rounded-sm py-5 text-[1.125rem] leading-[1.4] font-medium text-ink select-none [&::-webkit-details-marker]:hidden ${FOCUS}`}
 						>

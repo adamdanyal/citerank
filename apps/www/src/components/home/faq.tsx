@@ -24,7 +24,12 @@ export function Faq({ items }: { items: FaqItem[] }) {
 				<SectionHeading title="FAQ" align="center" />
 				<div ref={ref} data-phase={phase} className="faq-list mx-auto mt-12 grid max-w-[40rem] gap-4">
 					{items.map((item, index) => (
-						<details key={item.question} className={`group ${CARD}`} style={{ "--i": index } as CSSProperties}>
+						<details
+							key={item.question}
+							open={index === 0}
+							className={`group ${CARD}`}
+							style={{ "--i": index } as CSSProperties}
+						>
 							<summary className="flex cursor-pointer list-none select-none items-center justify-between gap-6 rounded-2xl py-4 pr-5 pl-6 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 [&::-webkit-details-marker]:hidden">
 								<h3 className="text-pretty text-[17px]/7 font-medium tracking-[-0.01em] text-zinc-950">
 									{item.question}

@@ -98,67 +98,31 @@ export function HomePricing() {
 }
 
 const STEPS: [string, string][] = [
-	["Enter your website.", "In the box on this page."],
-	["Free account. No card.", "Sign up with Google or with your email."],
-	["Check your setup.", "The app suggests your topics, questions and competitors from your site. You confirm them."],
-	[`Start the ${TRIAL.days}-day trial.`, "A card is needed. You pay $0 today."],
-	[
-		`Then from ${usd(ENTRY_PLAN.monthlyUsd)} a month.`,
-		"Only if you stay. Cancel before the trial ends and you pay nothing.",
-	],
+	["Enter your website", "Free account. No card."],
+	["Check your setup", "The app suggests your questions and competitors."],
+	[`Start the ${TRIAL.days}-day trial`, "$0 today. A card is needed."],
 ];
 
-const READ_FIRST: { href: string; label: string; about: string }[] = [
-	{ href: "/platform", label: "See every feature", about: "Each part of the app, in plain words." },
-	{ href: "/ai-visibility-methodology", label: "How answers are collected", about: "Where every number comes from." },
-	{ href: "/ai-visibility-tools", label: "Compare 100+ tools", about: "Every AI visibility tool, side by side." },
-	{ href: "/docs", label: "Read the docs", about: "How each part of the app works." },
-];
-
-/*
- * The way in as five numbered steps, with where the card comes in said in its
- * own step, and beside them four things to read for a visitor who is not
- * ready to start.
- */
+/* The way in as three numbered steps in one row, with the card said in the step it belongs to. */
 export function HowStartingWorks() {
 	return (
-		<section className="border-t border-zinc-200/80 bg-zinc-50/70">
-			<div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-12 px-4 py-16 md:px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:py-24">
-				<div className="min-w-0">
-					<SectionHeading title="How starting works" />
-					<ol className="mt-8 space-y-5">
-						{STEPS.map(([lead, rest], index) => (
-							<li key={lead} className="flex gap-4">
-								<span
-									aria-hidden="true"
-									className="grid size-8 shrink-0 place-items-center rounded-lg bg-blue-600 text-sm font-semibold text-white tabular-nums"
-								>
-									{index + 1}
-								</span>
-								<span className="min-w-0 pt-0.5">
-									<span className="block text-base font-semibold text-zinc-950">{lead}</span>
-									<span className="mt-0.5 block text-pretty text-[15px]/6 text-zinc-600">{rest}</span>
-								</span>
-							</li>
-						))}
-					</ol>
-				</div>
-				<div className="min-w-0 self-start rounded-2xl bg-white p-6 ring-1 ring-zinc-200 sm:p-8">
-					<h3 className="text-[1.375rem] leading-tight font-semibold tracking-[-0.02em] text-zinc-950">
-						Not ready yet? Read first
-					</h3>
-					<ul className="mt-5 divide-y divide-zinc-200">
-						{READ_FIRST.map((item) => (
-							<li key={item.href} className="py-3.5 first:pt-0 last:pb-0">
-								<a href={item.href} className={`text-[15px] ${LINK}`}>
-									{item.label}
-									<ArrowRight aria-hidden="true" className="size-3.5" />
-								</a>
-								<p className="mt-1 text-sm text-zinc-600">{item.about}</p>
-							</li>
-						))}
-					</ul>
-				</div>
+		<section className="border-t border-zinc-200/80 bg-white">
+			<div className="mx-auto max-w-6xl px-4 py-16 md:px-6 lg:py-24">
+				<SectionHeading align="center" title="How starting works" />
+				<ol className="mx-auto mt-10 grid max-w-4xl gap-x-10 gap-y-8 sm:grid-cols-3 lg:mt-14">
+					{STEPS.map(([lead, rest], index) => (
+						<li key={lead} className="min-w-0 text-center">
+							<span
+								aria-hidden="true"
+								className="block text-[2.5rem] leading-none font-semibold tracking-[-0.03em] text-blue-600 tabular-nums"
+							>
+								{index + 1}
+							</span>
+							<span className="mt-4 block text-lg font-semibold tracking-[-0.01em] text-zinc-950">{lead}</span>
+							<span className="mt-1.5 block text-pretty text-[15px]/6 text-zinc-600">{rest}</span>
+						</li>
+					))}
+				</ol>
 			</div>
 		</section>
 	);
