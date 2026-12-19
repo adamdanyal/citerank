@@ -95,7 +95,7 @@ export const HOME_FAQS: FaqItem[] = [
 	{
 		question: "What if my site is on WordPress, Webflow or Framer?",
 		answer:
-			"Tracking works with any website, because your questions are asked in the AI tools themselves. Finished pages can be sent to WordPress, Webflow, Wix, Framer or a HubSpot blog, where they arrive as drafts. For any other site, export the page from your library.",
+			"Tracking works with any website, because your questions are asked in the AI tools themselves. Finished pages can be sent to WordPress, Webflow, Wix, Framer or a HubSpot blog, where they arrive as drafts. On any other site, you add the finished page yourself.",
 	},
 	{
 		question: "Do I need my own AI subscriptions?",
