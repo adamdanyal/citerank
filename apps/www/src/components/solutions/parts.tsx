@@ -10,6 +10,7 @@ import {
 	DISPLAY_S,
 	INDEX_CARD,
 	LEAD,
+	LINK,
 	PANEL,
 	PANEL_PAD,
 	Page,
@@ -19,6 +20,7 @@ import {
 } from "@/components/citerank/v2/kit";
 import { Rich } from "@/components/features/parts";
 import { LABEL, PROSE } from "@/components/pillar";
+import { QuickReportForm } from "@/components/report/quick-form";
 import { ENTRY_PLAN, planTools, TOP_PLAN, toolNames } from "@/data/product";
 import type { Point } from "@/data/solutions";
 import { trackEvent } from "@/lib/posthog";
@@ -83,9 +85,14 @@ export function SolutionHero({
 					<p data-speakable className={`${LEAD} mt-6 max-w-[56ch] text-zinc-600`}>
 						{lede}
 					</p>
-					<div className="mt-9">
-						<TrialActions from={from} />
+					<div className="mt-9 max-w-[34rem]">
+						<QuickReportForm place="solution-hero" align="start" source={from} />
 					</div>
+					<p className={`${SMALL} mt-5`}>
+						<Link to="/pricing" className={`font-medium text-ink ${LINK}`}>
+							See pricing
+						</Link>
+					</p>
 				</div>
 				{children ? <div className="min-w-0 lg:col-span-7">{children}</div> : null}
 			</Page>

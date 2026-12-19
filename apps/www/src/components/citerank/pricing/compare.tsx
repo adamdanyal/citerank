@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { type Cell, type CompareGroup, PLAN_COMPARISON } from "@/data/plan-comparison";
 import { CUSTOM_PLAN, ENTRY_PLAN, TOP_PLAN, usd } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
+import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 import { ACTION_SM, BODY, FOCUS, HEADING, LEAD, SMALL, Tick } from "../v2/kit";
 
 const COLUMNS = "grid grid-cols-3 gap-x-3 sm:grid-cols-[minmax(0,1.7fr)_repeat(3,minmax(0,1fr))] sm:gap-x-6";
@@ -144,7 +145,7 @@ export function Compare() {
 								onClick={() => trackEvent("plan_click", { plan: plan.name.toLowerCase(), from: "pricing-compare" })}
 								className={`${ACTION_SM} mt-3 max-sm:hidden`}
 							>
-								{index === PLANS.length - 1 ? "Contact us" : "Get started"}
+								{index === PLANS.length - 1 ? "Contact us" : SIGN_UP_BUTTON}
 							</a>
 						</div>
 					))}

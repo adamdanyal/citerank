@@ -2,6 +2,7 @@ import type { ReferralSource } from "@workspace/config/referrals";
 import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 import type { AppScreen } from "@/components/app-shot";
+import { AgentBackdrop } from "@/components/citerank/agent-backdrop";
 import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
 import {
 	BAND_PAD,
@@ -1083,15 +1084,23 @@ function ClosingBand({
 	return (
 		<section className={`relative bg-white ${BAND_PAD}`}>
 			<Page>
-				<div className="rounded-[1.5rem] bg-paper-2 px-6 py-12 text-center text-ink ring-1 ring-zinc-200 sm:px-10 sm:py-16 lg:py-20">
+				<div className="relative overflow-hidden rounded-[1.5rem] bg-paper-2 px-6 py-12 text-center text-ink ring-1 ring-zinc-200 sm:px-10 sm:py-16 lg:py-20">
+					<AgentBackdrop tone="paper" />
 					<h2
-						className={`${HEADING} mx-auto max-w-[20ch] text-ink max-sm:text-[length:min(2.25rem,calc((100vw_-_5rem)_/_8.6))]`}
+						data-keep-clear
+						className={`${HEADING} relative mx-auto max-w-[20ch] text-ink max-sm:text-[length:min(2.25rem,calc((100vw_-_5rem)_/_8.6))]`}
 					>
 						{title}
 					</h2>
-					<p className={`${LEAD} mx-auto mt-5 max-w-[44ch] text-zinc-600`}>{text}</p>
-					<div className="mx-auto mt-8 w-full max-w-[36rem]">{children}</div>
-					<p className={`${SMALL} mt-5 text-balance text-zinc-600`}>{note}</p>
+					<p data-keep-clear className={`${LEAD} relative mx-auto mt-5 max-w-[44ch] text-zinc-600`}>
+						{text}
+					</p>
+					<div data-keep-clear className="relative mx-auto mt-8 w-full max-w-[36rem]">
+						{children}
+					</div>
+					<p data-keep-clear className={`${SMALL} relative mx-auto mt-5 w-fit text-balance text-zinc-600`}>
+						{note}
+					</p>
 				</div>
 			</Page>
 		</section>
@@ -1144,10 +1153,18 @@ interface OpeningParts {
 }
 
 function PageActions({ page, back }: OpeningParts) {
+	const second = page.second ?? { href: "/platform", label: "Explore all features" };
 	return (
 		<>
-			<TrialButtons from={HERO} arrow={page.look === "product"} second={page.second} />
-			<TrialNote />
+			<div className="max-w-[34rem]">
+				<QuickReportForm place="feature-hero" align="start" source={HERO} />
+			</div>
+			<p className={`${SMALL} mt-5`}>
+				<a href={second.href} className={`inline-flex items-center gap-1 font-medium text-ink ${LINK}`}>
+					{second.label}
+					<ArrowRight aria-hidden="true" className="size-3.5" />
+				</a>
+			</p>
 			{page.counts ? (
 				<ul className="mt-7 flex flex-wrap gap-x-7 gap-y-3 text-[0.9375rem] leading-6 text-zinc-600">
 					{page.counts.map((count) => (

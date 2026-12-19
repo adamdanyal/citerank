@@ -1,6 +1,6 @@
 import { ENTRY_PLAN, FIRST_MONTH_OFFER, TRIAL, usd } from "@/data/product";
 
-export const SIGN_UP_BUTTON = "Get started";
+export const SIGN_UP_BUTTON = "Start for $0";
 
 /** The button in the site's header, on every page. */
 export const HEADER_BUTTON = "Start for $0";
@@ -9,7 +9,7 @@ export const HEADER_BUTTON = "Start for $0";
 export const PLAN_BUTTON = `Start a ${TRIAL.days}-day trial for $0`;
 
 /** A button that names the trial stands beside TRIAL_NOTE, which says a card is needed. */
-export const TRIAL_BUTTON = `Start ${TRIAL.days}-day free trial`;
+export const TRIAL_BUTTON = `Start a ${TRIAL.days}-day trial for $0`;
 
 export const TRIAL_NOTE = `Card required. Then from ${usd(ENTRY_PLAN.monthlyUsd)} a month.`;
 
