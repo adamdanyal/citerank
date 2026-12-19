@@ -3,7 +3,6 @@ import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals
 import { ArrowRight, Check } from "lucide-react";
 import {
 	CUSTOM_PLAN,
-	FIRST_MONTH_OFFER,
 	PRODUCT_PLANS,
 	type ProductPlan,
 	planTools,
@@ -77,7 +76,7 @@ export function Plans() {
 				<SectionHeading
 					align="center"
 					title="Two plans, and a custom one"
-					lede={`Start with a ${TRIAL.days}-day free trial, or buy now and take ${FIRST_MONTH_OFFER.percentOff}% off your first month.`}
+					lede={`Start with a ${TRIAL.days}-day free trial.`}
 				/>
 
 				<div className="mx-auto mt-12 grid max-w-4xl gap-4 md:grid-cols-2">
@@ -87,8 +86,7 @@ export function Plans() {
 				</div>
 
 				<p className="mx-auto mt-4 max-w-4xl text-pretty text-center text-[13px]/5 text-zinc-500">
-					The trial needs a card, and your plan starts when the {TRIAL.days} days end. The{" "}
-					{FIRST_MONTH_OFFER.percentOff}% offer is for a monthly plan bought without the trial.
+					The trial needs a card, and your plan starts when the {TRIAL.days} days end.
 				</p>
 
 				<div className="mx-auto mt-4 flex max-w-4xl flex-col gap-4 rounded-2xl bg-zinc-50/80 p-6 ring-1 ring-zinc-200/80 md:flex-row md:items-center md:justify-between md:gap-8">

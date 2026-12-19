@@ -10,7 +10,7 @@ import {
 	PlatformUsersStrip,
 	TextLink,
 } from "@/components/site-page-kit";
-import { FIRST_MONTH_OFFER, TOP_PLAN, TRIAL } from "@/data/product";
+import { TOP_PLAN, TRIAL } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
 import {
 	CLOSING_FROM,
@@ -212,7 +212,7 @@ export function ActionableView({ title, lede, faqs }: { title: string; lede: str
 				/>
 				<OfferPanel
 					title="Start the week with a ranked list"
-					text={`${TRIAL.days}-day free trial, or ${FIRST_MONTH_OFFER.percentOff}% off your first month with Buy now.`}
+					text={`${TRIAL.days}-day free trial.`}
 					quiet={{ href: "/features/ai-search-actions-kpis-action-center", label: "See the Action Center" }}
 				/>
 			</Section>

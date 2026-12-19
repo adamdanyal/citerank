@@ -3,7 +3,6 @@ import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals
 import { type ReactNode, useState } from "react";
 import {
 	CUSTOM_PLAN,
-	FIRST_MONTH_OFFER,
 	PRODUCT_PLANS,
 	type ProductPlan,
 	planTools,
@@ -259,8 +258,7 @@ export function PlanTable({
 				</PlanCard>
 			</div>
 			<p className={`${SMALL} mt-8 max-w-[80ch] text-zinc-600`}>
-				Prices in US dollars. The trial lasts {TRIAL.days} days, and your plan starts when it ends. Or buy now and take{" "}
-				{FIRST_MONTH_OFFER.percentOff}% off your first month on a monthly plan, with no trial.
+				Prices in US dollars. The trial lasts {TRIAL.days} days, and your plan starts when it ends.
 				{children ? <> {children}</> : null}
 			</p>
 		</div>

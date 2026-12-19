@@ -29,7 +29,6 @@ import {
 	allTools,
 	CUSTOM_PLAN,
 	ENTRY_PLAN,
-	FIRST_MONTH_OFFER,
 	planTools,
 	SLOT_DISCOUNT_STEPS,
 	SLOTS_PER_PACK,
@@ -274,8 +273,7 @@ function Plans() {
 				/>
 			</ul>
 			<p className={`${NOTE} mt-5`}>
-				A tracked question is one question in one country. Skip the trial and take {FIRST_MONTH_OFFER.percentOff}% off
-				your first month.{" "}
+				A tracked question is one question in one country.{" "}
 				<Link to="/pricing" className={NOTE_LINK}>
 					See full pricing
 				</Link>
@@ -528,8 +526,7 @@ function Beyond() {
 				<div className="min-w-0">
 					<h3 className={`${SUBHEAD} text-ink`}>Try {GROWTH} on your own questions</h3>
 					<p className="mt-1 text-[0.9375rem] leading-[1.55] text-zinc-600">
-						Free for {TRIAL.days} days with a card, or {FIRST_MONTH_OFFER.percentOff}% off your first month with Buy
-						now. Pay yearly and save {YEARLY_PERCENT_OFF}%.
+						Free for {TRIAL.days} days with a card. Pay yearly and save {YEARLY_PERCENT_OFF}%.
 					</p>
 				</div>
 				<div className="flex shrink-0 flex-col gap-3 sm:flex-row">

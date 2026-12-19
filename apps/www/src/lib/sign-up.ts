@@ -1,4 +1,4 @@
-import { ENTRY_PLAN, FIRST_MONTH_OFFER, TRIAL, usd } from "@/data/product";
+import { ENTRY_PLAN, TRIAL, usd } from "@/data/product";
 
 export const SIGN_UP_BUTTON = "Start for $0";
 
@@ -20,5 +20,3 @@ export const TRIAL_NOTE = `Card required. Then from ${usd(ENTRY_PLAN.monthlyUsd)
 export const NOTIFY_BUTTON = "Tell me when it is ready";
 
 export const PRICE_LINE = `${TRIAL.days}-day free trial, card required. Then from ${usd(ENTRY_PLAN.monthlyUsd)} a month.`;
-
-export const BUY_NOW_LINE = `Or buy now and take ${FIRST_MONTH_OFFER.percentOff}% off your first month.`;

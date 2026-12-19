@@ -36,7 +36,7 @@ import {
 } from "@/components/resources/parts";
 import { ResourceShell } from "@/components/resources/shell";
 import { CheckList, ClosingBand, IconTile, TITLE, TrialLink } from "@/components/site-page-kit";
-import { allTools, FIRST_MONTH_OFFER, TOOL_COUNT, TOP_PLAN, TRIAL, usd, usdPerThousandAnswers } from "@/data/product";
+import { allTools, TOOL_COUNT, TOP_PLAN, TRIAL, usd, usdPerThousandAnswers } from "@/data/product";
 import type { GlossaryCard, GlossaryIndexData, GlossaryTermData } from "@/lib/glossary-pages";
 import { GLOSSARY_PATH, glossaryPath } from "@/lib/glossary-paths";
 import type { CompareBandData } from "@/lib/resource-pages";
@@ -207,9 +207,7 @@ function ProductCard() {
 						<p className="text-[0.9375rem] leading-[1.6] text-zinc-700">
 							<strong className="font-semibold text-ink">{PER_THOUSAND} per 1,000 AI answers</strong> on {TOP_PLAN.name}
 							, {usd(TOP_PLAN.monthlyUsd)} a month.{" "}
-							<strong className="font-semibold text-ink">{TRIAL.days}-day free trial</strong> or{" "}
-							<strong className="font-semibold text-ink">{FIRST_MONTH_OFFER.percentOff}% off your first month</strong>{" "}
-							with code {FIRST_MONTH_OFFER.code}.{" "}
+							<strong className="font-semibold text-ink">{TRIAL.days}-day free trial</strong>.{" "}
 							<a href="/ai-visibility-cost-calculator" className={`${LINK} font-semibold text-ink`}>
 								Work out your cost
 							</a>

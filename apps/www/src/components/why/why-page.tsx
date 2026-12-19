@@ -15,7 +15,6 @@ import { CheckList, ClosingBand, PlatformUsersStrip, TextLink } from "@/componen
 import { MARKET_READ_IN } from "@/data/market-costs";
 import {
 	addOnsOnSale,
-	FIRST_MONTH_OFFER,
 	SLOTS_PER_PACK,
 	TOOL_COUNT,
 	TOP_PLAN,
@@ -255,7 +254,7 @@ export function WhyPage({ title, lede, faqs }: { title: string; lede: string; fa
 				after={
 					<OfferPanel
 						title="See it on your own brand"
-						text={`${TRIAL.days}-day free trial, or ${FIRST_MONTH_OFFER.percentOff}% off your first month with Buy now. Pay yearly and save ${YEARLY_PERCENT_OFF}%.`}
+						text={`${TRIAL.days}-day free trial. Pay yearly and save ${YEARLY_PERCENT_OFF}%.`}
 						quiet={{ href: "/compare", label: "Compare tools" }}
 					/>
 				}

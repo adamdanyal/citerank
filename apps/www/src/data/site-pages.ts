@@ -6,7 +6,6 @@ import {
 	answersPerMonth,
 	CUSTOM_PLAN,
 	ENTRY_PLAN,
-	FIRST_MONTH_OFFER,
 	planTools,
 	SLOT_DISCOUNT_STEPS,
 	SLOTS_PER_PACK,
@@ -209,7 +208,7 @@ export const costPage: SitePage = {
 			},
 			{
 				question: "Is there a free trial or a discount?",
-				answer: `Yes, every plan starts with a ${TRIAL.days}-day free trial, and you need a card to start it. Or choose Buy now, skip the trial and take ${FIRST_MONTH_OFFER.percentOff}% off your first month. Paying for a whole year at once costs ${YEARLY_PERCENT_OFF}% less than paying by the month.`,
+				answer: `Yes, every plan starts with a ${TRIAL.days}-day free trial, and you need a card to start it. Paying for a whole year at once costs ${YEARLY_PERCENT_OFF}% less than paying by the month.`,
 			},
 			{
 				question: "Does the calculator include add-on AI tools?",

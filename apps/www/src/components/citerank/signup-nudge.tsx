@@ -2,12 +2,11 @@ import { useLocation } from "@tanstack/react-router";
 import { cloudSignupUrl } from "@workspace/config/referrals";
 import { ArrowRight, LineChart, type LucideIcon, MessageCircle, Plug, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { ENTRY_PLAN, FIRST_MONTH_OFFER, TRIAL, toolsOnSale } from "@/data/product";
+import { ENTRY_PLAN, TRIAL, toolsOnSale } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
 import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 
 const SIGN_UP_URL = cloudSignupUrl("marketing-page-cta");
-const FIRST_MONTH_USD = ((ENTRY_PLAN.monthlyUsd * (100 - FIRST_MONTH_OFFER.percentOff)) / 100).toFixed(2);
 
 const KEY = "citerank.signup-card";
 const DAY_MS = 86_400_000;
@@ -160,19 +159,6 @@ export function SignUpNudge() {
 					</li>
 				))}
 			</ul>
-			<p className="mt-3 flex items-center gap-3 rounded-xl bg-blue-50 p-3 ring-1 ring-blue-600/30">
-				<span className="shrink-0 rounded-full bg-rust px-2 py-0.5 text-[0.6875rem] font-semibold text-paper">
-					Limited offer
-				</span>
-				<span className="min-w-0">
-					<span className="block text-[0.8125rem] leading-snug font-semibold text-ink">
-						{FIRST_MONTH_OFFER.percentOff}% off your first month
-					</span>
-					<span className="block text-[0.71875rem] leading-[1.45] text-zinc-700">
-						From ${FIRST_MONTH_USD}, monthly plans, code {FIRST_MONTH_OFFER.code}
-					</span>
-				</span>
-			</p>
 			<a
 				href={SIGN_UP_URL}
 				onClick={used("signup")}

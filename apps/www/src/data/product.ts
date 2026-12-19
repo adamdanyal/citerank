@@ -1,6 +1,6 @@
 /*
- * What the product sells, as its own settings state it: the plans, the trial
- * and the first-month offer from platform/web/src/config/plans.ts, the AI tools
+ * What the product sells, as its own settings state it: the plans and the
+ * trial from platform/web/src/config/plans.ts, the AI tools
  * and the price of their tracking slots from
  * platform/web/src/config/tracking-slots.ts, the volume discount on those slots
  * from platform/web/src/lib/billing/slot-discount.ts, and the other add-ons
@@ -121,9 +121,6 @@ export const TOP_PLAN = PRODUCT_PLANS[PRODUCT_PLANS.length - 1] as ProductPlan;
 
 /** A card is taken when the trial starts, and the plan begins when it ends. */
 export const TRIAL = { days: 7, cardRequired: true } as const;
-
-/** For a monthly plan's first paid month, with the code typed at checkout or with "Buy now". */
-export const FIRST_MONTH_OFFER = { percentOff: 50, code: "SAVE50" } as const;
 
 /** A year paid at once is twelve months less this, rounded to the dollar. */
 export const YEARLY_PERCENT_OFF = 20;

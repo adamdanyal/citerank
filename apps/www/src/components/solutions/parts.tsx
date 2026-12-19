@@ -24,19 +24,10 @@ import { QuickReportForm } from "@/components/report/quick-form";
 import { ENTRY_PLAN, planTools, TOP_PLAN, toolNames } from "@/data/product";
 import type { Point } from "@/data/solutions";
 import { trackEvent } from "@/lib/posthog";
-import { BUY_NOW_LINE, TRIAL_BUTTON, TRIAL_NOTE } from "@/lib/sign-up";
+import { TRIAL_BUTTON, TRIAL_NOTE } from "@/lib/sign-up";
 
 /** The trial button, the way to the prices, and the line that says a card is needed. */
-export function TrialActions({
-	from,
-	centered = false,
-	offer = false,
-}: {
-	from: ReferralSource;
-	centered?: boolean;
-	/** Adds the buy-now offer to the line under the buttons. */
-	offer?: boolean;
-}) {
+export function TrialActions({ from, centered = false }: { from: ReferralSource; centered?: boolean }) {
 	return (
 		<div>
 			<div
@@ -51,7 +42,6 @@ export function TrialActions({
 			</div>
 			<p className={`${SMALL} mt-4 text-zinc-600 ${centered ? "text-center text-balance" : "max-sm:text-center"}`}>
 				{TRIAL_NOTE}
-				{offer ? ` ${BUY_NOW_LINE}` : null}
 			</p>
 		</div>
 	);
@@ -194,7 +184,7 @@ export function CtaBand({ title, text, from }: { title: string; text: string; fr
 					</h2>
 					<p className={`${LEAD} mx-auto mt-5 max-w-[46ch] text-zinc-600`}>{text}</p>
 					<div className="mt-8">
-						<TrialActions from={from} centered offer />
+						<TrialActions from={from} centered />
 					</div>
 				</div>
 			</Page>

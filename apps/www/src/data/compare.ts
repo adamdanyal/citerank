@@ -6,7 +6,6 @@ import {
 	answersPerMonth,
 	CUSTOM_PLAN,
 	ENTRY_PLAN,
-	FIRST_MONTH_OFFER,
 	planTools,
 	TOOL_COUNT,
 	TOP_PLAN,
@@ -1084,7 +1083,6 @@ function closedWith(opening: string, endings: string[]): string {
 function compareFaqs(rival: Rival): FaqItem[] {
 	const { name } = rival;
 	const date = checkedOn(rival);
-	const offer = `${FIRST_MONTH_OFFER.percentOff}% off`;
 	return [
 		{
 			question: `What is the main difference between CiteRank.com and ${name}?`,
@@ -1138,17 +1136,7 @@ function compareFaqs(rival: Rival): FaqItem[] {
 		},
 		{
 			question: `Do CiteRank.com and ${name} have a free trial?`,
-			answer: closedWith(
-				`CiteRank.com has a ${TRIAL.days}-day free trial, and a card is needed to start it. ${rival.trial.sentence}`,
-				[
-					`Or buy now and take ${offer} your first month.`,
-					`You can also skip our trial and take ${offer} your first month.`,
-					`You can also skip our trial, buy now and take ${offer} your first month.`,
-					`You can also skip our trial and buy now, which takes ${offer} your first month.`,
-					`You can also skip our trial and buy now, which takes ${offer} the price of your first month.`,
-					`You can also skip our trial and buy now, which takes ${offer} the price of your first month with us.`,
-				],
-			),
+			answer: `CiteRank.com has a ${TRIAL.days}-day free trial, and a card is needed to start it. Our plan starts when the trial ends, unless you cancel first. ${rival.trial.sentence}`,
 		},
 		{
 			question: `When does ${name} fit better than CiteRank.com?`,
@@ -1524,7 +1512,7 @@ export const COMPARE_INDEX_FAQS: FaqItem[] = [
 	},
 	{
 		question: "What does CiteRank.com cost?",
-		answer: `${ENTRY_PLAN.name} is ${ENTRY_PRICE} for ${ENTRY_PLAN.brands} brand and ${ENTRY_PLAN.prompts} questions, and ${TOP_PLAN.name} is ${usd(TOP_PLAN.monthlyUsd)} a month. Every plan starts with a ${TRIAL.days}-day free trial, and a card is needed to start it. You can also buy now and take ${FIRST_MONTH_OFFER.percentOff}% off your first month instead.`,
+		answer: `${ENTRY_PLAN.name} is ${ENTRY_PRICE} for ${ENTRY_PLAN.brands} brand and ${ENTRY_PLAN.prompts} questions, and ${TOP_PLAN.name} is ${usd(TOP_PLAN.monthlyUsd)} a month. Every plan starts with a ${TRIAL.days}-day free trial, and a card is needed to start it.`,
 	},
 	{
 		question: "Can I try CiteRank.com before I decide?",

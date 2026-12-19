@@ -8,7 +8,6 @@ import {
 	type AiTool,
 	addOnsOnSale,
 	CUSTOM_PLAN,
-	FIRST_MONTH_OFFER,
 	PRODUCT_PLANS,
 	type ProductPlan,
 	planTools,
@@ -296,7 +295,7 @@ function Card({
 const FIGURE = "font-heading text-[2.75rem] leading-[1.1] font-semibold tracking-[-0.04em] text-ink";
 const PER = "text-[0.8125rem] leading-none text-zinc-600";
 
-/* The line under a price: what the picked tools add, the year's bill, or the first month's offer. */
+/* The line under a price: what the picked tools add, or how the plan is billed. */
 function PriceNote({
 	plan,
 	yearly,
@@ -313,14 +312,7 @@ function PriceNote({
 		return `${usd(base)} plan + ${dollarsAndCents(added)} for ${names(picked)}${yearly ? ", billed yearly" : ""}`;
 	}
 	if (yearly) return `Billed ${usd(plan.yearlyUsd)} a year`;
-	return (
-		<>
-			First month {dollarsAndCents((plan.monthlyUsd * (100 - FIRST_MONTH_OFFER.percentOff)) / 100)} with code{" "}
-			<strong className="rounded bg-rust px-1.5 py-0.5 font-mono text-[0.8125rem] font-medium text-paper">
-				{FIRST_MONTH_OFFER.code}
-			</strong>
-		</>
-	);
+	return "Billed monthly";
 }
 
 /* The tools a plan can add, with what a pack holds and where it is bought; or where a plan without them finds them. */

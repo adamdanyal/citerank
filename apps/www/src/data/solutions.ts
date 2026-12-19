@@ -2,7 +2,6 @@ import type { AppScreen } from "@/components/app-shot";
 import {
 	addOnsOnSale,
 	ENTRY_PLAN,
-	FIRST_MONTH_OFFER,
 	planTools,
 	TOP_PLAN,
 	TRIAL,
@@ -345,7 +344,7 @@ const SHARED_FAQS: FaqItem[] = [
 	},
 	{
 		question: "Is there a free trial?",
-		answer: `Yes. Every plan starts with a ${TRIAL.days}-day free trial, and you need a card to start it. Your plan begins when the trial ends, unless you cancel first. Or choose Buy now, skip the trial and take ${FIRST_MONTH_OFFER.percentOff}% off your first month.`,
+		answer: `Yes. Every plan starts with a ${TRIAL.days}-day free trial, and you need a card to start it. Your plan begins when the trial ends, unless you cancel first.`,
 	},
 ];
 

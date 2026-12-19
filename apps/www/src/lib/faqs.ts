@@ -2,7 +2,6 @@ import {
 	addOnsOnSale,
 	CUSTOM_PLAN,
 	ENTRY_PLAN,
-	FIRST_MONTH_OFFER,
 	planTools,
 	SLOTS_PER_PACK,
 	TOP_PLAN,
@@ -31,7 +30,6 @@ const CHEAPEST_PACK_USD = Math.min(
 	...addOnsOnSale("slots").map((addOn) => addOn.monthlyUsd ?? Number.POSITIVE_INFINITY),
 );
 const EXTRA_BRAND = addOnsOnSale("brand")[0];
-const halfPrice = (monthlyUsd: number) => `$${((monthlyUsd * (100 - FIRST_MONTH_OFFER.percentOff)) / 100).toFixed(2)}`;
 
 // Homepage FAQ. Rendered visibly on "/" and emitted as FAQPage JSON-LD from the
 // same route, so the structured data always matches what a reader (or an AI
@@ -56,7 +54,7 @@ export const HOME_FAQS: FaqItem[] = [
 	},
 	{
 		question: "Can I try CiteRank.com for free?",
-		answer: `Yes. Every plan starts with a ${TRIAL.days}-day free trial, and you need a card to start it. Your plan begins when the trial ends, unless you cancel first. Or choose Buy now, skip the trial and take ${FIRST_MONTH_OFFER.percentOff}% off your first month.`,
+		answer: `Yes. Every plan starts with a ${TRIAL.days}-day free trial, and you need a card to start it. Your plan begins when the trial ends, unless you cancel first.`,
 	},
 	{
 		question: "How quickly can I see results?",
@@ -135,10 +133,6 @@ export const PRICING_FAQS: FaqItem[] = [
 	{
 		question: "Do I need a credit card to start the free trial?",
 		answer: `Yes. The ${TRIAL.days}-day free trial needs a card, and your plan starts by itself when the trial ends. You can cancel at any time before then from your billing settings. There is no free plan and no trial without a card.`,
-	},
-	{
-		question: `How does the ${FIRST_MONTH_OFFER.percentOff}% off offer work?`,
-		answer: `Choose Buy now instead of the free trial and your first month costs ${FIRST_MONTH_OFFER.percentOff}% less. It is for monthly plans, so ${ENTRY_PLAN.name} starts at ${halfPrice(ENTRY_PLAN.monthlyUsd)} and ${TOP_PLAN.name} at ${halfPrice(TOP_PLAN.monthlyUsd)}. It cannot be combined with the trial or with yearly billing.`,
 	},
 	{
 		question: "Can I cancel my CiteRank.com plan any time?",

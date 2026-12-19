@@ -1,7 +1,6 @@
 import { cloudSignupUrl } from "@workspace/config/referrals";
 import { ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { FIRST_MONTH_OFFER } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
 import { TRIAL_BUTTON } from "@/lib/sign-up";
 
@@ -9,12 +8,6 @@ const FROM = "marketing-page-cta";
 const SIGN_UP = cloudSignupUrl(FROM);
 
 const MESSAGES = [
-	{
-		id: "offer",
-		text: `${FIRST_MONTH_OFFER.percentOff}% off your first month with code ${FIRST_MONTH_OFFER.code}.`,
-		action: "Start now",
-		href: SIGN_UP,
-	},
 	{
 		id: "why",
 		text: "Why CiteRank.com: numbers you can check, then actions.",
