@@ -11,6 +11,7 @@ import {
 	Users,
 } from "lucide-react";
 import { GrowthPanel } from "@/components/citerank/pricing/growth-panel";
+import { Faq } from "@/components/citerank/v2/faq";
 import {
 	ACTION_QUIET,
 	BAND_PAD,
@@ -53,44 +54,6 @@ function Intro({ title, lede }: { title: string; lede?: string }) {
 			<h2 className={`${HEADING} text-ink`}>{title}</h2>
 			{lede ? <p className={`${LEAD} mt-5 max-w-[40rem] text-zinc-600`}>{lede}</p> : null}
 		</div>
-	);
-}
-
-const SUMMARY = `flex cursor-pointer list-none items-start justify-between gap-5 rounded-sm text-[1.0625rem] leading-[1.4] font-semibold text-ink select-none [&::-webkit-details-marker]:hidden ${FOCUS}`;
-
-/* The questions in one centred column, a white card each. The first answer stands open and the rest are folded. */
-function FaqColumn({ items }: { items: FaqItem[] }) {
-	if (items.length === 0) return null;
-	return (
-		<section id="questions" className={`${PANEL} ${PANEL_PAD}`}>
-			<Page>
-				<div className="text-center">
-					<h2 className={`${HEADING} text-ink`}>FAQ</h2>
-					<p className={`${BODY} mt-2 text-zinc-600`}>Frequently asked questions.</p>
-				</div>
-				<div className="mx-auto mt-10 flex max-w-[39.25rem] flex-col gap-4">
-					{items.map((item, index) => (
-						<details
-							key={item.question}
-							open={index === 0}
-							className="group rounded-[10px] bg-white px-5 py-5 ring-1 ring-zinc-200 sm:px-6"
-						>
-							<summary className={SUMMARY}>
-								<h3 className="min-w-0">{item.question}</h3>
-								<span
-									aria-hidden="true"
-									className="grid size-6 shrink-0 place-items-center rounded-full text-zinc-700 ring-1 ring-zinc-400"
-								>
-									<Plus className="size-3.5 group-open:hidden" />
-									<Minus className="hidden size-3.5 group-open:block" />
-								</span>
-							</summary>
-							<p className={`${BODY} mt-3 text-zinc-600 sm:pr-10`}>{item.answer}</p>
-						</details>
-					))}
-				</div>
-			</Page>
-		</section>
 	);
 }
 
@@ -163,7 +126,7 @@ export function IndustryPage({ industry }: { industry: Industry }) {
 				</Page>
 			</section>
 
-			<FaqColumn items={industry.faqs} />
+			<Faq items={industry.faqs} />
 			<ClosingBand from={FROM} />
 		</PageShell>
 	);

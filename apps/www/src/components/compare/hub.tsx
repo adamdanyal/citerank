@@ -2,8 +2,9 @@ import { DEFAULT_APP_ICON } from "@workspace/config/constants";
 import type { ReferralSource } from "@workspace/config/referrals";
 import { ArrowRight, Search } from "lucide-react";
 import { useState } from "react";
+import { Faq } from "@/components/citerank/v2/faq";
 import { BODY, CARD_LIFT, FOCUS, HEADING, PANEL, PANEL_PAD, PANEL_TINT, SMALL } from "@/components/citerank/v2/kit";
-import { ACTION_WHITE_SM, FaqCards, TITLE, TrialLink, WRAP_HUB } from "@/components/site-page-kit";
+import { ACTION_WHITE_SM, TITLE, TrialLink, WRAP_HUB } from "@/components/site-page-kit";
 import type { PageLink, RivalCard } from "@/data/compare";
 import type { Point } from "@/data/solutions";
 import type { FaqItem } from "@/lib/faqs";
@@ -206,29 +207,6 @@ export function ToolLists({ links }: { links: PageLink[] }) {
 	);
 }
 
-/** The index's questions: the head and a way to write to us on the left, the numbered questions on the right. */
 export function HubFaq({ items }: { items: FaqItem[] }) {
-	return (
-		<section id="questions" className={`${PANEL} ${PANEL_PAD}`}>
-			<div
-				className={`${WRAP_HUB} grid grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]`}
-			>
-				<div className="lg:sticky lg:top-28 lg:self-start">
-					<h2 className={`${HEADING} text-ink`}>Frequently asked questions</h2>
-					<p className={`${BODY} mt-4 text-zinc-600`}>
-						Short answers about choosing an AI visibility tool and trying CiteRank.com.
-					</p>
-					<div className="mt-7 hidden rounded-card bg-paper-2 p-6 ring-1 ring-zinc-200 lg:block">
-						<h3 className={CARD_TITLE}>Still deciding?</h3>
-						<p className={`${SMALL} mt-1.5 text-zinc-600`}>Write to our team and get a reply by email.</p>
-						<a href={CONTACT} className={`${ACTION_WHITE_SM} mt-4`}>
-							Email us
-							<ArrowRight aria-hidden="true" className="size-3.5" />
-						</a>
-					</div>
-				</div>
-				<FaqCards items={items} />
-			</div>
-		</section>
-	);
+	return <Faq items={items} wrap={WRAP_HUB} />;
 }

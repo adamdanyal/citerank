@@ -3,6 +3,7 @@ import { CircleDollarSign, ListChecks, MessageSquareText } from "lucide-react";
 import type { ReactNode } from "react";
 import { AppShot } from "@/components/app-shot";
 import { LinkedInMark, SocialIcons } from "@/components/citerank/socials";
+import { Faq } from "@/components/citerank/v2/faq";
 import {
 	ACTION,
 	ACTION_QUIET,
@@ -23,7 +24,6 @@ import { cents } from "@/components/cost-calculator-rates";
 import {
 	ACTION_WHITE,
 	ClosingBand,
-	FaqRows,
 	HeroActions,
 	IconTile,
 	PlatformUsersStrip,
@@ -407,12 +407,7 @@ function AboutPage() {
 				</Page>
 			</section>
 
-			<section id="questions" className={`${PANEL} border-t border-zinc-200 ${PANEL_PAD_WIDE}`}>
-				<Page>
-					<h2 className={`${QUESTION} text-ink`}>Questions about the company</h2>
-					<FaqRows items={ABOUT_FAQS} className="mt-6 max-w-[53.75rem] lg:mt-8" />
-				</Page>
-			</section>
+			<Faq title="Questions about the company" items={ABOUT_FAQS} className="border-t border-zinc-200" />
 
 			<ClosingBand from="marketing-about" />
 		</PageShell>

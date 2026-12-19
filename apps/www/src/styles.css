@@ -888,3 +888,20 @@ html {
 		display: none !important;
 	}
 }
+
+/* An answer slides open over 200ms and closes at once. A browser that cannot size to content opens it at once too. */
+@media (prefers-reduced-motion: no-preference) {
+	.faq-item {
+		interpolate-size: allow-keywords;
+	}
+	.faq-item::details-content {
+		block-size: 0;
+		overflow-y: clip;
+	}
+	.faq-item[open]::details-content {
+		block-size: auto;
+		transition:
+			block-size 200ms ease-out,
+			content-visibility 200ms allow-discrete;
+	}
+}

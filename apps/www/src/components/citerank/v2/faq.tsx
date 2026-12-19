@@ -1,95 +1,89 @@
-import { Plus } from "lucide-react";
-import type { ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
+import { type ReactNode, useId } from "react";
 import { externalRel } from "@/lib/external-link";
 import type { FaqItem } from "@/lib/faqs";
-import { BODY, CARD_LIFT, HEADING, LINK, PANEL, PANEL_PAD, Page, PanelHead, WRAP } from "./kit";
+import { FOCUS, HEADING, LINK, PANEL, SMALL, WRAP } from "./kit";
 
 /*
- * The first answer stands open and the rest are folded, as on every FAQ list
- * of the site. Every answer is in the page's source and in its FAQ data
- * whether it is open or not.
+ * The questions as rows parted by hairlines. One answer is open at a time and
+ * the first is open from the start; the shared name is what closes the others.
+ * Every answer is in the page as sent, open or folded.
+ */
+export function FaqList({ items, className = "" }: { items: FaqItem[]; className?: string }) {
+	const group = useId();
+	return (
+		<div className={className}>
+			{items.map((item, index) => (
+				<details
+					key={item.question}
+					name={group}
+					open={index === 0}
+					className="faq-item group border-b border-zinc-200 last:border-b-0"
+				>
+					<summary
+						className={`flex cursor-pointer list-none items-start justify-between gap-4 rounded-md py-4 text-left text-ink select-none hover:text-zinc-700 [&::-webkit-details-marker]:hidden ${FOCUS}`}
+					>
+						<h3 className="min-w-0 font-sans text-[1rem] leading-6 font-medium tracking-normal text-pretty">
+							{item.question}
+						</h3>
+						<ChevronDown
+							aria-hidden="true"
+							className="size-4 shrink-0 translate-y-0.5 text-zinc-600 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+						/>
+					</summary>
+					<p className="pb-4 text-[0.875rem] leading-5 text-pretty text-zinc-600">
+						<Answer item={item} />
+					</p>
+				</details>
+			))}
+		</div>
+	);
+}
+
+/* A narrow page sets its section heads small, and the stacked block keeps to that size. */
+const STACKED_HEAD = "font-heading text-[1.375rem] leading-[1.2] font-semibold";
+
+/*
+ * A page's questions: the head on the left two fifths, the questions on the
+ * right three. Below the wide layout, and on a page whose column is too narrow
+ * for two (`stacked`), the head is centred over them.
  */
 export function Faq({
 	items,
 	title = "Frequently asked questions",
 	wrap = WRAP,
+	className = "",
+	stacked = false,
+	after,
 }: {
 	items: FaqItem[];
 	title?: string;
 	/** The column the block keeps to, for a page whose other parts are narrower than the site's own. */
 	wrap?: string;
+	className?: string;
+	stacked?: boolean;
+	/** What follows the questions, across the whole column. */
+	after?: ReactNode;
 }) {
 	if (items.length === 0) return null;
 	return (
-		<section id="questions" className={`${PANEL} ${PANEL_PAD}`}>
-			<div className={`${wrap} grid gap-10 lg:grid-cols-12 lg:gap-8`}>
-				<div className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
-					<PanelHead title={title}>
-						<p className={`${BODY} text-zinc-600`}>
+		<section id="questions" className={`${PANEL} scroll-mt-24 py-14 md:py-24 ${className}`}>
+			<div className={wrap}>
+				<div className={`grid grid-cols-1 ${stacked ? "gap-8" : "gap-12 lg:grid-cols-5 lg:gap-20"}`}>
+					<div className={`min-w-0 pt-4 text-center ${stacked ? "" : "lg:col-span-2 lg:text-left"}`}>
+						<h2 className={`${stacked ? STACKED_HEAD : HEADING} text-ink`}>{title}</h2>
+						<p className={`${SMALL} ${stacked ? "mt-3" : "mt-8"} text-zinc-600`}>
 							Something we didn’t cover? Email us at{" "}
 							<a href="mailto:team@citerank.com" className={`${LINK} text-ink`}>
 								team@citerank.com
 							</a>
 							.
 						</p>
-					</PanelHead>
+					</div>
+					<FaqList items={items} className={`min-w-0 ${stacked ? "" : "lg:col-span-3"}`} />
 				</div>
-				<div className="border-b border-zinc-200 lg:col-span-8">
-					{items.map((item, index) => (
-						<details key={item.question} open={index === 0} className="group border-t border-zinc-200">
-							<summary className="flex cursor-pointer list-none select-none items-start justify-between gap-6 rounded-sm py-6 text-[1.125rem] leading-[1.4] font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust [&::-webkit-details-marker]:hidden">
-								{item.question}
-								<Plus
-									aria-hidden="true"
-									className="mt-0.5 size-5 shrink-0 text-zinc-500 transition-transform duration-200 ease-out group-open:rotate-45"
-								/>
-							</summary>
-							<p className={`${BODY} max-w-[66ch] pb-7 text-zinc-600`}>
-								<Answer item={item} />
-							</p>
-						</details>
-					))}
-				</div>
+				{after}
 			</div>
-		</section>
-	);
-}
-
-/*
- * The same questions for a page that closes on them: a centred head over one
- * narrow column of white cards, each answer folded under its question. The
- * answers are in the page as sent, so they are read with scripting off.
- */
-export function FaqFolded({ items }: { items: FaqItem[] }) {
-	if (items.length === 0) return null;
-	return (
-		<section id="questions" className={`${PANEL} ${PANEL_PAD}`}>
-			<Page>
-				<div className="text-center">
-					<h2 className={`${HEADING} text-ink`}>FAQ</h2>
-					<p className={`${BODY} mt-3 text-zinc-600`}>Frequently asked questions.</p>
-				</div>
-				<div className="mx-auto mt-10 flex max-w-[40rem] flex-col gap-4">
-					{items.map((item, index) => (
-						<details key={item.question} open={index === 0} className={`group ${CARD_LIFT}`}>
-							<summary className="flex cursor-pointer list-none items-center justify-between gap-6 rounded-card py-4 pr-5 pl-6 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust [&::-webkit-details-marker]:hidden">
-								<h3 className="font-sans text-[1.0625rem] leading-7 font-medium tracking-normal text-pretty text-ink">
-									{item.question}
-								</h3>
-								<span
-									aria-hidden="true"
-									className="grid size-7 shrink-0 place-items-center rounded-full bg-rust text-white transition-transform duration-200 ease-out group-open:rotate-45 motion-reduce:transition-none"
-								>
-									<Plus className="size-4" strokeWidth={2.5} />
-								</span>
-							</summary>
-							<p className={`${BODY} max-w-[60ch] pr-12 pb-5 pl-6 text-zinc-600`}>
-								<Answer item={item} />
-							</p>
-						</details>
-					))}
-				</div>
-			</Page>
 		</section>
 	);
 }

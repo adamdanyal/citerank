@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Check } from "lucide-react";
 import type { AppScreen } from "@/components/app-shot";
 import { GrowthPanel } from "@/components/citerank/pricing/growth-panel";
+import { Faq } from "@/components/citerank/v2/faq";
 import {
 	ACTION_QUIET,
 	BAND_PAD,
@@ -20,7 +21,7 @@ import {
 } from "@/components/citerank/v2/kit";
 import { PageShell } from "@/components/citerank/v2/shell";
 import { Rich } from "@/components/features/parts";
-import { ClosingBand, FaqRows, HeroActions, PlatformUsersStrip, TrialLink } from "@/components/site-page-kit";
+import { ClosingBand, HeroActions, PlatformUsersStrip, TrialLink } from "@/components/site-page-kit";
 import { ENTRY_PLAN, TOOL_COUNT, usd } from "@/data/product";
 import {
 	type ExtraSection,
@@ -332,32 +333,30 @@ function ExtraBody({ section }: { section: ExtraSection }) {
 	);
 }
 
-/* The folded questions, then the pages to read next on a row of pills. */
+/* The questions, then the pages to read next on a row of pills. */
 function UseCaseFaq({ solution, screen }: { solution: UseCaseSolution; screen: AppScreen }) {
 	const featured = SCREEN_PAGE[screen];
 	const links = useShownLinks([...(featured ? [featured] : []), { ...AGENTS_PAGE, label: "Agents" }, ...GUIDES]);
 	return (
-		<section id="questions" className={`${PANEL} ${PANEL_PAD}`}>
-			<Page>
-				<div className="max-w-[58.75rem]">
-					<h2 className={`${HEADING} text-ink`}>{solution.name} FAQ</h2>
-					<FaqRows items={solution.faqs} className="mt-8" />
-					<ul className="mt-8 flex flex-wrap gap-2.5">
-						{links.map((link) => (
-							<li key={link.href}>
-								<a
-									href={link.href}
-									className={`inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2.5 text-[0.875rem] leading-5 font-medium text-ink ring-1 ring-zinc-200 transition-shadow duration-200 hover:ring-zinc-400 motion-reduce:transition-none ${FOCUS}`}
-								>
-									{link.label}
-									<ArrowRight aria-hidden="true" className="size-3.5" />
-								</a>
-							</li>
-						))}
-					</ul>
-				</div>
-			</Page>
-		</section>
+		<Faq
+			title={`${solution.name} FAQ`}
+			items={solution.faqs}
+			after={
+				<ul className="mt-12 flex flex-wrap justify-center gap-2.5 lg:justify-end">
+					{links.map((link) => (
+						<li key={link.href}>
+							<a
+								href={link.href}
+								className={`inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2.5 text-[0.875rem] leading-5 font-medium text-ink ring-1 ring-zinc-200 transition-shadow duration-200 hover:ring-zinc-400 motion-reduce:transition-none ${FOCUS}`}
+							>
+								{link.label}
+								<ArrowRight aria-hidden="true" className="size-3.5" />
+							</a>
+						</li>
+					))}
+				</ul>
+			}
+		/>
 	);
 }
 

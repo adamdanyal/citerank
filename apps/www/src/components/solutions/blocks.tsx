@@ -34,6 +34,7 @@ import {
 import type { ReactNode } from "react";
 import { APP_SCREENS, AppPicture, type AppScreen } from "@/components/app-shot";
 import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
+import { Faq } from "@/components/citerank/v2/faq";
 import { BODY, FOCUS, HEADING, LINK, PANEL, PANEL_PAD, Page } from "@/components/citerank/v2/kit";
 import { BrowserFrame } from "@/components/home/ui";
 import { TOOL_COUNT, TOP_PLAN, TRIAL, toolsOnSale, usdPerThousandAnswers } from "@/data/product";
@@ -270,45 +271,6 @@ export function FactStrip() {
 	);
 }
 
-const SUMMARY = `flex cursor-pointer list-none items-start justify-between gap-5 rounded-sm py-5 text-[1.0625rem] leading-[1.4] font-semibold text-ink select-none [&::-webkit-details-marker]:hidden ${FOCUS}`;
-
-/** A team's questions: the head and where else to ask on the left, the questions on the right with the first one open. */
 export function FaqSplit({ title, items }: { title: string; items: FaqItem[] }) {
-	if (items.length === 0) return null;
-	return (
-		<section id="questions" className={`${PANEL} ${PANEL_PAD}`}>
-			<Page className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[22.5rem_minmax(0,1fr)] lg:gap-14">
-				<div className="min-w-0">
-					<h2 className={`${HEADING} text-ink`}>{title}</h2>
-					<p className={`${BODY} mt-3.5 text-zinc-600`}>
-						Something else on your mind?{" "}
-						<Link to="/support" className={`${LINK} text-ink`}>
-							Write to us
-						</Link>{" "}
-						or{" "}
-						<Link to="/pricing" className={`${LINK} text-ink`}>
-							see the prices
-						</Link>
-						.
-					</p>
-				</div>
-				<div className="min-w-0 border-b border-zinc-200">
-					{items.map((item, index) => (
-						<details key={item.question} open={index === 0} className="group border-t border-zinc-200">
-							<summary className={SUMMARY}>
-								{item.question}
-								<span aria-hidden="true" className="mt-0.5 shrink-0 text-blue-800">
-									<Plus className="size-5 group-open:hidden" />
-									<Minus className="hidden size-5 group-open:block" />
-								</span>
-							</summary>
-							<p className="-mt-1.5 max-w-[42.5rem] pb-5 text-[0.9375rem] leading-[1.65] text-pretty text-zinc-600">
-								{item.answer}
-							</p>
-						</details>
-					))}
-				</div>
-			</Page>
-		</section>
-	);
+	return <Faq title={title} items={items} />;
 }

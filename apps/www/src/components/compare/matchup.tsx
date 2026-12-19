@@ -2,17 +2,9 @@ import type { ReferralSource } from "@workspace/config/referrals";
 import { ArrowRight, ChevronDown, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { AppShot } from "@/components/app-shot";
+import { Faq } from "@/components/citerank/v2/faq";
 import { ACTION, BODY, CARD_LIFT, FOCUS, HEADING, LINK, PANEL, SMALL } from "@/components/citerank/v2/kit";
-import {
-	ACTION_WHITE,
-	Check,
-	FaqRows,
-	HeroActions,
-	QUESTION,
-	TITLE,
-	WRAP_MATCHUP,
-	WRAP_WIDE,
-} from "@/components/site-page-kit";
+import { ACTION_WHITE, Check, HeroActions, QUESTION, TITLE, WRAP_MATCHUP, WRAP_WIDE } from "@/components/site-page-kit";
 import type { CompareGroup, CostMatrix, CostRow, MatchupLink, Rival } from "@/data/compare";
 import type { Point } from "@/data/solutions";
 import { externalRel } from "@/lib/external-link";
@@ -458,14 +450,7 @@ export function Criteria({ points }: { points: Point[] }) {
 }
 
 export function MatchupFaq({ rival, items }: { rival: Rival; items: FaqItem[] }) {
-	return (
-		<Block>
-			<h2 id="questions" className={`${HEADING} text-ink`}>
-				CiteRank.com vs {rival.name} FAQ
-			</h2>
-			<FaqRows items={items} className="mt-4" />
-		</Block>
-	);
+	return <Faq title={`CiteRank.com vs ${rival.name} FAQ`} items={items} wrap={WRAP_MATCHUP} />;
 }
 
 /** The prices again: a head, one line and the two places to go, centred on a tinted panel. */

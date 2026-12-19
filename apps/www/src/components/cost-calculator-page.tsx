@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals";
 import { Code, Database, ListChecks, type LucideIcon, Plus } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
+import { Faq } from "@/components/citerank/v2/faq";
 import {
 	ACTION,
 	ACTION_QUIET,
@@ -581,27 +582,7 @@ function More() {
 }
 
 function Questions({ items }: { items: FaqItem[] }) {
-	return (
-		<Section id="questions">
-			<h2 className={QUESTION}>Questions about cost</h2>
-			<div className="mt-6 max-w-[53.75rem] border-t border-zinc-200 lg:mt-8">
-				{items.map((item, index) => (
-					<details key={item.question} open={index === 0} className="group border-b border-zinc-200">
-						<summary
-							className={`flex cursor-pointer list-none items-start justify-between gap-6 rounded-sm py-5 text-[1.125rem] leading-[1.4] font-medium text-ink select-none [&::-webkit-details-marker]:hidden ${FOCUS}`}
-						>
-							{item.question}
-							<Plus
-								aria-hidden="true"
-								className="mt-0.5 size-5 shrink-0 text-zinc-500 transition-transform duration-200 ease-out group-open:rotate-45"
-							/>
-						</summary>
-						<p className={`${BODY} max-w-[47.5rem] pb-6 text-zinc-600`}>{item.answer}</p>
-					</details>
-				))}
-			</div>
-		</Section>
-	);
+	return <Faq title="Questions about cost" items={items} className="border-t border-zinc-200" />;
 }
 
 /** The calculator's page: the head with its four facts, the calculator, then what an answer is, what it costs here and elsewhere, what else the price holds, the questions and the close. */

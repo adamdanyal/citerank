@@ -3,6 +3,7 @@ import type { ReferralSource } from "@workspace/config/referrals";
 import { ChevronRight, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
+import { Faq } from "@/components/citerank/v2/faq";
 import {
 	CARD_LIFT,
 	DISPLAY,
@@ -23,7 +24,6 @@ import {
 	type CheckItem,
 	CheckList,
 	DotLabel,
-	FaqRows,
 	HeroActions,
 	IconTile,
 	QUESTION,
@@ -410,12 +410,7 @@ export function MorePages({ current }: { current: (typeof MORE)[number]["to"] })
 	);
 }
 
-/** The page's questions, folded under a head. */
+/** The page's questions, parted from the section above by a hairline as every section here is. */
 export function Questions({ title, items }: { title: string; items: FaqItem[] }) {
-	return (
-		<Section id="questions">
-			<h2 className={`${QUESTION} text-ink`}>{title}</h2>
-			<FaqRows items={items} className="mt-6 max-w-[53.75rem] lg:mt-8" />
-		</Section>
-	);
+	return <Faq title={title} items={items} className="border-t border-zinc-200" />;
 }

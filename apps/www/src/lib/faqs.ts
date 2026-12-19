@@ -21,10 +21,10 @@ export interface FaqItem {
 }
 
 /*
- * Every answer is three short sentences of about the same length, 205 to 232
- * characters: the answer itself first, then two facts that back it. An answer
- * engine lifts a passage of about forty words, and a visitor reads a list
- * whose answers are all one size. The detail lives on the page each answer is about.
+ * Every answer is about three short sentences: the answer itself first, then
+ * the facts that back it. An answer engine lifts a passage of about forty
+ * words, and a visitor reads a list whose answers are close to one size. The
+ * detail lives on the page each answer is about.
  */
 const EXTRA_TOOLS = toolsOnSale().filter((tool) => tool.tier === "extra");
 const CHEAPEST_PACK_USD = Math.min(
@@ -42,41 +42,78 @@ export const HOME_FAQS: FaqItem[] = [
 		answer: `CiteRank.com is an AI visibility platform. It shows how ChatGPT, Gemini and Google’s AI mention your brand, lists what to fix, and our AI agents write and update pages for your site. Plans start at $${ENTRY_PLAN.monthlyUsd} a month, with no sales call.`,
 	},
 	{
-		question: "What is answer engine optimization (AEO)?",
+		question: "How does CiteRank.com improve AI search rankings?",
 		answer:
-			"Answer engine optimization (AEO) is the work of getting AI answer engines to mention and cite your brand. It is also called GEO or LLM optimization (LLMO). The goal is to be the source an AI quotes in its answer.",
+			"CiteRank.com asks AI your buyers’ questions once a day and scores the answers from 0 to 100. It then ranks what to fix, and our AI agents write and update pages for your site. Nothing is published until you accept it.",
 	},
 	{
-		question: "What is the difference between AEO, GEO, and SEO?",
-		answer:
-			"SEO ranks your pages in search results. AEO and GEO are two names for one newer job: getting your brand named and cited inside AI answers. They overlap, because many AI tools search the web and cite the pages they find.",
-	},
-	{
-		question: "Which AI tools does CiteRank.com track?",
+		question: "Which AI engines does CiteRank.com support?",
 		answer: `CiteRank.com tracks ${toolNames(planTools(TOP_PLAN))} in its plans. ${toolNames(EXTRA_TOOLS)} can be added on ${TOP_PLAN.name} as paid add-ons. Each is asked in the tool itself, as buyers see it.`,
-	},
-	{
-		question: "How is AI visibility measured?",
-		answer:
-			"CiteRank.com asks AI your buyers’ questions once a day and scores the answers from 0 to 100. The score blends how many answers name you, how many quote a page of yours and how early you appear. Share of voice and tone sit beside it.",
-	},
-	{
-		question: "How do I track my brand in ChatGPT?",
-		answer:
-			"Add your website to CiteRank.com and it suggests the questions your buyers ask. It then asks ChatGPT every day and keeps each answer in full. You see whether you were named, which competitors were, and which pages were quoted.",
-	},
-	{
-		question: "Does CiteRank.com write content for me?",
-		answer:
-			"Yes, as drafts you approve. An AI agent writes or fixes a page from your questions and the pages AI already quotes, and checks it against the brand facts you approved. Nothing is published until you accept it.",
 	},
 	{
 		question: "How much does CiteRank.com cost?",
 		answer: `${ENTRY_PLAN.name} is $${ENTRY_PLAN.monthlyUsd} a month for ${ENTRY_PLAN.brands} brand and ${ENTRY_PLAN.prompts} questions on ${toolNames(planTools(ENTRY_PLAN))}. ${TOP_PLAN.name} is $${TOP_PLAN.monthlyUsd} a month for ${TOP_PLAN.brands} brands and ${TOP_PLAN.prompts} questions on ${planTools(TOP_PLAN).length} AI tools. A year paid at once costs ${usd(ENTRY_PLAN.yearlyUsd)} or ${usd(TOP_PLAN.yearlyUsd)}, and custom plans start at ${usd(CUSTOM_PLAN.fromMonthlyUsd)} a month.`,
 	},
 	{
-		question: "Is there a free trial?",
+		question: "Can I try CiteRank.com for free?",
 		answer: `Yes. Every plan starts with a ${TRIAL.days}-day free trial, and you need a card to start it. Your plan begins when the trial ends, unless you cancel first. Or choose Buy now, skip the trial and take ${FIRST_MONTH_OFFER.percentOff}% off your first month.`,
+	},
+	{
+		question: "How quickly can I see results?",
+		answer:
+			"Your questions are asked the day your trial starts, so you read your first AI answers that day. New answers follow every day, with a ranked list of what to fix. How soon AI names you more often depends on the fixes you make.",
+	},
+	{
+		question: "Does CiteRank.com publish to my site automatically?",
+		answer:
+			"No. A finished page goes to WordPress, Webflow, Wix, Framer or a HubSpot blog as a draft. It goes live only when you or your own CMS publishes it.",
+	},
+	{
+		question: "Is CiteRank.com an agency?",
+		answer:
+			"No. CiteRank.com is software you use yourself. You sign up, set up your brand and start the trial with no demo or sales call. Our AI agents write the pages, and you approve each one.",
+	},
+	{
+		question: "Is the content any good, or does it read like AI?",
+		answer:
+			"An AI agent drafts each page from your brand facts and the sources AI already cites. You accept each change, and a quality score tells you when the page is ready. Nothing is published until you accept it.",
+	},
+	{
+		question: "What can I ask in chat?",
+		answer:
+			"Anything about your tracked answers, mentions, citations, competitors and AI traffic. Chat reads your own data for the dates you name and shows what it read. You can also ask for a report, a page or a list of actions, and it does the work step by step with your approval.",
+	},
+	{
+		question: "Can I track more than one brand?",
+		answer: `Yes. ${ENTRY_PLAN.name} covers ${ENTRY_PLAN.brands} brand and ${TOP_PLAN.name} covers ${TOP_PLAN.brands}. Each extra brand on ${TOP_PLAN.name} costs ${usd(EXTRA_BRAND?.monthlyUsd ?? 0)} a month.`,
+	},
+	{
+		question: "Can I use CiteRank.com from ChatGPT or Claude?",
+		answer:
+			"Yes. Every plan includes an MCP server, so Claude, ChatGPT and other AI apps connect by signing in. They then read your brands, questions and site audits. You can also connect with an API key from your settings.",
+	},
+	{
+		question: "What if my site is on WordPress, Webflow or Framer?",
+		answer:
+			"Tracking works with any website, because your questions are asked in the AI tools themselves. Finished pages can be sent to WordPress, Webflow, Wix, Framer or a HubSpot blog, where they arrive as drafts. For any other site, export the page from your library.",
+	},
+	{
+		question: "Do I need my own AI subscriptions?",
+		answer:
+			"No. The daily answers from the AI tools on your plan are included. Chat and the agents run on a monthly AI allowance that is part of every plan, so there is no key to set up.",
+	},
+	{
+		question: "Is connecting Google Search Console safe?",
+		answer:
+			"Yes. You sign in with Google, and CiteRank.com can only read. Nothing changes in Search Console, and you can disconnect at any time.",
+	},
+	{
+		question: "How often does it run?",
+		answer: `Every question is asked once a day on each AI tool in your plan. You can also start a run yourself, up to ${ENTRY_PLAN.onDemandRunsPerDay} times a day on ${ENTRY_PLAN.name} and ${TOP_PLAN.onDemandRunsPerDay} on ${TOP_PLAN.name}. Each answer is kept in full, so you can read what the AI said.`,
+	},
+	{
+		question: "Will CiteRank.com write new articles for me?",
+		answer: `Yes, as drafts you approve. An AI agent writes or fixes a page from your questions and the pages AI already quotes, and checks it against the brand facts you approved. ${ENTRY_PLAN.name} includes ${ENTRY_PLAN.contentBriefsPerMonth} content briefs a month and ${TOP_PLAN.name} ${TOP_PLAN.contentBriefsPerMonth}.`,
 	},
 ];
 

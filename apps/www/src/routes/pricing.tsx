@@ -7,7 +7,7 @@ import { PricingPlans } from "@/components/citerank/pricing/plans";
 import { ProductSteps } from "@/components/citerank/pricing/steps";
 import { FitOrNot, TrialSteps } from "@/components/citerank/pricing/trial-and-fit";
 import { Closing } from "@/components/citerank/v2/closing";
-import { FaqFolded } from "@/components/citerank/v2/faq";
+import { Faq } from "@/components/citerank/v2/faq";
 import { DISPLAY, LEAD, PANEL, Page } from "@/components/citerank/v2/kit";
 import { PageShell, PanelSection } from "@/components/citerank/v2/shell";
 import { CUSTOM_PLAN, ENTRY_PLAN, TOP_PLAN, TRIAL, usd, YEARLY_PERCENT_OFF } from "@/data/product";
@@ -82,7 +82,7 @@ function PricingPage() {
 				<FitOrNot />
 			</PanelSection>
 
-			<FaqFolded items={PRICING_FAQS} />
+			<Faq items={PRICING_FAQS} />
 			<Closing from="marketing-pricing-closing" quotes={false} />
 		</PageShell>
 	);

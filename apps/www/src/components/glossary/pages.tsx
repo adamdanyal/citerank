@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, ArrowUp, LineChart, ListChecks, MessageCircle, P
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import { AppPicture } from "@/components/app-shot";
 import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
+import { Faq } from "@/components/citerank/v2/faq";
 import {
 	ACTION,
 	ACTION_QUIET,
@@ -131,35 +132,8 @@ function TermHead({ term, topic }: { term: GlossaryTermData["term"]; topic: stri
 	);
 }
 
-/** A question folded under a white row, with a round plus that turns to a cross when open. */
 function TermFaq({ items }: { items: GlossaryTermData["term"]["faqs"] }) {
-	if (items.length === 0) return null;
-	return (
-		<section id="questions" className={`${PANEL} py-16 sm:py-24`}>
-			<div className="mx-auto w-full max-w-[39.25rem] px-4 sm:px-6">
-				<h2 className="text-center font-heading text-[1.375rem] leading-[1.2] font-semibold text-ink">FAQ</h2>
-				<p className={`${BODY} mt-3 text-center text-zinc-700`}>Frequently asked questions.</p>
-				<div className="mt-12 flex flex-col gap-4">
-					{items.map((item) => (
-						<details key={item.question} className="group rounded-[4px] bg-white ring-1 ring-zinc-200/70">
-							<summary
-								className={`flex cursor-pointer list-none items-center justify-between gap-5 rounded-[4px] px-6 py-[1.125rem] text-[1.0625rem] leading-[1.4] font-semibold text-ink [&::-webkit-details-marker]:hidden ${FOCUS}`}
-							>
-								{item.question}
-								<span
-									aria-hidden="true"
-									className="grid size-6 shrink-0 place-items-center rounded-full bg-ink text-paper"
-								>
-									<Plus className="size-4 transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none" />
-								</span>
-							</summary>
-							<p className={`${BODY} px-6 pb-5 text-zinc-600`}>{item.answer}</p>
-						</details>
-					))}
-				</div>
-			</div>
-		</section>
-	);
+	return <Faq items={items} wrap="mx-auto w-full max-w-[39.25rem] px-4 sm:px-6" stacked />;
 }
 
 const PRODUCT_TILES = [

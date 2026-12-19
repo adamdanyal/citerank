@@ -214,63 +214,6 @@ export function NoteBox({ children, className = "" }: { children: ReactNode; cla
 	);
 }
 
-const SUMMARY = `flex cursor-pointer list-none items-center justify-between gap-6 rounded-sm text-ink select-none [&::-webkit-details-marker]:hidden ${FOCUS}`;
-
-/**
- * Questions as rows parted by hairlines. Each answer is folded under its
- * question and is in the page as sent, so it is there with scripting off.
- */
-export function FaqRows({ items, className = "" }: { items: FaqItem[]; className?: string }) {
-	return (
-		<div className={`border-b border-zinc-200 ${className}`}>
-			{items.map((item, index) => (
-				<details key={item.question} open={index === 0} className="group border-t border-zinc-200">
-					<summary className={`${SUMMARY} py-5 text-[1.125rem] leading-[1.4] font-semibold`}>
-						{item.question}
-						<Plus
-							aria-hidden="true"
-							className="size-5 shrink-0 text-zinc-600 transition-transform duration-200 ease-out group-open:rotate-45 motion-reduce:transition-none"
-						/>
-					</summary>
-					<p className={`${BODY} max-w-[72ch] pb-6 text-zinc-600`}>{item.answer}</p>
-				</details>
-			))}
-		</div>
-	);
-}
-
-/** Questions as numbered cards, the first one open. */
-export function FaqCards({ items }: { items: FaqItem[] }) {
-	return (
-		<div className="flex flex-col gap-3">
-			{items.map((item, index) => (
-				<details
-					key={item.question}
-					open={index === 0}
-					className="group rounded-card bg-white ring-1 ring-zinc-200 open:shadow-lift open:ring-zinc-400"
-				>
-					<summary className={`${SUMMARY} gap-4 px-5 py-5 text-[1.0625rem] leading-[1.35] font-medium`}>
-						<span
-							aria-hidden="true"
-							className="grid h-6 w-7 shrink-0 place-items-center rounded-lg bg-paper-2 font-mono text-[0.75rem] leading-none text-zinc-600 ring-1 ring-zinc-200 group-open:bg-blue-100 group-open:text-blue-800 group-open:ring-blue-200"
-						>
-							{String(index + 1).padStart(2, "0")}
-						</span>
-						<span className="min-w-0 flex-1">{item.question}</span>
-						<span
-							aria-hidden="true"
-							className="grid size-7 shrink-0 place-items-center rounded-full text-zinc-600 ring-1 ring-zinc-300"
-						>
-							<Plus className="size-4 transition-transform duration-200 ease-out group-open:rotate-45 motion-reduce:transition-none" />
-						</span>
-					</summary>
-					<p className={`${BODY} pr-5 pb-6 pl-[4.25rem] text-zinc-600 max-sm:pl-5`}>{item.answer}</p>
-				</details>
-			))}
-		</div>
-	);
-}
-
 const PLATFORM_USERS = [
 	{ name: "Stripe", src: "/customers/stripe.png", width: 140, height: 40 },
 	{ name: "Forte Growth", src: "/customers/forte-growth.png", width: 148, height: 38 },
