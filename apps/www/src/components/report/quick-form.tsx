@@ -5,6 +5,7 @@ import { FOCUS, SMALL } from "@/components/citerank/v2/kit";
 import { trackGoal } from "@/lib/google-analytics";
 import { trackEvent } from "@/lib/posthog";
 import { websiteHost, websiteProblem } from "@/lib/report-request";
+import { takePendingStart } from "@/lib/start-from-box";
 
 /*
  * The box: the field's name above a tinted frame holding one white row, with
@@ -62,8 +63,18 @@ function useSiteStart(place: string, onStart?: () => void, source: ReferralSourc
 		trackGoal("site_entered", { place });
 		trackEvent("signup_click", { from: `box-${place}` });
 		onStart?.();
+		const host = websiteHost(website) ?? website;
 		const from = `${window.location.pathname}#${place}`.slice(0, 100);
-		window.location.assign(cloudSignupUrlFor(websiteHost(website) ?? website, source, from));
+		// A start button that led here keeps its own address, with the website added.
+		const led = takePendingStart();
+		if (led) {
+			const link = new URL(led);
+			link.searchParams.set("website", host);
+			link.searchParams.set("from", from);
+			window.location.assign(link.toString());
+			return;
+		}
+		window.location.assign(cloudSignupUrlFor(host, source, from));
 	}
 
 	return { input, ready, problem, clear: () => setProblem(undefined), take };

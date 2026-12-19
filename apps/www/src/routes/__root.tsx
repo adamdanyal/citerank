@@ -1,8 +1,5 @@
 /// <reference types="vite/client" />
 
-// Preload the 400-weight files used everywhere above the fold so they download
-// in parallel with the CSS instead of after it (the H1 LCP element was being
-// held back by the HTML→CSS→font waterfall).
 import interFont from "@fontsource/inter/files/inter-latin-400-normal.woff2?url";
 import schibstedFont from "@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-700-normal.woff2?url";
 import { Asset, createRootRoute, Outlet, Scripts, useLocation, useTags } from "@tanstack/react-router";
@@ -21,6 +18,10 @@ import { initAnalytics } from "@/lib/posthog";
 import { trackReportLinks } from "@/lib/report-source";
 import { BRAND_SHARE_IMAGE, organizationJsonLd, SITE_DESCRIPTION, SITE_NAME, SITE_URL, websiteJsonLd } from "@/lib/seo";
 import { getSiteMenu } from "@/lib/site-menu";
+// Preload the 400-weight files used everywhere above the fold so they download
+// in parallel with the CSS instead of after it (the H1 LCP element was being
+// held back by the HTML→CSS→font waterfall).
+import { leadStartLinksToTheBox } from "@/lib/start-from-box";
 import appCss from "../styles.css?url";
 
 const ROOT_TITLE = `${SITE_NAME} · AI Visibility Tracker`;
@@ -117,6 +118,7 @@ function RootComponent() {
 	}, [pathname]);
 
 	useEffect(() => trackReportLinks(), []);
+	useEffect(() => leadStartLinksToTheBox(), []);
 
 	return (
 		<RootDocument>
