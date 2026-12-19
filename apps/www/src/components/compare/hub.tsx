@@ -4,7 +4,7 @@ import { ArrowRight, Search } from "lucide-react";
 import { useState } from "react";
 import { Faq } from "@/components/citerank/v2/faq";
 import { BODY, CARD_LIFT, FOCUS, HEADING, PANEL, PANEL_PAD, PANEL_TINT, SMALL } from "@/components/citerank/v2/kit";
-import { ACTION_WHITE_SM, TITLE, TrialLink, WRAP_HUB } from "@/components/site-page-kit";
+import { ACTION_WHITE_SM, HeroActions, TITLE, TrialLink, WRAP_HUB } from "@/components/site-page-kit";
 import type { PageLink, RivalCard } from "@/data/compare";
 import type { Point } from "@/data/solutions";
 import type { FaqItem } from "@/lib/faqs";
@@ -17,15 +17,11 @@ export function HubHero({ count, from }: { count: number; from: ReferralSource }
 		<section className={`${PANEL} pt-10 sm:pt-14 lg:pt-16`}>
 			<div className={WRAP_HUB}>
 				<h1 className={`${TITLE} text-ink`}>CiteRank.com vs other AI visibility tools</h1>
-				<div className="mt-4 flex items-end justify-between gap-10">
-					<p data-speakable className="max-w-[35rem] text-[1.0625rem] leading-[1.55] text-pretty text-zinc-600">
-						Prices, trials and features for {count} tools, side by side, so you can see the differences before you
-						choose.
-					</p>
-					<div className="hidden shrink-0 flex-col items-end gap-2.5 md:flex">
-						<TrialLink from={from} arrow />
-						<p className={`${SMALL} text-zinc-600`}>{TRIAL_NOTE}</p>
-					</div>
+				<p data-speakable className="mt-4 max-w-[35rem] text-[1.0625rem] leading-[1.55] text-pretty text-zinc-600">
+					Prices, trials and features for {count} tools, side by side, so you can see the differences before you choose.
+				</p>
+				<div className="mt-7">
+					<HeroActions from={from} quiet={{ href: "/pricing", label: "See pricing" }} />
 				</div>
 			</div>
 		</section>

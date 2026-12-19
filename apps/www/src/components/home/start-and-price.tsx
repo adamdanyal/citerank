@@ -33,11 +33,12 @@ function lines(plan: ProductPlan): string[] {
  * What it costs, said in one paragraph before the two plans, so a visitor has
  * the whole offer without reading a card. Each plan then says who it is for.
  */
-export function HomePricing() {
+export function HomePricing({ centered = false }: { centered?: boolean }) {
 	return (
 		<section id="price" className="scroll-mt-20 border-t border-zinc-200/80 bg-white">
 			<div className="mx-auto max-w-6xl px-4 py-16 md:px-6 lg:py-24">
 				<SectionHeading
+					align={centered ? "center" : "left"}
 					title={
 						<>
 							What it costs, <span className="text-blue-600">in plain words</span>
@@ -86,7 +87,7 @@ export function HomePricing() {
 						);
 					})}
 				</ul>
-				<p className="mt-6 text-sm">
+				<p className={`mt-6 text-sm ${centered ? "text-center" : ""}`}>
 					<a href="/pricing" className={LINK}>
 						See everything in each plan
 						<ArrowRight aria-hidden="true" className="size-3.5" />
@@ -125,5 +126,15 @@ export function HowStartingWorks() {
 				</ol>
 			</div>
 		</section>
+	);
+}
+
+/* How a page ends before its questions: the three steps to start, then the price in plain words. */
+export function StartAndPrice() {
+	return (
+		<>
+			<HowStartingWorks />
+			<HomePricing centered />
+		</>
 	);
 }

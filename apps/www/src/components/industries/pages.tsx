@@ -27,6 +27,7 @@ import {
 	SMALL,
 } from "@/components/citerank/v2/kit";
 import { PageShell } from "@/components/citerank/v2/shell";
+import { StartAndPrice } from "@/components/home/start-and-price";
 import { ClosingBand, HeroActions, PlatformUsersStrip, TrialLink } from "@/components/site-page-kit";
 import { Marked } from "@/components/solutions/blocks";
 import type { Industry, StandardIndustry } from "@/data/industries";
@@ -126,6 +127,7 @@ export function IndustryPage({ industry }: { industry: Industry }) {
 				</Page>
 			</section>
 
+			<StartAndPrice />
 			<Faq items={industry.faqs} />
 			<ClosingBand from={FROM} />
 		</PageShell>

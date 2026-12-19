@@ -4,7 +4,7 @@ import { Fragment } from "react";
 import { APP_SCREENS } from "@/components/app-shot";
 import { BODY, FOCUS, HEADING, LEAD, LINK, PANEL, SMALL } from "@/components/citerank/v2/kit";
 import { Rich } from "@/components/features/parts";
-import { ACTION_WHITE, TITLE, TrialLink, WRAP_WIDE } from "@/components/site-page-kit";
+import { ACTION_WHITE, HeroActions, TITLE, TrialLink, WRAP_WIDE } from "@/components/site-page-kit";
 import type { Integration, IntegrationCard, NotConnected } from "@/data/integrations";
 import { TRIAL_NOTE } from "@/lib/sign-up";
 import { IntegrationMark, MarkTile } from "./marks";
@@ -142,10 +142,9 @@ export function DetailHero({ integration, from }: { integration: Integration; fr
 				<p data-speakable className="mt-5 max-w-[35rem] text-[1rem] leading-[1.55] text-pretty text-zinc-700">
 					{integration.lede}
 				</p>
-				<div className="mt-7 flex w-full justify-center max-sm:flex-col">
-					<TrialLink from={from} />
+				<div className="mt-7 w-full">
+					<HeroActions from={from} quiet={{ href: "/pricing", label: "See pricing" }} centered />
 				</div>
-				<p className={`${SMALL} mt-3 text-zinc-600`}>{TRIAL_NOTE}</p>
 			</div>
 		</section>
 	);

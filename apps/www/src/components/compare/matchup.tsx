@@ -52,7 +52,7 @@ export function MatchupHero({
 						{lede}
 					</p>
 					<div className="mt-8">
-						<HeroActions from={from} quiet={{ href: "/pricing", label: "See pricing" }} quietFirst arrow />
+						<HeroActions from={from} quiet={{ href: "/pricing", label: "See pricing" }} />
 					</div>
 					<p className={`${SMALL} mt-5 text-zinc-700 max-sm:text-center`}>
 						Updated {checked} · By the CiteRank.com team

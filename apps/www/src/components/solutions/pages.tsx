@@ -21,6 +21,7 @@ import {
 } from "@/components/citerank/v2/kit";
 import { PageShell } from "@/components/citerank/v2/shell";
 import { Rich } from "@/components/features/parts";
+import { StartAndPrice } from "@/components/home/start-and-price";
 import { ClosingBand, HeroActions, PlatformUsersStrip, TrialLink } from "@/components/site-page-kit";
 import { ENTRY_PLAN, TOOL_COUNT, usd } from "@/data/product";
 import {
@@ -55,11 +56,8 @@ function TeamHero({ solution }: { solution: TeamSolution }) {
 					<p data-speakable className={`${LEAD} mt-5 max-w-[50ch] text-zinc-600`}>
 						{solution.lede}
 					</p>
-					<div className="mt-7 flex flex-wrap items-center gap-3">
-						<TrialLink from={FROM} arrow />
-						<Link to="/pricing" className={ACTION_QUIET}>
-							See pricing
-						</Link>
+					<div className="mt-7">
+						<HeroActions from={FROM} quiet={{ href: "/pricing", label: "See pricing" }} />
 					</div>
 					<div className="mt-6">
 						<ToolChips />
@@ -116,6 +114,7 @@ function TeamPage({ solution }: { solution: TeamSolution }) {
 				</Page>
 			</section>
 			<FactStrip />
+			<StartAndPrice />
 			<FaqSplit title={solution.faq.title} items={solution.faq.items} />
 			<section className={`${PANEL} ${PANEL_PAD}`}>
 				<Page>
@@ -177,7 +176,7 @@ function UseCaseHero({ solution, screen }: { solution: UseCaseSolution; screen: 
 						</p>
 					) : null}
 					<div className="mt-8">
-						<HeroActions from={FROM} quiet={{ href: "/pricing", label: "See pricing" }} arrow />
+						<HeroActions from={FROM} quiet={{ href: "/pricing", label: "See pricing" }} />
 					</div>
 				</div>
 				<div className="mt-12 rounded-[20px] bg-[radial-gradient(120%_90%_at_15%_0%,var(--color-blue-100),transparent_60%),radial-gradient(90%_80%_at_100%_100%,var(--color-paper-3),transparent_70%)] bg-paper-2 p-3 ring-1 ring-zinc-200 sm:p-8 lg:mt-16 lg:p-14">
@@ -423,6 +422,7 @@ function UseCasePage({ solution }: { solution: UseCaseSolution }) {
 					<ExtraBody section={extra} />
 				</Section>
 			))}
+			<StartAndPrice />
 			<UseCaseFaq solution={solution} screen={screen} />
 			<section className={`${PANEL} ${PANEL_PAD}`}>
 				<Page>

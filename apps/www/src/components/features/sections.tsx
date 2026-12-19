@@ -26,6 +26,7 @@ import {
 } from "@/components/citerank/v2/kit";
 import { PageShell } from "@/components/citerank/v2/shell";
 import { FeatureGraphic, FeatureScreen } from "@/components/features";
+import { StartAndPrice } from "@/components/home/start-and-price";
 import { QuickReportForm } from "@/components/report/quick-form";
 import { PlatformUsersStrip } from "@/components/site-page-kit";
 import type {
@@ -1311,7 +1312,7 @@ function FurtherReading({ source }: { source: FeatureSource }) {
 	);
 }
 
-/** A whole feature page: the offer, the screen, the page's own sections in their order, the questions, the close. */
+/** A whole feature page: the offer, the screen, the page's own sections in their order, how to start and the price, the questions, the close. */
 export function FeaturePageView({
 	page,
 	back,
@@ -1333,6 +1334,7 @@ export function FeaturePageView({
 			{page.sections.map((section) => (
 				<Section key={`${section.kind}:${section.title}`} section={section} look={look} tool={page.tool} />
 			))}
+			<StartAndPrice />
 			<FeatureFaq items={page.faqs} reading={reading} />
 			{page.source ? <FurtherReading source={page.source} /> : null}
 			<FeatureClosing />

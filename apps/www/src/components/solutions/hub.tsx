@@ -14,7 +14,7 @@ import {
 	Page,
 	SMALL,
 } from "@/components/citerank/v2/kit";
-import { TrialLink } from "@/components/site-page-kit";
+import { HeroActions, TrialLink } from "@/components/site-page-kit";
 import type { Point } from "@/data/solutions";
 import { TRIAL_NOTE } from "@/lib/sign-up";
 
@@ -49,14 +49,9 @@ export function HubHero({ title, lede }: { title: string; lede: string }) {
 				<p data-speakable className={`${LEAD} mt-6 max-w-[54ch] text-zinc-600`}>
 					{lede}
 				</p>
-				<div className="mt-8 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center">
-					<TrialLink from={FROM} />
-					<a href="/platform" className={ACTION_QUIET}>
-						Explore the platform
-						<ArrowRight aria-hidden="true" className="size-4" />
-					</a>
+				<div className="mt-8 w-full">
+					<HeroActions from={FROM} quiet={{ href: "/platform", label: "Explore the platform" }} centered />
 				</div>
-				<p className={`${SMALL} mt-4 text-balance text-zinc-600`}>{TRIAL_NOTE}</p>
 			</Page>
 		</section>
 	);
