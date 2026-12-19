@@ -5,8 +5,8 @@ import { SectionHead } from "./parts";
 
 /* The way from the website box to the first payment, with the card in its own step. */
 const STEPS: [string, string][] = [
-	["Sign up free", "With Google or your email. No card. Enter your website and the app reads it."],
-	["Check your setup", "Confirm the topics, questions and competitors the app suggests for your brand. Still free."],
+	["Sign up", "With Google or your email. Enter your website and the app reads it."],
+	["Check your setup", "Confirm the topics, questions and competitors the app suggests for your brand."],
 	[
 		`Start the ${TRIAL.days}-day free trial`,
 		"A card is needed. Your questions are asked that day, and every day after.",
@@ -17,7 +17,7 @@ const STEPS: [string, string][] = [
 	],
 ];
 
-/** The trial as four numbered steps: what is free, where the card comes in, and when the first payment is. */
+/** The trial as four numbered steps: where the card comes in, and when the first payment is. */
 export function TrialSteps() {
 	return (
 		<div>

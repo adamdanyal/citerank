@@ -99,28 +99,34 @@ export function HomePricing({ centered = false }: { centered?: boolean }) {
 }
 
 const STEPS: [string, string][] = [
-	["Enter your website", "Free account. No card."],
-	["Check your setup", "The app suggests your questions and competitors."],
-	[`Start the ${TRIAL.days}-day trial`, "$0 today. A card is needed."],
+	[
+		"Enter your website",
+		"Create your account with Google or your email. Your website and brand name are filled in for you.",
+	],
+	["Check your setup", "The app suggests your topics, buyer questions and competitors. Keep them or change them."],
+	[
+		`Start the ${TRIAL.days}-day trial`,
+		`Add a card. You pay $0 today, and your questions are asked in AI the same day. Cancel within ${TRIAL.days} days and you pay nothing.`,
+	],
 ];
 
-/* The way in as three numbered steps in one row, with the card said in the step it belongs to. */
+/* The way in as three cards, each saying what happens at that step. The card is asked for at the trial, and the step says so. */
 export function HowStartingWorks() {
 	return (
 		<section className="border-t border-zinc-200/80 bg-white">
 			<div className="mx-auto max-w-6xl px-4 py-16 md:px-6 lg:py-24">
 				<SectionHeading align="center" title="How starting works" />
-				<ol className="mx-auto mt-10 grid max-w-4xl gap-x-10 gap-y-8 sm:grid-cols-3 lg:mt-14">
+				<ol className="mt-10 grid gap-5 md:grid-cols-3 lg:mt-14">
 					{STEPS.map(([lead, rest], index) => (
-						<li key={lead} className="min-w-0 text-center">
+						<li key={lead} className="min-w-0 rounded-2xl bg-white p-6 ring-1 ring-zinc-200 sm:p-8">
 							<span
 								aria-hidden="true"
-								className="block text-[2.5rem] leading-none font-semibold tracking-[-0.03em] text-blue-600 tabular-nums"
+								className="grid size-10 place-items-center rounded-xl bg-blue-600 text-[1.0625rem] font-semibold text-white tabular-nums"
 							>
 								{index + 1}
 							</span>
-							<span className="mt-4 block text-lg font-semibold tracking-[-0.01em] text-zinc-950">{lead}</span>
-							<span className="mt-1.5 block text-pretty text-[15px]/6 text-zinc-600">{rest}</span>
+							<h3 className="mt-5 text-xl font-semibold tracking-[-0.01em] text-zinc-950">{lead}</h3>
+							<p className="mt-2 text-pretty text-[15px]/6 text-zinc-600">{rest}</p>
 						</li>
 					))}
 				</ol>
