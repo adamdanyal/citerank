@@ -1,15 +1,15 @@
-import { useNavigate } from "@tanstack/react-router";
+import { cloudSignupUrlFor, type ReferralSource } from "@workspace/config/referrals";
 import { ArrowRight, Check, Globe } from "lucide-react";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { FOCUS, SMALL } from "@/components/citerank/v2/kit";
 import { trackGoal } from "@/lib/google-analytics";
+import { trackEvent } from "@/lib/posthog";
 import { websiteHost, websiteProblem } from "@/lib/report-request";
-import { flowSource } from "@/lib/report-source";
 
 /*
- * The box: a tinted frame holding one white row, with the field and its button
- * inside the row's own edge, and a line of small text under the row. The field
- * carries its name inside it, so nothing stands above the box.
+ * The box: the field's name above a tinted frame holding one white row, with
+ * the field and its button inside the row's own edge, and a line of small
+ * text under the row.
  */
 const FRAME = "rounded-[12px] bg-paper-2 text-left";
 const ROW =
@@ -20,16 +20,18 @@ const FIELD =
 const BUTTON = `inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[6px] bg-rust px-5 text-[1rem] font-medium whitespace-nowrap text-paper transition-colors duration-150 hover:bg-blue-700 active:bg-blue-800 ${FOCUS}`;
 const CAPTION = "px-3 py-2.5 text-[0.8125rem] leading-snug";
 
-/* What a visitor gets, in three ticks under the box. */
-const PROMISES = ["Free report", "No credit card required", "Emailed when ready"];
+/* What starting costs, in three ticks under the box. */
+const PROMISES = ["Free to set up", "No card to sign up", "Card only for the 7-day trial"];
+
+/** The button of every box. */
+export const START_BUTTON = "Analyze my site for free";
 
 /*
- * What every box that starts a free report does with a website: checks it,
- * then opens the report's steps with the website filled in. `place` names the
- * box in what we keep of where a request came from.
+ * What every box does with a website: checks it, then opens sign-up in the
+ * app, which sets the brand up from that website before its plan step.
+ * `place` names the box in what we keep of where a sign-up came from.
  */
-function useReportStart(place: string, onStart?: () => void) {
-	const navigate = useNavigate();
+function useSiteStart(place: string, onStart?: () => void, source: ReferralSource = "marketing-box") {
 	const input = useRef<HTMLInputElement>(null);
 	const [ready, setReady] = useState(false);
 	const [problem, setProblem] = useState<string>();
@@ -46,9 +48,11 @@ function useReportStart(place: string, onStart?: () => void) {
 			input.current?.focus();
 			return;
 		}
-		trackGoal("report_site_entered", { place });
+		trackGoal("site_entered", { place });
+		trackEvent("signup_click", { from: `box-${place}` });
 		onStart?.();
-		void navigate({ to: "/report/new", search: { domain: websiteHost(website) ?? website, ...flowSource(place) } });
+		const from = `${window.location.pathname}#${place}`.slice(0, 100);
+		window.location.assign(cloudSignupUrlFor(websiteHost(website) ?? website, source, from));
 	}
 
 	return { input, ready, problem, clear: () => setProblem(undefined), take };
@@ -67,17 +71,19 @@ const WEBSITE_FIELD = {
 } as const;
 
 /**
- * Where the free report starts: one box for a website. Sending it opens the
- * report's own steps with the website filled in, which ask who is asking and
- * where the report goes, and confirm the address with a code.
+ * Where a visitor starts: one box for a website. Sending it opens sign-up in
+ * the app with the website carried along, and the brand's setup follows.
  */
 export function QuickReportForm({
 	place,
 	align = "center",
 	tone = "paper",
-	placeholder = "Enter your website (e.g. example.com)",
+	placeholder = "yourcompany.com",
+	source,
 }: {
 	place: string;
+	/** The sign-up's `ref`, where a page keeps its own; the box's otherwise. */
+	source?: ReferralSource;
 	align?: "center" | "start";
 	/** What the empty field shows. A narrow box takes a shorter hint. */
 	placeholder?: string;
@@ -85,20 +91,26 @@ export function QuickReportForm({
 	tone?: "paper" | "rust";
 }) {
 	const scope = useId();
-	const { input, ready, problem, clear, take } = useReportStart(place);
+	const { input, ready, problem, clear, take } = useSiteStart(place, undefined, source);
 	const centred = align === "center";
 	const onRust = tone === "rust";
 
 	return (
 		// method="post" keeps what was typed out of the address bar if the box is ever sent before the page's script runs.
 		<form method="post" noValidate onSubmit={take} className="w-full">
+			<label
+				htmlFor={`${scope}-website`}
+				className={`mb-2 block text-[0.875rem] font-semibold ${onRust ? "text-white" : "text-ink"} ${centred ? "text-center" : ""}`}
+			>
+				Enter your website
+			</label>
 			<div className={FRAME}>
 				<div className={ROW}>
-					<label className={FIELD_WRAP}>
+					<div className={FIELD_WRAP}>
 						<Globe aria-hidden="true" className="size-[18px] shrink-0" />
-						<span className="sr-only">Your website</span>
 						<input
 							ref={input}
+							id={`${scope}-website`}
 							{...WEBSITE_FIELD}
 							placeholder={placeholder}
 							onChange={clear}
@@ -106,14 +118,14 @@ export function QuickReportForm({
 							aria-describedby={problem ? `${scope}-problem` : undefined}
 							className={FIELD}
 						/>
-					</label>
+					</div>
 					{/* It waits for the page's script without looking switched off: the wait is a moment, and this is the page's main button. */}
 					<button
 						type="submit"
 						disabled={!ready}
 						className={`${BUTTON} disabled:cursor-default! disabled:opacity-100!`}
 					>
-						Get your free AI report
+						{START_BUTTON}
 						<ArrowRight aria-hidden="true" className="size-4" />
 					</button>
 				</div>
@@ -123,7 +135,7 @@ export function QuickReportForm({
 					</p>
 				) : (
 					<p className={`${CAPTION} text-zinc-600`}>
-						Up to 25 buyer questions, asked in ChatGPT, Gemini and Google’s AI.
+						Free trial. Get a full analysis and 7 days of daily AI answers for free.
 					</p>
 				)}
 			</div>
@@ -143,7 +155,7 @@ export function QuickReportForm({
 				<p
 					className={`${SMALL} mt-3 font-medium ${onRust ? "text-white" : "text-ink"} ${centred ? "text-center" : ""}`}
 				>
-					This box needs JavaScript. Turn it on in your browser to get your report.
+					This box needs JavaScript. Turn it on in your browser to start.
 				</p>
 			</noscript>
 		</form>
@@ -152,13 +164,12 @@ export function QuickReportForm({
 
 /**
  * The same start in a narrow column: the field under its name, and the button
- * under the field at its full width. For the offer on the home page and the
- * window that opens over it. `onStart` is told when a website is on its way
- * to the steps.
+ * under the field at its full width. `onStart` is told when a website is on
+ * its way to sign-up.
  */
 export function StackedReportForm({ place, onStart }: { place: string; onStart?: () => void }) {
 	const scope = useId();
-	const { input, ready, problem, clear, take } = useReportStart(place, onStart);
+	const { input, ready, problem, clear, take } = useSiteStart(place, onStart);
 
 	return (
 		<form method="post" noValidate onSubmit={take}>
@@ -185,7 +196,7 @@ export function StackedReportForm({ place, onStart }: { place: string; onStart?:
 				disabled={!ready}
 				className={`mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-rust px-5 text-[0.9375rem] font-medium text-paper transition-colors duration-150 hover:bg-blue-700 active:bg-blue-800 disabled:cursor-default! disabled:opacity-100! ${FOCUS}`}
 			>
-				Get your free AI report
+				{START_BUTTON}
 				<ArrowRight aria-hidden="true" className="size-4" />
 			</button>
 		</form>

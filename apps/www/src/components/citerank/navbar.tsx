@@ -7,7 +7,7 @@ import { type AiTool, toolsOnSale } from "@/data/product";
 import { GLOSSARY_PATH } from "@/lib/glossary-paths";
 import { trackEvent } from "@/lib/posthog";
 import { HEADER_BUTTON } from "@/lib/sign-up";
-import { type MenuLink, REPORT_LINK, useSiteMenu } from "@/lib/site-menu";
+import { type MenuLink, useSiteMenu } from "@/lib/site-menu";
 import { AppLogo, appIconId } from "./v2/app-logo";
 import { ACTION, SoonTag, WRAP } from "./v2/kit";
 
@@ -173,9 +173,10 @@ const SECTIONS: Section[] = [
 		],
 		tiles: [
 			{
-				...REPORT_LINK,
-				about: "A report on your brand, read online in minutes.",
-				picture: "/report/example-cover.jpg",
+				href: "/docs",
+				label: "Documentation",
+				about: "Set up and use every part.",
+				picture: "/product/overview-hero-900.webp",
 			},
 		],
 		own: /^\/(ai-visibility-|ai-search|(blog|docs|compare|why-citerank|actionable-ai-visibility|about|free-ai-visibility-report|answer-engine-optimization|generative-engine-optimization|statistics|support)(\/|$))/,

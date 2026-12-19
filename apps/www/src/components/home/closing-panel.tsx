@@ -1,11 +1,9 @@
-import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals";
-import { ArrowRight, Check } from "lucide-react";
+import type { ReferralSource } from "@workspace/config/referrals";
+import { Check } from "lucide-react";
 import { Fragment } from "react";
 import { QuickReportForm } from "@/components/report/quick-form";
 import { ENTRY_PLAN, toolsOnSale, usd } from "@/data/product";
-import { trackEvent } from "@/lib/posthog";
 import { HOME_REPORT_ID } from "@/lib/report";
-import { TRIAL_BUTTON } from "@/lib/sign-up";
 
 const PROMISES = [
 	"Best-value AI tracking",
@@ -15,8 +13,7 @@ const PROMISES = [
 
 /*
  * The page's last word: the question a visitor came with and the one box that
- * answers it, on one panel in the brand's colour. The trial stands beside it
- * for a visitor who has already decided.
+ * starts them, on one panel in the brand's colour.
  */
 export function ClosingPanel({ from = "marketing-closing" }: { from?: ReferralSource }) {
 	return (
@@ -34,17 +31,9 @@ export function ClosingPanel({ from = "marketing-closing" }: { from?: ReferralSo
 						Enter your website and see what ChatGPT, Gemini and Google’s AI say about you.
 					</p>
 					<div className="mt-8 max-w-[36rem]">
-						<QuickReportForm place="closing" align="start" tone="rust" placeholder="yourcompany.com" />
+						<QuickReportForm place="closing" align="start" tone="rust" source={from} />
 					</div>
 					<p className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm/6 text-white">
-						<a
-							href={cloudSignupUrl(from)}
-							onClick={() => trackEvent("signup_click", { from })}
-							className="inline-flex items-center gap-1 rounded-sm font-medium underline decoration-white/60 decoration-dotted underline-offset-4 hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-						>
-							{TRIAL_BUTTON}
-							<ArrowRight className="size-3.5" aria-hidden="true" />
-						</a>
 						<span>
 							<Check className="mr-1.5 inline size-4 align-[-0.2em]" aria-hidden="true" />
 							{PROMISES.map((promise, index) => (

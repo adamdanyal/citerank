@@ -1,7 +1,7 @@
 import { cloudSignupUrl } from "@workspace/config/referrals";
 import { useEffect } from "react";
 import { ACTION, ACTION_QUIET, DISPLAY_S, LEAD, LINK, PILL_QUIET, SMALL } from "@/components/citerank/v2/kit";
-import { REPORT_PATH } from "@/lib/report";
+import { START_BUTTON } from "@/components/report/quick-form";
 import { countryInSentence, STATUS, VERDICT } from "@/lib/report-card/copy";
 import type { ReportCard } from "@/lib/report-card/payload";
 import { dateOf, engineList, mainEngineRows } from "@/lib/report-card/rules";
@@ -23,7 +23,7 @@ const PARTS: ReportPart[] = [
 	{ id: "next", label: "Next step" },
 ];
 
-const GET_YOURS = { href: REPORT_PATH, label: "Get your free AI report", short: "Get your report" };
+const GET_YOURS = { href: "/", label: START_BUTTON, short: "Start free" };
 
 /* The PDF is the report itself, saved from the browser's own print window, so it looks as the page does. */
 const savePdf = () => window.print();
@@ -143,8 +143,8 @@ export function OnlineReport({ card, id, embedding }: { card: ReportCard; id?: s
 				id ? undefined : (
 					<>
 						An example report for a made-up coffee shop.{" "}
-						<a href={REPORT_PATH} className={`${LINK} text-ink`}>
-							Get one for your website
+						<a href="/" className={`${LINK} text-ink`}>
+							Start with your own website
 						</a>
 					</>
 				)

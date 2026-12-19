@@ -28,6 +28,7 @@ export type ReferralSource =
 	| "marketing-features-hero"
 	| "marketing-features-closing"
 	| "marketing-page-cta"
+	| "marketing-box"
 	| "marketing-report"
 	| "marketing-vision"
 	| "marketing-about"
@@ -63,6 +64,14 @@ export function cloudAppUrl(ref: ReferralSource): string {
 
 export function cloudSignupUrl(ref: ReferralSource): string {
 	return tagged(`${CLOUD_APP_URL}/sign-up`, ref);
+}
+
+/** Sign-up for a visitor who typed their website into the site's box: the app's setup opens with it filled in. */
+export function cloudSignupUrlFor(website: string, ref: ReferralSource, from?: string): string {
+	const link = new URL(cloudSignupUrl(ref));
+	link.searchParams.set("website", website);
+	if (from) link.searchParams.set("from", from);
+	return link.toString();
 }
 
 export function cloudPricingUrl(ref: ReferralSource): string {

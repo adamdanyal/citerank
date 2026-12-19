@@ -13,7 +13,6 @@ import {
 	usdPerThousandAnswers,
 	YEARLY_PERCENT_OFF,
 } from "@/data/product";
-import { HOME_REPORT_ID } from "@/lib/report";
 
 export interface FaqItem {
 	question: string;
@@ -79,12 +78,6 @@ export const HOME_FAQS: FaqItem[] = [
 	{
 		question: "Is there a free trial?",
 		answer: `Yes. Every plan starts with a ${TRIAL.days}-day free trial, and you need a card to start it. Your plan begins when the trial ends, unless you cancel first. Or choose Buy now, skip the trial and take ${FIRST_MONTH_OFFER.percentOff}% off your first month.`,
-	},
-	{
-		question: "Is there a free AI visibility report?",
-		answer:
-			"Yes, the free AI visibility report shows how often ChatGPT, Gemini and Google’s AI name your company. Enter your website, your name and your email, and it opens on its own page in minutes. It is free, with no card and no account.",
-		links: [{ text: "free AI visibility report", href: `#${HOME_REPORT_ID}` }],
 	},
 ];
 

@@ -4,7 +4,6 @@ import { ArrowRight, LineChart, type LucideIcon, MessageCircle, Plug, SlidersHor
 import { useEffect, useRef, useState } from "react";
 import { ENTRY_PLAN, FIRST_MONTH_OFFER, TRIAL, toolsOnSale } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
-import { REPORT_PATH } from "@/lib/report";
 import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 
 const SIGN_UP_URL = cloudSignupUrl("marketing-page-cta");
@@ -185,15 +184,6 @@ export function SignUpNudge() {
 			<p className="mt-2 text-center text-[0.71875rem] text-zinc-600">
 				Free trial or the offer: you choose after sign-up.
 			</p>
-			{pathname === REPORT_PATH ? null : (
-				<a
-					href={REPORT_PATH}
-					onClick={used("report")}
-					className={`mt-2 block rounded-sm text-center text-[0.75rem] font-medium text-ink underline decoration-dotted underline-offset-4 hover:text-blue-800 ${FOCUS}`}
-				>
-					Not ready? Get a free AI visibility report
-				</a>
-			)}
 		</div>
 	);
 }

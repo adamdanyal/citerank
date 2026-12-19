@@ -1,13 +1,10 @@
-import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals";
-import { ArrowRight, Check, X } from "lucide-react";
+import type { ReferralSource } from "@workspace/config/referrals";
+import { Check, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { AppPicture } from "@/components/app-shot";
 import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
 import { QuickReportForm } from "@/components/report/quick-form";
 import { TOOL_COUNT, toolsOnSale } from "@/data/product";
-import { trackEvent } from "@/lib/posthog";
-import { EXAMPLE_REPORT_PATH } from "@/lib/report";
-import { TRIAL_BUTTON } from "@/lib/sign-up";
 import { BrowserFrame } from "./ui";
 
 // The names at the end of the line under the headline are the AI tools a buyer knows by sight. ChatGPT with ads would only repeat ChatGPT's mark.
@@ -103,9 +100,6 @@ function RotatingTool() {
 	);
 }
 
-const LINK =
-	"inline-flex items-center gap-1 rounded-sm font-medium text-zinc-950 underline decoration-zinc-300 decoration-dotted underline-offset-4 transition-colors hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
-
 /* The AI tools a buyer knows by sight, overlapped as one mark, beside how many are covered. */
 function ToolProof() {
 	const shown = NAMED_TOOLS.slice(0, 6);
@@ -181,7 +175,7 @@ function HeroVisual() {
 
 /*
  * The top of the home page: the promise in the headline, one sentence on how,
- * the one box that starts a free report, and the product beside it. Title,
+ * the one box that starts sign-up, and the product beside it. Title,
  * lede and source are overridden when a visitor arrives from an AI assistant,
  * or on a tested variant.
  */
@@ -194,8 +188,6 @@ export function Hero({
 	lede?: ReactNode;
 	from?: ReferralSource;
 } = {}) {
-	const signupUrl = cloudSignupUrl(from);
-
 	return (
 		<section data-cta="hero" className="bg-white">
 			<div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-x-14 gap-y-14 px-4 pt-12 pb-16 md:px-6 md:pt-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:pt-20 lg:pb-24">
@@ -219,18 +211,8 @@ export function Hero({
 						)}
 					</p>
 					<div className="mt-8 max-w-[34rem]">
-						<QuickReportForm place="hero" align="start" placeholder="yourcompany.com" />
+						<QuickReportForm place="hero" align="start" source={from} />
 					</div>
-					<p className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-						<a href={signupUrl} onClick={() => trackEvent("signup_click", { from })} className={LINK}>
-							{TRIAL_BUTTON}
-							<ArrowRight aria-hidden="true" className="size-3.5" />
-						</a>
-						<a href={EXAMPLE_REPORT_PATH} className={LINK}>
-							See an example report
-							<ArrowRight aria-hidden="true" className="size-3.5" />
-						</a>
-					</p>
 					<ToolProof />
 				</div>
 				<HeroVisual />

@@ -26,7 +26,7 @@ import {
 import { PageShell } from "@/components/citerank/v2/shell";
 import { FeatureGraphic, FeatureScreen } from "@/components/features";
 import { QuickReportForm } from "@/components/report/quick-form";
-import { PlatformUsersStrip, TrialTextLink } from "@/components/site-page-kit";
+import { PlatformUsersStrip } from "@/components/site-page-kit";
 import type {
 	FeatureAction,
 	FeatureAside,
@@ -1068,7 +1068,7 @@ function Section({ section, look, tool }: { section: ShownSection; look: Look; t
 	}
 }
 
-/** The last thing on the page: one head, one line, the box that starts a free report, and the trial under it. */
+/** The last thing on the page: one head, one line, the box that starts sign-up, and a link to the plans. */
 function ClosingBand({
 	title,
 	text,
@@ -1105,14 +1105,13 @@ export function FeatureClosing() {
 			text="Add your website and read your first answers the same day."
 			note={
 				<span className="flex flex-wrap justify-center gap-x-6 gap-y-2">
-					<TrialTextLink from={CLOSING} />
 					<a href="/pricing" className={`font-medium text-ink ${LINK}`}>
 						See all plans
 					</a>
 				</span>
 			}
 		>
-			<QuickReportForm place="feature-closing" />
+			<QuickReportForm place="feature-closing" source={CLOSING} />
 		</ClosingBand>
 	);
 }

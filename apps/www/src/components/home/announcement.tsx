@@ -3,7 +3,6 @@ import { ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { FIRST_MONTH_OFFER, TOP_PLAN, usd, usdPerThousandAnswers } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
-import { REPORT_PATH } from "@/lib/report";
 import { TRIAL_BUTTON } from "@/lib/sign-up";
 
 const FROM = "marketing-page-cta";
@@ -16,12 +15,6 @@ const MESSAGES = [
 		text: `${FIRST_MONTH_OFFER.percentOff}% off your first month with code ${FIRST_MONTH_OFFER.code}.`,
 		action: "Start now",
 		href: SIGN_UP,
-	},
-	{
-		id: "report",
-		text: "Is AI naming your brand? Get a free report in minutes.",
-		action: "Get the free report",
-		href: REPORT_PATH,
 	},
 	{
 		id: "why",

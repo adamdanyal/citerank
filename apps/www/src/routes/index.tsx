@@ -11,7 +11,6 @@ import { FourSteps } from "@/components/home/four-steps";
 import { Hero } from "@/components/home/hero";
 import { Industries } from "@/components/home/industries";
 import { PriceComparison } from "@/components/home/price-comparison";
-import { ReportPopup } from "@/components/home/report-popup";
 import { Reviews } from "@/components/home/reviews";
 import { SOLUTION_STEPS } from "@/components/home/steps";
 import { HOME_FONT_CLASS, HomeStyles } from "@/components/home/styles";
@@ -89,12 +88,12 @@ function aiReferralHero(assistant: string): ComponentProps<typeof Hero> {
 }
 
 /*
- * In order: the promise over the one box that starts a free report, who uses
- * the platform, the way in as four steps, every section of the app by its own
+ * In order: the promise over the one box that starts sign-up, who uses the
+ * platform, the way in as four steps, every section of the app by its own
  * name, the pages the agents write, the AI tools covered and what they cost
  * beside other tools, the product inside a visitor's own AI apps, the
- * industries it is used in, what AI tools say about it, the remaining objections, and the box a last time. The
- * free report is offered once more in a window over the page.
+ * industries it is used in, what AI tools say about it, the remaining
+ * objections, and the box a last time.
  */
 function HomePage() {
 	const explicit = getHeroVariant(Route.useSearch().v);
@@ -127,7 +126,6 @@ function HomePage() {
 				<ClosingPanel />
 			</main>
 			<Footer />
-			<ReportPopup />
 		</div>
 	);
 }

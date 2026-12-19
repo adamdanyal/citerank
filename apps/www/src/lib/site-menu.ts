@@ -1,6 +1,5 @@
 import { rootRouteId, useMatch } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { REPORT_PATH } from "@/lib/report";
 
 export interface MenuLink {
 	href: string;
@@ -15,9 +14,6 @@ export interface MenuGroup {
 	heading: string;
 	links: MenuLink[];
 }
-
-/** The free report's link, under Resources in the menu and in the footer. */
-export const REPORT_LINK: MenuLink = { href: REPORT_PATH, label: "Free AI visibility report" };
 
 /** The pages the menu and the footer list, read from the same data the pages are built from. */
 export interface SiteMenu {

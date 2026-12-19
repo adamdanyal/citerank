@@ -1,10 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { ReferralSource } from "@workspace/config/referrals";
-import { cloudSignupUrl } from "@workspace/config/referrals";
 import { QuickReportForm } from "@/components/report/quick-form";
 import { FOUNDERS } from "@/lib/founders";
-import { trackEvent } from "@/lib/posthog";
-import { TRIAL_BUTTON } from "@/lib/sign-up";
 import { LinkedInMark } from "../socials";
 import { BAND_PAD, CARD_LIFT, HEADING, LEAD, LINK, Page, PanelHead, SMALL } from "./kit";
 
@@ -73,7 +70,6 @@ export function Closing({
 	/** False on a page that already tells the founders' story, which then ends on the panel alone. */
 	quotes?: boolean;
 } = {}) {
-	const signupUrl = cloudSignupUrl(from);
 	return (
 		<section className={`relative bg-white ${BAND_PAD}`}>
 			<Page>
@@ -93,16 +89,9 @@ export function Closing({
 						Add your website and read your first answers the same day.
 					</p>
 					<div className="mx-auto mt-8 w-full max-w-[36rem]">
-						<QuickReportForm place="closing-founders" />
+						<QuickReportForm place="closing-founders" source={from} />
 					</div>
 					<p className={`${SMALL} mt-5 flex flex-wrap justify-center gap-x-6 gap-y-2`}>
-						<a
-							href={signupUrl}
-							onClick={() => trackEvent("signup_click", { from })}
-							className={`inline-flex items-center gap-1 font-medium text-ink ${LINK}`}
-						>
-							{TRIAL_BUTTON}
-						</a>
 						<Link to="/platform" className={`font-medium text-ink ${LINK}`}>
 							See how it works
 						</Link>

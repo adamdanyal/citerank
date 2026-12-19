@@ -168,17 +168,17 @@ export const USE_CASE_EXPLAINER = {
 const feature = (slug: string, label: string): PageRef => ({ href: `/features/${slug}`, label });
 
 const PAGE = {
-	insights: feature("answer-engine-insights", "Answer engine insights"),
-	generator: feature("prompt-generator", "Prompt generator"),
-	prompts: feature("prompt-monitoring-volumes", "Prompt tracking"),
-	fanout: feature("query-fan-out", "Query fan-out"),
-	mentions: feature("ai-brand-mentions-sentiment", "Brand mentions"),
-	citations: feature("citations-monitoring", "Citation monitoring"),
-	traffic: feature("ai-traffic-analytics", "AI traffic analytics"),
-	shopping: feature("ai-shopping-analytics", "AI shopping analytics"),
+	insights: feature("answer-engine-insights", "Visibility"),
+	generator: feature("prompt-generator", "Prompt suggestions"),
+	prompts: feature("prompt-monitoring-volumes", "Prompts"),
+	fanout: feature("query-fan-out", "Query fan-outs"),
+	mentions: feature("ai-brand-mentions-sentiment", "Mentions"),
+	citations: feature("citations-monitoring", "Citations"),
+	traffic: feature("ai-traffic-analytics", "AI Referral Traffic"),
+	shopping: feature("ai-shopping-analytics", "Products"),
 	actions: feature("ai-search-actions-kpis-action-center", "Action Center"),
 	audit: feature("site-audit", "Site audit"),
-	competitors: feature("competitor-tracking-benchmarking", "Competitor tracking"),
+	competitors: feature("competitor-tracking-benchmarking", "Competitors"),
 	opportunities: feature("content-intelligence-optimization", "Content opportunities"),
 	editor: feature("agentic-content-editor", "Content editor"),
 	plan: feature("content-plan-workflows", "Content plan"),
@@ -190,7 +190,6 @@ const PAGE = {
 	integrations: { href: "/integration", label: "Integrations" },
 	platform: { href: "/platform", label: "Platform" },
 	pricing: { href: "/pricing", label: "Pricing" },
-	report: { href: "/free-ai-visibility-report", label: "Free AI visibility report" },
 } satisfies Record<string, PageRef>;
 
 /* Every part of the product a team page can list, said once. A page picks eight. */
@@ -1402,9 +1401,9 @@ const teamSolutions: TeamSolution[] = [
 			steps: [
 				{
 					title: "Pitch",
-					text: "Run the free AI visibility report on a prospect's website, then compare them with their rivals.",
+					text: "Add a prospect's website as a brand, then compare them with their rivals.",
 					screen: "competitors",
-					link: PAGE.report,
+					link: PAGE.competitors,
 				},
 				{
 					title: "Deliver",
@@ -1450,7 +1449,7 @@ const teamSolutions: TeamSolution[] = [
 				{
 					question: "How can we use it to win new clients?",
 					answer:
-						"Run the free AI visibility report on a prospect's website. It shows how often ChatGPT, Gemini and Google's AI name the company, on a page you can save as a PDF. A competitor comparison then shows who is named in their place.",
+						"Add a prospect's website as a brand. Its first run shows how often ChatGPT, Gemini and Google's AI name the company, and where. A competitor comparison then shows who is named in their place.",
 				},
 				{
 					question: "How many team members can we add?",

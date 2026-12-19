@@ -1,4 +1,4 @@
-import { cloudSignupUrl } from "@workspace/config/referrals";
+import type { ReferralSource } from "@workspace/config/referrals";
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { AppPicture, type AppScreen } from "@/components/app-shot";
@@ -23,7 +23,6 @@ import { QuickReportForm } from "@/components/report/quick-form";
 import { APP_GROUPS, APP_PART_COUNT, type AppSection } from "@/data/app-sections";
 import type { FaqItem } from "@/lib/faqs";
 import { trackEvent } from "@/lib/posthog";
-import { TRIAL_BUTTON } from "@/lib/sign-up";
 import { useListedPaths } from "@/lib/site-menu";
 
 /*
@@ -120,11 +119,11 @@ function SectionBlock({ section }: { section: AppSection }) {
 /*
  * The features page: the whole app, section by section, in the order and under
  * the names of its own menu. It opens on what the page is and the box that
- * starts a free report, lists the sections to jump to, goes through each one,
+ * starts sign-up, lists the sections to jump to, goes through each one,
  * and closes on the questions and the box again.
  */
 export function AppSectionsPage({ faqs }: { faqs: FaqItem[] }) {
-	const from = "marketing-page-cta";
+	const from: ReferralSource = "marketing-page-cta";
 	return (
 		<PageShell>
 			<section className={`${PANEL} pt-10 pb-10 sm:pt-14 lg:pt-20 lg:pb-14`}>
@@ -136,18 +135,8 @@ export function AppSectionsPage({ faqs }: { faqs: FaqItem[] }) {
 							one is for.
 						</p>
 						<div className="mt-9 w-full max-w-[36rem]">
-							<QuickReportForm place="platform" align="start" placeholder="yourcompany.com" />
+							<QuickReportForm place="platform" align="start" source={from} />
 						</div>
-						<p className={`${SMALL} mt-5`}>
-							<a
-								href={cloudSignupUrl(from)}
-								onClick={() => trackEvent("signup_click", { from })}
-								className={`inline-flex items-center gap-1 font-medium text-ink ${LINK}`}
-							>
-								{TRIAL_BUTTON}
-								<ArrowRight aria-hidden="true" className="size-3.5" />
-							</a>
-						</p>
 					</div>
 					<nav aria-label="Sections of the app" className="rounded-card bg-paper-2 p-6 sm:p-8">
 						<ul className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
@@ -203,7 +192,7 @@ export function AppSectionsPage({ faqs }: { faqs: FaqItem[] }) {
 							Enter your website and see what ChatGPT, Gemini and Google’s AI say about you.
 						</p>
 						<div className="mt-8 max-w-[36rem]">
-							<QuickReportForm place="platform-closing" align="start" tone="rust" placeholder="yourcompany.com" />
+							<QuickReportForm place="platform-closing" align="start" tone="rust" source={from} />
 						</div>
 					</div>
 				</Page>
