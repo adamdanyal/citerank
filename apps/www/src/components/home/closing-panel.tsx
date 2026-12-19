@@ -35,6 +35,15 @@ export function ClosingPanel({ from = "marketing-closing" }: { from?: ReferralSo
 					</div>
 					<p className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm/6 text-white">
 						<span>
+							Questions first? Email{" "}
+							<a
+								href="mailto:team@citerank.com"
+								className="rounded-sm font-medium underline decoration-white/60 decoration-dotted underline-offset-4 hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+							>
+								team@citerank.com
+							</a>
+						</span>
+						<span>
 							<Check className="mr-1.5 inline size-4 align-[-0.2em]" aria-hidden="true" />
 							{PROMISES.map((promise, index) => (
 								<Fragment key={promise}>

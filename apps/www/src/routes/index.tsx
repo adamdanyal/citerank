@@ -3,15 +3,16 @@ import type { ComponentProps } from "react";
 import { Faq } from "@/components/citerank/v2/faq";
 import { SKIP_LINK } from "@/components/citerank/v2/shell";
 import { Footer } from "@/components/footer";
-import { AgentsWrite, Connect } from "@/components/home/agents-write";
 import { Announcement } from "@/components/home/announcement";
 import { AppMap } from "@/components/home/app-map";
 import { ClosingPanel } from "@/components/home/closing-panel";
-import { FourSteps } from "@/components/home/four-steps";
+import { DeepSections } from "@/components/home/deep-sections";
+import { FeatureBento } from "@/components/home/feature-bento";
 import { Hero } from "@/components/home/hero";
 import { Industries } from "@/components/home/industries";
 import { PriceComparison } from "@/components/home/price-comparison";
 import { Reviews } from "@/components/home/reviews";
+import { HomePricing, HowStartingWorks } from "@/components/home/start-and-price";
 import { SOLUTION_STEPS } from "@/components/home/steps";
 import { HOME_FONT_CLASS, HomeStyles } from "@/components/home/styles";
 import { Tools } from "@/components/home/tools";
@@ -89,11 +90,10 @@ function aiReferralHero(assistant: string): ComponentProps<typeof Hero> {
 
 /*
  * In order: the promise over the one box that starts sign-up, who uses the
- * platform, the way in as four steps, every section of the app by its own
- * name, the pages the agents write, the AI tools covered and what they cost
- * beside other tools, the product inside a visitor's own AI apps, the
- * industries it is used in, what AI tools say about it, the remaining
- * objections, and the box a last time.
+ * platform, the product in five cards, each of the five at length, every
+ * section of the app by its own name, the AI tools covered, what it costs and
+ * how that compares, how starting works, the industries it is used in, what
+ * AI tools say about it, the remaining objections, and the box a last time.
  */
 function HomePage() {
 	const explicit = getHeroVariant(Route.useSearch().v);
@@ -112,12 +112,13 @@ function HomePage() {
 				<div className="cr-v2">
 					<PlatformUsersStrip />
 				</div>
-				<FourSteps />
+				<FeatureBento />
+				<DeepSections />
 				<AppMap />
-				<AgentsWrite />
 				<Tools />
+				<HomePricing />
 				<PriceComparison />
-				<Connect />
+				<HowStartingWorks />
 				<Industries />
 				<Reviews />
 				<div className="cr-v2 border-t border-zinc-200/80">

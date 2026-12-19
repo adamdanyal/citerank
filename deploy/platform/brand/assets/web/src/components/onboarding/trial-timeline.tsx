@@ -13,7 +13,7 @@ export function TrialTimeline({ days, className }: { days: number; className?: s
     day: 'numeric',
   });
   const boxes = [
-    { when: 'Today, $0', what: 'Your questions are asked in ChatGPT, Gemini and Google’s AI' },
+    { when: 'Today, $0', what: 'Your questions are asked in the AI tools on your plan' },
     { when: `Days 1 to ${days}`, what: 'New answers every day, and a list of what to fix' },
     { when: charged, what: 'Your first charge, only if you stay' },
   ];

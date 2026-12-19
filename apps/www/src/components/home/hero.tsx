@@ -4,7 +4,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { AppPicture } from "@/components/app-shot";
 import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
 import { QuickReportForm } from "@/components/report/quick-form";
-import { TOOL_COUNT, toolsOnSale } from "@/data/product";
+import { ENTRY_PLAN, TOOL_COUNT, toolsOnSale } from "@/data/product";
 import { BrowserFrame } from "./ui";
 
 // The names at the end of the line under the headline are the AI tools a buyer knows by sight. ChatGPT with ads would only repeat ChatGPT's mark.
@@ -173,6 +173,13 @@ function HeroVisual() {
 	);
 }
 
+/* What a customer gets, as three counted lines under the promise. */
+const HERO_ROWS: [string, string][] = [
+	[`${ENTRY_PLAN.prompts} buyer questions`, "asked in AI tools every day."],
+	["A ranked list of fixes,", "scored from 0 to 100."],
+	["Pages written for you", "by AI agents. You approve each one."],
+];
+
 /*
  * The top of the home page: the promise in the headline, one sentence on how,
  * the one box that starts sign-up, and the product beside it. Title,
@@ -210,6 +217,21 @@ export function Hero({
 							</>
 						)}
 					</p>
+					<ol className="mt-6 max-w-[34rem] space-y-2.5">
+						{HERO_ROWS.map(([lead, rest], index) => (
+							<li key={lead} className="flex items-start gap-3 text-[15px]/6 text-zinc-600 sm:text-base/6">
+								<span
+									aria-hidden="true"
+									className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-md bg-blue-600 text-[13px] font-semibold text-white tabular-nums"
+								>
+									{index + 1}
+								</span>
+								<span className="min-w-0">
+									<strong className="font-semibold text-zinc-950">{lead}</strong> {rest}
+								</span>
+							</li>
+						))}
+					</ol>
 					<div className="mt-8 max-w-[34rem]">
 						<QuickReportForm place="hero" align="start" source={from} />
 					</div>
