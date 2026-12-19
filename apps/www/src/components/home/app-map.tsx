@@ -5,7 +5,7 @@ const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 
 /** Where the features page keeps a section, for a link from anywhere. */
 export function sectionPath(id: string): string {
-	return `/platform#${id}`;
+	return `/platform#section-${id}`;
 }
 
 /*

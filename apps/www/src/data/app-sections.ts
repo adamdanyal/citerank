@@ -11,8 +11,8 @@ export interface AppPart {
 	/** The tab's name, as the app shows it. */
 	name: string;
 	what: string;
-	/** A photo of this tab, where the site has one. */
-	screen?: AppScreen;
+	/** A photo of this tab. */
+	screen: AppScreen;
 	/** The feature page that goes into this tab. */
 	href?: string;
 }
@@ -70,6 +70,7 @@ export const APP_GROUPS: AppGroup[] = [
 					{
 						name: "Topics",
 						what: "Your questions grouped by theme, so you can compare themes and see who leads each one.",
+						screen: "topics",
 					},
 					{
 						name: "Fan-outs",
@@ -80,6 +81,7 @@ export const APP_GROUPS: AppGroup[] = [
 					{
 						name: "Volumes",
 						what: "An estimate of how many people ask each question in AI tools, by intent and demand.",
+						screen: "volumes",
 					},
 				],
 			},
@@ -137,14 +139,27 @@ export const APP_GROUPS: AppGroup[] = [
 				docs: "/docs/ai-traffic/ai-referral-traffic",
 				parts: [
 					{ name: "Overview", what: "Visits, engagement, conversions and revenue from AI tools.", screen: "traffic" },
-					{ name: "Pages", what: "Which pages get AI visits, which do not, and the Google searches behind them." },
-					{ name: "Conversions", what: "Sign-ups, leads and orders that came from an AI visit." },
+					{
+						name: "Pages",
+						what: "Which pages get AI visits, which do not, and the Google searches behind them.",
+						screen: "traffic-pages",
+					},
+					{
+						name: "Conversions",
+						what: "Sign-ups, leads and orders that came from an AI visit.",
+						screen: "traffic-conversions",
+					},
 					{
 						name: "Google Search",
 						what: "Your Google clicks beside your AI visits, so you see if AI is changing them.",
+						screen: "traffic-google",
 					},
-					{ name: "AI bots", what: "The AI bots that read your pages, from your own server or CDN logs." },
-					{ name: "Visits", what: "Each visit from an AI tool, one by one." },
+					{
+						name: "AI bots",
+						what: "The AI bots that read your pages, from your own server or CDN logs.",
+						screen: "traffic-bots",
+					},
+					{ name: "Visits", what: "Each visit from an AI tool, one by one.", screen: "traffic-visits" },
 				],
 			},
 		],
@@ -163,20 +178,28 @@ export const APP_GROUPS: AppGroup[] = [
 				href: "/features/ai-search-actions-kpis-action-center",
 				docs: "/docs/action-center/action-center-overview",
 				parts: [
-					{ name: "Today", what: "What changed, today’s focus, what waits for you and what agents did." },
+					{
+						name: "Today",
+						what: "What changed, today’s focus, what waits for you and what agents did.",
+						screen: "today",
+					},
 					{
 						name: "Actions",
 						what: "What to do now, ranked by a priority score from 0 to 100. Each action comes with its tasks.",
 						screen: "actions",
 					},
-					{ name: "Signals", what: "The list of what changed for your brand in AI answers." },
+					{ name: "Signals", what: "The list of what changed for your brand in AI answers.", screen: "signals" },
 					{
 						name: "Agents",
 						what: "Ready-to-use agents and your own, doing recurring work for you. You approve what they change.",
 						screen: "agents",
 						href: "/features/agent-center",
 					},
-					{ name: "History", what: "What was done and what it moved, with your KPIs against their targets." },
+					{
+						name: "History",
+						what: "What was done and what it moved, with your KPIs against their targets.",
+						screen: "history",
+					},
 				],
 			},
 			{
@@ -205,7 +228,7 @@ export const APP_GROUPS: AppGroup[] = [
 						screen: "editor",
 						href: "/features/agentic-content-editor",
 					},
-					{ name: "Library", what: "Every draft and published page, by status." },
+					{ name: "Library", what: "Every draft and published page, by status.", screen: "library" },
 				],
 			},
 			{
@@ -218,8 +241,8 @@ export const APP_GROUPS: AppGroup[] = [
 				docs: "/docs/site-audit/site-audit-overview",
 				parts: [
 					{ name: "Overview", what: "A summary of your audits and the opportunities they found.", screen: "audit" },
-					{ name: "Pages", what: "Every page you have audited, with its score." },
-					{ name: "Issues", what: "What failed, with the fix written for you to copy." },
+					{ name: "Pages", what: "Every page you have audited, with its score.", screen: "audit-pages" },
+					{ name: "Issues", what: "What failed, with the fix written for you to copy.", screen: "audit-issues" },
 				],
 			},
 			{
@@ -235,7 +258,11 @@ export const APP_GROUPS: AppGroup[] = [
 						what: "Create a report from a template and download it as a PDF.",
 						screen: "reports",
 					},
-					{ name: "Scheduled", what: "Send a report every week or every month without asking for it." },
+					{
+						name: "Scheduled",
+						what: "Send a report every week or every month without asking for it.",
+						screen: "reports-scheduled",
+					},
 				],
 			},
 		],
@@ -254,17 +281,21 @@ export const APP_GROUPS: AppGroup[] = [
 				href: "/features/ai-agent-chat",
 				docs: "/docs/chat/chat",
 				parts: [
-					{ name: "Inbox", what: "One suggested action a day, waiting for you." },
+					{ name: "Inbox", what: "One suggested action a day, waiting for you.", screen: "chat-inbox" },
 					{
 						name: "Skills",
 						what: "Step-by-step instructions Chat can run. Use the built-in ones or add your own.",
 						screen: "skills",
 						href: "/features/skills",
 					},
-					{ name: "Scheduled", what: "Run a piece of work later, or on repeat." },
-					{ name: "Memory", what: "What Chat remembers between chats. You can turn it off." },
-					{ name: "Connections", what: "The tools your brand has connected, and what each allows." },
-					{ name: "Files", what: "Saved pages and answers, ready to download." },
+					{ name: "Scheduled", what: "Run a piece of work later, or on repeat.", screen: "chat-scheduled" },
+					{ name: "Memory", what: "What Chat remembers between chats. You can turn it off.", screen: "chat-memory" },
+					{
+						name: "Connections",
+						what: "The tools your brand has connected, and what each allows.",
+						screen: "chat-connections",
+					},
+					{ name: "Files", what: "Saved pages and answers, ready to download.", screen: "chat-files" },
 				],
 			},
 		],
