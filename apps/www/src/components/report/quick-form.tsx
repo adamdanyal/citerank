@@ -71,10 +71,23 @@ const WEBSITE_FIELD = {
  * report's own steps with the website filled in, which ask who is asking and
  * where the report goes, and confirm the address with a code.
  */
-export function QuickReportForm({ place, align = "center" }: { place: string; align?: "center" | "start" }) {
+export function QuickReportForm({
+	place,
+	align = "center",
+	tone = "paper",
+	placeholder = "Enter your website (e.g. example.com)",
+}: {
+	place: string;
+	align?: "center" | "start";
+	/** What the empty field shows. A narrow box takes a shorter hint. */
+	placeholder?: string;
+	/** "rust" for a box that stands on the brand's colour, where the lines under it are white. */
+	tone?: "paper" | "rust";
+}) {
 	const scope = useId();
 	const { input, ready, problem, clear, take } = useReportStart(place);
 	const centred = align === "center";
+	const onRust = tone === "rust";
 
 	return (
 		// method="post" keeps what was typed out of the address bar if the box is ever sent before the page's script runs.
@@ -87,7 +100,7 @@ export function QuickReportForm({ place, align = "center" }: { place: string; al
 						<input
 							ref={input}
 							{...WEBSITE_FIELD}
-							placeholder="Enter your website (e.g. example.com)"
+							placeholder={placeholder}
 							onChange={clear}
 							aria-invalid={problem ? true : undefined}
 							aria-describedby={problem ? `${scope}-problem` : undefined}
@@ -115,17 +128,21 @@ export function QuickReportForm({ place, align = "center" }: { place: string; al
 				)}
 			</div>
 			<ul
-				className={`mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[0.8125rem] text-zinc-600 ${centred ? "justify-center" : ""}`}
+				className={`mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[0.8125rem] ${onRust ? "text-white" : "text-zinc-600"} ${centred ? "justify-center" : ""}`}
 			>
 				{PROMISES.map((promise, index) => (
 					<li key={promise} className="flex items-center gap-1.5">
-						{index === 0 ? <Check aria-hidden="true" className="size-4 text-rust" /> : null}
+						{index === 0 ? (
+							<Check aria-hidden="true" className={`size-4 ${onRust ? "text-white" : "text-rust"}`} />
+						) : null}
 						{promise}
 					</li>
 				))}
 			</ul>
 			<noscript>
-				<p className={`${SMALL} mt-3 font-medium text-ink ${centred ? "text-center" : ""}`}>
+				<p
+					className={`${SMALL} mt-3 font-medium ${onRust ? "text-white" : "text-ink"} ${centred ? "text-center" : ""}`}
+				>
 					This box needs JavaScript. Turn it on in your browser to get your report.
 				</p>
 			</noscript>

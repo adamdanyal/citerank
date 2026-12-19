@@ -3,12 +3,13 @@ import type { ComponentProps } from "react";
 import { Faq } from "@/components/citerank/v2/faq";
 import { SKIP_LINK } from "@/components/citerank/v2/shell";
 import { Footer } from "@/components/footer";
+import { AgentsWrite, Connect } from "@/components/home/agents-write";
 import { Announcement } from "@/components/home/announcement";
+import { AppMap } from "@/components/home/app-map";
 import { ClosingPanel } from "@/components/home/closing-panel";
-import { Features } from "@/components/home/features";
+import { FourSteps } from "@/components/home/four-steps";
 import { Hero } from "@/components/home/hero";
 import { PriceComparison } from "@/components/home/price-comparison";
-import { ReportOffer } from "@/components/home/report-pitch";
 import { ReportPopup } from "@/components/home/report-popup";
 import { Reviews } from "@/components/home/reviews";
 import { SOLUTION_STEPS } from "@/components/home/steps";
@@ -87,11 +88,12 @@ function aiReferralHero(assistant: string): ComponentProps<typeof Hero> {
 }
 
 /*
- * In order: the offer over the product in four tabs, who uses the platform,
- * the four parts of the product with a screen each, the AI tools it covers,
- * what they cost beside other tools, what AI tools say about it, the free
- * report, the remaining objections, and the offer a last time. The free
- * report is offered once more in a window over the page.
+ * In order: the promise over the one box that starts a free report, who uses
+ * the platform, the way in as four steps, every section of the app by its own
+ * name, the pages the agents write, the AI tools covered and what they cost
+ * beside other tools, the product inside a visitor's own AI apps, what AI
+ * tools say about it, the remaining objections, and the box a last time. The
+ * free report is offered once more in a window over the page.
  */
 function HomePage() {
 	const explicit = getHeroVariant(Route.useSearch().v);
@@ -110,11 +112,13 @@ function HomePage() {
 				<div className="cr-v2">
 					<PlatformUsersStrip />
 				</div>
-				<Features />
+				<FourSteps />
+				<AppMap />
+				<AgentsWrite />
 				<Tools />
 				<PriceComparison />
+				<Connect />
 				<Reviews />
-				<ReportOffer />
 				<div className="cr-v2 border-t border-zinc-200/80">
 					<Faq items={HOME_FAQS} wrap={HOME_WRAP} />
 				</div>

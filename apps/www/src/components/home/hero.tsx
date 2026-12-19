@@ -1,16 +1,14 @@
 import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { AppPicture } from "@/components/app-shot";
 import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
-import { toolsOnSale } from "@/data/product";
+import { QuickReportForm } from "@/components/report/quick-form";
+import { TOOL_COUNT, toolsOnSale } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
-import { REPORT_PATH } from "@/lib/report";
+import { EXAMPLE_REPORT_PATH } from "@/lib/report";
 import { TRIAL_BUTTON } from "@/lib/sign-up";
-import { Showcase } from "./showcase";
-
-// One size and box model for both buttons, so they sit on the same line.
-const BUTTON =
-	"inline-flex h-11 items-center justify-center gap-2 rounded-lg px-5 text-[15px] font-medium leading-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
+import { BrowserFrame } from "./ui";
 
 // The names at the end of the line under the headline are the AI tools a buyer knows by sight. ChatGPT with ads would only repeat ChatGPT's mark.
 const NAMED_TOOLS = toolsOnSale().filter((tool) => tool.icon && tool.id !== "chatgpt-ads");
@@ -105,11 +103,87 @@ function RotatingTool() {
 	);
 }
 
+const LINK =
+	"inline-flex items-center gap-1 rounded-sm font-medium text-zinc-950 underline decoration-zinc-300 decoration-dotted underline-offset-4 transition-colors hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
+
+/* The AI tools a buyer knows by sight, overlapped as one mark, beside how many are covered. */
+function ToolProof() {
+	const shown = NAMED_TOOLS.slice(0, 6);
+	return (
+		<p className="mt-7 flex items-center gap-3 text-sm text-zinc-600">
+			<span aria-hidden="true" className="flex -space-x-1.5">
+				{shown.map((tool) => (
+					<span
+						key={tool.id}
+						className="grid size-7 place-items-center rounded-full bg-white shadow-[0_0_0_1px_rgb(26_25_23/0.1),0_1px_2px_rgb(26_25_23/0.08)]"
+					>
+						<AppLogo id={appIconId(tool.icon ?? tool.id)} className="size-4" />
+					</span>
+				))}
+			</span>
+			Tracks {TOOL_COUNT} AI platforms
+		</p>
+	);
+}
+
+/* One buyer's question and which AI tools named the sample brand in their answer. */
+const ANSWERS: { tool: string; icon: string; named: boolean }[] = [
+	{ tool: "ChatGPT", icon: "chatgpt", named: true },
+	{ tool: "Gemini", icon: "gemini", named: true },
+	{ tool: "Google AI Overviews", icon: "google-ai-overview", named: false },
+	{ tool: "Google AI Mode", icon: "google-ai-mode", named: true },
+];
+
 /*
- * The top of the home page: the headline with its last words in the brand's
- * colour, one sentence that ends on an AI tool's name, the two actions, and
- * the product in four tabs. Title, lede and source are overridden when a
- * visitor arrives from an AI assistant, or on a tested variant.
+ * What the product shows, before a word of explanation: one question a buyer
+ * asks, which AI tools named the brand in their answer, and the app's own
+ * screen behind it.
+ */
+function HeroVisual() {
+	return (
+		<div className="relative mx-auto w-full max-w-[34rem] pb-24 sm:pb-20 lg:mx-0 lg:max-w-none">
+			<BrowserFrame
+				url="app.citerank.com"
+				className="shadow-[0_24px_48px_-28px_rgb(26_25_23/0.35)]! max-sm:max-h-[26rem]"
+			>
+				<AppPicture screen="overview" shape="beside" priority sizes="(min-width: 1024px) 540px, 92vw" />
+			</BrowserFrame>
+			<div className="hero-card absolute bottom-0 left-3 w-[min(21rem,88%)] rounded-2xl bg-white p-4 shadow-[0_0_0_1px_rgb(26_25_23/0.08),0_24px_48px_-20px_rgb(26_25_23/0.4)] sm:-left-6 sm:p-5">
+				<p className="text-[12px] font-medium text-zinc-500">A buyer asks AI</p>
+				<p className="mt-1 text-[15px] leading-snug font-medium text-zinc-950">
+					“Which coffee subscription is best for an office?”
+				</p>
+				<ul className="mt-3 divide-y divide-zinc-100 border-t border-zinc-100">
+					{ANSWERS.map((answer) => (
+						<li key={answer.tool} className="flex items-center justify-between gap-3 py-2 text-[13px]">
+							<span className="flex min-w-0 items-center gap-2 text-zinc-700">
+								<AppLogo id={appIconId(answer.icon)} className="size-4 shrink-0" />
+								<span className="truncate">{answer.tool}</span>
+							</span>
+							{answer.named ? (
+								<span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 font-medium text-emerald-700">
+									<Check aria-hidden="true" className="size-3.5" strokeWidth={3} />
+									Named you
+								</span>
+							) : (
+								<span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 font-medium text-blue-800">
+									<X aria-hidden="true" className="size-3.5" strokeWidth={3} />
+									Not yet
+								</span>
+							)}
+						</li>
+					))}
+				</ul>
+			</div>
+		</div>
+	);
+}
+
+/*
+ * The top of the home page: the promise in the headline, one sentence on how,
+ * the one box that starts a free report, and the product beside it. Title,
+ * lede and source are overridden when a visitor arrives from an AI assistant,
+ * or on a tested variant.
  */
 export function Hero({
 	title,
@@ -124,19 +198,16 @@ export function Hero({
 
 	return (
 		<section data-cta="hero" className="bg-white">
-			<div className="mx-auto max-w-6xl px-4 pt-16 md:px-6 md:pt-24">
-				<div className="mx-auto flex max-w-4xl flex-col items-center text-center">
-					<h1 className="text-[2.25rem] leading-[1.1] font-semibold tracking-[-0.035em] text-balance text-zinc-950 sm:text-5xl sm:leading-[1.12]">
+			<div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-x-14 gap-y-14 px-4 pt-12 pb-16 md:px-6 md:pt-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:pt-20 lg:pb-24">
+				<div className="min-w-0">
+					<h1 className="text-[2.5rem] leading-[1.05] font-semibold tracking-[-0.035em] text-balance text-zinc-950 sm:text-[3.25rem] lg:text-[3.5rem]">
 						{title ?? (
 							<>
-								The AI visibility platform{" "}
-								<span className="sm:block">
-									to <span className="text-blue-600">rank in AI answers</span>
-								</span>
+								Get your brand <span className="text-blue-600 sm:block">into AI answers</span>
 							</>
 						)}
 					</h1>
-					<p data-speakable className="mt-5 max-w-[58ch] text-pretty text-[17px]/7 text-zinc-600 md:text-lg/8">
+					<p data-speakable className="mt-5 max-w-[52ch] text-pretty text-[17px]/7 text-zinc-600 md:text-lg/8">
 						{lede ?? (
 							<>
 								See what AI says about you, get a list of fixes, and let our AI agents write and update pages for your
@@ -147,26 +218,22 @@ export function Hero({
 							</>
 						)}
 					</p>
-					<div className="mt-8 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center">
-						<a
-							href={signupUrl}
-							onClick={() => trackEvent("signup_click", { from })}
-							className={`${BUTTON} bg-blue-600 text-white shadow-[0_1px_2px_rgb(26_25_23/0.2)] hover:bg-blue-700`}
-						>
-							{TRIAL_BUTTON}
-							<ArrowRight className="size-4" aria-hidden="true" />
-						</a>
-						<a
-							href={REPORT_PATH}
-							onClick={() => trackEvent("report_click", { from })}
-							className={`${BUTTON} bg-white text-zinc-950 ring-1 ring-inset ring-zinc-200 hover:bg-zinc-50 hover:ring-zinc-300`}
-						>
-							Get your free AI report
-						</a>
+					<div className="mt-8 max-w-[34rem]">
+						<QuickReportForm place="hero" align="start" placeholder="yourcompany.com" />
 					</div>
+					<p className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+						<a href={signupUrl} onClick={() => trackEvent("signup_click", { from })} className={LINK}>
+							{TRIAL_BUTTON}
+							<ArrowRight aria-hidden="true" className="size-3.5" />
+						</a>
+						<a href={EXAMPLE_REPORT_PATH} className={LINK}>
+							See an example report
+							<ArrowRight aria-hidden="true" className="size-3.5" />
+						</a>
+					</p>
+					<ToolProof />
 				</div>
-
-				<Showcase className="mt-16 md:mt-24" />
+				<HeroVisual />
 			</div>
 		</section>
 	);
