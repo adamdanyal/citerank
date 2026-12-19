@@ -6,6 +6,7 @@ import { GrowthPanel } from "@/components/citerank/pricing/growth-panel";
 import { MarketComparison } from "@/components/citerank/pricing/market";
 import { PricingPlans } from "@/components/citerank/pricing/plans";
 import { ProductSteps } from "@/components/citerank/pricing/steps";
+import { FitOrNot, TrialSteps } from "@/components/citerank/pricing/trial-and-fit";
 import { Closing } from "@/components/citerank/v2/closing";
 import { FaqFolded } from "@/components/citerank/v2/faq";
 import { DISPLAY, LEAD, PANEL, Page } from "@/components/citerank/v2/kit";
@@ -55,6 +56,10 @@ function PricingPage() {
 			</section>
 
 			<PanelSection>
+				<TrialSteps />
+			</PanelSection>
+
+			<PanelSection>
 				<Compare />
 			</PanelSection>
 
@@ -76,6 +81,10 @@ function PricingPage() {
 
 			<PanelSection>
 				<GrowthPanel />
+			</PanelSection>
+
+			<PanelSection>
+				<FitOrNot />
 			</PanelSection>
 
 			<FaqFolded items={PRICING_FAQS} />
