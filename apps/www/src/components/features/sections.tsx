@@ -1070,23 +1070,13 @@ function Section({ section, look, tool }: { section: ShownSection; look: Look; t
 	}
 }
 
-/** The last thing on the page: one head, one line, the box that starts sign-up, and a link to the plans. */
-function ClosingBand({
-	title,
-	text,
-	note,
-	children,
-}: {
-	title: string;
-	text: string;
-	note: ReactNode;
-	children: ReactNode;
-}) {
+/** The last thing on the page: one head, one line and the box that starts sign-up. */
+function ClosingBand({ title, text, children }: { title: string; text: string; children: ReactNode }) {
 	return (
 		<section className={`relative bg-white ${BAND_PAD}`}>
 			<Page>
-				<div className="relative overflow-hidden rounded-[1.5rem] bg-paper-2 px-6 py-12 text-center text-ink ring-1 ring-zinc-200 sm:px-10 sm:py-16 lg:py-20">
-					<AgentBackdrop tone="paper" />
+				<div className="relative overflow-hidden rounded-[1.5rem] bg-sign-in px-6 py-12 text-center text-ink ring-1 ring-zinc-300 sm:px-10 sm:py-16 lg:py-20">
+					<AgentBackdrop />
 					<h2
 						data-keep-clear
 						className={`${HEADING} relative mx-auto max-w-[20ch] text-ink max-sm:text-[length:min(2.25rem,calc((100vw_-_5rem)_/_8.6))]`}
@@ -1099,9 +1089,6 @@ function ClosingBand({
 					<div data-keep-clear className="relative mx-auto mt-8 w-full max-w-[36rem]">
 						{children}
 					</div>
-					<p data-keep-clear className={`${SMALL} relative mx-auto mt-5 w-fit text-balance text-zinc-600`}>
-						{note}
-					</p>
 				</div>
 			</Page>
 		</section>
@@ -1113,15 +1100,8 @@ export function FeatureClosing() {
 		<ClosingBand
 			title="See what AI says about your brand"
 			text="Add your website and read your first answers the same day."
-			note={
-				<span className="flex flex-wrap justify-center gap-x-6 gap-y-2">
-					<a href="/pricing" className={`font-medium text-ink ${LINK}`}>
-						See all plans
-					</a>
-				</span>
-			}
 		>
-			<QuickReportForm place="feature-closing" source={CLOSING} />
+			<QuickReportForm place="feature-closing" strong source={CLOSING} />
 		</ClosingBand>
 	);
 }

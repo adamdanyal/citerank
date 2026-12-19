@@ -260,18 +260,16 @@ export function ClosingBand({
 	from = "marketing-page-cta",
 	title = "See what AI says about your brand",
 	text = "Add your website and read your first answers the same day.",
-	steps,
 }: {
 	from?: ReferralSource;
 	title?: string;
 	text?: string;
-	steps?: string[];
 }) {
 	return (
 		<section className="relative bg-paper py-9 sm:py-12 lg:py-16">
 			<div className={WRAP_WIDE}>
-				<div className="relative overflow-hidden rounded-[1.5rem] bg-paper-2 px-6 py-14 text-center ring-1 ring-zinc-200 sm:px-10 sm:py-20">
-					<AgentBackdrop tone="paper" />
+				<div className="relative overflow-hidden rounded-[1.5rem] bg-sign-in px-6 py-14 text-center ring-1 ring-zinc-300 sm:px-10 sm:py-20">
+					<AgentBackdrop />
 					<div className="relative">
 						<h2 data-keep-clear className={`${QUESTION} mx-auto max-w-[18ch] text-ink xl:max-w-none`}>
 							{title}
@@ -279,26 +277,9 @@ export function ClosingBand({
 						<p data-keep-clear className={`${LEAD} mx-auto mt-4 max-w-[40ch] text-zinc-600 xl:max-w-[38rem]`}>
 							{text}
 						</p>
-						{steps?.length ? (
-							<ol
-								data-keep-clear
-								className={`${SMALL} mx-auto mt-6 flex max-w-[38rem] flex-col justify-center gap-2 text-zinc-600 sm:flex-row sm:gap-6`}
-							>
-								{steps.map((step, index) => (
-									<li key={step}>
-										<span className="font-semibold text-ink tabular-nums">{index + 1}.</span> {step}
-									</li>
-								))}
-							</ol>
-						) : null}
 						<div data-keep-clear className="mx-auto mt-8 w-full max-w-[36rem]">
-							<QuickReportForm place="closing-band" source={from} />
+							<QuickReportForm place="closing-band" strong source={from} />
 						</div>
-						<p data-keep-clear className={`${SMALL} mx-auto mt-5 flex w-fit flex-wrap justify-center gap-x-6 gap-y-2`}>
-							<a href="/pricing" className={`font-medium text-ink ${LINK}`}>
-								See all plans
-							</a>
-						</p>
 					</div>
 				</div>
 			</div>

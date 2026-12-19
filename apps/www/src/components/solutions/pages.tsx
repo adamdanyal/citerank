@@ -430,12 +430,7 @@ function UseCasePage({ solution }: { solution: UseCaseSolution }) {
 				</Page>
 			</section>
 			<AiSearchShift />
-			<ClosingBand
-				from={FROM}
-				title={solution.closing.title}
-				text={solution.closing.text}
-				steps={solution.closing.steps}
-			/>
+			<ClosingBand from={FROM} title={solution.closing.title} text={solution.closing.text} />
 		</PageShell>
 	);
 }

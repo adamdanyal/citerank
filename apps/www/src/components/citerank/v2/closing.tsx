@@ -78,9 +78,9 @@ export function Closing({
 
 				{/* The last thing on the page: one head, one line and the two things a visitor can do, on a tinted panel. It stands as far under the quotes as the section's own padding stands over them. */}
 				<div
-					className={`relative overflow-hidden rounded-[1.5rem] bg-paper-2 px-6 py-12 text-center text-ink ring-1 ring-zinc-200 sm:px-10 sm:py-16 lg:py-20 ${quotes ? "mt-14 sm:mt-20 lg:mt-30" : ""}`}
+					className={`relative overflow-hidden rounded-[1.5rem] bg-sign-in px-6 py-12 text-center text-ink ring-1 ring-zinc-300 sm:px-10 sm:py-16 lg:py-20 ${quotes ? "mt-14 sm:mt-20 lg:mt-30" : ""}`}
 				>
-					<AgentBackdrop tone="paper" />
+					<AgentBackdrop />
 					{/* Two lines on any phone: the type gives way before a third. */}
 					<h2
 						data-keep-clear
@@ -92,16 +92,8 @@ export function Closing({
 						Add your website and read your first answers the same day.
 					</p>
 					<div data-keep-clear className="relative mx-auto mt-8 w-full max-w-[36rem]">
-						<QuickReportForm place="closing-founders" source={from} />
+						<QuickReportForm place="closing-founders" strong source={from} />
 					</div>
-					<p
-						data-keep-clear
-						className={`${SMALL} relative mx-auto mt-5 flex w-fit flex-wrap justify-center gap-x-6 gap-y-2`}
-					>
-						<Link to="/platform" className={`font-medium text-ink ${LINK}`}>
-							See how it works
-						</Link>
-					</p>
 				</div>
 			</Page>
 		</section>

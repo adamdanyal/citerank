@@ -246,6 +246,8 @@
 	--color-paper: #ffffff;
 	--color-paper-2: #f4f3f0;
 	--color-paper-3: #ebe8e1;
+	/* The app's sign-in page. The closing panels stand on it, so the site ends where the app begins. */
+	--color-sign-in: #f7f5f1;
 	/* A surface and a hairline for the ink bands: lighter than the ink, never darker than their canvas. */
 	--color-ink-well: #262420;
 	--color-ink-rule: #3a3731;

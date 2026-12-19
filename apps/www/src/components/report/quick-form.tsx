@@ -1,5 +1,5 @@
 import { cloudSignupUrlFor, type ReferralSource } from "@workspace/config/referrals";
-import { ArrowRight, Check, Globe } from "lucide-react";
+import { ArrowRight, Globe } from "lucide-react";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { FOCUS, SMALL } from "@/components/citerank/v2/kit";
 import { trackGoal } from "@/lib/google-analytics";
@@ -20,8 +20,19 @@ const FIELD =
 const BUTTON = `inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[6px] bg-rust px-5 text-[1rem] font-medium whitespace-nowrap text-paper transition-colors duration-150 hover:bg-blue-700 active:bg-blue-800 ${FOCUS}`;
 const CAPTION = "px-3 py-2.5 text-[0.8125rem] leading-snug";
 
-/* What starting costs, in three ticks under the box. */
-const PROMISES = ["Free to set up", "No card to sign up", "Card only for the 7-day trial"];
+/* On a closing panel the box is the one thing to do: a white card that lifts off the panel, a taller row and a heavier rust edge. */
+const LOOK = {
+	plain: { label: "mb-2 text-[0.875rem]", frame: FRAME, row: ROW, wrap: FIELD_WRAP, field: FIELD, button: BUTTON },
+	strong: {
+		label: "mb-3 text-[1.0625rem]",
+		frame: "rounded-[14px] bg-white text-left shadow-lift",
+		row: "flex flex-col gap-2 rounded-[14px] bg-white p-2 ring-2 ring-rust ring-inset sm:flex-row sm:items-center",
+		wrap: "flex h-12 min-w-0 flex-1 items-center gap-2.5 px-3 text-zinc-500",
+		field:
+			"h-12 min-w-0 flex-1 bg-transparent text-[1.0625rem] text-ink outline-none placeholder:text-zinc-500 aria-invalid:placeholder:text-blue-800",
+		button: `inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-[8px] bg-rust px-6 text-[1.0625rem] font-semibold whitespace-nowrap text-paper transition-colors duration-150 hover:bg-blue-700 active:bg-blue-800 ${FOCUS}`,
+	},
+} as const;
 
 /** The button of every box. */
 export const START_BUTTON = "Analyze my site for free";
@@ -77,7 +88,7 @@ const WEBSITE_FIELD = {
 export function QuickReportForm({
 	place,
 	align = "center",
-	tone = "paper",
+	strong = false,
 	placeholder = "yourcompany.com",
 	source,
 }: {
@@ -87,26 +98,26 @@ export function QuickReportForm({
 	align?: "center" | "start";
 	/** What the empty field shows. A narrow box takes a shorter hint. */
 	placeholder?: string;
-	/** "rust" for a box that stands on the brand's colour, where the lines under it are white. */
-	tone?: "paper" | "rust";
+	/** The larger box of a closing panel. */
+	strong?: boolean;
 }) {
 	const scope = useId();
 	const { input, ready, problem, clear, take } = useSiteStart(place, undefined, source);
 	const centred = align === "center";
-	const onRust = tone === "rust";
+	const look = strong ? LOOK.strong : LOOK.plain;
 
 	return (
 		// method="post" keeps what was typed out of the address bar if the box is ever sent before the page's script runs.
 		<form method="post" noValidate onSubmit={take} className="w-full">
 			<label
 				htmlFor={`${scope}-website`}
-				className={`mb-2 block text-[0.875rem] font-semibold ${onRust ? "text-white" : "text-ink"} ${centred ? "text-center" : ""}`}
+				className={`${look.label} block font-semibold text-ink ${centred ? "text-center" : ""}`}
 			>
 				Enter your website
 			</label>
-			<div className={FRAME}>
-				<div className={ROW}>
-					<div className={FIELD_WRAP}>
+			<div className={look.frame}>
+				<div className={look.row}>
+					<div className={look.wrap}>
 						<Globe aria-hidden="true" className="size-[18px] shrink-0" />
 						<input
 							ref={input}
@@ -116,14 +127,14 @@ export function QuickReportForm({
 							onChange={clear}
 							aria-invalid={problem ? true : undefined}
 							aria-describedby={problem ? `${scope}-problem` : undefined}
-							className={FIELD}
+							className={look.field}
 						/>
 					</div>
 					{/* It waits for the page's script without looking switched off: the wait is a moment, and this is the page's main button. */}
 					<button
 						type="submit"
 						disabled={!ready}
-						className={`${BUTTON} disabled:cursor-default! disabled:opacity-100!`}
+						className={`${look.button} disabled:cursor-default! disabled:opacity-100!`}
 					>
 						{START_BUTTON}
 						<ArrowRight aria-hidden="true" className="size-4" />
@@ -139,22 +150,8 @@ export function QuickReportForm({
 					</p>
 				)}
 			</div>
-			<ul
-				className={`mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[0.8125rem] ${onRust ? "text-white" : "text-zinc-600"} ${centred ? "justify-center" : ""}`}
-			>
-				{PROMISES.map((promise, index) => (
-					<li key={promise} className="flex items-center gap-1.5">
-						{index === 0 ? (
-							<Check aria-hidden="true" className={`size-4 ${onRust ? "text-white" : "text-rust"}`} />
-						) : null}
-						{promise}
-					</li>
-				))}
-			</ul>
 			<noscript>
-				<p
-					className={`${SMALL} mt-3 font-medium ${onRust ? "text-white" : "text-ink"} ${centred ? "text-center" : ""}`}
-				>
+				<p className={`${SMALL} mt-3 font-medium text-ink ${centred ? "text-center" : ""}`}>
 					This box needs JavaScript. Turn it on in your browser to start.
 				</p>
 			</noscript>

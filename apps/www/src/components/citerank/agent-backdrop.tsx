@@ -14,7 +14,6 @@ import { useEffect, useRef } from "react";
  * frame. It runs only while the tab is shown and the canvas is on screen.
  */
 
-type Tone = "paper" | "rust";
 type Rgb = [number, number, number];
 type Rect = { x1: number; y1: number; x2: number; y2: number };
 type Dot = { hx: number; hy: number; x: number; y: number; ph: number; won: number; hub: number };
@@ -35,28 +34,19 @@ type Palette = {
 	tagText: Rgb;
 };
 
-/** On the brand's colour: white dots, and what is won shines white. */
-const ON_RUST: Palette = {
-	ink: [255, 255, 255],
-	dot: 0.3,
-	near: 0.14,
-	won: [255, 255, 255],
-	hubText: [255, 255, 255],
-	hubIdle: 0.45,
-	agent: [255, 255, 255],
-	tag: [255, 255, 255],
-	tagText: [146, 58, 26],
-};
-/** On paper: ink dots, and what is won turns the brand's colour. */
-const ON_PAPER: Palette = {
-	ink: [26, 25, 23],
+/**
+ * The sign-in page's colours: ink dots, a muted agent, and green for what is won.
+ * The tools' names are drawn solid here: at that page's 62% they read as pale on a panel this size.
+ */
+const PALETTE: Palette = {
+	ink: [10, 10, 10],
 	dot: 0.16,
 	near: 0.07,
-	won: [184, 77, 37],
-	hubText: [95, 89, 79],
-	hubIdle: 0.3,
+	won: [34, 197, 94],
+	hubText: [92, 92, 92],
+	hubIdle: 0.5,
 	agent: [120, 113, 108],
-	tag: [184, 77, 37],
+	tag: [22, 163, 74],
 	tagText: [255, 255, 255],
 };
 
@@ -401,13 +391,13 @@ function drawHubs(scene: Scene) {
 	ctx.font = `600 14px ${scene.font}`;
 	ctx.textBaseline = "middle";
 	for (const hub of scene.hubs) {
-		ctx.strokeStyle = rgba(c.ink, 0.18 + 0.4 * hub.pulse);
+		ctx.strokeStyle = rgba(c.ink, 0.4 + 0.3 * hub.pulse);
 		ctx.beginPath();
 		ctx.arc(hub.x, hub.y, 8 + 4 * hub.pulse, 0, TAU);
 		ctx.stroke();
 		ctx.fillStyle = hub.pulse > 0.05 ? rgba(c.won, 0.5 + 0.5 * hub.pulse) : rgba(c.ink, c.hubIdle);
 		disc(ctx, hub.x, hub.y, 3.5);
-		ctx.fillStyle = rgba(c.hubText, 0.62 + 0.38 * hub.pulse);
+		ctx.fillStyle = rgba(mix(c.hubText, c.ink, hub.pulse), 1);
 		ctx.textAlign = hub.left ? "left" : "right";
 		ctx.fillText(hub.name, hub.x + (hub.left ? 18 : -18), hub.y);
 	}
@@ -475,12 +465,12 @@ function drawStill(scene: Scene) {
 	draw(scene);
 }
 
-function newScene(canvas: HTMLCanvasElement, wrap: HTMLElement, ctx: CanvasRenderingContext2D, tone: Tone): Scene {
+function newScene(canvas: HTMLCanvasElement, wrap: HTMLElement, ctx: CanvasRenderingContext2D): Scene {
 	return {
 		ctx,
 		canvas,
 		wrap,
-		palette: tone === "rust" ? ON_RUST : ON_PAPER,
+		palette: PALETTE,
 		w: 0,
 		h: 0,
 		font: "Inter, Arial, sans-serif",
@@ -506,10 +496,10 @@ function newScene(canvas: HTMLCanvasElement, wrap: HTMLElement, ctx: CanvasRende
 }
 
 /** Starts the animation on `canvas`, filling `wrap`, with `wrap`'s [data-keep-clear] elements kept clear. Returns the stop. */
-function runAgent(canvas: HTMLCanvasElement, wrap: HTMLElement, tone: Tone): () => void {
+function runAgent(canvas: HTMLCanvasElement, wrap: HTMLElement): () => void {
 	const ctx = canvas.getContext("2d");
 	if (!ctx) return () => {};
-	const scene = newScene(canvas, wrap, ctx, tone);
+	const scene = newScene(canvas, wrap, ctx);
 	const wide = window.matchMedia(`(min-width: ${MIN_WIDTH}px)`);
 	const still = window.matchMedia("(prefers-reduced-motion: reduce)");
 	let raf = 0;
@@ -590,16 +580,16 @@ function runAgent(canvas: HTMLCanvasElement, wrap: HTMLElement, tone: Tone): () 
 	};
 }
 
-/** `tone` is the panel it stands on: the brand's colour, or paper. The panel must be `relative`. */
-export function AgentBackdrop({ tone = "paper" }: { tone?: Tone }) {
+/** The panel it stands on must be `relative`, and carry the sign-in page's colour. */
+export function AgentBackdrop() {
 	const ref = useRef<HTMLCanvasElement>(null);
 
 	useEffect(() => {
 		const canvas = ref.current;
 		const wrap = canvas?.parentElement;
 		if (!canvas || !wrap) return;
-		return runAgent(canvas, wrap, tone);
-	}, [tone]);
+		return runAgent(canvas, wrap);
+	}, []);
 
 	return <canvas ref={ref} className="pointer-events-none absolute inset-0 hidden size-full lg:block" />;
 }
