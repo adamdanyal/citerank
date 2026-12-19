@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import type { ReferralSource } from "@workspace/config/referrals";
 import { cloudSignupUrl } from "@workspace/config/referrals";
+import { QuickReportForm } from "@/components/report/quick-form";
 import { FOUNDERS } from "@/lib/founders";
 import { trackEvent } from "@/lib/posthog";
-import { PRICE_LINE, SIGN_UP_BUTTON } from "@/lib/sign-up";
+import { TRIAL_BUTTON } from "@/lib/sign-up";
 import { LinkedInMark } from "../socials";
-import { ACTION, ACTION_QUIET, BAND_PAD, CARD_LIFT, HEADING, LEAD, LINK, Page, PanelHead, SMALL } from "./kit";
+import { BAND_PAD, CARD_LIFT, HEADING, LEAD, LINK, Page, PanelHead, SMALL } from "./kit";
 
 /** The founders, a card each: what they say, signed with a picture, a name, their LinkedIn and a role. */
 export function FounderQuotes({ title }: { title: string }) {
@@ -89,18 +90,22 @@ export function Closing({
 						See what AI says about your brand
 					</h2>
 					<p className={`${LEAD} mx-auto mt-5 max-w-[44ch] text-zinc-600`}>
-						See your own brand's answers today. Or look round the sample brand first.
+						Add your website and read your first answers the same day.
 					</p>
-					<div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-						<a href={signupUrl} onClick={() => trackEvent("signup_click", { from })} className={ACTION}>
-							{SIGN_UP_BUTTON}
+					<div className="mx-auto mt-8 w-full max-w-[36rem]">
+						<QuickReportForm place="closing-founders" />
+					</div>
+					<p className={`${SMALL} mt-5 flex flex-wrap justify-center gap-x-6 gap-y-2`}>
+						<a
+							href={signupUrl}
+							onClick={() => trackEvent("signup_click", { from })}
+							className={`inline-flex items-center gap-1 font-medium text-ink ${LINK}`}
+						>
+							{TRIAL_BUTTON}
 						</a>
-						<Link to="/platform" className={ACTION_QUIET}>
+						<Link to="/platform" className={`font-medium text-ink ${LINK}`}>
 							See how it works
 						</Link>
-					</div>
-					<p className={`${SMALL} mt-4 text-balance text-zinc-600`}>
-						{PRICE_LINE} <span className="inline-block">Cancel any time.</span>
 					</p>
 				</div>
 			</Page>

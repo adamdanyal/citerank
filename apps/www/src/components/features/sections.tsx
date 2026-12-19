@@ -25,7 +25,8 @@ import {
 } from "@/components/citerank/v2/kit";
 import { PageShell } from "@/components/citerank/v2/shell";
 import { FeatureGraphic, FeatureScreen } from "@/components/features";
-import { PlatformUsersStrip } from "@/components/site-page-kit";
+import { QuickReportForm } from "@/components/report/quick-form";
+import { PlatformUsersStrip, TrialTextLink } from "@/components/site-page-kit";
 import type {
 	FeatureAction,
 	FeatureAside,
@@ -1067,7 +1068,7 @@ function Section({ section, look, tool }: { section: ShownSection; look: Look; t
 	}
 }
 
-/** The last thing on the page: one head, one line and the two things a visitor can do. */
+/** The last thing on the page: one head, one line, the box that starts a free report, and the trial under it. */
 function ClosingBand({
 	title,
 	text,
@@ -1089,8 +1090,8 @@ function ClosingBand({
 						{title}
 					</h2>
 					<p className={`${LEAD} mx-auto mt-5 max-w-[44ch] text-zinc-600`}>{text}</p>
-					<div className="mt-8 flex justify-center">{children}</div>
-					<p className={`${SMALL} mt-4 text-balance text-zinc-600`}>{note}</p>
+					<div className="mx-auto mt-8 w-full max-w-[36rem]">{children}</div>
+					<p className={`${SMALL} mt-5 text-balance text-zinc-600`}>{note}</p>
 				</div>
 			</Page>
 		</section>
@@ -1101,14 +1102,17 @@ export function FeatureClosing() {
 	return (
 		<ClosingBand
 			title="See what AI says about your brand"
-			text="Set up your brand in a few minutes and read your first answers the same day."
+			text="Add your website and read your first answers the same day."
 			note={
-				<>
-					{TRIAL_NOTE} <span className="inline-block">Cancel any time.</span>
-				</>
+				<span className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+					<TrialTextLink from={CLOSING} />
+					<a href="/pricing" className={`font-medium text-ink ${LINK}`}>
+						See all plans
+					</a>
+				</span>
 			}
 		>
-			<TrialButtons from={CLOSING} second={{ href: "/pricing", label: "See all plans" }} center />
+			<QuickReportForm place="feature-closing" />
 		</ClosingBand>
 	);
 }

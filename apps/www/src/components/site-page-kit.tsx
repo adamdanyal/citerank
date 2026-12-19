@@ -2,6 +2,7 @@ import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals
 import { ArrowRight, Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import { ACTION, ACTION_QUIET, BODY, CARD_LIFT, FOCUS, LEAD, LINK, SMALL, SUBHEAD } from "@/components/citerank/v2/kit";
+import { QuickReportForm } from "@/components/report/quick-form";
 import { toolsOnSale } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
 import { trackEvent } from "@/lib/posthog";
@@ -121,6 +122,20 @@ export function TrialLink({
 		<a href={cloudSignupUrl(from)} onClick={() => trackEvent("signup_click", { from })} className={className}>
 			{TRIAL_BUTTON}
 			{arrow ? <ArrowRight aria-hidden="true" className="size-4" /> : null}
+		</a>
+	);
+}
+
+/** The trial as a line of text with an arrow, for under a box that is the page's main action. */
+export function TrialTextLink({ from }: { from: ReferralSource }) {
+	return (
+		<a
+			href={cloudSignupUrl(from)}
+			onClick={() => trackEvent("signup_click", { from })}
+			className={`inline-flex items-center gap-1 font-medium text-ink ${LINK}`}
+		>
+			{TRIAL_BUTTON}
+			<ArrowRight aria-hidden="true" className="size-3.5" />
 		</a>
 	);
 }
@@ -347,7 +362,7 @@ const DOTS = [
 	[48, 96],
 ] as const;
 
-/** The band a page ends on: the head, one line, the two actions, and the names of the AI tools standing round them. */
+/** The band a page ends on: the head, one line, the box that starts a free report with the trial under it, and the names of the AI tools standing round them. */
 export function ClosingBand({
 	from = "marketing-page-cta",
 	title = "See what AI says about your brand",
@@ -404,13 +419,15 @@ export function ClosingBand({
 								))}
 							</ol>
 						) : null}
-						<div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
-							<TrialLink from={from} />
-							<a href="/pricing" className={ACTION_QUIET}>
+						<div className="mx-auto mt-8 w-full max-w-[36rem]">
+							<QuickReportForm place="closing-band" />
+						</div>
+						<p className={`${SMALL} mt-5 flex flex-wrap justify-center gap-x-6 gap-y-2`}>
+							<TrialTextLink from={from} />
+							<a href="/pricing" className={`font-medium text-ink ${LINK}`}>
 								See all plans
 							</a>
-						</div>
-						<p className={`${SMALL} mt-4 text-balance text-zinc-600`}>{TRIAL_NOTE}</p>
+						</p>
 					</div>
 				</div>
 			</div>
