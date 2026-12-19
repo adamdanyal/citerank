@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { ReferralSource } from "@workspace/config/referrals";
+import { AgentBackdrop } from "@/components/citerank/agent-backdrop";
 import { QuickReportForm } from "@/components/report/quick-form";
 import { FOUNDERS } from "@/lib/founders";
 import { LinkedInMark } from "../socials";
@@ -77,21 +78,26 @@ export function Closing({
 
 				{/* The last thing on the page: one head, one line and the two things a visitor can do, on a tinted panel. It stands as far under the quotes as the section's own padding stands over them. */}
 				<div
-					className={`rounded-[1.5rem] bg-paper-2 px-6 py-12 text-center text-ink ring-1 ring-zinc-200 sm:px-10 sm:py-16 lg:py-20 ${quotes ? "mt-14 sm:mt-20 lg:mt-30" : ""}`}
+					className={`relative overflow-hidden rounded-[1.5rem] bg-paper-2 px-6 py-12 text-center text-ink ring-1 ring-zinc-200 sm:px-10 sm:py-16 lg:py-20 ${quotes ? "mt-14 sm:mt-20 lg:mt-30" : ""}`}
 				>
+					<AgentBackdrop tone="paper" />
 					{/* Two lines on any phone: the type gives way before a third. */}
 					<h2
-						className={`${HEADING} mx-auto max-w-[20ch] text-ink max-sm:text-[length:min(2rem,calc((100vw_-_5rem)_/_8.6))]`}
+						data-keep-clear
+						className={`${HEADING} relative mx-auto max-w-[20ch] text-ink max-sm:text-[length:min(2rem,calc((100vw_-_5rem)_/_8.6))]`}
 					>
 						See what AI says about your brand
 					</h2>
-					<p className={`${LEAD} mx-auto mt-5 max-w-[44ch] text-zinc-600`}>
+					<p data-keep-clear className={`${LEAD} relative mx-auto mt-5 max-w-[44ch] text-zinc-600`}>
 						Add your website and read your first answers the same day.
 					</p>
-					<div className="mx-auto mt-8 w-full max-w-[36rem]">
+					<div data-keep-clear className="relative mx-auto mt-8 w-full max-w-[36rem]">
 						<QuickReportForm place="closing-founders" source={from} />
 					</div>
-					<p className={`${SMALL} mt-5 flex flex-wrap justify-center gap-x-6 gap-y-2`}>
+					<p
+						data-keep-clear
+						className={`${SMALL} relative mx-auto mt-5 flex w-fit flex-wrap justify-center gap-x-6 gap-y-2`}
+					>
 						<Link to="/platform" className={`font-medium text-ink ${LINK}`}>
 							See how it works
 						</Link>

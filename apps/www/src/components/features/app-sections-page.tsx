@@ -18,6 +18,7 @@ import {
 	SUBHEAD,
 } from "@/components/citerank/v2/kit";
 import { PageShell } from "@/components/citerank/v2/shell";
+import { ClosingPanel } from "@/components/home/closing-panel";
 import { BrowserFrame } from "@/components/home/ui";
 import { QuickReportForm } from "@/components/report/quick-form";
 import { APP_GROUPS, APP_PART_COUNT, type AppPart, type AppSection } from "@/data/app-sections";
@@ -225,19 +226,7 @@ export function AppSectionsPage({ faqs }: { faqs: FaqItem[] }) {
 
 			<Faq items={faqs} />
 
-			<section className={`${PANEL} ${PANEL_PAD}`}>
-				<Page>
-					<div className="rounded-card bg-rust px-6 py-12 text-paper sm:px-10 lg:px-14 lg:py-16">
-						<h2 className={`${HEADING} max-w-[16ch]`}>Is AI recommending your brand?</h2>
-						<p className={`${BODY} mt-5 max-w-[44ch]`}>
-							Enter your website and see what ChatGPT, Gemini and Google’s AI say about you.
-						</p>
-						<div className="mt-8 max-w-[36rem]">
-							<QuickReportForm place="platform-closing" align="start" tone="rust" source={from} />
-						</div>
-					</div>
-				</Page>
-			</section>
+			<ClosingPanel from={from} />
 		</PageShell>
 	);
 }

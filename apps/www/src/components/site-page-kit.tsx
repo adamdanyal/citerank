@@ -1,6 +1,7 @@
 import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals";
 import { ArrowRight, Plus } from "lucide-react";
 import type { ReactNode } from "react";
+import { AgentBackdrop } from "@/components/citerank/agent-backdrop";
 import { ACTION, ACTION_QUIET, BODY, CARD_LIFT, FOCUS, LEAD, LINK, SMALL, SUBHEAD } from "@/components/citerank/v2/kit";
 import { QuickReportForm } from "@/components/report/quick-form";
 import { toolsOnSale } from "@/data/product";
@@ -325,44 +326,7 @@ export function PlatformUsersStrip() {
 	);
 }
 
-const CLOSING_CSS = `
-@keyframes sp-twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
-.sp-twinkle { animation: sp-twinkle 3.6s ease-in-out infinite; animation-delay: var(--d, 0s); }
-@media (prefers-reduced-motion: reduce) { .sp-twinkle { animation: none; } }
-`;
-
-/* Where each tool's name stands around the head, from a wide screen up: three down the left, three down the right. */
-const NAME_SPOTS = [
-	"left-[6%] top-[13%]",
-	"right-[6%] top-[13%]",
-	"left-[10%] top-[46%]",
-	"right-[10%] top-[46%]",
-	"left-[15%] top-[76%]",
-	"right-[15%] top-[76%]",
-];
-
-const DOTS = [
-	[4, 14],
-	[9, 62],
-	[13, 88],
-	[21, 8],
-	[27, 71],
-	[33, 30],
-	[38, 92],
-	[44, 12],
-	[52, 84],
-	[58, 6],
-	[63, 66],
-	[69, 22],
-	[74, 90],
-	[81, 10],
-	[86, 58],
-	[91, 86],
-	[96, 28],
-	[48, 96],
-] as const;
-
-/** The band a page ends on: the head, one line, the box that starts sign-up, and the names of the AI tools standing round them. */
+/** The band a page ends on: the head, one line, the box that starts sign-up, and the sign-in page's animation either side of them. */
 export function ClosingBand({
 	from = "marketing-page-cta",
 	title = "See what AI says about your brand",
@@ -374,42 +338,21 @@ export function ClosingBand({
 	text?: string;
 	steps?: string[];
 }) {
-	const names = toolsOnSale()
-		.filter((tool) => tool.icon)
-		.slice(0, NAME_SPOTS.length);
 	return (
 		<section className="relative bg-paper py-9 sm:py-12 lg:py-16">
-			<style>{CLOSING_CSS}</style>
 			<div className={WRAP_WIDE}>
 				<div className="relative overflow-hidden rounded-[1.5rem] bg-paper-2 px-6 py-14 text-center ring-1 ring-zinc-200 sm:px-10 sm:py-20">
-					<div aria-hidden="true" className="pointer-events-none absolute inset-0">
-						{DOTS.map(([x, y], index) => (
-							<span
-								key={`${x}-${y}`}
-								className="sp-twinkle absolute size-1 rounded-full bg-zinc-400"
-								style={{ left: `${x}%`, top: `${y}%`, "--d": `${(index % 6) * 0.6}s` } as React.CSSProperties}
-							/>
-						))}
-						{names.map((tool, index) => (
-							<span
-								key={tool.id}
-								className={`absolute hidden items-center gap-2.5 text-[0.875rem] leading-5 font-medium text-zinc-600 xl:flex ${NAME_SPOTS[index]} ${index % 2 ? "flex-row-reverse" : ""}`}
-							>
-								<span className="grid size-4 place-items-center rounded-full ring-1 ring-zinc-400">
-									<span
-										className="sp-twinkle size-1.5 rounded-full bg-rust"
-										style={{ "--d": `${index * 0.5}s` } as React.CSSProperties}
-									/>
-								</span>
-								{tool.label}
-							</span>
-						))}
-					</div>
+					<AgentBackdrop tone="paper" />
 					<div className="relative">
-						<h2 className={`${QUESTION} mx-auto max-w-[18ch] text-ink xl:max-w-none`}>{title}</h2>
-						<p className={`${LEAD} mx-auto mt-4 max-w-[40ch] text-zinc-600 xl:max-w-[38rem]`}>{text}</p>
+						<h2 data-keep-clear className={`${QUESTION} mx-auto max-w-[18ch] text-ink xl:max-w-none`}>
+							{title}
+						</h2>
+						<p data-keep-clear className={`${LEAD} mx-auto mt-4 max-w-[40ch] text-zinc-600 xl:max-w-[38rem]`}>
+							{text}
+						</p>
 						{steps?.length ? (
 							<ol
+								data-keep-clear
 								className={`${SMALL} mx-auto mt-6 flex max-w-[38rem] flex-col justify-center gap-2 text-zinc-600 sm:flex-row sm:gap-6`}
 							>
 								{steps.map((step, index) => (
@@ -419,10 +362,10 @@ export function ClosingBand({
 								))}
 							</ol>
 						) : null}
-						<div className="mx-auto mt-8 w-full max-w-[36rem]">
+						<div data-keep-clear className="mx-auto mt-8 w-full max-w-[36rem]">
 							<QuickReportForm place="closing-band" source={from} />
 						</div>
-						<p className={`${SMALL} mt-5 flex flex-wrap justify-center gap-x-6 gap-y-2`}>
+						<p data-keep-clear className={`${SMALL} mx-auto mt-5 flex w-fit flex-wrap justify-center gap-x-6 gap-y-2`}>
 							<a href="/pricing" className={`font-medium text-ink ${LINK}`}>
 								See all plans
 							</a>
