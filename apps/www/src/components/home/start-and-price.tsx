@@ -100,25 +100,28 @@ export function HomePricing({ centered = false }: { centered?: boolean }) {
 
 const STEPS: [string, string][] = [
 	[
-		"Enter your website",
-		"Create your account with Google or your email. Your website and brand name are filled in for you.",
+		`Start your ${TRIAL.days}-day free trial`,
+		"Enter your website and create your account. It costs $0 today, and a card is needed.",
 	],
-	["Check your setup", "The app suggests your topics, buyer questions and competitors. Keep them or change them."],
 	[
-		`Start the ${TRIAL.days}-day trial`,
-		`Add a card. You pay $0 today, and your questions are asked in AI the same day. Cancel within ${TRIAL.days} days and you pay nothing.`,
+		"Tell us about your brand",
+		"The app suggests your topics, buyer questions and competitors. Keep them or change them.",
+	],
+	[
+		"Start monitoring, fixing and growing",
+		"Your questions are asked in AI every day. You get a ranked list of fixes, and our AI agents write and update pages for your site.",
 	],
 ];
 
-/* The way in as three cards, each saying what happens at that step. The card is asked for at the trial, and the step says so. */
+/* A customer's path as three cards: the trial, their brand, then the work the product does. The first says a card is needed. */
 export function HowStartingWorks() {
 	return (
 		<section className="border-t border-zinc-200/80 bg-white">
 			<div className="mx-auto max-w-6xl px-4 py-16 md:px-6 lg:py-24">
-				<SectionHeading align="center" title="How starting works" />
+				<SectionHeading align="center" title="How it works" />
 				<ol className="mt-10 grid gap-5 md:grid-cols-3 lg:mt-14">
 					{STEPS.map(([lead, rest], index) => (
-						<li key={lead} className="min-w-0 rounded-2xl bg-white p-6 ring-1 ring-zinc-200 sm:p-8">
+						<li key={lead} className="min-w-0 rounded-2xl bg-zinc-50 p-6 shadow-card ring-1 ring-zinc-200/80 sm:p-8">
 							<span
 								aria-hidden="true"
 								className="grid size-10 place-items-center rounded-xl bg-blue-600 text-[1.0625rem] font-semibold text-white tabular-nums"
@@ -135,7 +138,7 @@ export function HowStartingWorks() {
 	);
 }
 
-/* How a page ends before its questions: the three steps to start, then the price in plain words. */
+/* How a page ends before its questions: the three steps, then the price in plain words. */
 export function StartAndPrice() {
 	return (
 		<>

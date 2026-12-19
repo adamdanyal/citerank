@@ -91,7 +91,7 @@ function aiReferralHero(assistant: string): ComponentProps<typeof Hero> {
  * In order: the promise over the one box that starts sign-up, who uses the
  * platform, the product in five cards, each of the five at length, every
  * section of the app by its own name, the AI tools covered, what it costs,
- * how starting works, the industries it is used in, what
+ * how it works in three steps, the industries it is used in, what
  * AI tools say about it, the remaining objections, and the box a last time.
  */
 function HomePage() {
