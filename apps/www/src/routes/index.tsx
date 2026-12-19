@@ -10,7 +10,6 @@ import { DeepSections } from "@/components/home/deep-sections";
 import { FeatureBento } from "@/components/home/feature-bento";
 import { Hero } from "@/components/home/hero";
 import { Industries } from "@/components/home/industries";
-import { PriceComparison } from "@/components/home/price-comparison";
 import { Reviews } from "@/components/home/reviews";
 import { HomePricing, HowStartingWorks } from "@/components/home/start-and-price";
 import { SOLUTION_STEPS } from "@/components/home/steps";
@@ -91,8 +90,8 @@ function aiReferralHero(assistant: string): ComponentProps<typeof Hero> {
 /*
  * In order: the promise over the one box that starts sign-up, who uses the
  * platform, the product in five cards, each of the five at length, every
- * section of the app by its own name, the AI tools covered, what it costs and
- * how that compares, how starting works, the industries it is used in, what
+ * section of the app by its own name, the AI tools covered, what it costs,
+ * how starting works, the industries it is used in, what
  * AI tools say about it, the remaining objections, and the box a last time.
  */
 function HomePage() {
@@ -117,7 +116,6 @@ function HomePage() {
 				<AppMap />
 				<Tools />
 				<HomePricing />
-				<PriceComparison />
 				<HowStartingWorks />
 				<Industries />
 				<Reviews />

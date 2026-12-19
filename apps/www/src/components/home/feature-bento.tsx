@@ -50,7 +50,7 @@ const CARDS: Card[] = [
 		name: "Chat",
 		title: "Ask in plain words, and hand over the work",
 		text: "Ask Chat about your own data, or connect Claude, ChatGPT, Cursor or VS Code and ask there.",
-		screen: "chat",
+		screen: "chatting",
 		wide: true,
 	},
 ];
@@ -108,7 +108,7 @@ export function FeatureBento() {
 										alt={APP_SCREENS[card.screen]}
 										loading="lazy"
 										decoding="async"
-										className="block aspect-[16/10] w-full object-cover object-left-top"
+										className={`block w-full object-cover object-left-top ${card.wide ? "aspect-[4/3]" : "aspect-[16/10]"}`}
 									/>
 								</div>
 							</div>

@@ -1,13 +1,12 @@
 import { cloudSignupUrl } from "@workspace/config/referrals";
 import { ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { FIRST_MONTH_OFFER, TOP_PLAN, usd, usdPerThousandAnswers } from "@/data/product";
+import { FIRST_MONTH_OFFER } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
 import { TRIAL_BUTTON } from "@/lib/sign-up";
 
 const FROM = "marketing-page-cta";
 const SIGN_UP = cloudSignupUrl(FROM);
-const COST = usd(Number(usdPerThousandAnswers(TOP_PLAN).toFixed(2)));
 
 const MESSAGES = [
 	{
@@ -27,12 +26,6 @@ const MESSAGES = [
 		text: "Open the real AI answer behind every number.",
 		action: "How answers are collected",
 		href: "/ai-visibility-methodology",
-	},
-	{
-		id: "cost",
-		text: `${COST} for every 1,000 AI answers on ${TOP_PLAN.name}.`,
-		action: "Work out your cost",
-		href: "/ai-visibility-cost-calculator",
 	},
 	{ id: "workspace", text: "Workspace, Chat and MCP in one place.", action: "Start now", href: SIGN_UP },
 	{ id: "tools", text: "Track ChatGPT, Gemini and Google’s AI every day.", action: TRIAL_BUTTON, href: SIGN_UP },

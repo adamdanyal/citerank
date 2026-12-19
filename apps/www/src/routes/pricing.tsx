@@ -3,7 +3,6 @@ import { AddOns } from "@/components/citerank/pricing/add-ons";
 import { Compare } from "@/components/citerank/pricing/compare";
 import { PlanExtras } from "@/components/citerank/pricing/extras";
 import { GrowthPanel } from "@/components/citerank/pricing/growth-panel";
-import { MarketComparison } from "@/components/citerank/pricing/market";
 import { PricingPlans } from "@/components/citerank/pricing/plans";
 import { ProductSteps } from "@/components/citerank/pricing/steps";
 import { FitOrNot, TrialSteps } from "@/components/citerank/pricing/trial-and-fit";
@@ -61,10 +60,6 @@ function PricingPage() {
 
 			<PanelSection>
 				<Compare />
-			</PanelSection>
-
-			<PanelSection>
-				<MarketComparison />
 			</PanelSection>
 
 			<PanelSection id="add-ons">

@@ -1,26 +1,12 @@
 import { ArrowRight } from "lucide-react";
 import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
 import { SoonTag } from "@/components/citerank/v2/kit";
-import { MARKET_TOOLS, marketUsdPerThousand } from "@/data/market-costs";
-import { type AiTool, allTools, TOOL_COUNT, TOP_PLAN, usdPerThousandAnswers } from "@/data/product";
+import { type AiTool, allTools, TOOL_COUNT } from "@/data/product";
 import { useSiteMenu } from "@/lib/site-menu";
-import { PRICE_SECTION_ID } from "./price-comparison";
 import { SectionHeading } from "./ui";
 
 const TOOLS = allTools();
 const SOON_COUNT = TOOLS.filter((tool) => tool.soon).length;
-
-/* The price tile takes what the tools leave of the last row of four, or a row of its own when they leave nothing. */
-const PRICE_TILE_SPANS = ["lg:col-span-4", "lg:col-span-3", "lg:col-span-2", "lg:col-span-1"];
-const PRICE_TILE_SPAN = PRICE_TILE_SPANS[TOOLS.length % 4];
-
-const COST = usdPerThousandAnswers(TOP_PLAN);
-/* Only the tools whose public price works out higher than ours are named, so the line stays true as prices change. */
-const DEARER = MARKET_TOOLS.flatMap(({ tool, plan }) => (plan && marketUsdPerThousand(plan) > COST ? [tool] : []));
-const DEARER_LINE =
-	DEARER.length > 0
-		? `Less than ${new Intl.ListFormat("en-GB", { style: "long", type: "conjunction" }).format(DEARER)} at their public prices.`
-		: `${TOP_PLAN.prompts} questions, each asked once a day on every AI tool in the plan.`;
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
 const SURFACE = "bg-zinc-100 ring-1 ring-zinc-200";
@@ -92,24 +78,6 @@ export function Tools() {
 							<Tile key={tool.id} tool={tool} href={trackers[tool.id]} />
 						))}
 					</ul>
-					<a
-						href={`#${PRICE_SECTION_ID}`}
-						className={`group flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-[14px] p-4 ${LIFT} hover:shadow-[0_14px_30px_-18px_rgb(26_25_23/0.4)] hover:ring-zinc-300 min-[480px]:col-span-2 min-[480px]:flex-nowrap min-[480px]:py-3 min-[480px]:pr-3.5 min-[480px]:pl-[18px] ${PRICE_TILE_SPAN} ${SURFACE} ${FOCUS}`}
-					>
-						<span className="text-[28px] font-semibold leading-none tracking-[-0.02em] text-blue-700 tabular-nums">
-							${COST.toFixed(2)}
-						</span>{" "}
-						<span className="min-w-0 max-[479px]:basis-full">
-							<span className="block text-balance text-[14.5px]/[1.3] font-semibold text-zinc-950">
-								for every 1,000 AI answers on {TOP_PLAN.name}
-							</span>{" "}
-							<span className="mt-[3px] block text-pretty text-[12.5px]/[1.4] text-zinc-600">{DEARER_LINE}</span>
-						</span>{" "}
-						<span className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-white px-3.5 text-[13.5px] font-medium whitespace-nowrap text-zinc-950 ring-1 ring-inset ring-zinc-200 transition-colors group-hover:bg-zinc-50 group-hover:ring-zinc-300 max-[479px]:h-11 max-[479px]:w-full min-[480px]:ml-auto">
-							Compare
-							<ArrowRight className="size-3.5" aria-hidden="true" />
-						</span>
-					</a>
 				</div>
 
 				<div

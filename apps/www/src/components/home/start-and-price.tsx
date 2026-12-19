@@ -109,7 +109,7 @@ const STEPS: [string, string][] = [
 ];
 
 const READ_FIRST: { href: string; label: string; about: string }[] = [
-	{ href: "/ai-visibility-cost-calculator", label: "Work out your cost", about: "Your price for 1,000 AI answers." },
+	{ href: "/platform", label: "See every feature", about: "Each part of the app, in plain words." },
 	{ href: "/ai-visibility-methodology", label: "How answers are collected", about: "Where every number comes from." },
 	{ href: "/ai-visibility-tools", label: "Compare 100+ tools", about: "Every AI visibility tool, side by side." },
 	{ href: "/docs", label: "Read the docs", about: "How each part of the app works." },
