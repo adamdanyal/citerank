@@ -197,6 +197,48 @@
 			"file": "src/app/api/stripe/webhook/route.ts",
 			"find": "          await sendBillingEvent(event, subscription, orgId || null);\n",
 			"replace": "          await sendBillingEvent(event, subscription, orgId || null);\n          await alertOwnerOfCheckout(session, subscription);\n"
+		},
+		{
+			"why": "a new account sets up its brand first and meets the plan step, with its card, after it: the visitor sees what will be tracked before being asked to pay",
+			"file": "src/lib/onboarding/start-choice.ts",
+			"find": "  if (!cloud || role !== 'admin') return false;\n  if (!hasOrganization) return true;\n",
+			"replace": "  if (!cloud || role !== 'admin') return false;\n  // Our order: the brand's setup first, the plan step with its card after it.\n  if (!hasOrganization) return false;\n"
+		},
+		{
+			"why": "the sign-up page keeps the website typed into the marketing site's box, for the brand's setup that follows, and names it above the form",
+			"file": "src/components/auth/sign-up-form.tsx",
+			"find": "  const [nextPath] = useState(() => searchParams.get('next'));\n",
+			"replace": "  const [nextPath] = useState(() => searchParams.get('next'));\n  // The website typed into the marketing site's box: kept for the brand's\n  // setup, which opens after sign-up (the confirmation e-mail's link carries\n  // no address of ours), and named above the form.\n  const [site] = useState(() =>\n    (searchParams.get('website') ?? '')\n      .trim()\n      .toLowerCase()\n      .replace(/^https?:\\/\\//, '')\n      .replace(/^www\\./, '')\n      .replace(/[/?#].*$/, '')\n      .slice(0, 253),\n  );\n  const siteNamed = /^[a-z0-9-]+(\\.[a-z0-9-]+)+$/.test(site) ? site : '';\n  useEffect(() => {\n    if (!siteNamed) return;\n    try {\n      window.localStorage.setItem('setup:website', siteNamed);\n    } catch {\n      // Private browsing: setup asks for the website again.\n    }\n  }, [siteNamed]);\n"
+		},
+		{
+			"why": "the sign-up page says which website the account is being made for",
+			"file": "src/components/auth/sign-up-form.tsx",
+			"find": "    <div className=\"space-y-5\">\n      <OAuthButtons next={nextPath} intent=\"signUp\" />\n",
+			"replace": "    <div className=\"space-y-5\">\n      {siteNamed && (\n        <p\n          data-slot=\"setup-site\"\n          className=\"rounded-lg border bg-muted/40 px-3 py-2 text-sm text-muted-foreground\"\n        >\n          Next, we set up AI tracking for{' '}\n          <strong className=\"font-medium text-foreground\">{siteNamed}</strong>.\n        </p>\n      )}\n      <OAuthButtons next={nextPath} intent=\"signUp\" />\n"
+		},
+		{
+			"why": "setup opens with the website from the marketing site's box filled in, and a brand name read from it, both free to change",
+			"file": "src/app/[locale]/(onboarding)/dashboard/onboarding/page.tsx",
+			"find": "  const [website, setWebsite] = useState('');\n  const [description, setDescription] = useState('');\n",
+			"replace": "  const [website, setWebsite] = useState('');\n  const [description, setDescription] = useState('');\n  // The website typed into the marketing site's box, kept by the sign-up page\n  // (components/auth/sign-up-form.tsx) or given in the address.\n  useEffect(() => {\n    let carried = '';\n    try {\n      carried =\n        new URLSearchParams(window.location.search).get('website') ??\n        window.localStorage.getItem('setup:website') ??\n        '';\n    } catch {\n      return;\n    }\n    const host = carried\n      .trim()\n      .toLowerCase()\n      .replace(/^https?:\\/\\//, '')\n      .replace(/^www\\./, '')\n      .replace(/[/?#].*$/, '');\n    if (!/^[a-z0-9-]+(\\.[a-z0-9-]+)+$/.test(host)) return;\n    setWebsite((current) => current || host);\n    const label = host.split('.')[0].replace(/-/g, ' ');\n    setBrandName((current) => current || label.charAt(0).toUpperCase() + label.slice(1));\n  }, []);\n"
+		},
+		{
+			"why": "the plan step shows what starting the trial means day by day (our own component)",
+			"file": "src/app/[locale]/(onboarding)/dashboard/onboarding/page.tsx",
+			"find": "import { DashboardPreview } from '@/components/onboarding/dashboard-preview';\n",
+			"replace": "import { DashboardPreview } from '@/components/onboarding/dashboard-preview';\nimport { TrialTimeline } from '@/components/onboarding/trial-timeline';\n"
+		},
+		{
+			"why": "the plan step shows what starting the trial means day by day, above the choice",
+			"file": "src/app/[locale]/(onboarding)/dashboard/onboarding/page.tsx",
+			"find": "          {/* How the plan starts: the trial, monthly, or a year */}\n          <div className=\"mb-5 flex\">\n",
+			"replace": "          {trialOffered && choice === 'trial' && (\n            <TrialTimeline className=\"mb-4\" days={trialDays ?? TRIAL_DAYS} />\n          )}\n\n          {/* How the plan starts: the trial, monthly, or a year */}\n          <div className=\"mb-5 flex\">\n"
+		},
+		{
+			"why": "after setup the plan step is headed by the trial itself, not by a choice of ways to start",
+			"file": "src/app/[locale]/(onboarding)/dashboard/onboarding/page.tsx",
+			"find": "                  ? tOffer('chooseHowToStart')\n                  : tOffer('choosePlan')}\n",
+			"replace": "                  ? tOffer('startTrial', { days: trialDays ?? TRIAL_DAYS })\n                  : tOffer('choosePlan')}\n"
 		}
 	],
 	"server": [
