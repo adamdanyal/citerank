@@ -44,7 +44,7 @@ const NOTE =
 	"absolute z-10 rounded-xl bg-white px-3.5 py-2.5 text-[0.75rem] leading-[1.35] text-zinc-600 shadow-[0_12px_30px_-14px_rgb(26_25_23/0.4)] ring-1 ring-zinc-200 max-[479px]:hidden";
 const NOTE_SPOTS = ["-bottom-4 left-3 lg:bottom-10 lg:-left-7", "-top-4 right-3 lg:top-14 lg:-right-4"];
 
-/* A team page opens on the offer beside the screen that team opens first. On a phone the words take the first screen, so they paint first and the picture loads under them. */
+/* A team page opens on the offer beside the screen that team opens first. The picture is shown from the wide layout up only. */
 function TeamHero({ solution }: { solution: TeamSolution }) {
 	return (
 		<section className={`${PANEL} pt-12 pb-9 sm:pt-14 sm:pb-12 lg:pt-18 lg:pb-16`}>
@@ -67,9 +67,9 @@ function TeamHero({ solution }: { solution: TeamSolution }) {
 						Analytics built in · card required, then from {usd(ENTRY_PLAN.monthlyUsd)} a month
 					</p>
 				</div>
-				<div className="relative min-w-0">
+				<div className="relative min-w-0 max-lg:hidden">
 					<figure className="min-w-0">
-						<ShotFrame screen={solution.hero.screen} shape="beside" priority />
+						<ShotFrame screen={solution.hero.screen} shape="beside" priority wideOnly />
 					</figure>
 					{solution.hero.notes.map((note, index) => (
 						<p key={note.title} aria-hidden="true" className={`${NOTE} ${NOTE_SPOTS[index] ?? ""}`}>
@@ -121,7 +121,7 @@ function TeamPage({ solution }: { solution: TeamSolution }) {
 					<GrowthPanel from={FROM} />
 				</Page>
 			</section>
-			<ClosingBand from={FROM} title={solution.closing.title} text={solution.closing.text} />
+			<ClosingBand from={FROM} />
 		</PageShell>
 	);
 }
@@ -160,7 +160,7 @@ const GUIDES: PageRef[] = [
 	{ href: "/generative-engine-optimization", label: "Generative engine optimization guide" },
 ];
 
-/* The offer over a wide screen of the app. On a phone the words take the first screen, so they paint first and the picture loads under them. */
+/* The offer over a wide screen of the app. The screen is shown from the wide layout up only. */
 function UseCaseHero({ solution, screen }: { solution: UseCaseSolution; screen: AppScreen }) {
 	return (
 		<section className={`${PANEL} pt-12 sm:pt-16 lg:pt-20`}>
@@ -179,9 +179,9 @@ function UseCaseHero({ solution, screen }: { solution: UseCaseSolution; screen: 
 						<HeroActions from={FROM} quiet={{ href: "/pricing", label: "See pricing" }} />
 					</div>
 				</div>
-				<div className="mt-12 rounded-[20px] bg-[radial-gradient(120%_90%_at_15%_0%,var(--color-blue-100),transparent_60%),radial-gradient(90%_80%_at_100%_100%,var(--color-paper-3),transparent_70%)] bg-paper-2 p-3 ring-1 ring-zinc-200 sm:p-8 lg:mt-16 lg:p-14">
+				<div className="mt-12 rounded-[20px] max-lg:hidden bg-[radial-gradient(120%_90%_at_15%_0%,var(--color-blue-100),transparent_60%),radial-gradient(90%_80%_at_100%_100%,var(--color-paper-3),transparent_70%)] bg-paper-2 p-3 ring-1 ring-zinc-200 sm:p-8 lg:mt-16 lg:p-14">
 					<figure className="mx-auto min-w-0 max-w-[66rem]">
-						<ShotFrame screen={screen} priority sizes="(min-width: 1280px) 1056px, 90vw" />
+						<ShotFrame screen={screen} priority wideOnly sizes="(min-width: 1280px) 1056px, 90vw" />
 					</figure>
 				</div>
 			</Page>
@@ -430,7 +430,7 @@ function UseCasePage({ solution }: { solution: UseCaseSolution }) {
 				</Page>
 			</section>
 			<AiSearchShift />
-			<ClosingBand from={FROM} title={solution.closing.title} text={solution.closing.text} />
+			<ClosingBand from={FROM} />
 		</PageShell>
 	);
 }

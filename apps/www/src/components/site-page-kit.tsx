@@ -3,6 +3,7 @@ import { ArrowRight, Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import { AgentBackdrop } from "@/components/citerank/agent-backdrop";
 import { ACTION, ACTION_QUIET, BODY, CARD_LIFT, FOCUS, LEAD, LINK, SMALL, SUBHEAD } from "@/components/citerank/v2/kit";
+import { ClosingPanel } from "@/components/home/closing-panel";
 import { QuickReportForm } from "@/components/report/quick-form";
 import { toolsOnSale } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
@@ -255,34 +256,7 @@ export function PlatformUsersStrip() {
 	);
 }
 
-/** The band a page ends on: the head, one line, the box that starts sign-up, and the sign-in page's animation either side of them. */
-export function ClosingBand({
-	from = "marketing-page-cta",
-	title = "See what AI says about your brand",
-	text = "Add your website and read your first answers the same day.",
-}: {
-	from?: ReferralSource;
-	title?: string;
-	text?: string;
-}) {
-	return (
-		<section className="relative bg-paper py-9 sm:py-12 lg:py-16">
-			<div className={WRAP_WIDE}>
-				<div className="relative overflow-hidden rounded-[1.5rem] bg-sign-in px-6 py-14 text-center ring-1 ring-zinc-300 sm:px-10 sm:py-20">
-					<AgentBackdrop />
-					<div className="relative">
-						<h2 data-keep-clear className={`${QUESTION} mx-auto max-w-[18ch] text-ink xl:max-w-none`}>
-							{title}
-						</h2>
-						<p data-keep-clear className={`${LEAD} mx-auto mt-4 max-w-[40ch] text-zinc-600 xl:max-w-[38rem]`}>
-							{text}
-						</p>
-						<div data-keep-clear className="mx-auto mt-8 w-full max-w-[36rem]">
-							<QuickReportForm place="closing-band" strong source={from} />
-						</div>
-					</div>
-				</div>
-			</div>
-		</section>
-	);
+/** What a page ends on: the closing panel every page of the site shares. */
+export function ClosingBand({ from = "marketing-page-cta" }: { from?: ReferralSource }) {
+	return <ClosingPanel from={from} />;
 }

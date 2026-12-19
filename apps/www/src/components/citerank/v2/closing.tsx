@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { ReferralSource } from "@workspace/config/referrals";
 import { AgentBackdrop } from "@/components/citerank/agent-backdrop";
+import { ClosingPanel } from "@/components/home/closing-panel";
 import { QuickReportForm } from "@/components/report/quick-form";
 import { FOUNDERS } from "@/lib/founders";
 import { LinkedInMark } from "../socials";
@@ -60,8 +61,8 @@ export function FounderQuotes({ title }: { title: string }) {
 
 /*
  * The page closes on the two founders: what each says, on two cards of one
- * size, signed with a picture, a name and a role. Then the two things a
- * visitor can do about it.
+ * size, signed with a picture, a name and a role. Then the closing panel every
+ * page of the site ends on.
  */
 export function Closing({
 	from = "marketing-closing",
@@ -72,30 +73,15 @@ export function Closing({
 	quotes?: boolean;
 } = {}) {
 	return (
-		<section className={`relative bg-white ${BAND_PAD}`}>
-			<Page>
-				{quotes ? <FounderQuotes title="Why we built CiteRank.com" /> : null}
-
-				{/* The last thing on the page: one head, one line and the two things a visitor can do, on a tinted panel. It stands as far under the quotes as the section's own padding stands over them. */}
-				<div
-					className={`relative overflow-hidden rounded-[1.5rem] bg-sign-in px-6 py-12 text-center text-ink ring-1 ring-zinc-300 sm:px-10 sm:py-16 lg:py-20 ${quotes ? "mt-14 sm:mt-20 lg:mt-30" : ""}`}
-				>
-					<AgentBackdrop />
-					{/* Two lines on any phone: the type gives way before a third. */}
-					<h2
-						data-keep-clear
-						className={`${HEADING} relative mx-auto max-w-[20ch] text-ink max-sm:text-[length:min(2rem,calc((100vw_-_5rem)_/_8.6))]`}
-					>
-						See what AI says about your brand
-					</h2>
-					<p data-keep-clear className={`${LEAD} relative mx-auto mt-5 max-w-[44ch] text-zinc-600`}>
-						Add your website and read your first answers the same day.
-					</p>
-					<div data-keep-clear className="relative mx-auto mt-8 w-full max-w-[36rem]">
-						<QuickReportForm place="closing-founders" strong source={from} />
-					</div>
-				</div>
-			</Page>
-		</section>
+		<>
+			{quotes ? (
+				<section className={`relative bg-white ${BAND_PAD}`}>
+					<Page>
+						<FounderQuotes title="Why we built CiteRank.com" />
+					</Page>
+				</section>
+			) : null}
+			<ClosingPanel from={from} />
+		</>
 	);
 }

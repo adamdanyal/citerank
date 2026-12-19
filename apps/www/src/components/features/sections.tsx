@@ -26,6 +26,7 @@ import {
 } from "@/components/citerank/v2/kit";
 import { PageShell } from "@/components/citerank/v2/shell";
 import { FeatureGraphic, FeatureScreen } from "@/components/features";
+import { ClosingPanel } from "@/components/home/closing-panel";
 import { StartAndPrice } from "@/components/home/start-and-price";
 import { QuickReportForm } from "@/components/report/quick-form";
 import { PlatformUsersStrip } from "@/components/site-page-kit";
@@ -1070,40 +1071,8 @@ function Section({ section, look, tool }: { section: ShownSection; look: Look; t
 	}
 }
 
-/** The last thing on the page: one head, one line and the box that starts sign-up. */
-function ClosingBand({ title, text, children }: { title: string; text: string; children: ReactNode }) {
-	return (
-		<section className={`relative bg-white ${BAND_PAD}`}>
-			<Page>
-				<div className="relative overflow-hidden rounded-[1.5rem] bg-sign-in px-6 py-12 text-center text-ink ring-1 ring-zinc-300 sm:px-10 sm:py-16 lg:py-20">
-					<AgentBackdrop />
-					<h2
-						data-keep-clear
-						className={`${HEADING} relative mx-auto max-w-[20ch] text-ink max-sm:text-[length:min(2.25rem,calc((100vw_-_5rem)_/_8.6))]`}
-					>
-						{title}
-					</h2>
-					<p data-keep-clear className={`${LEAD} relative mx-auto mt-5 max-w-[44ch] text-zinc-600`}>
-						{text}
-					</p>
-					<div data-keep-clear className="relative mx-auto mt-8 w-full max-w-[36rem]">
-						{children}
-					</div>
-				</div>
-			</Page>
-		</section>
-	);
-}
-
 export function FeatureClosing() {
-	return (
-		<ClosingBand
-			title="See what AI says about your brand"
-			text="Add your website and read your first answers the same day."
-		>
-			<QuickReportForm place="feature-closing" strong source={CLOSING} />
-		</ClosingBand>
-	);
+	return <ClosingPanel from={CLOSING} />;
 }
 
 /* Which of the app's screens a page's wide photo shows. */
@@ -1204,7 +1173,7 @@ function SplitOpening({ page, back }: OpeningParts) {
 			lede={page.lede}
 			actions={<PageActions page={page} back={back} />}
 			card={drawn ?? <FeatureScreen graphic={page.graphic} tool={page.tool?.label} />}
-			under={shown ? <WideShot screen={shown} priority /> : null}
+			under={shown ? <WideShot screen={shown} priority wideOnly /> : null}
 		/>
 	);
 }
@@ -1241,7 +1210,8 @@ function Opening({ page, hero, back }: OpeningParts) {
 	if (page.hero?.kind === "tool") return <ToolOpening page={page} hero={page.hero} />;
 	const screen = WIDE_SCREEN[page.graphic];
 	const across =
-		hero ?? (page.look === "product" && screen && !page.wordsOnly ? <WideShot screen={screen} priority /> : null);
+		hero ??
+		(page.look === "product" && screen && !page.wordsOnly ? <WideShot screen={screen} priority wideOnly /> : null);
 	if (!page.hero && (across || page.wordsOnly)) {
 		return (
 			<ShotHero
