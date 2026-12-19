@@ -4,6 +4,7 @@ import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals
 import { ArrowRight, Check } from "lucide-react";
 import type { CSSProperties } from "react";
 import { dotTile, usePhase } from "@/components/home/moving";
+import { QuickReportForm } from "@/components/report/quick-form";
 import { type AiTool, toolsOnSale } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
 import { TRIAL_BUTTON, TRIAL_NOTE } from "@/lib/sign-up";
@@ -91,8 +92,6 @@ const css = `
 @keyframes gp-scene { 0%, 14% { opacity: 1; } 19%, 50% { opacity: 0; } 52%, 100% { opacity: 1; } }
 @keyframes gp-head { 0%, 12% { opacity: 1; transform: none; } 16%, 47% { opacity: 0; transform: translateY(-10px); } 50%, 100% { opacity: 1; transform: none; } }
 @keyframes gp-call { 0%, 18% { opacity: 0; transform: translateY(10px); } 23%, 47% { opacity: 1; transform: none; } 50%, 100% { opacity: 0; transform: none; } }
-@keyframes gp-pulse { 0%, 23% { opacity: 0; transform: none; } 24% { opacity: 0.35; transform: none; } 33% { opacity: 0; transform: scale(1.08, 1.4); } 34% { opacity: 0; transform: none; } 35% { opacity: 0.35; transform: none; } 44%, 100% { opacity: 0; transform: scale(1.08, 1.4); } }
-@keyframes gp-shine { 0%, 25% { opacity: 0; transform: translateX(-120%); } 26% { opacity: 1; transform: translateX(-120%); } 37% { opacity: 1; transform: translateX(420%); } 38%, 100% { opacity: 0; transform: translateX(420%); } }
 ${CHIP_FRAMES}
 @media (prefers-reduced-motion: no-preference) {
 	.gp[data-phase="run"] .gp-drift { animation: var(--path) var(--s) ease-in-out infinite; }
@@ -106,8 +105,6 @@ ${CHIP_FRAMES}
 	.gp[data-phase="run"] .gp-beam { animation: gp-beam ${SIGNAL_SECONDS}s ease-in-out var(--d) infinite; }
 	.gp[data-phase="run"] .gp-node::after { animation: gp-ping ${SIGNAL_SECONDS}s ease-in-out var(--d) infinite; }
 	.gp[data-phase="run"] .gp-glow { animation: gp-glow 4s ease-in-out infinite; }
-	.gp[data-phase="run"] .gp-pulse { animation: gp-pulse ${LOOP_SECONDS}s linear infinite; }
-	.gp[data-phase="run"] .gp-shine { animation: gp-shine ${LOOP_SECONDS}s linear infinite; }
 	${CHIP_RUNS}
 }
 `;
@@ -216,7 +213,7 @@ export function GrowthPanel({ from = "marketing-page-cta" }: { from?: ReferralSo
 					</ul>
 					<Orbit />
 				</div>
-				{/* Shown only while the panel moves: it takes the place of the head and the orbit for a few seconds, over the buttons. */}
+				{/* Shown only while the panel moves: it takes the place of the head and the orbit for a few seconds, over the box. */}
 				<p
 					aria-hidden="true"
 					className={`gp-call ${DISPLAY} pointer-events-none absolute inset-0 flex items-center justify-center px-5 text-ink opacity-0 sm:px-6`}
@@ -224,28 +221,8 @@ export function GrowthPanel({ from = "marketing-page-cta" }: { from?: ReferralSo
 					Get named in AI answers
 				</p>
 			</div>
-			<div className="relative mt-8 px-5 sm:px-6">
-				<div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-center">
-					<a
-						href={cloudSignupUrl(from)}
-						onClick={() => trackEvent("signup_click", { from })}
-						className={`${ACTION} relative isolate`}
-					>
-						<i aria-hidden="true" className="gp-pulse absolute inset-0 -z-10 rounded-[10px] bg-rust opacity-0" />
-						<span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[10px]">
-							<i className="gp-shine absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/30 to-transparent opacity-0" />
-						</span>
-						{TRIAL_BUTTON}
-						<ArrowRight className="size-4" aria-hidden="true" />
-					</a>
-					<Link to="/platform" className={ACTION_QUIET}>
-						See all features
-					</Link>
-				</div>
-				<p className={`${SMALL} mt-4 text-balance text-zinc-600`}>
-					<Check className="mr-1 inline size-4 align-[-3px] text-zinc-500" strokeWidth={2.5} aria-hidden="true" />
-					Cancel any time. {TRIAL_NOTE}
-				</p>
+			<div className="relative mx-auto mt-8 w-full max-w-[38rem] px-5 sm:px-6">
+				<QuickReportForm place="growth-panel" source={from} />
 			</div>
 			<ul
 				aria-hidden="true"
