@@ -53,20 +53,26 @@ GROWTH_YEAR=$(price citerank_growth_year citerank_growth 239000 year)
 
 # The app applies this code itself when someone picks "Buy now": half off the
 # first month of a monthly plan. The code's name is fixed in the app
-# (FIRST_MONTH_OFFER in platform/web/src/config/plans.ts).
+# (FIRST_MONTH_OFFER in platform/web/src/config/plans.ts). With
+# FIRST_MONTH_OFFER=off in .env the offer is not sold: no code is made here and
+# none is recorded, so a code ended in Stripe stays ended.
 OFFER_CODE=SAVE50
 OFFER_COUPON=citerank_first_month_half
-OFFER=$(api GET promotion_codes -G -d "code=$OFFER_CODE" -d active=true | jq -r '.data[0].id // empty')
-if [ -z "$OFFER" ]; then
-	api POST coupons -d "id=$OFFER_COUPON" -d percent_off=50 -d duration=once --data-urlencode "name=First month half price" >/dev/null
-	OFFER=$(api POST promotion_codes -d "coupon=$OFFER_COUPON" -d "code=$OFFER_CODE" | jq -r '.id // empty')
-	# Newer Stripe API versions name the coupon inside "promotion".
-	[ -n "$OFFER" ] || OFFER=$(api POST promotion_codes -d "promotion[type]=coupon" -d "promotion[coupon]=$OFFER_COUPON" -d "code=$OFFER_CODE" | jq -r '.id // empty')
+if [ "${FIRST_MONTH_OFFER:-}" = off ]; then
+	OFFER_CODE=""
+else
+	OFFER=$(api GET promotion_codes -G -d "code=$OFFER_CODE" -d active=true | jq -r '.data[0].id // empty')
+	if [ -z "$OFFER" ]; then
+		api POST coupons -d "id=$OFFER_COUPON" -d percent_off=50 -d duration=once --data-urlencode "name=First month half price" >/dev/null
+		OFFER=$(api POST promotion_codes -d "coupon=$OFFER_COUPON" -d "code=$OFFER_CODE" | jq -r '.id // empty')
+		# Newer Stripe API versions name the coupon inside "promotion".
+		[ -n "$OFFER" ] || OFFER=$(api POST promotion_codes -d "promotion[type]=coupon" -d "promotion[coupon]=$OFFER_COUPON" -d "code=$OFFER_CODE" | jq -r '.id // empty')
+	fi
+	[ -n "$OFFER" ] || {
+		echo "Stripe returned no promotion code for $OFFER_CODE." >&2
+		exit 1
+	}
 fi
-[ -n "$OFFER" ] || {
-	echo "Stripe returned no promotion code for $OFFER_CODE." >&2
-	exit 1
-}
 
 WEBHOOK_URL="https://$APP_HOST/api/stripe/webhook"
 SECRET=""
@@ -107,4 +113,5 @@ case "$STRIPE_SECRET_KEY" in
 sk_test_* | rk_test_*) MODE="test mode" ;;
 *) MODE="LIVE mode" ;;
 esac
-echo "Stripe is set up in $MODE: four prices, the $OFFER_CODE code and the webhook for $WEBHOOK_URL."
+if [ -n "$OFFER_CODE" ]; then OFFER_NOTE=", the $OFFER_CODE code"; else OFFER_NOTE=""; fi
+echo "Stripe is set up in $MODE: four prices$OFFER_NOTE and the webhook for $WEBHOOK_URL."
