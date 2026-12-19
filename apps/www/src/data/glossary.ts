@@ -40,7 +40,7 @@ export const PRODUCT_POINTERS = {
 	overview: {
 		text: "The overview shows a visibility score for your brand each day, how often AI answers name it, and where it stands among the competitors you track.",
 		href: "/features/answer-engine-insights",
-		label: "Answer engine insights",
+		label: "Visibility",
 	},
 	score: {
 		text: "The visibility score blends three things: how many answers name your brand, how many cite your pages, and how early in the answer you are named.",
@@ -55,37 +55,37 @@ export const PRODUCT_POINTERS = {
 	mentions: {
 		text: "Mentions lists each answer that names your brand, with its tone and the words AI puts beside your name.",
 		href: "/features/ai-brand-mentions-sentiment",
-		label: "Brand mentions and sentiment",
+		label: "Mentions",
 	},
 	citations: {
 		text: "Citations lists the domains and pages AI answers cite for your questions, and the questions where a competitor is cited and you are not.",
 		href: "/features/citations-monitoring",
-		label: "Citation monitoring",
+		label: "Citations",
 	},
 	prompts: {
 		text: "Tracked prompts shows each question you follow, its answers on every AI tool in your plan, and an estimated monthly volume.",
 		href: "/features/prompt-monitoring-volumes",
-		label: "Prompt tracking and volumes",
+		label: "Prompts",
 	},
 	suggestions: {
 		text: "The prompt generator suggests questions to track for your brand, each with a topic and the reason it was picked.",
 		href: "/features/prompt-generator",
-		label: "Prompt generator",
+		label: "Prompt suggestions",
 	},
 	fanout: {
 		text: "Query fan-out lists the web searches ChatGPT ran behind your questions, by how often each one came up.",
 		href: "/features/query-fan-out",
-		label: "Query fan-out",
+		label: "Query fan-outs",
 	},
 	competitors: {
 		text: "Competitor tracking sets your results beside each competitor's, for the whole brand and for a single question.",
 		href: "/features/competitor-tracking-benchmarking",
-		label: "Competitor tracking",
+		label: "Competitors",
 	},
 	traffic: {
 		text: "AI traffic analytics counts the visits that reach your site from AI assistants and the pages they land on. On the Growth plan it also reports reads by AI bots.",
 		href: "/features/ai-traffic-analytics",
-		label: "AI traffic analytics",
+		label: "AI Referral Traffic",
 	},
 	audit: {
 		text: "Site audit fetches a page, runs 49 checks on it, scores it out of 100 and writes the fixes for what failed.",
@@ -140,7 +140,7 @@ export const PRODUCT_POINTERS = {
 	actions: {
 		text: "The Action Center turns changes in your AI answers into a ranked list of tasks, with the signal behind each one.",
 		href: "/features/ai-search-actions-kpis-action-center",
-		label: "Action Center and KPIs",
+		label: "Action Center",
 	},
 	chat: {
 		text: "Chat answers questions about your own tracking data in plain words, and shows the figures it read.",
@@ -155,7 +155,7 @@ export const PRODUCT_POINTERS = {
 	shopping: {
 		text: "On the Growth plan, shopping analytics shows which of your products AI shopping answers display, and why others are missing.",
 		href: "/features/ai-shopping-analytics",
-		label: "AI shopping analytics",
+		label: "Products",
 	},
 	effects: {
 		text: "CiteRank.com does not look inside a model. It shows the result: what each AI tool answers to your questions every day, with the sources it cites.",

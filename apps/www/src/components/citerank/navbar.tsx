@@ -73,16 +73,16 @@ const SECTIONS: Section[] = [
 				links: [
 					{
 						href: "/features/answer-engine-insights",
-						label: "Answer engine insights",
-						about: "How AI tools talk about you.",
+						label: "Visibility",
+						about: "How often AI names you, and where.",
 					},
 					{
 						href: "/features/ai-search-actions-kpis-action-center",
-						label: "Action Center and KPIs",
+						label: "Action Center",
 						about: "A ranked list of what to do.",
 					},
 					{ href: "/features/agentic-content-editor", label: "Content editor", about: "Draft pages AI can quote." },
-					{ href: "/features/citations-monitoring", label: "Citation monitoring", about: "The pages AI quotes." },
+					{ href: "/features/citations-monitoring", label: "Citations", about: "The pages AI quotes." },
 					{ href: "/features/agent-center", label: "Agents", about: "Agents that run on a schedule." },
 					{ href: "/integration", label: "Integrations", about: "Connect your data sources." },
 				],

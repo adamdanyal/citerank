@@ -143,16 +143,16 @@ const FIRST_SCREEN: Record<string, AppScreen> = {
 
 /* The feature page about the screen a use-case page opens on. */
 const SCREEN_PAGE: Partial<Record<AppScreen, PageRef>> = {
-	prompts: { href: "/features/prompt-monitoring-volumes", label: "Prompt tracking" },
-	mentions: { href: "/features/ai-brand-mentions-sentiment", label: "Brand mentions" },
-	competitors: { href: "/features/competitor-tracking-benchmarking", label: "Competitor tracking" },
-	reports: { href: "/features/competitor-tracking-benchmarking", label: "Competitor tracking" },
+	prompts: { href: "/features/prompt-monitoring-volumes", label: "Prompts" },
+	mentions: { href: "/features/ai-brand-mentions-sentiment", label: "Mentions" },
+	competitors: { href: "/features/competitor-tracking-benchmarking", label: "Competitors" },
+	reports: { href: "/features/competitor-tracking-benchmarking", label: "Competitors" },
 	actions: { href: "/features/ai-search-actions-kpis-action-center", label: "Action Center" },
 	plan: { href: "/features/content-plan-workflows", label: "Content plan" },
-	traffic: { href: "/features/ai-traffic-analytics", label: "AI traffic analytics" },
-	citations: { href: "/features/citations-monitoring", label: "Citation monitoring" },
-	fanout: { href: "/features/query-fan-out", label: "Query fan-out" },
-	overview: { href: "/features/answer-engine-insights", label: "Answer engine insights" },
+	traffic: { href: "/features/ai-traffic-analytics", label: "AI Referral Traffic" },
+	citations: { href: "/features/citations-monitoring", label: "Citations" },
+	fanout: { href: "/features/query-fan-out", label: "Query fan-outs" },
+	overview: { href: "/features/answer-engine-insights", label: "Visibility" },
 };
 const AGENTS_PAGE: PageRef = { href: "/features/agent-center", label: "See how agents work" };
 const GUIDES: PageRef[] = [
