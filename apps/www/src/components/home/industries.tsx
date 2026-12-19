@@ -58,14 +58,11 @@ export function Industries() {
 					{INDUSTRIES.map((industry) => (
 						<li key={industry.slug} className="min-w-0 border-t border-zinc-200">
 							<a href={`/industries/${industry.slug}`} className={`group block rounded-sm py-5 ${FOCUS}`}>
-								<span className="block text-[15px] font-semibold text-zinc-950 transition-colors group-hover:text-blue-700">
+								<span className="flex items-center justify-between gap-3 text-[15px] font-semibold text-zinc-950 transition-colors group-hover:text-blue-700">
 									{industry.name}
+									<ArrowRight aria-hidden="true" className="size-4 shrink-0 text-zinc-400 group-hover:text-blue-700" />
 								</span>
 								<span className="mt-1.5 block text-[13.5px]/5 text-pretty text-zinc-600">{industry.text}</span>
-								<span className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-blue-700">
-									Learn more
-									<ArrowRight aria-hidden="true" className="size-3.5" />
-								</span>
 							</a>
 						</li>
 					))}
