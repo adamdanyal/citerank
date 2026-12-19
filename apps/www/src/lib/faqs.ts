@@ -10,7 +10,6 @@ import {
 	toolNames,
 	toolsOnSale,
 	usd,
-	usdPerThousandAnswers,
 	YEARLY_PERCENT_OFF,
 } from "@/data/product";
 
@@ -90,7 +89,7 @@ export const PRICING_FAQS: FaqItem[] = [
 	},
 	{
 		question: "What makes CiteRank.com different?",
-		answer: `CiteRank.com shows the real answers behind every figure, asked once a day in each AI tool itself. It then ranks what to fix, and our AI agents write and update pages for your site. ${TOP_PLAN.name} works out to $${usdPerThousandAnswers(TOP_PLAN).toFixed(2)} for every 1,000 answers.`,
+		answer: `CiteRank.com shows the real answers behind every figure, asked once a day in each AI tool itself. It then ranks what to fix, and our AI agents write and update pages for your site.`,
 	},
 	{
 		question: "Is CiteRank.com free?",
