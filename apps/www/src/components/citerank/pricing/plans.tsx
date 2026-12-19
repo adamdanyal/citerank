@@ -20,7 +20,7 @@ import {
 	yearlyPerMonthUsd,
 } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
-import { PLAN_BUTTON, SIGN_UP_BUTTON } from "@/lib/sign-up";
+import { PLAN_BUTTON, WITH_EXTRAS_BUTTON } from "@/lib/sign-up";
 import { AppLogo, appIconId } from "../v2/app-logo";
 import { ACTION, FOCUS } from "../v2/kit";
 
@@ -406,7 +406,7 @@ export function PricingPlans({ from = "pricing" }: { from?: string }) {
 								onClick={() => trackEvent("plan_click", { plan: plan.key, from })}
 								className={`w-full ${top ? ACTION : ACTION_WHITE}`}
 							>
-								{added > 0 ? SIGN_UP_BUTTON : PLAN_BUTTON}
+								{added > 0 ? WITH_EXTRAS_BUTTON : PLAN_BUTTON}
 								<ArrowRight className="size-4" aria-hidden="true" />
 							</a>
 						}
