@@ -97,17 +97,19 @@ export function ShotFrame({
 	shape,
 	priority,
 	sizes,
+	wideOnly,
 	className = "",
 }: {
 	screen: AppScreen;
 	shape?: "wide" | "beside";
 	priority?: boolean;
 	sizes?: string;
+	wideOnly?: boolean;
 	className?: string;
 }) {
 	return (
 		<BrowserFrame url="app.citerank.com/dashboard" className={`${FRAME} ${className}`}>
-			<AppPicture screen={screen} shape={shape} priority={priority} sizes={sizes} />
+			<AppPicture screen={screen} shape={shape} priority={priority} sizes={sizes} wideOnly={wideOnly} />
 		</BrowserFrame>
 	);
 }

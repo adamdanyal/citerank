@@ -52,7 +52,7 @@ function kindOf(question: string): string {
 export function IndustryVisual({ industry }: { industry: Industry }) {
 	const Mark = SYMBOLS[industry.slug] ?? Sparkles;
 	return (
-		<div className="relative min-w-0 sm:pb-32">
+		<div className="relative min-w-0 max-lg:hidden sm:pb-32">
 			<div
 				aria-hidden="true"
 				className="pointer-events-none absolute inset-[8%_0_0_9%] rounded-full bg-[radial-gradient(circle,rgb(184_77_37/0.13),transparent_68%)]"

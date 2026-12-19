@@ -59,12 +59,16 @@ const PHONE_WIDTHS = [780, 1170];
 
 const HERO_WIDTHS = [900, 1800];
 
+/* A hero's picture is hidden below the wide layout. This one-pixel image is what a narrow screen is given for it, so nothing is downloaded there. */
+const NOTHING = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+
 /** One screen as a picture: the phone-shaped photo on a phone, the desktop one from there up. */
 export function AppPicture({
 	screen,
 	sizes,
 	priority = false,
 	shape = "wide",
+	wideOnly = false,
 }: {
 	screen: AppScreen;
 	sizes?: string;
@@ -72,12 +76,15 @@ export function AppPicture({
 	priority?: boolean;
 	/** "beside" is the app's main area without its side menu, cut 4:3 to stand beside a page's head. */
 	shape?: "wide" | "beside";
+	/** For a hero's picture, which its page hides below the wide layout. */
+	wideOnly?: boolean;
 }) {
 	const beside = shape === "beside";
 	const widths = beside ? HERO_WIDTHS : WIDTHS;
 	const file = (width: number) => `/product/${screen}-${beside ? "hero-" : ""}${width}.webp`;
 	return (
 		<picture>
+			{wideOnly ? <source media="(max-width: 1023px)" srcSet={NOTHING} /> : null}
 			<source
 				media="(max-width: 639px)"
 				srcSet={PHONE_WIDTHS.map((width) => `/product/${screen}-m-${width}.webp ${width}w`).join(", ")}
@@ -106,18 +113,20 @@ export function AppShot({
 	sizes,
 	priority,
 	shape,
+	wideOnly,
 	className = "",
 }: {
 	screen: AppScreen;
 	sizes?: string;
 	priority?: boolean;
 	shape?: "wide" | "beside";
+	wideOnly?: boolean;
 	className?: string;
 }) {
 	return (
 		<figure className={`min-w-0 ${className}`}>
 			<BrowserFrame>
-				<AppPicture screen={screen} sizes={sizes} priority={priority} shape={shape} />
+				<AppPicture screen={screen} sizes={sizes} priority={priority} shape={shape} wideOnly={wideOnly} />
 			</BrowserFrame>
 		</figure>
 	);

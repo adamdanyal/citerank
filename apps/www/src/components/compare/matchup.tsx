@@ -43,7 +43,7 @@ export function MatchupHero({
 	return (
 		<section className={`${PANEL} pt-10 pb-6 sm:pt-14 lg:pt-20`}>
 			<div className={WRAP_WIDE}>
-				{/* On a phone the words take the rest of the first screen, so they paint first and the screen below loads as it is scrolled to. */}
+				{/* On a phone the words take the rest of the first screen. The screen below them is shown from the wide layout up only. */}
 				<div className="max-sm:flex max-sm:min-h-[calc(100svh-9.875rem)] max-sm:flex-col max-sm:justify-center lg:px-5">
 					<h1 className={`${TITLE} max-w-[24ch] text-ink`}>
 						CiteRank.com vs {rival.name}: prices, AI tools and features
@@ -58,7 +58,7 @@ export function MatchupHero({
 						Updated {checked} · By the CiteRank.com team
 					</p>
 				</div>
-				<AppShot screen="actions" priority className="mt-12 lg:mt-16" />
+				<AppShot screen="actions" priority wideOnly className="mt-12 max-lg:hidden lg:mt-16" />
 			</div>
 		</section>
 	);

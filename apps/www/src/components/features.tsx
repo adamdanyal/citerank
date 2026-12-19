@@ -47,7 +47,7 @@ const REAL_SCREEN: Partial<Record<FeatureGraphicKey, AppScreen>> = {
 export function FeatureScreen({ graphic, tool }: { graphic: FeatureGraphicKey; tool?: string }) {
 	const screen = REAL_SCREEN[graphic];
 	return screen ? (
-		<AppShot screen={screen} shape="beside" priority />
+		<AppShot screen={screen} shape="beside" priority wideOnly />
 	) : (
 		<FeatureGraphic graphic={graphic} tool={tool} />
 	);

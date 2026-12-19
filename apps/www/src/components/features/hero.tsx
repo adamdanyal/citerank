@@ -123,14 +123,22 @@ const SCREEN_PATH: Partial<Record<AppScreen, string>> = {
 };
 
 /** A photo of one of the app's screens in its browser window, as wide as the page. */
-export function WideShot({ screen, priority = false }: { screen: AppScreen; priority?: boolean }) {
+export function WideShot({
+	screen,
+	priority = false,
+	wideOnly = false,
+}: {
+	screen: AppScreen;
+	priority?: boolean;
+	wideOnly?: boolean;
+}) {
 	return (
 		<figure className="min-w-0">
 			<BrowserFrame
 				url={`app.citerank.com/dashboard/${SCREEN_PATH[screen] ?? ""}`}
 				className="shadow-lift ring-1 ring-zinc-200"
 			>
-				<AppPicture screen={screen} priority={priority} sizes="(min-width: 1440px) 1312px, 94vw" />
+				<AppPicture screen={screen} priority={priority} wideOnly={wideOnly} sizes="(min-width: 1440px) 1312px, 94vw" />
 			</BrowserFrame>
 			<figcaption className="sr-only">{APP_SCREENS[screen]}</figcaption>
 		</figure>
@@ -216,7 +224,7 @@ export function ScanCard({ scan }: { scan: FeatureScan }) {
 	);
 }
 
-/* On a phone the words take the whole first screen, so they paint first and the picture loads under them. */
+/* On a phone the words take the whole first screen. A hero's picture is shown from the wide layout up only. */
 const FILL_PHONE = "max-sm:flex max-sm:min-h-[calc(100svh-6.5625rem)] max-sm:flex-col max-sm:justify-center";
 
 /** Words on the left and a drawn card on the right; `under` is the app's screen below them both. */
@@ -244,11 +252,11 @@ export function SplitHero({
 						</p>
 						<div className="mt-9">{actions}</div>
 					</div>
-					<div className="min-w-0 lg:col-span-7">{card}</div>
+					<div className="min-w-0 max-lg:hidden lg:col-span-7">{card}</div>
 				</Page>
 			</Looping>
 			{under ? (
-				<section className={`${PANEL} border-t border-zinc-200 pt-3 pb-9 sm:pb-12 lg:pb-18`}>
+				<section className={`${PANEL} border-t border-zinc-200 pt-3 pb-9 max-lg:hidden sm:pb-12 lg:pb-18`}>
 					<Page>{under}</Page>
 				</section>
 			) : null}
@@ -284,7 +292,7 @@ export function ShotHero({
 					</p>
 					<div className={`mt-9 ${center ? "w-full" : ""}`}>{actions}</div>
 				</div>
-				{under ? <div className="mt-12 lg:mt-14">{under}</div> : null}
+				{under ? <div className="mt-12 max-lg:hidden lg:mt-14">{under}</div> : null}
 			</Page>
 		</Looping>
 	);
@@ -326,10 +334,10 @@ export function ToolHero({
 					</p>
 					<div className="mt-9">{actions}</div>
 				</div>
-				<div className="relative min-w-0 py-6 sm:px-4 sm:py-5">
+				<div className="relative min-w-0 py-6 max-lg:hidden sm:px-4 sm:py-5">
 					<figure>
 						<BrowserFrame className="shadow-lift ring-1 ring-zinc-200">
-							<AppPicture screen="overview" shape="beside" priority />
+							<AppPicture screen="overview" shape="beside" priority wideOnly />
 						</BrowserFrame>
 						<figcaption className="sr-only">{APP_SCREENS.overview}</figcaption>
 					</figure>

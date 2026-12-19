@@ -69,7 +69,7 @@ export function IndustryPage({ industry }: { industry: Industry }) {
 		<PageShell>
 			<section className={`${PANEL} pt-12 pb-12 sm:pt-14 sm:pb-16 lg:pt-18 lg:pb-22`}>
 				<Page className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-center lg:gap-14">
-					{/* On a phone the words take the first screen, so they paint first and the picture comes under them. */}
+					{/* On a phone the words take the first screen. The picture is shown from the wide layout up only. */}
 					<div className="min-w-0 max-sm:flex max-sm:min-h-[calc(100svh-6.5625rem)] max-sm:flex-col max-sm:justify-center">
 						<h1 className={`${DISPLAY_S} max-w-[17ch] text-ink`}>
 							<Marked title={industry.title} mark={MARK} />

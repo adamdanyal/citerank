@@ -135,12 +135,12 @@ const ANSWERS: { tool: string; icon: string; named: boolean }[] = [
  */
 function HeroVisual() {
 	return (
-		<div className="relative mx-auto w-full max-w-[34rem] pb-24 sm:pb-20 lg:mx-0 lg:max-w-none">
+		<div className="relative mx-auto w-full max-w-[34rem] pb-24 max-lg:hidden sm:pb-20 lg:mx-0 lg:max-w-none">
 			<BrowserFrame
 				url="app.citerank.com"
 				className="shadow-[0_24px_48px_-28px_rgb(26_25_23/0.35)]! max-sm:max-h-[26rem]"
 			>
-				<AppPicture screen="overview" shape="beside" priority sizes="(min-width: 1024px) 540px, 92vw" />
+				<AppPicture screen="overview" shape="beside" priority wideOnly sizes="(min-width: 1024px) 540px, 92vw" />
 			</BrowserFrame>
 			<div className="hero-card absolute bottom-0 left-3 w-[min(21rem,88%)] rounded-2xl bg-white p-4 shadow-[0_0_0_1px_rgb(26_25_23/0.08),0_24px_48px_-20px_rgb(26_25_23/0.4)] sm:-left-6 sm:p-5">
 				<p className="text-[12px] font-medium text-zinc-500">A buyer asks AI</p>
