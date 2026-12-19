@@ -163,5 +163,20 @@
 		"pt-BR": "Codex, Gemini CLI, Devin Desktop, Zed e outros",
 		"tr": "Codex, Gemini CLI, Devin Desktop, Zed ve daha fazlası",
 		"zh-CN": "Codex、Gemini CLI、Devin Desktop、Zed 等"
+	},
+	"planOffer.freeUntil": {
+		"en": "Free until {date}, then {price}/{interval, select, year {year} other {month}}",
+		"de": "Kostenlos bis {date}, danach {price}/{interval, select, year {Jahr} other {Monat}}",
+		"fr": "Gratuit jusqu'au {date}, puis {price}/{interval, select, year {an} other {mois}}",
+		"es": "Gratis hasta el {date}, luego {price}/{interval, select, year {año} other {mes}}",
+		"it": "Gratis fino al {date}, poi {price}/{interval, select, year {anno} other {mese}}",
+		"nl": "Gratis tot {date}, daarna {price}/{interval, select, year {jaar} other {maand}}",
+		"pt-BR": "Grátis até {date}, depois {price}/{interval, select, year {ano} other {mês}}",
+		"pl": "Bezpłatnie do {date}, potem {price}/{interval, select, year {rok} other {mies.}}",
+		"tr": "{date} tarihine kadar ücretsiz, ardından {price}/{interval, select, year {yıl} other {ay}}",
+		"ja": "{date}まで無料、その後は{price}/{interval, select, year {年} other {月}}",
+		"ko": "{date}까지 무료, 이후 {interval, select, year {연} other {월}} {price}",
+		"zh-CN": "{date} 前免费，之后 {price}/{interval, select, year {年} other {月}}",
+		"ar": "مجانًا حتى {date}، ثم {price}/{interval, select, year {عام} other {شهر}}"
 	}
 }

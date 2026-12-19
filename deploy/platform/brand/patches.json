@@ -217,28 +217,124 @@
 			"replace": "    <div className=\"space-y-5\">\n      {siteNamed && (\n        <p\n          data-slot=\"setup-site\"\n          className=\"rounded-lg border bg-muted/40 px-3 py-2 text-sm text-muted-foreground\"\n        >\n          Next, we set up AI tracking for{' '}\n          <strong className=\"font-medium text-foreground\">{siteNamed}</strong>.\n        </p>\n      )}\n      <OAuthButtons next={nextPath} intent=\"signUp\" />\n"
 		},
 		{
-			"why": "setup opens with the website from the marketing site's box filled in, and a brand name read from it, both free to change",
+			"why": "setup opens with the website from the marketing site's box filled in, and a brand name read from it, both free to change; in another browser than the one that signed up, it is read from the account",
 			"file": "src/app/[locale]/(onboarding)/dashboard/onboarding/page.tsx",
 			"find": "  const [website, setWebsite] = useState('');\n  const [description, setDescription] = useState('');\n",
-			"replace": "  const [website, setWebsite] = useState('');\n  const [description, setDescription] = useState('');\n  // The website typed into the marketing site's box, kept by the sign-up page\n  // (components/auth/sign-up-form.tsx) or given in the address.\n  useEffect(() => {\n    let carried = '';\n    try {\n      carried =\n        new URLSearchParams(window.location.search).get('website') ??\n        window.localStorage.getItem('setup:website') ??\n        '';\n    } catch {\n      return;\n    }\n    const host = carried\n      .trim()\n      .toLowerCase()\n      .replace(/^https?:\\/\\//, '')\n      .replace(/^www\\./, '')\n      .replace(/[/?#].*$/, '');\n    if (!/^[a-z0-9-]+(\\.[a-z0-9-]+)+$/.test(host)) return;\n    setWebsite((current) => current || host);\n    const label = host.split('.')[0].replace(/-/g, ' ');\n    setBrandName((current) => current || label.charAt(0).toUpperCase() + label.slice(1));\n  }, []);\n"
+			"replace": "  const [website, setWebsite] = useState('');\n  const [description, setDescription] = useState('');\n  // The website typed into the marketing site's box: given in the address,\n  // kept in this browser by the sign-up page (components/auth/sign-up-form.tsx),\n  // or, in another browser than the one that signed up, kept on the account.\n  useEffect(() => {\n    const fill = (carried: string) => {\n      const host = carried\n        .trim()\n        .toLowerCase()\n        .replace(/^https?:\\/\\//, '')\n        .replace(/^www\\./, '')\n        .replace(/[/?#].*$/, '');\n      if (!/^[a-z0-9-]+(\\.[a-z0-9-]+)+$/.test(host)) return false;\n      setWebsite((current) => current || host);\n      const label = host.split('.')[0].replace(/-/g, ' ');\n      setBrandName((current) => current || label.charAt(0).toUpperCase() + label.slice(1));\n      return true;\n    };\n    let carried = '';\n    try {\n      carried =\n        new URLSearchParams(window.location.search).get('website') ??\n        window.localStorage.getItem('setup:website') ??\n        '';\n    } catch {\n      // Private browsing: the account may still have it.\n    }\n    if (fill(carried)) return;\n    let cancelled = false;\n    void createClient()\n      .auth.getUser()\n      .then(({ data }) => {\n        const saved: unknown = data.user?.user_metadata?.setup_website;\n        if (!cancelled && typeof saved === 'string') fill(saved);\n      })\n      .catch(() => undefined);\n    return () => {\n      cancelled = true;\n    };\n  }, []);\n"
 		},
 		{
-			"why": "the plan step shows what starting the trial means day by day (our own component)",
+			"why": "the plan step, for a workspace that may have the free trial, is our own panel (our own component)",
 			"file": "src/app/[locale]/(onboarding)/dashboard/onboarding/page.tsx",
 			"find": "import { DashboardPreview } from '@/components/onboarding/dashboard-preview';\n",
-			"replace": "import { DashboardPreview } from '@/components/onboarding/dashboard-preview';\nimport { TrialTimeline } from '@/components/onboarding/trial-timeline';\n"
+			"replace": "import { DashboardPreview } from '@/components/onboarding/dashboard-preview';\nimport { SimpleTrial } from '@/components/onboarding/simple-trial';\n"
 		},
 		{
-			"why": "the plan step shows what starting the trial means day by day, above the choice",
+			"why": "the plan step, while the free trial is offered: one plan picked, monthly or yearly, what is due today and after the trial, and one button, in place of the reasons, the three ways to start and the two plan cards",
 			"file": "src/app/[locale]/(onboarding)/dashboard/onboarding/page.tsx",
-			"find": "          {/* How the plan starts: the trial, monthly, or a year */}\n          <div className=\"mb-5 flex\">\n",
-			"replace": "          {trialOffered && choice === 'trial' && (\n            <TrialTimeline className=\"mb-4\" days={trialDays ?? TRIAL_DAYS} />\n          )}\n\n          {/* How the plan starts: the trial, monthly, or a year */}\n          <div className=\"mb-5 flex\">\n"
+			"find": "          {/* Why Ansvisor: four short reasons before the choice. */}\n          <WhyAnsvisor className=\"mb-4\" />\n",
+			"replace": "          {trialOffered ? (\n            <>\n              <div className=\"mb-4 empty:hidden\">\n                <CheckoutCanceledNote demo />\n              </div>\n              <SimpleTrial\n                days={trialDays ?? TRIAL_DAYS}\n                period={choicePeriod(choice)}\n                onPeriod={setChoice}\n                opening={checkout != null || (preparing !== null && preparing !== 'demo')}\n                // The first screen makes its organization on the click.\n                disabled={\n                  (!organizationId && !startFirst) || checkout != null || preparing !== null\n                }\n                error={failed?.message ?? null}\n                onStart={(planId) => handleCheckout(planId, 'trial')}\n              />\n            </>\n          ) : (\n            <>\n          {/* Why Ansvisor: four short reasons before the choice. */}\n          <WhyAnsvisor className=\"mb-4\" />\n"
 		},
 		{
-			"why": "after setup the plan step is headed by the trial itself, not by a choice of ways to start",
+			"why": "the plan step is headed by the trial itself whenever the trial is offered, not by a choice of ways to start",
 			"file": "src/app/[locale]/(onboarding)/dashboard/onboarding/page.tsx",
-			"find": "                  ? tOffer('chooseHowToStart')\n                  : tOffer('choosePlan')}\n",
-			"replace": "                  ? tOffer('startTrial', { days: trialDays ?? TRIAL_DAYS })\n                  : tOffer('choosePlan')}\n"
+			"find": "              {startFirst\n                ? tStart('title')\n                : trialOffered\n                  ? tOffer('chooseHowToStart')\n                  : tOffer('choosePlan')}\n",
+			"replace": "              {trialOffered\n                ? tOffer('startTrial', { days: trialDays ?? TRIAL_DAYS })\n                : startFirst\n                  ? tStart('title')\n                  : tOffer('choosePlan')}\n"
+		},
+		{
+			"why": "the plan step's own panel ends where the plan cards' note did; the cards stay for a workspace that has used its trial",
+			"file": "src/app/[locale]/(onboarding)/dashboard/onboarding/page.tsx",
+			"find": "            <PlanDetailsToggle\n              open={planDetails}\n              onToggle={() => setPlanDetails((open) => !open)}\n            />\n          </div>\n\n          {/* Not ready for a card: the demo, straight from one line. */}\n",
+			"replace": "            <PlanDetailsToggle\n              open={planDetails}\n              onToggle={() => setPlanDetails((open) => !open)}\n            />\n          </div>\n            </>\n          )}\n\n          {/* Not ready for a card: the demo, straight from one line. */}\n"
+		},
+		{
+			"why": "a plan starts monthly or yearly, each with the free trial while the workspace may have one: the trial is never a third choice",
+			"file": "src/components/billing/plan-start.tsx",
+			"find": "  const choice: StartChoice = picked === 'trial' && !trialOffered ? 'month' : picked;\n",
+			"replace": "  // Our way to start: Monthly or Yearly, each with the free trial while the\n  // workspace may have one, so the trial is never a choice of its own.\n  const choice: StartChoice = picked === 'trial' ? 'month' : picked;\n"
+		},
+		{
+			"why": "the choice above the plan cards is Monthly or Yearly only",
+			"file": "src/components/billing/plan-start.tsx",
+			"find": "  const choices: StartChoice[] = trialOffered ? ['trial', 'month', 'year'] : ['month', 'year'];\n",
+			"replace": "  const choices: StartChoice[] = ['month', 'year'];\n"
+		},
+		{
+			"why": "a plan card starts the free trial on Monthly and on Yearly while the workspace may have one; a code typed in buys a month now, as codes are for",
+			"file": "src/components/billing/plan-start.tsx",
+			"find": "  const mode = choiceMode(choice);\n  const due = dueToday(planId, choice, offer);\n",
+			"replace": "  const period = choicePeriod(choice);\n  // Our way to start: Monthly and Yearly both begin with the free trial while\n  // the workspace may have one. A code typed in is for buying a month now.\n  const trial =\n    trialOffered && !(period === 'month' && offer != null && trialOffer(offer) == null);\n  const mode: CheckoutMode = trial ? 'trial' : choiceMode(choice);\n  const due = trial ? 0 : dueToday(planId, choice, offer);\n  const afterTrial = periodPrice(planId, period);\n"
+		},
+		{
+			"why": "a plan card says the trial's terms for the period chosen, monthly or yearly",
+			"file": "src/components/billing/plan-start.tsx",
+			"find": "        {choice === 'trial' ? (\n          <p data-slot=\"start-terms\" className=\"mt-0.5\">\n            {trialDeal && monthly != null\n",
+			"replace": "        {trial ? (\n          <p data-slot=\"start-terms\" className=\"mt-0.5\">\n            {trialDeal && monthly != null && period === 'month'\n"
+		},
+		{
+			"why": "after a yearly trial the card names the yearly price, not the monthly one",
+			"file": "src/components/billing/plan-start.tsx",
+			"find": "              : tOffer('freeUntil', {\n                  date: formatMonthDay(trialEndDate().toISOString()),\n                  price: monthly != null ? money(monthly) : '—',\n                })}\n",
+			"replace": "              : tOffer('freeUntil', {\n                  date: formatMonthDay(trialEndDate().toISOString()),\n                  price: afterTrial != null ? money(afterTrial) : '—',\n                  interval: period,\n                })}\n"
+		},
+		{
+			"why": "the trial's card offers buying now only for a code typed in: the first-month offer has no tab of its own to lead to",
+			"file": "src/components/billing/plan-start.tsx",
+			"find": "            {offer && onPickMonth && monthly != null && (\n",
+			"replace": "            {offer && !trialDeal && onPickMonth && monthly != null && (\n"
+		},
+		{
+			"why": "the plan pop-up's card note is about one way to start, so it says a card is required, not 'for both'",
+			"file": "src/components/billing/choose-plan-dialog.tsx",
+			"find": "                {tOffer('cardNote', { both: trialOffered ? 'yes' : 'no' })}\n",
+			"replace": "                {tOffer('cardNote', { both: 'no' })}\n"
+		},
+		{
+			"why": "the code field suggests the first-month offer's code only while that offer is on",
+			"file": "src/components/billing/choose-plan-dialog.tsx",
+			"find": "                  placeholder={FIRST_MONTH_CODE}\n",
+			"replace": "                  placeholder={firstMonthOfferOn() ? FIRST_MONTH_CODE : undefined}\n"
+		},
+		{
+			"why": "the plan pop-up for a brand not tracked yet is headed by the free trial, now that every plan starts with it",
+			"file": "src/components/billing/choose-plan-dialog.tsx",
+			"find": "                ? t('trialOffer.title')\n",
+			"replace": "                ? trialOffered\n                  ? tOffer('startTrial', { days: TRIAL_DAYS })\n                  : t('trialOffer.title')\n"
+		},
+		{
+			"why": "the plan pop-up's heading names the trial's length",
+			"file": "src/components/billing/choose-plan-dialog.tsx",
+			"find": "import { ownBrandOf, type DemoOffer } from '@/lib/demo/demo-brand';\n",
+			"replace": "import { TRIAL_DAYS } from '@/lib/billing/trial';\nimport { ownBrandOf, type DemoOffer } from '@/lib/demo/demo-brand';\n"
+		},
+		{
+			"why": "Billing, during a trial: buying now starts with no code while the first-month offer is off (its code, ended in Stripe, was refused)",
+			"file": "src/components/settings/plan-switcher.tsx",
+			"find": "  const [promoCode, setPromoCode] = useState(FIRST_MONTH_CODE);\n",
+			"replace": "  const [promoCode, setPromoCode] = useState(firstMonthOfferOn() ? FIRST_MONTH_CODE : '');\n"
+		},
+		{
+			"why": "Billing, during a trial: the first-month offer's line shows only while that offer is on",
+			"file": "src/components/settings/plan-switcher.tsx",
+			"find": "          {trialing && !managed && period === 'month' && (\n",
+			"replace": "          {firstMonthOfferOn() && trialing && !managed && period === 'month' && (\n"
+		},
+		{
+			"why": "Billing, during a trial: the buy-now window opens with no code while the first-month offer is off",
+			"file": "src/components/settings/plan-switcher.tsx",
+			"find": "                      setPromoCode(FIRST_MONTH_CODE);\n",
+			"replace": "                      setPromoCode(firstMonthOfferOn() ? FIRST_MONTH_CODE : '');\n"
+		},
+		{
+			"why": "Billing, during a trial: the buy-now window promises half price only while the first-month offer is on",
+			"file": "src/components/settings/plan-switcher.tsx",
+			"find": "                pending.buy &&\n                period === 'month' &&\n                promoCode.trim().toUpperCase() === FIRST_MONTH_CODE;\n",
+			"replace": "                pending.buy &&\n                firstMonthOfferOn() &&\n                period === 'month' &&\n                promoCode.trim().toUpperCase() === FIRST_MONTH_CODE;\n"
+		},
+		{
+			"why": "the website from the marketing site's box is kept on the new account too: the confirmation e-mail may be opened in another browser, where the sign-up page's storage isn't",
+			"file": "src/components/auth/sign-up-form.tsx",
+			"find": "        data: {\n          full_name: fullName,\n        },\n",
+			"replace": "        data: {\n          full_name: fullName,\n          ...(siteNamed ? { setup_website: siteNamed } : {}),\n        },\n"
 		}
 	],
 	"server": [
