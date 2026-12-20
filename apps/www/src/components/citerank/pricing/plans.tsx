@@ -4,7 +4,6 @@ import { ArrowRight, Check } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { ACTION_WHITE } from "@/components/site-page-kit";
 import {
-	type AddOn,
 	type AiTool,
 	addOnsOnSale,
 	CUSTOM_PLAN,
@@ -19,7 +18,7 @@ import {
 	yearlyPerMonthUsd,
 } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
-import { PLAN_BUTTON, withExtrasButton } from "@/lib/sign-up";
+import { PLAN_BUTTON } from "@/lib/sign-up";
 import { AppLogo, appIconId } from "../v2/app-logo";
 import { ACTION, FOCUS } from "../v2/kit";
 
@@ -96,12 +95,9 @@ const EXTRA_PACKS = addOnsOnSale("slots")
 	.filter((pack) => !planTools(TOP_PLAN).some((tool) => tool.id === pack.toolId))
 	.sort((a, b) => TOOL_ORDER.indexOf(a.toolId ?? "") - TOOL_ORDER.indexOf(b.toolId ?? ""));
 
-/* A pack's price for one month, on the billing the visitor picked. A year of a pack is paid at once. */
-const packPerMonth = (pack: AddOn, billing: Billing) =>
-	billing === "monthly" ? (pack.monthlyUsd ?? 0) : (pack.yearlyUsd ?? 0) / 12;
-
-const names = (packs: AddOn[]) =>
-	packs.length <= 2 ? packs.map((pack) => pack.label).join(" and ") : `${packs.length} extra AI tools`;
+/* What one of those packs costs a month, from the cheapest to the dearest. */
+const PACK_PRICES = EXTRA_PACKS.map((pack) => pack.monthlyUsd ?? 0);
+const EXTRA_PRICE_RANGE = `${usd(Math.min(...PACK_PRICES))} to ${usd(Math.max(...PACK_PRICES))}`;
 
 /* The switch between a month's price and a year's, inside each plan's box. Every box turns with it. */
 function YearlySwitch({ plan, on, onChange }: { plan: string; on: boolean; onChange: (on: boolean) => void }) {
@@ -167,29 +163,24 @@ function ToolMarks({ tools }: { tools: AiTool[] }) {
 	);
 }
 
-/* The AI tools a plan can add, as tiles that turn on and off. One that is on is counted into the box's price. */
-function ExtraTools({ picked, onToggle }: { picked: string[]; onToggle: (id: string) => void }) {
+/* The AI tools a plan can add, as grey tiles. Under the pointer a tile takes its colours and names the tool and its price; nothing is picked here, because they are added in the app. */
+function ExtraTools() {
 	return (
 		<ul aria-label="Additional AI tools" className="flex flex-wrap items-center gap-2">
 			{EXTRA_PACKS.map((pack) => {
-				const on = picked.includes(pack.id);
 				const tool = TOOL_BY_ID.get(pack.toolId ?? "");
 				// A tool that shares its mark with one in the plan is told apart by the word its name adds.
 				const twin = planTools(TOP_PLAN).find((entry) => entry.icon === tool?.icon);
-				const price = `${usd(pack.monthlyUsd ?? 0)} a month for ${SLOTS_PER_PACK} questions`;
+				const price = `${pack.label}, ${usd(pack.monthlyUsd ?? 0)} a month for ${SLOTS_PER_PACK} questions`;
 				return (
 					<li key={pack.id}>
 						<Tooltip>
 							<TooltipTrigger
 								type="button"
-								aria-pressed={on}
-								aria-label={`${pack.label}, ${price}`}
-								onClick={() => onToggle(pack.id)}
-								className={`relative grid size-[30px] place-items-center rounded-lg bg-white ring-2 ring-inset transition-shadow duration-150 ${FOCUS} ${
-									on ? "ring-rust" : "ring-zinc-200 hover:ring-zinc-400"
-								}`}
+								aria-label={price}
+								className={`group relative grid size-[30px] cursor-default place-items-center rounded-lg bg-white ring-2 ring-inset ring-zinc-200 transition-shadow duration-150 hover:ring-zinc-400 ${FOCUS}`}
 							>
-								<span className={on ? "" : "opacity-50 grayscale"}>
+								<span className="opacity-50 grayscale transition-[opacity,filter] duration-150 group-hover:opacity-100 group-hover:grayscale-0 group-focus-visible:opacity-100 group-focus-visible:grayscale-0">
 									{tool?.icon ? <AppLogo id={appIconId(tool.icon)} className="size-3.5" /> : pack.label.charAt(0)}
 								</span>
 								{twin ? (
@@ -200,10 +191,9 @@ function ExtraTools({ picked, onToggle }: { picked: string[]; onToggle: (id: str
 										{pack.label.replace(twin.label, "").trim()}
 									</span>
 								) : null}
-								{on ? <TileTick /> : null}
 							</TooltipTrigger>
 							<TooltipContent sideOffset={6} className={TIP}>
-								{on ? `Remove ${pack.label}` : `Add ${pack.label} (additional cost)`}
+								{price}
 							</TooltipContent>
 						</Tooltip>
 					</li>
@@ -295,36 +285,14 @@ function Card({
 const FIGURE = "font-heading text-[2.75rem] leading-[1.1] font-semibold tracking-[-0.04em] text-ink";
 const PER = "text-[0.8125rem] leading-none text-zinc-600";
 
-/* The line under a price: what the picked tools add, or how the plan is billed. */
-function PriceNote({
-	plan,
-	yearly,
-	added,
-	picked,
-}: {
-	plan: ProductPlan;
-	yearly: boolean;
-	added: number;
-	picked: AddOn[];
-}) {
-	if (added > 0) {
-		const base = yearly ? yearlyPerMonthUsd(plan) : plan.monthlyUsd;
-		return `${usd(base)} plan + ${dollarsAndCents(added)} for ${names(picked)}${yearly ? ", billed yearly" : ""}`;
-	}
+/* The line under a price: how the plan is billed. */
+function PriceNote({ plan, yearly }: { plan: ProductPlan; yearly: boolean }) {
 	if (yearly) return `Billed ${usd(plan.yearlyUsd)} a year`;
 	return "Billed monthly";
 }
 
 /* The tools a plan can add, with what a pack holds and where it is bought; or where a plan without them finds them. */
-function PlanExtras({
-	plan,
-	picked,
-	onToggle,
-}: {
-	plan: ProductPlan;
-	picked: string[];
-	onToggle: (id: string) => void;
-}) {
+function PlanExtras({ plan }: { plan: ProductPlan }) {
 	if (!plan.addOns) {
 		return (
 			<p className={BLOCK_LABEL}>
@@ -334,9 +302,9 @@ function PlanExtras({
 	}
 	return (
 		<>
-			<p className={BLOCK_LABEL}>Additional AI tools: select to see the price</p>
+			<p className={BLOCK_LABEL}>Additional AI tools, {EXTRA_PRICE_RANGE} a month each</p>
 			<div className="mt-2.5">
-				<ExtraTools picked={picked} onToggle={onToggle} />
+				<ExtraTools />
 			</div>
 			<p className={`${BLOCK_LABEL} mt-2.5`}>
 				<span className="font-medium text-ink">Not included in the free trial.</span> You add them in the app once your
@@ -349,24 +317,15 @@ function PlanExtras({
 /*
  * The three plans as the first thing on the pricing page. Each box holds its
  * price with the yearly switch beside it, the AI tools it tracks, the ones it
- * can add, one button, then what the plan holds. A tool picked in a box is
- * added to that box's price, so a visitor reads their own total.
+ * can add, one button, then what the plan holds.
  */
 export function PricingPlans({ from = "pricing" }: { from?: string }) {
 	const [billing, setBilling] = useState<Billing>("monthly");
-	const [extras, setExtras] = useState<string[]>([]);
 	const yearly = billing === "annual";
-	const picked = EXTRA_PACKS.filter((pack) => extras.includes(pack.id));
-	const extraUsd = picked.reduce((sum, pack) => sum + packPerMonth(pack, billing), 0);
 
 	function turn(on: boolean) {
 		setBilling(on ? "annual" : "monthly");
 		trackEvent("plan_billing", { billing: on ? "annual" : "monthly", from });
-	}
-
-	function toggle(id: string) {
-		setExtras((now) => (now.includes(id) ? now.filter((entry) => entry !== id) : [...now, id]));
-		trackEvent("plan_extra_tool", { pack: id, from });
 	}
 
 	return (
@@ -374,8 +333,7 @@ export function PricingPlans({ from = "pricing" }: { from?: string }) {
 			{PRODUCT_PLANS.map((plan, index) => {
 				const top = plan.key === TOP_PLAN.key;
 				const before = PRODUCT_PLANS[index - 1];
-				const added = plan.addOns ? extraUsd : 0;
-				const shown = dollarsAndCents((yearly ? yearlyPerMonthUsd(plan) : plan.monthlyUsd) + added);
+				const shown = dollarsAndCents(yearly ? yearlyPerMonthUsd(plan) : plan.monthlyUsd);
 				return (
 					<Card
 						key={plan.key}
@@ -388,17 +346,16 @@ export function PricingPlans({ from = "pricing" }: { from?: string }) {
 							</>
 						}
 						billing={<YearlySwitch plan={plan.name} on={yearly} onChange={turn} />}
-						note={<PriceNote plan={plan} yearly={yearly} added={added} picked={picked} />}
+						note={<PriceNote plan={plan} yearly={yearly} />}
 						tools={planTools(plan)}
-						extras={<PlanExtras plan={plan} picked={extras} onToggle={toggle} />}
+						extras={<PlanExtras plan={plan} />}
 						action={
 							<a
 								href={cloudSignupUrl(SIGN_UP_FROM[plan.key])}
-								data-start={added > 0 ? "direct" : undefined}
 								onClick={() => trackEvent("plan_click", { plan: plan.key, from })}
 								className={`w-full ${top ? ACTION : ACTION_WHITE}`}
 							>
-								{added > 0 ? withExtrasButton(shown) : PLAN_BUTTON}
+								{PLAN_BUTTON}
 								<ArrowRight className="size-4" aria-hidden="true" />
 							</a>
 						}

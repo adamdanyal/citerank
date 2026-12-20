@@ -2,9 +2,6 @@ import { ENTRY_PLAN, TRIAL, usd } from "@/data/product";
 
 export const SIGN_UP_BUTTON = "Start for $0";
 
-/** The button beside a price that includes paid extras. The free trial does not cover them, so it names that price and no $0. */
-export const withExtrasButton = (price: string) => `Get started for ${price}`;
-
 /** The button in the site's header, on every page. */
 export const HEADER_BUTTON = "Start for $0";
 
