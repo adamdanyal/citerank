@@ -28,7 +28,7 @@ export function Block({ children, className = "" }: { children: ReactNode; class
 	);
 }
 
-/** A rival's page opens on the matchup, one sentence, the prices and the trial, the day it was written, and the app's own screen. */
+/** A rival's page opens on the matchup, one sentence, the trial button and the day it was written. The short answer follows at once, so the words do not fill a phone's first screen here. */
 export function MatchupHero({
 	rival,
 	lede,
@@ -41,24 +41,31 @@ export function MatchupHero({
 	from: ReferralSource;
 }) {
 	return (
-		<section className={`${PANEL} pt-10 pb-6 sm:pt-14 lg:pt-20`}>
-			<div className={WRAP_WIDE}>
-				{/* On a phone the words take the rest of the first screen. The screen below them is shown from the wide layout up only. */}
-				<div className="max-sm:flex max-sm:min-h-[calc(100svh-9.875rem)] max-sm:flex-col max-sm:justify-center lg:px-5">
-					<h1 className={`${TITLE} max-w-[24ch] text-ink`}>
-						CiteRank.com vs {rival.name}: prices, AI tools and features
-					</h1>
-					<p data-speakable className="mt-6 max-w-[62rem] text-[1.0625rem] leading-[1.65] text-pretty text-zinc-700">
-						{lede}
-					</p>
-					<div className="mt-8">
-						<HeroActions from={from} quiet={{ href: "/pricing", label: "See pricing" }} />
-					</div>
-					<p className={`${SMALL} mt-5 text-zinc-700 max-sm:text-center`}>
-						Updated {checked} · By the CiteRank.com team
-					</p>
+		<section className={`${PANEL} pt-10 sm:pt-14 lg:pt-16`}>
+			<div className={WRAP_MATCHUP}>
+				<h1 className={`${TITLE} max-w-[24ch] text-ink`}>
+					CiteRank.com vs {rival.name}: prices, AI tools and features
+				</h1>
+				<p data-speakable className="mt-6 max-w-[62rem] text-[1.0625rem] leading-[1.65] text-pretty text-zinc-700">
+					{lede}
+				</p>
+				<div className="mt-8">
+					<HeroActions from={from} quiet={{ href: "/pricing", label: "See pricing" }} />
 				</div>
-				<AppShot screen="actions" priority wideOnly className="mt-12 max-lg:hidden lg:mt-16" />
+				<p className={`${SMALL} mt-5 text-balance text-zinc-700 max-sm:text-center`}>
+					Updated {checked} · By the CiteRank.com team
+				</p>
+			</div>
+		</section>
+	);
+}
+
+/** The app's own screen under the short answer, from the wide layout up. */
+export function MatchupScreen() {
+	return (
+		<section className={`${PANEL} pt-5 pb-6 max-lg:hidden`}>
+			<div className={WRAP_WIDE}>
+				<AppShot screen="actions" wideOnly />
 			</div>
 		</section>
 	);

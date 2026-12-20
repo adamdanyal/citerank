@@ -27,6 +27,7 @@ import {
 	GivesCards,
 	MatchupFaq,
 	MatchupHero,
+	MatchupScreen,
 	OtherMatchups,
 	PlansPanel,
 	ShortAnswer,
@@ -39,8 +40,8 @@ import {
 const FROM = "marketing-page-cta";
 
 /*
- * One rival's page, in order: the matchup over the app's own screen, the AI
- * tools we track, the answer in short, what CiteRank.com gives, what every
+ * One rival's page, in order: the matchup, the answer in short, the app's own
+ * screen, the AI tools we track, what CiteRank.com gives, what every
  * plan includes, how the two differ, the table, what is not tracked yet, what
  * the rival does well, what to check in any tool, how to start and the price,
  * the questions, the other comparisons, the source and the sign-up.
@@ -50,8 +51,9 @@ export function ComparePage({ page }: { page: ComparePageData }) {
 	return (
 		<PageShell>
 			<MatchupHero rival={rival} lede={page.lede} checked={page.checked} from={FROM} />
-			<PlatformUsersStrip />
 			<ShortAnswer text={page.shortAnswer} figures={OUR_FIGURES} />
+			<MatchupScreen />
+			<PlatformUsersStrip />
 			<GivesCards points={WHY_US} />
 			<EveryPlanPanel lede={EVERY_PLAN_LEDE} items={EVERY_PLAN} />
 			<DifferenceCards rival={rival} points={page.differences} />
