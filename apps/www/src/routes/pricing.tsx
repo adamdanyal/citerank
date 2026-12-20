@@ -6,12 +6,12 @@ import { GrowthPanel } from "@/components/citerank/pricing/growth-panel";
 import { PricingPlans } from "@/components/citerank/pricing/plans";
 import { ProductSteps } from "@/components/citerank/pricing/steps";
 import { FitOrNot, TrialSteps } from "@/components/citerank/pricing/trial-and-fit";
-import { Closing } from "@/components/citerank/v2/closing";
 import { Faq } from "@/components/citerank/v2/faq";
 import { DISPLAY, LEAD, PANEL, Page } from "@/components/citerank/v2/kit";
 import { PageShell, PanelSection } from "@/components/citerank/v2/shell";
 import { CUSTOM_PLAN, ENTRY_PLAN, TOP_PLAN, TRIAL, usd, YEARLY_PERCENT_OFF } from "@/data/product";
 import { PRICING_FAQS } from "@/lib/faqs";
+import { HOME_REPORT_ID } from "@/lib/report";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
 
 const title = "Pricing: AI Visibility Platform Plans · CiteRank.com";
@@ -36,7 +36,7 @@ export const Route = createFileRoute("/pricing")({
 	component: PricingPage,
 });
 
-/* The plans first, then every limit side by side, the cost beside other tools, the add-ons, what the product does and holds, the objections and the offer again. */
+/* The plans first, then every limit side by side, the cost beside other tools, the add-ons, what the product does and holds, the objections and the growth panel as the last word. */
 function PricingPage() {
 	return (
 		<PageShell>
@@ -75,15 +75,13 @@ function PricingPage() {
 			</PanelSection>
 
 			<PanelSection>
-				<GrowthPanel />
-			</PanelSection>
-
-			<PanelSection>
 				<FitOrNot />
 			</PanelSection>
 
 			<Faq items={PRICING_FAQS} />
-			<Closing from="marketing-pricing-closing" quotes={false} />
+			<PanelSection id={HOME_REPORT_ID}>
+				<GrowthPanel />
+			</PanelSection>
 		</PageShell>
 	);
 }

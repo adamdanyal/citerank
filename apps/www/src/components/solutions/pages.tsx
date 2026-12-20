@@ -22,7 +22,7 @@ import {
 import { PageShell } from "@/components/citerank/v2/shell";
 import { Rich } from "@/components/features/parts";
 import { StartAndPrice } from "@/components/home/start-and-price";
-import { ClosingBand, HeroActions, PlatformUsersStrip, TrialLink } from "@/components/site-page-kit";
+import { HeroActions, PlatformUsersStrip, TrialLink } from "@/components/site-page-kit";
 import { ENTRY_PLAN, TOOL_COUNT, usd } from "@/data/product";
 import {
 	type ExtraSection,
@@ -33,6 +33,7 @@ import {
 	USE_CASE_EXPLAINER,
 	type UseCaseSolution,
 } from "@/data/solutions";
+import { HOME_REPORT_ID } from "@/lib/report";
 import { useListedPaths } from "@/lib/site-menu";
 import { FactStrip, FaqSplit, Marked, PictureCards, ShotFrame, SplitHead, ToolCards, ToolChips } from "./blocks";
 import { PromptCard, Section } from "./parts";
@@ -116,12 +117,11 @@ function TeamPage({ solution }: { solution: TeamSolution }) {
 			<FactStrip />
 			<StartAndPrice />
 			<FaqSplit title={solution.faq.title} items={solution.faq.items} />
-			<section className={`${PANEL} ${PANEL_PAD}`}>
+			<section id={HOME_REPORT_ID} data-cta="closing" className={`${PANEL} ${PANEL_PAD} scroll-mt-20`}>
 				<Page>
 					<GrowthPanel from={FROM} />
 				</Page>
 			</section>
-			<ClosingBand from={FROM} />
 		</PageShell>
 	);
 }
@@ -424,13 +424,12 @@ function UseCasePage({ solution }: { solution: UseCaseSolution }) {
 			))}
 			<StartAndPrice />
 			<UseCaseFaq solution={solution} screen={screen} />
-			<section className={`${PANEL} ${PANEL_PAD}`}>
+			<AiSearchShift />
+			<section id={HOME_REPORT_ID} data-cta="closing" className={`${PANEL} ${PANEL_PAD} scroll-mt-20`}>
 				<Page>
 					<GrowthPanel from={FROM} />
 				</Page>
 			</section>
-			<AiSearchShift />
-			<ClosingBand from={FROM} />
 		</PageShell>
 	);
 }

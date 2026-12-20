@@ -3,7 +3,8 @@ import { DEFAULT_APP_ICON } from "@workspace/config/constants";
 import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals";
 import { ArrowRight, Check } from "lucide-react";
 import type { CSSProperties } from "react";
-import { dotTile, usePhase } from "@/components/home/moving";
+import { usePhase } from "@/components/home/moving";
+import { PanelDots } from "@/components/home/panel-dots";
 import { QuickReportForm } from "@/components/report/quick-form";
 import { type AiTool, toolsOnSale } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
@@ -48,29 +49,6 @@ const ORBITS = [
 	}),
 }));
 
-const INK = "#1a1917";
-const RUST = "#b84d25";
-const DOTS = [
-	{
-		image: dotTile({ seed: 21, size: 400, count: 26, radius: 1.7, fill: INK, opacity: 0.22 }),
-		size: 400,
-		path: "gp-drift-a",
-		seconds: 11,
-	},
-	{
-		image: dotTile({ seed: 22, size: 340, count: 16, radius: 1.7, fill: INK, opacity: 0.22 }),
-		size: 340,
-		path: "gp-drift-b",
-		seconds: 13,
-	},
-	{
-		image: dotTile({ seed: 23, size: 460, count: 22, radius: 2.3, fill: RUST, opacity: 0.5 }),
-		size: 460,
-		path: "gp-drift-c",
-		seconds: 12,
-	},
-];
-
 /* The loop opens on the whole picture. The names leave together as the panel turns to its one line, then come back one after another, the last as the loop closes. */
 const CHIP_FRAMES = GROWS.map((_, index) => {
 	const enters = 54 + index * 7;
@@ -82,9 +60,6 @@ const CHIP_RUNS = GROWS.map(
 ).join("\n");
 
 const css = `
-@keyframes gp-drift-a { 0%, 100% { transform: none; } 25% { transform: translate(4px, 2px); } 50% { transform: translate(0, 5px); } 75% { transform: translate(-4px, 2px); } }
-@keyframes gp-drift-b { 0%, 100% { transform: none; } 25% { transform: translate(-3px, 3px); } 50% { transform: translate(-5px, 0); } 75% { transform: translate(-3px, -3px); } }
-@keyframes gp-drift-c { 0%, 100% { transform: none; } 25% { transform: translate(2px, -4px); } 50% { transform: translate(5px, 0); } 75% { transform: translate(2px, 4px); } }
 @keyframes gp-spin { to { transform: rotate(360deg); } }
 @keyframes gp-glow { 50% { opacity: 0.7; transform: scale(1.12); } }
 @keyframes gp-beam { 0%, 100% { opacity: 0; } 20%, 45% { opacity: 1; } 70% { opacity: 0; } }
@@ -94,7 +69,6 @@ const css = `
 @keyframes gp-call { 0%, 18% { opacity: 0; transform: translateY(10px); } 23%, 47% { opacity: 1; transform: none; } 50%, 100% { opacity: 0; transform: none; } }
 ${CHIP_FRAMES}
 @media (prefers-reduced-motion: no-preference) {
-	.gp[data-phase="run"] .gp-drift { animation: var(--path) var(--s) ease-in-out infinite; }
 	.gp[data-phase="run"] .gp-scene { animation: gp-scene ${LOOP_SECONDS}s linear infinite; }
 	.gp[data-phase="run"] .gp-head { animation: gp-head ${LOOP_SECONDS}s ease infinite; }
 	.gp[data-phase="run"] .gp-call { animation: gp-call ${LOOP_SECONDS}s ease infinite; }
@@ -169,22 +143,7 @@ export function GrowthPanel({ from = "marketing-page-cta" }: { from?: ReferralSo
 			className="gp relative isolate overflow-hidden rounded-[1.25rem] bg-white pt-10 pb-14 text-center shadow-lift ring-1 ring-zinc-200 md:rounded-[1.75rem] md:pt-14"
 		>
 			<style>{css}</style>
-			<div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-				{DOTS.map((layer) => (
-					<i
-						key={layer.path}
-						className="gp-drift absolute -inset-3"
-						style={
-							{
-								backgroundImage: layer.image,
-								backgroundSize: `${layer.size}px ${layer.size}px`,
-								"--path": layer.path,
-								"--s": `${layer.seconds}s`,
-							} as CSSProperties
-						}
-					/>
-				))}
-			</div>
+			<PanelDots />
 			<div className="relative">
 				<div className="gp-head px-5 sm:px-6">
 					<h2 className={`${HEADING} mx-auto text-ink max-sm:text-[length:min(2.25rem,calc((100vw_-_5rem)_/_8.6))]`}>

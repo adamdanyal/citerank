@@ -28,10 +28,11 @@ import {
 } from "@/components/citerank/v2/kit";
 import { PageShell } from "@/components/citerank/v2/shell";
 import { StartAndPrice } from "@/components/home/start-and-price";
-import { ClosingBand, HeroActions, PlatformUsersStrip, TrialLink } from "@/components/site-page-kit";
+import { HeroActions, PlatformUsersStrip, TrialLink } from "@/components/site-page-kit";
 import { Marked } from "@/components/solutions/blocks";
 import type { Industry, StandardIndustry } from "@/data/industries";
 import type { FaqItem } from "@/lib/faqs";
+import { HOME_REPORT_ID } from "@/lib/report";
 import { TRIAL_NOTE } from "@/lib/sign-up";
 import { IndustryBlocks } from "./blocks";
 import { IndustryVisual } from "./visual";
@@ -121,15 +122,13 @@ export function IndustryPage({ industry }: { industry: Industry }) {
 
 			{"blocks" in industry ? null : <PlatformUsersStrip />}
 
-			<section className={`${PANEL} ${PANEL_PAD}`}>
+			<StartAndPrice />
+			<Faq items={industry.faqs} />
+			<section id={HOME_REPORT_ID} data-cta="closing" className={`${PANEL} ${PANEL_PAD} scroll-mt-20`}>
 				<Page>
 					<GrowthPanel from={FROM} />
 				</Page>
 			</section>
-
-			<StartAndPrice />
-			<Faq items={industry.faqs} />
-			<ClosingBand from={FROM} />
 		</PageShell>
 	);
 }
