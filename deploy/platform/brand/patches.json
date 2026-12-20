@@ -229,10 +229,10 @@
 			"replace": "import { DashboardPreview } from '@/components/onboarding/dashboard-preview';\nimport { SimpleTrial } from '@/components/onboarding/simple-trial';\n"
 		},
 		{
-			"why": "the plan step, while the free trial is offered: one plan picked, monthly or yearly, what is due today and after the trial, and one button, in place of the reasons, the three ways to start and the two plan cards",
+			"why": "the plan step, while the free trial is offered: the plans as the site's pricing page shows them, each with its price, a yearly switch and one button, in place of the reasons, the three ways to start and the two tall plan cards",
 			"file": "src/app/[locale]/(onboarding)/dashboard/onboarding/page.tsx",
 			"find": "          {/* Why Ansvisor: four short reasons before the choice. */}\n          <WhyAnsvisor className=\"mb-4\" />\n",
-			"replace": "          {trialOffered ? (\n            <>\n              <div className=\"mb-4 empty:hidden\">\n                <CheckoutCanceledNote demo />\n              </div>\n              <SimpleTrial\n                days={trialDays ?? TRIAL_DAYS}\n                period={choicePeriod(choice)}\n                onPeriod={setChoice}\n                opening={checkout != null || (preparing !== null && preparing !== 'demo')}\n                // The first screen makes its organization on the click.\n                disabled={\n                  (!organizationId && !startFirst) || checkout != null || preparing !== null\n                }\n                error={failed?.message ?? null}\n                onStart={(planId) => handleCheckout(planId, 'trial')}\n              />\n            </>\n          ) : (\n            <>\n          {/* Why Ansvisor: four short reasons before the choice. */}\n          <WhyAnsvisor className=\"mb-4\" />\n"
+			"replace": "          {trialOffered ? (\n            <>\n              <div className=\"mb-4 empty:hidden\">\n                <CheckoutCanceledNote demo />\n              </div>\n              <SimpleTrial\n                days={trialDays ?? TRIAL_DAYS}\n                period={choicePeriod(choice)}\n                onPeriod={setChoice}\n                opening={\n                  checkout?.planId ??\n                  (preparing !== null && preparing !== 'demo' ? preparing.planId : null)\n                }\n                // The first screen makes its organization on the click.\n                disabled={\n                  (!organizationId && !startFirst) || checkout != null || preparing !== null\n                }\n                error={failed}\n                onStart={(planId) => handleCheckout(planId, 'trial')}\n              />\n            </>\n          ) : (\n            <>\n          {/* Why Ansvisor: four short reasons before the choice. */}\n          <WhyAnsvisor className=\"mb-4\" />\n"
 		},
 		{
 			"why": "the plan step is headed by the trial itself whenever the trial is offered, not by a choice of ways to start",
@@ -335,6 +335,36 @@
 			"file": "src/components/auth/sign-up-form.tsx",
 			"find": "        data: {\n          full_name: fullName,\n        },\n",
 			"replace": "        data: {\n          full_name: fullName,\n          ...(siteNamed ? { setup_website: siteNamed } : {}),\n        },\n"
+		},
+		{
+			"why": "a plan card can carry the yearly switch beside its price, as on the site's pricing page (our own component)",
+			"file": "src/components/billing/plan-start.tsx",
+			"find": "import { cn } from '@/lib/utils';\n",
+			"replace": "import { cn } from '@/lib/utils';\nimport { YearlySwitch } from './yearly-switch';\n"
+		},
+		{
+			"why": "a plan card takes the way to turn every card between a month and a year",
+			"file": "src/components/billing/plan-start.tsx",
+			"find": "  offer,\n  details,\n  children,\n}: {\n  planId: PlanId;\n  choice: StartChoice;\n  /** The code a monthly plan is bought with, if any. */\n  offer: PromoOffer | null;\n  /** The plan's details in place of its price and button. */\n  details: boolean;\n  children: ReactNode;\n}) {\n",
+			"replace": "  offer,\n  details,\n  onChoice,\n  children,\n}: {\n  planId: PlanId;\n  choice: StartChoice;\n  /** The code a monthly plan is bought with, if any. */\n  offer: PromoOffer | null;\n  /** The plan's details in place of its price and button. */\n  details: boolean;\n  /** Ours: turns every card between a month and a year, from a switch beside the price. */\n  onChoice?: (choice: StartChoice) => void;\n  children: ReactNode;\n}) {\n"
+		},
+		{
+			"why": "a plan card shows the yearly switch beside its price where the page gives it the way to turn",
+			"file": "src/components/billing/plan-start.tsx",
+			"find": "        <PlanPrice\n          planId={planId}\n          period={choicePeriod(choice)}\n          discounted={choice === 'month' ? offer : null}\n        />\n        {children}\n",
+			"replace": "        <div className=\"flex items-end justify-between gap-2\">\n          <div className=\"min-w-0 flex-1\">\n            <PlanPrice\n              planId={planId}\n              period={choicePeriod(choice)}\n              discounted={choice === 'month' ? offer : null}\n            />\n          </div>\n          {onChoice && (\n            <YearlySwitch\n              on={choice === 'year'}\n              onChange={(on) => onChoice(on ? 'year' : 'month')}\n              className=\"mb-1\"\n            />\n          )}\n        </div>\n        {children}\n"
+		},
+		{
+			"why": "the plan pop-up has no row of tabs for how to start: monthly or yearly is a switch beside each plan's price, as on the site's pricing page",
+			"file": "src/components/billing/choose-plan-dialog.tsx",
+			"find": "          {/* How the plan starts: the trial, monthly with the offer, or a year */}\n          <StartChoicePicker\n            choice={choice}\n            onChange={setChoice}\n            trialOffered={trialOffered && canAdmin}\n            monthOffer={offer}\n          />\n",
+			"replace": "          {/* Monthly or yearly is a switch beside each plan's price, as on the site's pricing page. */}\n          <span aria-hidden />\n"
+		},
+		{
+			"why": "the plan pop-up's cards carry the yearly switch",
+			"file": "src/components/billing/choose-plan-dialog.tsx",
+			"find": "            <PlanStartCard\n              key={planId}\n              planId={planId}\n              choice={choice}\n              offer={offer}\n              details={details}\n            >\n",
+			"replace": "            <PlanStartCard\n              key={planId}\n              planId={planId}\n              choice={choice}\n              offer={offer}\n              details={details}\n              onChoice={setChoice}\n            >\n"
 		}
 	],
 	"server": [
