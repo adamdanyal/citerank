@@ -178,5 +178,35 @@
 		"ko": "{date}까지 무료, 이후 {interval, select, year {연} other {월}} {price}",
 		"zh-CN": "{date} 前免费，之后 {price}/{interval, select, year {年} other {月}}",
 		"ar": "مجانًا حتى {date}، ثم {price}/{interval, select, year {عام} other {شهر}}"
+	},
+	"onboarding.trackingStarts": {
+		"en": "Next, choose how to start. Tracking starts {trial, select, yes {when you start the free trial} other {when you choose a plan}}.",
+		"de": "Wählen Sie als Nächstes, wie Sie starten möchten. Das Tracking beginnt, {trial, select, yes {wenn Sie die kostenlose Testversion starten} other {wenn Sie ein Paket auswählen}}.",
+		"fr": "Ensuite, choisissez comment commencer. Le suivi démarre {trial, select, yes {lorsque vous démarrez l'essai gratuit} other {lorsque vous choisissez un forfait}}.",
+		"es": "A continuación, elija cómo empezar. El seguimiento comenzará {trial, select, yes {cuando inicie la prueba gratuita} other {cuando elija un plan}}.",
+		"it": "Ora scegli come iniziare. Il monitoraggio inizia {trial, select, yes {quando avvii la prova gratuita} other {quando scegli un piano}}.",
+		"nl": "Kies vervolgens hoe u wilt starten. Het volgen start {trial, select, yes {wanneer u de gratis proefperiode start} other {wanneer u een abonnement kiest}}.",
+		"pt-BR": "Em seguida, escolha como deseja começar. O monitoramento começa {trial, select, yes {quando você iniciar o teste grátis} other {quando você escolher um plano}}.",
+		"pl": "Następnie wybierz sposób rozpoczęcia. Śledzenie rozpocznie się {trial, select, yes {po rozpoczęciu bezpłatnego okresu próbnego} other {po wybraniu planu}}.",
+		"tr": "Ardından, nasıl başlamak istediğinizi seçin. Takip, {trial, select, yes {ücretsiz denemeyi başlattığınızda} other {bir plan seçtiğinizde}} başlar.",
+		"ja": "次に、開始方法を選択してください。追跡は{trial, select, yes {無料トライアルを開始した時} other {プランを選択した時}}に開始されます。",
+		"ko": "다음으로 시작 방식을 선택하세요. 추적은 {trial, select, yes {무료 체험을 시작할 때} other {플랜을 선택할 때}} 시작됩니다.",
+		"zh-CN": "接下来，请选择开始方式。跟踪将在{trial, select, yes {您开启免费试用时} other {您选择方案时}}开始。",
+		"ar": "بعد ذلك، اختر طريقة البدء. يبدأ التتبع {trial, select, yes {عند بدء الفترة التجريبية المجانية} other {عند اختيار خطة}}."
+	},
+	"onboarding.saved": {
+		"en": "Setup saved. Tracking starts {trial, select, yes {when you start the free trial} other {when you choose a plan}}.",
+		"de": "Einrichtung gespeichert. Das Tracking beginnt, {trial, select, yes {wenn Sie die kostenlose Testversion starten} other {wenn Sie ein Paket auswählen}}.",
+		"fr": "Configuration enregistrée. Le suivi démarre {trial, select, yes {lorsque vous démarrez l'essai gratuit} other {lorsque vous choisissez un forfait}}.",
+		"es": "Configuración guardada. El seguimiento comenzará {trial, select, yes {cuando inicie la prueba gratuita} other {cuando elija un plan}}.",
+		"it": "Configurazione salvata. Il monitoraggio inizia {trial, select, yes {quando avvii la prova gratuita} other {quando scegli un piano}}.",
+		"nl": "Instellingen opgeslagen. Het volgen start {trial, select, yes {wanneer u de gratis proefperiode start} other {wanneer u een abonnement kiest}}.",
+		"pt-BR": "Configuração salva. O monitoramento começa {trial, select, yes {quando você iniciar o teste grátis} other {quando você escolher um plano}}.",
+		"pl": "Konfiguracja zapisana. Śledzenie rozpocznie się {trial, select, yes {po rozpoczęciu bezpłatnego okresu próbnego} other {po wybraniu planu}}.",
+		"tr": "Kurulum kaydedildi. Takip, {trial, select, yes {ücretsiz denemeyi başlattığınızda} other {bir plan seçtiğinizde}} başlar.",
+		"ja": "設定を保存しました。追跡は{trial, select, yes {無料トライアルを開始した時} other {プランを選択した時}}に開始されます。",
+		"ko": "설정이 저장되었습니다. 추적은 {trial, select, yes {무료 체험을 시작할 때} other {플랜을 선택할 때}} 시작됩니다.",
+		"zh-CN": "设置已保存。跟踪将在{trial, select, yes {您开启免费试用时} other {您选择方案时}}开始。",
+		"ar": "تم حفظ الإعداد. يبدأ التتبع {trial, select, yes {عند بدء الفترة التجريبية المجانية} other {عند اختيار خطة}}."
 	}
 }

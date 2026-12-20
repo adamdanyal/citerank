@@ -365,6 +365,12 @@
 			"file": "src/components/billing/choose-plan-dialog.tsx",
 			"find": "            <PlanStartCard\n              key={planId}\n              planId={planId}\n              choice={choice}\n              offer={offer}\n              details={details}\n            >\n",
 			"replace": "            <PlanStartCard\n              key={planId}\n              planId={planId}\n              choice={choice}\n              offer={offer}\n              details={details}\n              onChoice={setChoice}\n            >\n"
+		},
+		{
+			"why": "Billing, before a first plan: the line that offered buying now or trying free is gone, since every plan starts with the free trial and the cards say so",
+			"file": "src/components/settings/plan-switcher.tsx",
+			"find": "      {ended && canAdmin && (\n        <p className=\"text-sm text-muted-foreground\">\n",
+			"replace": "      {ended && canAdmin && !trialOffered && (\n        <p className=\"text-sm text-muted-foreground\">\n"
 		}
 	],
 	"server": [
