@@ -20,7 +20,7 @@ import {
 import { PageShell } from "@/components/citerank/v2/shell";
 import { ClosingPanel } from "@/components/home/closing-panel";
 import { BrowserFrame } from "@/components/home/ui";
-import { QuickReportForm } from "@/components/report/quick-form";
+import { HeroActions } from "@/components/site-page-kit";
 import { APP_GROUPS, APP_PART_COUNT, type AppPart, type AppSection } from "@/data/app-sections";
 import type { FaqItem } from "@/lib/faqs";
 import { trackEvent } from "@/lib/posthog";
@@ -160,9 +160,9 @@ function SectionBlock({ section }: { section: AppSection }) {
 
 /*
  * The features page: the whole app, section by section, in the order and under
- * the names of its own menu. It opens on what the page is and the box that
- * starts sign-up, lists the sections to jump to, goes through each one,
- * and closes on the questions and the box again.
+ * the names of its own menu. It opens on what the page is and the trial
+ * button, lists the sections to jump to, goes through each one, and closes
+ * on the questions and the website box.
  */
 export function AppSectionsPage({ faqs }: { faqs: FaqItem[] }) {
 	const from: ReferralSource = "marketing-page-cta";
@@ -176,8 +176,8 @@ export function AppSectionsPage({ faqs }: { faqs: FaqItem[] }) {
 							All {APP_PART_COUNT} sections and tabs of the app, under the names you will find them by, with what each
 							one is for.
 						</p>
-						<div className="mt-9 w-full max-w-[36rem]">
-							<QuickReportForm place="platform" align="start" source={from} />
+						<div className="mt-9">
+							<HeroActions from={from} quiet={{ href: "/pricing", label: "See pricing" }} />
 						</div>
 					</div>
 					<nav aria-label="Sections of the app" className="rounded-card bg-paper-2 p-6 sm:p-8">

@@ -196,7 +196,7 @@ function VerticalPage() {
 	const platforms = tools.length <= 2 ? toolNames(tools) : `${tools.length} AI tools`;
 	return (
 		<PageShell>
-			<Hero title={aeoHeadline(vertical)} lede={vertical.short} from={FROM} />
+			<Hero title={aeoHeadline(vertical)} lede={vertical.short} from={FROM} start="button" />
 			<Prompts vertical={vertical} />
 			<Playbook vertical={vertical} />
 			<HowItWorks />

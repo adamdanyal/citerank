@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { AgentBackdrop } from "@/components/citerank/agent-backdrop";
 import { ACTION, ACTION_QUIET, BODY, CARD_LIFT, FOCUS, LEAD, LINK, SMALL, SUBHEAD } from "@/components/citerank/v2/kit";
 import { ClosingPanel } from "@/components/home/closing-panel";
-import { QuickReportForm } from "@/components/report/quick-form";
 import { toolsOnSale } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
 import { trackEvent } from "@/lib/posthog";
@@ -142,7 +141,7 @@ export function TrialTextLink({ from }: { from: ReferralSource }) {
 	);
 }
 
-/** The website box over one quiet link, so every page's hero starts sign-up the same way. */
+/** The trial button beside one quiet button, and the line that says a card is needed. */
 export function HeroActions({
 	from,
 	quiet,
@@ -153,13 +152,17 @@ export function HeroActions({
 	centered?: boolean;
 }) {
 	return (
-		<div className={centered ? "mx-auto w-full max-w-[36rem]" : "max-w-[34rem]"}>
-			<QuickReportForm place="page-hero" align={centered ? "center" : "start"} source={from} />
-			<p className={`${SMALL} mt-5 ${centered ? "text-center" : ""}`}>
-				<a href={quiet.href} className={`inline-flex items-center gap-1 font-medium text-ink ${LINK}`}>
+		<div>
+			<div
+				className={`flex flex-col items-stretch gap-3 sm:flex-row sm:items-center ${centered ? "sm:justify-center" : ""}`}
+			>
+				<TrialLink from={from} />
+				<a href={quiet.href} className={ACTION_QUIET}>
 					{quiet.label}
-					<ArrowRight aria-hidden="true" className="size-3.5" />
 				</a>
+			</div>
+			<p className={`${SMALL} mt-4 text-zinc-600 ${centered ? "text-center text-balance" : "max-sm:text-center"}`}>
+				{TRIAL_NOTE}
 			</p>
 		</div>
 	);

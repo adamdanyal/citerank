@@ -254,6 +254,7 @@ function ProfoundUsersPage() {
 				title={TITLE}
 				lede="Everything you check in Profound, at a price you can see and start by card today."
 				from={FROM}
+				start="button"
 			/>
 			<Reasons />
 			<Comparison />

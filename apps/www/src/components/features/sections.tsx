@@ -28,7 +28,6 @@ import { PageShell } from "@/components/citerank/v2/shell";
 import { FeatureGraphic, FeatureScreen } from "@/components/features";
 import { ClosingPanel } from "@/components/home/closing-panel";
 import { StartAndPrice } from "@/components/home/start-and-price";
-import { QuickReportForm } from "@/components/report/quick-form";
 import { PlatformUsersStrip } from "@/components/site-page-kit";
 import type {
 	FeatureAction,
@@ -1103,18 +1102,10 @@ interface OpeningParts {
 }
 
 function PageActions({ page, back }: OpeningParts) {
-	const second = page.second ?? { href: "/platform", label: "Explore all features" };
 	return (
 		<>
-			<div className="max-w-[34rem]">
-				<QuickReportForm place="feature-hero" align="start" source={HERO} />
-			</div>
-			<p className={`${SMALL} mt-5`}>
-				<a href={second.href} className={`inline-flex items-center gap-1 font-medium text-ink ${LINK}`}>
-					{second.label}
-					<ArrowRight aria-hidden="true" className="size-3.5" />
-				</a>
-			</p>
+			<TrialButtons from={HERO} arrow={page.look === "product"} second={page.second} />
+			<TrialNote />
 			{page.counts ? (
 				<ul className="mt-7 flex flex-wrap gap-x-7 gap-y-3 text-[0.9375rem] leading-6 text-zinc-600">
 					{page.counts.map((count) => (

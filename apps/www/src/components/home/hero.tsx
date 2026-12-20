@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { AppPicture } from "@/components/app-shot";
 import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
 import { QuickReportForm } from "@/components/report/quick-form";
+import { HeroActions } from "@/components/site-page-kit";
 import { ENTRY_PLAN, TOOL_COUNT, toolsOnSale } from "@/data/product";
 import { BrowserFrame } from "./ui";
 
@@ -184,16 +185,19 @@ const HERO_ROWS: [string, string][] = [
  * The top of the home page: the promise in the headline, one sentence on how,
  * the one box that starts sign-up, and the product beside it. Title,
  * lede and source are overridden when a visitor arrives from an AI assistant,
- * or on a tested variant.
+ * or on a tested variant. A page that borrows this top shows the trial button
+ * in place of the box.
  */
 export function Hero({
 	title,
 	lede,
 	from = "marketing-hero",
+	start = "box",
 }: {
 	title?: string;
 	lede?: ReactNode;
 	from?: ReferralSource;
+	start?: "box" | "button";
 } = {}) {
 	return (
 		<section data-cta="hero" className="bg-white">
@@ -233,7 +237,11 @@ export function Hero({
 						))}
 					</ol>
 					<div className="mt-8 max-w-[34rem]">
-						<QuickReportForm place="hero" align="start" source={from} />
+						{start === "box" ? (
+							<QuickReportForm place="hero" align="start" source={from} />
+						) : (
+							<HeroActions from={from} quiet={{ href: "/pricing", label: "See pricing" }} />
+						)}
 					</div>
 					<ToolProof />
 				</div>
