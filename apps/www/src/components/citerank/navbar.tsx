@@ -555,7 +555,8 @@ export function Navbar({ wide = false }: { wide?: boolean } = {}) {
 				id="site-menu"
 				data-menu={open ? "open" : "closed"}
 				inert={!open}
-				className={`fixed inset-0 z-50 flex flex-col overflow-y-auto bg-paper transition-opacity duration-200 ease-out lg:hidden ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
+				// Above the cookie question, which from 640px up sits in the corner where this menu keeps its start button.
+				className={`fixed inset-0 z-60 flex flex-col overflow-y-auto bg-paper transition-opacity duration-200 ease-out lg:hidden ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
 			>
 				<div className={`${wrap} flex h-14 shrink-0 items-center justify-between`}>
 					<Link to="/" aria-label="CiteRank.com home" className={`flex items-center rounded-md ${FOCUS}`}>

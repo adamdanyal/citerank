@@ -5,7 +5,7 @@ import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
 import { FOCUS } from "@/components/citerank/v2/kit";
 import { toolsOnSale } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
-import { dropPendingStart, leadStartLinksToTheBox } from "@/lib/start-from-box";
+import { dropPendingStart, leadStartLinksToTheBox, takePendingStart } from "@/lib/start-from-box";
 import { StackedReportForm } from "./quick-form";
 
 /* The AI tools a buyer knows by sight, as the window's picture: each mark once, so Google's two tools and ChatGPT with ads do not repeat one. */
@@ -35,7 +35,15 @@ export function StartWindow() {
 	useEffect(() => {
 		const box = dialog.current;
 		if (!open || !box) return;
-		if (!box.open) box.showModal();
+		try {
+			if (!box.open) box.showModal();
+		} catch {
+			// The window could not open: the button does what it says and opens sign-up.
+			const led = takePendingStart();
+			setOpen(false);
+			if (led) window.location.assign(led);
+			return;
+		}
 		// On a touch screen the field is not given the cursor, so the keyboard does not cover the window.
 		if (window.matchMedia("(pointer: coarse)").matches) box.focus();
 		const outside = (event: MouseEvent) => {

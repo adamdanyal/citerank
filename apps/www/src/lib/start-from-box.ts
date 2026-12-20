@@ -6,8 +6,7 @@ import { CLOUD_APP_URL } from "@workspace/config/referrals";
  * and the box opens in a window over the page; the box then sends the visitor
  * on to that same address with their website added. A link that already
  * carries a website opens as it is, and so does every link until the page's
- * script runs. So does a button that names a price to pay: its visitor has
- * chosen, and the box offers a free look.
+ * script runs, or where the browser has no window of this kind to open.
  */
 let pending: string | undefined;
 
@@ -36,12 +35,14 @@ function plainClick(event: MouseEvent): boolean {
 
 /** Starts listening for start buttons and calls `open` for each; returns what stops it. */
 export function leadStartLinksToTheBox(open: () => void): () => void {
+	// An older browser cannot open the window, so its start buttons stay plain links to sign-up.
+	if (typeof HTMLDialogElement === "undefined" || !("showModal" in HTMLDialogElement.prototype)) return () => {};
 	const signUp = `${CLOUD_APP_URL}/sign-up`;
 	function onClick(event: MouseEvent) {
 		if (!plainClick(event) || !(event.target instanceof Element)) return;
 		const link = event.target.closest("a[href]");
 		if (!(link instanceof HTMLAnchorElement) || !link.href.startsWith(signUp)) return;
-		if (link.dataset.start === "direct" || new URL(link.href).searchParams.has("website")) return;
+		if (new URL(link.href).searchParams.has("website")) return;
 		event.preventDefault();
 		pending = link.href;
 		open();
