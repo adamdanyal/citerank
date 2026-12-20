@@ -1,5 +1,8 @@
 /// <reference types="vite/client" />
 
+// Preload the 400-weight files used everywhere above the fold so they download
+// in parallel with the CSS instead of after it (the H1 LCP element was being
+// held back by the HTML→CSS→font waterfall).
 import interFont from "@fontsource/inter/files/inter-latin-400-normal.woff2?url";
 import schibstedFont from "@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-700-normal.woff2?url";
 import { Asset, createRootRoute, Outlet, Scripts, useLocation, useTags } from "@tanstack/react-router";
@@ -10,6 +13,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { AiReferralBanner } from "@/components/ai-referral-banner";
 import v3Css from "@/components/citerank/v3/v3.css?url";
 import { NotFound } from "@/components/not-found";
+import { StartWindow } from "@/components/report/start-window";
 import { AI_TRAFFIC_SCRIPTS, initAiTrafficConsent } from "@/lib/ai-traffic";
 import { getConsentRegion } from "@/lib/consent-region";
 import { initCrisp } from "@/lib/crisp";
@@ -18,10 +22,6 @@ import { initAnalytics } from "@/lib/posthog";
 import { trackReportLinks } from "@/lib/report-source";
 import { BRAND_SHARE_IMAGE, organizationJsonLd, SITE_DESCRIPTION, SITE_NAME, SITE_URL, websiteJsonLd } from "@/lib/seo";
 import { getSiteMenu } from "@/lib/site-menu";
-// Preload the 400-weight files used everywhere above the fold so they download
-// in parallel with the CSS instead of after it (the H1 LCP element was being
-// held back by the HTML→CSS→font waterfall).
-import { leadStartLinksToTheBox } from "@/lib/start-from-box";
 import appCss from "../styles.css?url";
 
 const ROOT_TITLE = `${SITE_NAME} · AI Visibility Tracker`;
@@ -118,12 +118,12 @@ function RootComponent() {
 	}, [pathname]);
 
 	useEffect(() => trackReportLinks(), []);
-	useEffect(() => leadStartLinksToTheBox(), []);
 
 	return (
 		<RootDocument>
 			<AiReferralBanner />
 			<Outlet />
+			<StartWindow />
 			{consentRequired !== null && (
 				<CookieConsentBanner consentRequired={consentRequired} policyHref="/legal/cookies" />
 			)}
