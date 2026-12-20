@@ -394,6 +394,7 @@ export function PricingPlans({ from = "pricing" }: { from?: string }) {
 						action={
 							<a
 								href={cloudSignupUrl(SIGN_UP_FROM[plan.key])}
+								data-start={added > 0 ? "direct" : undefined}
 								onClick={() => trackEvent("plan_click", { plan: plan.key, from })}
 								className={`w-full ${top ? ACTION : ACTION_WHITE}`}
 							>
