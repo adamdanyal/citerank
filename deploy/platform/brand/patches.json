@@ -352,7 +352,7 @@
 			"why": "a plan card shows the yearly switch beside its price where the page gives it the way to turn",
 			"file": "src/components/billing/plan-start.tsx",
 			"find": "        <PlanPrice\n          planId={planId}\n          period={choicePeriod(choice)}\n          discounted={choice === 'month' ? offer : null}\n        />\n        {children}\n",
-			"replace": "        <div className=\"flex items-end justify-between gap-2\">\n          <div className=\"min-w-0 flex-1\">\n            <PlanPrice\n              planId={planId}\n              period={choicePeriod(choice)}\n              discounted={choice === 'month' ? offer : null}\n            />\n          </div>\n          {onChoice && (\n            <YearlySwitch\n              on={choice === 'year'}\n              onChange={(on) => onChoice(on ? 'year' : 'month')}\n              className=\"mb-1\"\n            />\n          )}\n        </div>\n        {children}\n"
+			"replace": "        <div className=\"flex items-start justify-between gap-2 lg:items-end\">\n          <div className=\"min-w-0 flex-1\">\n            <PlanPrice\n              planId={planId}\n              period={choicePeriod(choice)}\n              discounted={choice === 'month' ? offer : null}\n            />\n          </div>\n          {onChoice && (\n            <YearlySwitch\n              on={choice === 'year'}\n              onChange={(on) => onChoice(on ? 'year' : 'month')}\n              className=\"mt-1.5 lg:mt-0 lg:mb-1\"\n            />\n          )}\n        </div>\n        {children}\n"
 		},
 		{
 			"why": "the plan pop-up has no row of tabs for how to start: monthly or yearly is a switch beside each plan's price, as on the site's pricing page",
@@ -371,6 +371,42 @@
 			"file": "src/components/settings/plan-switcher.tsx",
 			"find": "      {ended && canAdmin && (\n        <p className=\"text-sm text-muted-foreground\">\n",
 			"replace": "      {ended && canAdmin && !trialOffered && (\n        <p className=\"text-sm text-muted-foreground\">\n"
+		},
+		{
+			"why": "Billing's plan cards carry the yearly switch (our own component)",
+			"file": "src/components/settings/plan-switcher.tsx",
+			"find": "} from '@/components/billing/plan-start';\n",
+			"replace": "} from '@/components/billing/plan-start';\nimport { YearlySwitch } from '@/components/billing/yearly-switch';\n"
+		},
+		{
+			"why": "Billing has no row of tabs for the billing period: monthly or yearly is a switch beside each plan's price, as on the site's pricing page",
+			"file": "src/components/settings/plan-switcher.tsx",
+			"find": "          {ended ? (\n            <StartChoicePicker\n",
+			"replace": "          {/* Ours: no tabs. Monthly or yearly is a switch beside each plan's price. */}\n          {false &&\n            (ended ? (\n            <StartChoicePicker\n"
+		},
+		{
+			"why": "Billing's tabs for the billing period end here, with the group that hides them",
+			"file": "src/components/settings/plan-switcher.tsx",
+			"find": "            </div>\n          )}\n          {firstMonthOfferOn() && trialing && !managed && period === 'month' && (\n",
+			"replace": "            </div>\n          ))}\n          {firstMonthOfferOn() && trialing && !managed && period === 'month' && (\n"
+		},
+		{
+			"why": "Billing, with no plan active: the plan cards carry the yearly switch",
+			"file": "src/components/settings/plan-switcher.tsx",
+			"find": "              <PlanStartCard\n                key={planId}\n                planId={planId}\n                choice={choice}\n                offer={offer}\n                details={details}\n              >\n",
+			"replace": "              <PlanStartCard\n                key={planId}\n                planId={planId}\n                choice={choice}\n                offer={offer}\n                details={details}\n                onChoice={setChoice}\n              >\n"
+		},
+		{
+			"why": "Billing, with a plan or a trial running: each plan's price sits beside the yearly switch",
+			"file": "src/components/settings/plan-switcher.tsx",
+			"find": "                <div className=\"flex flex-wrap items-baseline gap-x-2 gap-y-1\">\n                  {period === 'year' && fullYear != null && price != null && (\n",
+			"replace": "                <div className=\"flex items-start justify-between gap-2\">\n                <div className=\"flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-1\">\n                  {period === 'year' && fullYear != null && price != null && (\n"
+		},
+		{
+			"why": "Billing, with a plan or a trial running: the yearly switch turns every card's price, in place of the tabs",
+			"file": "src/components/settings/plan-switcher.tsx",
+			"find": "                  )}\n                </div>\n\n                {action && canAdmin && (\n",
+			"replace": "                  )}\n                </div>\n                  <YearlySwitch\n                    on={period === 'year'}\n                    onChange={(on) => setPeriod(on ? 'year' : 'month')}\n                    className=\"mt-1.5\"\n                  />\n                </div>\n\n                {action && canAdmin && (\n"
 		}
 	],
 	"server": [
