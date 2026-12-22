@@ -665,6 +665,24 @@
 			"file": "src/app/api/stripe/webhook/route.ts",
 			"find": "              console.log('[webhook] DB updated successfully for org:', orgId);\n",
 			"replace": "              console.log('[webhook] DB updated successfully for org:', orgId);\n              // Ours: the free first check this plan replaces ends now. Never fails.\n              if (previousSubscriptionId && previousSubscriptionId !== subscriptionId) {\n                await endFreeCheck(stripe, supabaseAdmin, orgId, previousSubscriptionId);\n              }\n"
+		},
+		{
+			"why": "plan cards as on the site's pricing page: the card can use our own table of what a plan gives",
+			"file": "src/components/billing/plan-start.tsx",
+			"find": "import { usePlanFeatures } from '@/components/settings/plan-features';\n",
+			"replace": "import { usePlanFeatures } from '@/components/settings/plan-features';\nimport { PlanCardTable } from '@/components/billing/plan-card-table';\n"
+		},
+		{
+			"why": "plan cards as on the site's pricing page: the name, the price with its yearly switch, one sentence, the same four rows on every plan (AI tools as logos, how often checked, AI agents and content, brands), then the button",
+			"file": "src/components/billing/plan-start.tsx",
+			"find": "      <PlanDetailsStack\n        details={details}\n        info={\n          <PlanDetailsList tagline={tCards(`${planId}.tagline`)} points={planFeatures(planId)} />\n        }\n      >\n        <div className=\"flex items-start justify-between gap-2 lg:items-end\">\n          <div className=\"min-w-0 flex-1\">\n            <PlanPrice\n              planId={planId}\n              period={choicePeriod(choice)}\n              discounted={choice === 'month' ? offer : null}\n            />\n          </div>\n          {onChoice && (\n            <YearlySwitch\n              on={choice === 'year'}\n              onChange={(on) => onChoice(on ? 'year' : 'month')}\n              className=\"mt-1.5 lg:mt-0 lg:mb-1\"\n            />\n          )}\n        </div>\n        {children}\n      </PlanDetailsStack>\n",
+			"replace": "      <div className=\"flex flex-1 flex-col gap-4\" data-details={details || undefined}>\n        <div className=\"flex items-start justify-between gap-2 lg:items-end\">\n          <div className=\"min-w-0 flex-1\">\n            <PlanPrice\n              planId={planId}\n              period={choicePeriod(choice)}\n              discounted={choice === 'month' ? offer : null}\n            />\n          </div>\n          {onChoice && (\n            <YearlySwitch\n              on={choice === 'year'}\n              onChange={(on) => onChoice(on ? 'year' : 'month')}\n              className=\"mt-1.5 lg:mt-0 lg:mb-1\"\n            />\n          )}\n        </div>\n        <PlanCardTable planId={planId} />\n        <div className=\"mt-auto flex flex-col gap-3\">{children}</div>\n      </div>\n"
+		},
+		{
+			"why": "plan cards as on the site's pricing page: what is due today is one line over the button, not a box inside the card",
+			"file": "src/components/billing/plan-start.tsx",
+			"find": "        className=\"min-h-[4.25rem] rounded-lg border bg-muted/30 px-3 py-2 text-xs text-muted-foreground\"\n",
+			"replace": "        className=\"text-xs text-muted-foreground\"\n"
 		}
 	],
 	"server": [
