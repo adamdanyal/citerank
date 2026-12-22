@@ -325,5 +325,62 @@
 		"pt-BR": "Disponível no Starter",
 		"tr": "Starter planında kullanılabilir",
 		"zh-CN": "Starter 套餐可用"
+	},
+	"freeReportAdmin.title": {
+		"all": "Free reports in accounts"
+	},
+	"freeReportAdmin.description": {
+		"all": "Each new account's first check: what it found, what it cost and whether a plan was bought. Cost counts the answers at {rate} each, our measured rate, plus any AI cost the app logged for the account. The AI that reads the site and writes the questions in setup is not logged, so it is not in this figure."
+	},
+	"freeReportAdmin.today": {
+		"all": "Today"
+	},
+	"freeReportAdmin.month": {
+		"all": "This month"
+	},
+	"freeReportAdmin.monthCost": {
+		"all": "Cost this month"
+	},
+	"freeReportAdmin.each": {
+		"all": "{cost} a report"
+	},
+	"freeReportAdmin.bought": {
+		"all": "Plans bought this month"
+	},
+	"freeReportAdmin.list": {
+		"all": "Latest reports"
+	},
+	"freeReportAdmin.empty": {
+		"all": "No free report yet."
+	},
+	"freeReportAdmin.named": {
+		"all": "{named} ({share}%)"
+	},
+	"freeReportAdmin.columns.date": {
+		"all": "Finished"
+	},
+	"freeReportAdmin.columns.brand": {
+		"all": "Brand"
+	},
+	"freeReportAdmin.columns.answers": {
+		"all": "Answers"
+	},
+	"freeReportAdmin.columns.named": {
+		"all": "Named in"
+	},
+	"freeReportAdmin.columns.cost": {
+		"all": "Cost"
+	},
+	"freeReportAdmin.columns.state": {
+		"all": "Now"
+	},
+	"freeReportAdmin.state.running": {
+		"all": "Free day running"
+	},
+	"freeReportAdmin.state.bought": {
+		"all": "Bought {plan}"
+	},
+	"freeReportAdmin.state.ended": {
+		"all": "No plan"
 	}
 }

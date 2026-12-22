@@ -773,6 +773,18 @@
 			"file": "src/components/billing/plan-start.tsx",
 			"find": "      className=\"flex flex-wrap content-end items-baseline gap-x-1.5 lg:min-h-[5.625rem]\"\n",
 			"replace": "      className=\"flex flex-wrap content-end items-baseline gap-x-1.5 lg:min-h-[3.5rem]\"\n"
+		},
+		{
+			"why": "staff page: it also loads the free reports made in accounts (ours)",
+			"file": "src/app/[locale]/(dashboard)/dashboard/admin/report-cards/page.tsx",
+			"find": "import { ReportCardAdmin } from './_report-card-admin';\n",
+			"replace": "import { loadFreeReportStats } from '@/lib/billing/free-report-admin';\nimport { FreeReportAdmin } from './_free-report-admin';\nimport { ReportCardAdmin } from './_report-card-admin';\n"
+		},
+		{
+			"why": "staff page: the free reports made in accounts, with their cost, sit over the report cards of the website form",
+			"file": "src/app/[locale]/(dashboard)/dashboard/admin/report-cards/page.tsx",
+			"find": "  const stats = await loadReportCardStats(supabaseAdmin);\n  return <ReportCardAdmin stats={stats} />;\n",
+			"replace": "  const [stats, freeReports] = await Promise.all([\n    loadReportCardStats(supabaseAdmin),\n    loadFreeReportStats(supabaseAdmin),\n  ]);\n  return (\n    <>\n      <FreeReportAdmin stats={freeReports} />\n      <ReportCardAdmin stats={stats} />\n    </>\n  );\n"
 		}
 	],
 	"server": [
