@@ -210,19 +210,19 @@
 		"ar": "تم حفظ الإعداد. يبدأ التتبع {trial, select, yes {عند بدء الفترة التجريبية المجانية} other {عند اختيار خطة}}."
 	},
 	"settings.planCards.starter.tagline": {
-		"en": "See it every day, and our AI agents write and update pages for your site.",
-		"ar": "تابِع ذلك يوميًا، ووكلاؤنا للذكاء الاصطناعي يكتبون صفحات موقعك ويحدّثونها.",
-		"de": "Sehen Sie es jeden Tag, und unsere KI-Agenten schreiben und aktualisieren Seiten für Ihre Website.",
-		"es": "Véalo todos los días, y nuestros agentes de IA escriben y actualizan páginas para su sitio.",
-		"fr": "Voyez-le chaque jour, et nos agents IA rédigent et mettent à jour des pages pour votre site.",
-		"it": "Guardalo ogni giorno, e i nostri agenti IA scrivono e aggiornano pagine per il tuo sito.",
-		"ja": "毎日確認でき、AIエージェントがサイトのページを作成・更新します。",
-		"ko": "매일 확인하고, AI 에이전트가 사이트 페이지를 작성하고 업데이트합니다.",
-		"nl": "Zie het elke dag, en onze AI-agents schrijven en actualiseren pagina’s voor uw site.",
-		"pl": "Sprawdzaj to codziennie, a nasi agenci AI piszą i aktualizują strony Twojej witryny.",
-		"pt-BR": "Veja todos os dias, e nossos agentes de IA escrevem e atualizam páginas para o seu site.",
-		"tr": "Her gün görün; AI ajanlarımız siteniz için sayfalar yazar ve günceller.",
-		"zh-CN": "每天查看，我们的 AI Agent 为您的网站撰写并更新页面。"
+		"en": "See what ChatGPT and Google AI Overviews say every day. Our AI agents write and update pages for your site.",
+		"ar": "اطّلع يوميًا على ما يقوله ChatGPT وGoogle AI Overviews. ووكلاؤنا للذكاء الاصطناعي يكتبون صفحات موقعك ويحدّثونها.",
+		"de": "Sehen Sie jeden Tag, was ChatGPT und Google AI Overviews sagen. Unsere KI-Agenten schreiben und aktualisieren Seiten für Ihre Website.",
+		"es": "Vea todos los días lo que dicen ChatGPT y Google AI Overviews. Nuestros agentes de IA escriben y actualizan páginas para su sitio.",
+		"fr": "Voyez chaque jour ce que disent ChatGPT et Google AI Overviews. Nos agents IA rédigent et mettent à jour des pages pour votre site.",
+		"it": "Scopri ogni giorno cosa dicono ChatGPT e Google AI Overviews. I nostri agenti IA scrivono e aggiornano pagine per il tuo sito.",
+		"ja": "ChatGPTとGoogle AI Overviewsの回答を毎日確認できます。AIエージェントがサイトのページを作成・更新します。",
+		"ko": "ChatGPT와 Google AI Overviews의 답변을 매일 확인합니다. AI 에이전트가 사이트 페이지를 작성하고 업데이트합니다.",
+		"nl": "Zie elke dag wat ChatGPT en Google AI Overviews zeggen. Onze AI-agents schrijven en actualiseren pagina’s voor uw site.",
+		"pl": "Sprawdzaj codziennie, co mówią ChatGPT i Google AI Overviews. Nasi agenci AI piszą i aktualizują strony Twojej witryny.",
+		"pt-BR": "Veja todos os dias o que o ChatGPT e o Google AI Overviews dizem. Nossos agentes de IA escrevem e atualizam páginas para o seu site.",
+		"tr": "ChatGPT ve Google AI Overviews’un ne söylediğini her gün görün. AI ajanlarımız siteniz için sayfalar yazar ve günceller.",
+		"zh-CN": "每天查看 ChatGPT 和 Google AI Overviews 的回答。我们的 AI Agent 为您的网站撰写并更新页面。"
 	},
 	"settings.planCards.growth.tagline": {
 		"en": "The same for four brands on five AI platforms.",
