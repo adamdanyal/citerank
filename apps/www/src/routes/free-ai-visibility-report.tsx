@@ -1,8 +1,167 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { ArrowUpRight } from "lucide-react";
+import { AppShot } from "@/components/app-shot";
+import { Faq } from "@/components/citerank/v2/faq";
+import {
+	BODY,
+	CARD,
+	CARD_LIFT,
+	DISPLAY_S,
+	HEADING,
+	LEAD,
+	LINK,
+	PANEL,
+	PANEL_PAD,
+	PANEL_PAD_TIGHT,
+	Page,
+	SMALL,
+	SUBHEAD,
+} from "@/components/citerank/v2/kit";
+import { PageShell } from "@/components/citerank/v2/shell";
+import { ClosingPanel } from "@/components/home/closing-panel";
+import { BOX_BUTTON, QuickReportForm } from "@/components/report/quick-form";
+import { PlatformUsersStrip } from "@/components/site-page-kit";
+import { ENTRY_PLAN } from "@/data/product";
+import { REPORT_FAQS, REPORT_SHOWS, REPORT_STEPS } from "@/data/report";
+import { REPORT_PATH } from "@/lib/report";
+import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
 
-/* Links to this address are still out there, many with campaign tags; they land on the home page with the tags kept. */
+const title = "Free AI Visibility Report for Your Company · CiteRank.com";
+const description = `Free report: how ChatGPT and Gemini answer up to ${ENTRY_PLAN.prompts} buyer questions, who they name and which sites they cite. Read it online in minutes. No card needed.`;
+
+/* Where the page's other buttons send a visitor: back up to the box. */
+const BOX = "get-report";
+
 export const Route = createFileRoute("/free-ai-visibility-report")({
-	beforeLoad: ({ location }) => {
-		throw redirect({ href: `/${location.searchStr}`, statusCode: 301 });
-	},
+	/* The head reads loader data so the page's questions stay out of the client entry bundle. */
+	loader: () => ({ faqs: REPORT_FAQS }),
+	head: ({ loaderData }) => ({
+		meta: [
+			{ title },
+			{ name: "description", content: description },
+			...ogMeta({ title, description, path: REPORT_PATH }),
+		],
+		links: [{ rel: "canonical", href: canonicalUrl(REPORT_PATH) }],
+		scripts: [
+			breadcrumbJsonLd([
+				{ name: "Home", path: "/" },
+				{ name: "Free AI visibility report", path: REPORT_PATH },
+			]),
+			faqJsonLd(loaderData?.faqs ?? []),
+		],
+	}),
+	component: ReportPage,
 });
+
+/* The page opens on the box: the head, one sentence and the box on one side, and the screen a report fills on the other. */
+function Opening() {
+	return (
+		<section id={BOX} className={`${PANEL} scroll-mt-24 pt-10 pb-8 sm:pt-14 lg:pt-20 lg:pb-12`}>
+			<Page className="grid grid-cols-[minmax(0,1fr)] items-center gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]">
+				<div className="min-w-0">
+					<h1 className={`${DISPLAY_S} max-w-[14em] text-ink`}>Run a free AI visibility report for your brand</h1>
+					<p data-speakable className={`${LEAD} mt-6 max-w-[50ch] text-zinc-600`}>
+						Find out if ChatGPT and Gemini name your company when buyers ask. Free, ready in minutes.
+					</p>
+					<div className="mt-9 w-full max-w-[36rem]">
+						<QuickReportForm place="report-page" align="start" source="marketing-report" />
+					</div>
+				</div>
+				<AppShot screen="overview" shape="beside" priority wideOnly className="max-lg:hidden" />
+			</Page>
+		</section>
+	);
+}
+
+/* The way to a report in three numbered steps. */
+function HowItWorks() {
+	return (
+		<section className={`${PANEL} ${PANEL_PAD}`}>
+			<Page>
+				<h2 className={`${HEADING} max-w-[18ch] text-ink`}>How to get your free report</h2>
+				<ol className="mt-10 grid gap-5 md:grid-cols-3">
+					{REPORT_STEPS.map((step, index) => (
+						<li key={step.title} className={`${CARD_LIFT} p-6`}>
+							<span
+								aria-hidden="true"
+								className="grid size-9 place-items-center rounded-full bg-rust text-[0.9375rem] font-semibold text-paper tabular-nums"
+							>
+								{index + 1}
+							</span>
+							<h3 className={`${SUBHEAD} mt-5 text-ink`}>{step.title}</h3>
+							<p className={`${BODY} mt-2 text-zinc-600`}>{step.body}</p>
+						</li>
+					))}
+				</ol>
+			</Page>
+		</section>
+	);
+}
+
+function WhatIsAiVisibility() {
+	return (
+		<section className={`${PANEL} ${PANEL_PAD_TIGHT}`}>
+			<Page>
+				<div className={`${CARD} max-w-[52rem]`}>
+					<h2 className={`${HEADING} text-ink`}>What is AI visibility?</h2>
+					<p data-speakable className={`${BODY} mt-4 max-w-[62ch] text-zinc-700`}>
+						AI visibility is a metric that tracks how frequently and accurately your brand is mentioned or cited as a
+						source by AI search engines and LLMs like ChatGPT, Claude, and Perplexity. Measuring AI visibility allows
+						brands to quantify their share of voice in AI-generated answers and optimize for lost search traffic.
+					</p>
+				</div>
+			</Page>
+		</section>
+	);
+}
+
+/* What a report holds as five cards, then the screen its questions fill. */
+function Inside() {
+	return (
+		<section className={`${PANEL} ${PANEL_PAD}`}>
+			<Page>
+				<div className="grid grid-cols-[minmax(0,1fr)] items-end gap-x-12 gap-y-5 lg:grid-cols-2">
+					<h2 className={`${HEADING} max-w-[18ch] text-ink`}>What your free report shows</h2>
+					<p className={`${BODY} max-w-[44ch] text-zinc-600 lg:justify-self-end`}>
+						The report itself: how often AI names you, who it names in your place, and every question behind the
+						numbers.
+					</p>
+				</div>
+
+				<ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+					{REPORT_SHOWS.map((row) => (
+						<li key={row.title} className={`${CARD_LIFT} p-5`}>
+							<h3 className="font-sans text-[1rem] leading-6 font-semibold text-ink">{row.title}</h3>
+							<p className={`${SMALL} mt-2 text-zinc-600`}>{row.body}</p>
+						</li>
+					))}
+				</ul>
+
+				<AppShot screen="prompts" className="mt-10 lg:mt-14" />
+				<div className={`${SMALL} mt-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 text-zinc-600`}>
+					<p>An example for a made-up coffee brand. Yours is made for your website.</p>
+					<a href={`#${BOX}`} className={`inline-flex items-center gap-1 font-medium text-ink ${LINK}`}>
+						{BOX_BUTTON}
+						<ArrowUpRight aria-hidden="true" className="size-4" />
+					</a>
+				</div>
+			</Page>
+		</section>
+	);
+}
+
+/* In order: the box beside the screen, who uses the platform, the three steps, what a report holds, what AI visibility is, the questions, and the box again. */
+function ReportPage() {
+	const { faqs } = Route.useLoaderData();
+	return (
+		<PageShell>
+			<Opening />
+			<PlatformUsersStrip />
+			<HowItWorks />
+			<Inside />
+			<WhatIsAiVisibility />
+			<Faq items={faqs} title="Free AI visibility report FAQs" />
+			<ClosingPanel from="marketing-report" />
+		</PageShell>
+	);
+}

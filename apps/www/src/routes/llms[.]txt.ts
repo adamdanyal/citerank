@@ -29,6 +29,7 @@ CiteRank.com is answer engine optimization (AEO), also called generative engine 
 - [Platform](${SITE_URL}/platform): Visibility dashboard, per-prompt and per-model tracking, share of voice, sentiment analysis, query fan-out, citation analysis, ranked opportunities, prompt management, full responses, and long-term trends.
 ${featureLinks}
 - [Pricing](${SITE_URL}/pricing): Three self-serve plans from ${usd(ENTRY_PLAN.monthlyUsd)}/month after a free first check with no card, add-ons, and custom plans from ${usd(CUSTOM_PLAN.fromMonthlyUsd)}/month.
+- [Free AI visibility report](${SITE_URL}/free-ai-visibility-report): A free report, read online in the account, of how ChatGPT and Gemini answer up to ${ENTRY_PLAN.prompts} buyer questions about a company: how often they name it, who they name instead and which sites they cite. No card.
 - [About](${SITE_URL}/about): Company facts, founders, pricing, contract terms, and how the team works.
 - [Support](${SITE_URL}/support): How to reach the team by chat or email, plus the LinkedIn community.
 

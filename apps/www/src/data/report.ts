@@ -1,66 +1,83 @@
+import { ENTRY_PLAN, planTools, TOP_PLAN } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
 
-/* The free report page's words. Each states what the product's report run does and nothing more, so a change there is a change here. */
+/* The free report page's words. Each states what the product's first check does and nothing more, so a change there is a change here. */
+
+const QUESTIONS = ENTRY_PLAN.prompts;
+
+/* The way from the box to a report, so nothing after the box is a surprise. */
+export const REPORT_STEPS = [
+	{
+		title: "Enter your website",
+		body: "Type your company’s website in the box. That is all the first step asks.",
+	},
+	{
+		title: "Make your account",
+		body: "Sign up with Google or your email, then confirm the topics, questions and competitors the app suggests. No card.",
+	},
+	{
+		title: "Read your report",
+		body: "It fills in on its own page a few minutes after the check starts, and stays in your account.",
+	},
+];
 
 export const REPORT_SHOWS = [
 	{
 		title: "How often AI names you",
-		body: "The share of answers that name your company, shown for each AI tool.",
+		body: "How many of the answers name your company, for ChatGPT and for Gemini.",
 	},
 	{
 		title: "Who gets named in your place",
 		body: "The competitors the answers name, and how many answers name each one.",
 	},
 	{
+		title: "Where you are left out",
+		body: "Every question we asked, and whether each AI tool named you in its answer.",
+	},
+	{
 		title: "Which websites AI quotes",
 		body: "The sites the answers cite most, sorted by kind, and how often they cite your own pages.",
 	},
 	{
-		title: "Where you are left out",
-		body: "Every question we asked, whether each AI tool named you, and the competitor it named instead.",
-	},
-	{
 		title: "What to do first",
-		body: "Up to three findings from your own figures, each with a step for your first week.",
+		body: "The gaps to close first, taken from your own answers.",
 	},
 ];
 
-/* Three sentences of 205 to 232 characters each, as every FAQ answer on the site (lib/faqs.ts). */
+/* About three short sentences each, as every FAQ answer on the site (lib/faqs.ts). */
 export const REPORT_FAQS: FaqItem[] = [
 	{
 		question: "Does the AI visibility report cost anything?",
 		answer:
-			"No, the report is free, and you need no card and no account to get it. Each company can have one new report every 30 days. A colleague who asks within those 30 days is sent the same report at their own email address.",
+			"No, the report is free, and you need no card to get it. You make an account with Google or your email, and the report is made in it. To keep your questions checked after that, you pick a plan.",
 	},
 	{
 		question: "Can I use any email address?",
 		answer:
-			"Yes, any email address works, and a Gmail or Outlook address is fine. We send a 6-digit code to it first, to check the address is yours, and then the link to your finished report. The website must be your company’s or a client’s.",
+			"Yes, any email address works, and a Gmail or Outlook address is fine. A work address is suggested, since the report is about a company, but it is not required. You can also sign up with your Google account.",
 	},
 	{
 		question: "Which AI tools does the report check?",
-		answer:
-			"The report checks ChatGPT, Gemini, Google AI Overviews and Google AI Mode. Each question is asked once in each tool, from the country you choose. A tool that does not answer from that country is left out of your report.",
+		answer: `The free report checks ChatGPT and Gemini. Each question is asked once in each tool, for the country and language you choose. Plans check them every week or every day, and the ${TOP_PLAN.name} plan checks ${planTools(TOP_PLAN).length} AI tools.`,
 	},
 	{
 		question: "What questions do you ask the AI tools?",
-		answer:
-			"We ask up to 25 questions a buyer might ask AI about what you sell. We write them from the products on your home page, without brand names. They are asked in the language your website is written in, from the country you choose.",
+		answer: `We ask up to ${QUESTIONS} questions a buyer might ask AI about what you sell. The app suggests them from your website, by topic, and you tick the ones to ask before the check runs. You can add your own under any topic.`,
 	},
 	{
 		question: "How long does the report take?",
 		answer:
-			"A report is ready in a few minutes, and its page fills in by itself once it is done. We also email you the link, so you can close the page. If that day’s free reports are all taken, yours is made on the next day with room.",
+			"The check takes a few minutes, and your report fills in as the answers arrive. Before it, you confirm the topics, questions and competitors the app suggests for you. Your report stays in your account, so you can come back to it.",
 	},
 	{
 		question: "Is the report a one-time check?",
 		answer:
-			"Yes, each question is asked once, on the day your report is made. AI answers change from day to day, so a report is a picture of one day. A CiteRank.com plan asks your questions every day and keeps each answer.",
+			"Yes, each question is asked once, on the day your report is made. AI answers change from day to day, so a report is a picture of one day. A CiteRank.com plan asks your questions every week or every day and keeps each answer.",
 	},
 	{
 		question: "How are my details used?",
 		answer:
-			"We use your details to make your report and email it to you. We send our own updates only if you tick that box, and you can stop them at any time. Each request is kept for 12 months and then deleted, as our privacy policy sets out.",
+			"We use your details to make your account and your report. The website you enter is read to suggest your topics, questions and competitors. Our privacy policy says what we keep and for how long.",
 		links: [{ text: "privacy policy", href: "/legal/privacy" }],
 	},
 ];

@@ -10,6 +10,9 @@ export interface MenuLink {
 	about?: string;
 }
 
+/** The free report's page, under Resources in the menu and in the footer. */
+export const REPORT_LINK: MenuLink = { href: "/free-ai-visibility-report", label: "Free AI visibility report" };
+
 export interface MenuGroup {
 	heading: string;
 	links: MenuLink[];

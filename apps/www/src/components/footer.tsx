@@ -7,7 +7,7 @@ import { Logo } from "@/components/logo";
 import { ENTRY_PLAN, usd } from "@/data/product";
 import { externalRel } from "@/lib/external-link";
 import { GLOSSARY_PATH } from "@/lib/glossary-paths";
-import { type MenuLink, useSiteMenu } from "@/lib/site-menu";
+import { type MenuLink, REPORT_LINK, useSiteMenu } from "@/lib/site-menu";
 import { SOCIALS } from "@/lib/socials";
 
 type Column = { heading: string; links: MenuLink[] };
@@ -38,6 +38,7 @@ const PRODUCT: Column = {
 		{ label: "All industries", href: "/industries" },
 		{ label: "Integrations", href: "/integration" },
 		{ label: "Pricing", href: "/pricing" },
+		REPORT_LINK,
 		{ label: "Cost calculator", href: "/ai-visibility-cost-calculator" },
 		{ label: "Documentation", href: "/docs" },
 	],

@@ -44,6 +44,7 @@ interface SitemapEntry {
 const staticPages: SitemapEntry[] = [
 	{ path: "/", changefreq: "weekly", priority: 1.0 },
 	{ path: "/answer-engine-optimization", changefreq: "monthly", priority: 0.9 },
+	{ path: "/free-ai-visibility-report", changefreq: "monthly", priority: 0.8 },
 	{ path: "/generative-engine-optimization", changefreq: "monthly", priority: 0.9 },
 	{ path: "/platform", changefreq: "monthly", priority: 0.9 },
 	{ path: "/why-citerank", changefreq: "monthly", priority: 0.7 },

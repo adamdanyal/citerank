@@ -1,6 +1,6 @@
 import { API_URL } from "@/lib/api";
 
-/** Where the free AI visibility report's page was: the address now leads to the home page. */
+/** The free AI visibility report's page: what the report is, with the box that starts one. */
 export const REPORT_PATH = "/free-ai-visibility-report";
 
 /** The home page's closing box, for a link from further up that page. */
