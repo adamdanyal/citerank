@@ -1,8 +1,10 @@
+import type { EmailWords } from '../email-words';
+
 /*
- * The words of the e-mail sent the day after a free report, when no plan was
- * bought: what the service does, what the report found, and the plans with
- * what each costs. It offers the service and never announces an ending. One
- * e-mail, once.
+ * The e-mail sent the day after a free report, when no plan was bought: what
+ * the service does, what the report found, and the plans with what each
+ * costs. It offers the service and never announces an ending. One e-mail,
+ * once; its words are handed in, in the person's language (email-words.ts).
  */
 
 const RUST = '#b84d25';
@@ -16,12 +18,15 @@ const esc = (value: string) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
+const fill = (text: string, values: Record<string, string | number>) =>
+  text.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? ''));
+
 export interface CheckEndedPlan {
+  /** The plan's id, which picks the line that says what it does. */
+  id: string;
   name: string;
   /** What a month costs, in whole dollars. */
   monthlyUsd: number;
-  /** What the plan does, as the end of "Name, $9 a month: …". */
-  does: string;
 }
 
 export interface CheckEndedDetails {
@@ -34,6 +39,9 @@ export interface CheckEndedDetails {
   rival: string | null;
   plans: CheckEndedPlan[];
   reportUrl: string;
+  words: EmailWords;
+  /** The language of `words`, for the e-mail's own markup. */
+  locale?: string;
 }
 
 export interface CheckEndedMail {
@@ -43,33 +51,33 @@ export interface CheckEndedMail {
 }
 
 export function renderCheckEnded(details: CheckEndedDetails): CheckEndedMail {
-  const { brand, named, answers, rival, plans, reportUrl } = details;
+  const { brand, named, answers, rival, plans, reportUrl, words, locale = 'en' } = details;
   const name = details.firstName?.trim();
 
-  const hello = name ? `Hi ${name},` : 'Hi,';
-  const offer = `Get ${brand} named in more AI answers.`;
-  const how =
-    "CiteRank.com asks AI your buyers' questions every day, and our AI agents write and update pages for your site.";
+  const hello = name ? fill(words.hello, { name }) : words.helloNoName;
+  const offer = fill(words.offer.headline, { brand });
   const found =
     answers > 0
       ? [
-          `Your free report found ${brand} in ${named} of ${answers} AI answers.`,
-          rival ? `${rival} was named most.` : '',
+          fill(words.offer.found, { brand, named, answers }),
+          rival ? fill(words.offer.rival, { rival }) : '',
         ]
           .filter(Boolean)
           .join(' ')
       : '';
-  const pick = 'Pick a plan:';
-  const lines = plans.map((plan) => `${plan.name}, $${plan.monthlyUsd} a month: ${plan.does}`);
-  const button = 'Choose a plan';
-  const reply = 'Questions? Reply to this email.';
-  const sign = 'The CiteRank.com team';
+  const lines = plans.flatMap((plan) => {
+    const does = words.offer.does[plan.id];
+    return does
+      ? [fill(words.offer.planLine, { plan: plan.name, price: plan.monthlyUsd, does })]
+      : [];
+  });
+  const { how, pick, button } = words.offer;
 
-  const paragraph = (words: string) =>
-    `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:${INK};">${esc(words)}</p>`;
+  const paragraph = (text: string) =>
+    `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:${INK};">${esc(text)}</p>`;
 
   return {
-    subject: `Get ${brand} named in more AI answers`,
+    subject: fill(words.offer.subject, { brand }),
     text: [
       hello,
       offer,
@@ -77,26 +85,26 @@ export function renderCheckEnded(details: CheckEndedDetails): CheckEndedMail {
       found,
       [pick, ...lines.map((line) => `- ${line}`)].join('\n'),
       `${button}:\n${reportUrl}`,
-      reply,
-      sign,
+      words.reply,
+      words.sign,
     ]
       .filter(Boolean)
       .join('\n\n'),
     html: [
       '<!doctype html>',
-      '<html lang="en"><body style="margin:0;padding:0;background:#ffffff;">',
-      `<div style="max-width:520px;margin:0 auto;padding:32px 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">`,
+      `<html lang="${esc(locale)}"><body style="margin:0;padding:0;background:#ffffff;">`,
+      `<div${locale === 'ar' ? ' dir="rtl"' : ''} style="max-width:520px;margin:0 auto;padding:32px 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">`,
       paragraph(hello),
       `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;font-weight:700;color:${INK};">${esc(offer)}</p>`,
       paragraph(how),
       ...(found ? [paragraph(found)] : []),
       `<p style="margin:0 0 8px;font-size:16px;line-height:1.6;color:${INK};">${esc(pick)}</p>`,
-      `<ul style="margin:0 0 20px;padding:0 0 0 20px;font-size:16px;line-height:1.6;color:${INK};">`,
+      `<ul style="margin:0 0 20px;padding:0 20px;font-size:16px;line-height:1.6;color:${INK};">`,
       ...lines.map((line) => `<li style="margin:0 0 6px;">${esc(line)}</li>`),
       '</ul>',
       `<p style="margin:8px 0 28px;"><a href="${esc(reportUrl)}" style="display:inline-block;background:${RUST};color:#ffffff;text-decoration:none;font-size:15px;line-height:1;font-weight:600;padding:13px 20px;border-radius:8px;">${esc(button)}</a></p>`,
-      paragraph(reply),
-      `<p style="margin:0;font-size:16px;line-height:1.6;color:${MUTED};">${esc(sign)}</p>`,
+      paragraph(words.reply),
+      `<p style="margin:0;font-size:16px;line-height:1.6;color:${MUTED};">${esc(words.sign)}</p>`,
       '</div>',
       '</body></html>',
     ].join('\n'),

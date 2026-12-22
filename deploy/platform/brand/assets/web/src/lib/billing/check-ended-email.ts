@@ -1,8 +1,9 @@
 import type Stripe from 'stripe';
-import { PLANS, SUBSCRIBABLE_PLANS, type PlanId } from '@/config/plans';
+import { PLANS, SUBSCRIBABLE_PLANS } from '@/config/plans';
 import { firstNameOf } from '@/lib/action-center/first-day';
 import { isFreeCheck, leftWithoutPlan } from '@/lib/billing/free-check';
 import { buildFreeReport, type ReportAnswer } from '@/lib/billing/free-report';
+import { emailWords, pickEmailLocale } from '@/lib/email-words';
 import { readMemberEmails } from '@/lib/member-emails';
 import { sendEmail } from '@/lib/resend-email';
 import { stripe } from '@/lib/stripe';
@@ -22,19 +23,10 @@ const SWITCH = 'FREE_CHECK_ENDED_EMAIL';
 /** On the Stripe customer once the e-mail went. */
 const SENT_KEY = 'check_ended_mail';
 
-/** What each plan does, as the end of "Name, $9 a month: …". */
-const DOES: Partial<Record<PlanId, string>> = {
-  lite: 'ChatGPT is asked your questions again every week.',
-  starter:
-    'ChatGPT and Google AI Overviews are asked every day, and our AI agents write and update pages for your site.',
-  growth: 'the same as Starter, for more brands and five AI tools.',
-};
-
 function plansOnSale(): CheckEndedPlan[] {
   return SUBSCRIBABLE_PLANS.flatMap((id) => {
     const monthlyUsd = PLANS[id].pricing?.monthly;
-    const does = DOES[id];
-    return monthlyUsd != null && does ? [{ name: PLANS[id].name, monthlyUsd, does }] : [];
+    return monthlyUsd != null ? [{ id, name: PLANS[id].name, monthlyUsd }] : [];
   });
 }
 
@@ -63,12 +55,16 @@ export async function sendCheckEndedMail(
 
     const { data: brands } = await supabaseAdmin
       .from('brands')
-      .select('id, name')
+      .select('id, name, language')
       .eq('organization_id', organizationId)
       .eq('is_demo', false)
       .order('created_at', { ascending: true })
       .limit(1);
-    const brand = (brands?.[0] ?? null) as { id: string; name: string } | null;
+    const brand = (brands?.[0] ?? null) as {
+      id: string;
+      name: string;
+      language: string | null;
+    } | null;
     if (!brand) return;
 
     const { data: answers } = await supabaseAdmin
@@ -85,14 +81,20 @@ export async function sendCheckEndedMail(
 
     const { data: members } = await supabaseAdmin
       .from('profiles')
-      .select('id, full_name, role')
+      .select('id, full_name, role, ui_language')
       .eq('organization_id', organizationId)
       .eq('role', 'admin');
-    const admins = (members ?? []) as { id: string; full_name: string | null }[];
+    const admins = (members ?? []) as {
+      id: string;
+      full_name: string | null;
+      ui_language: string | null;
+    }[];
     const emails = await readMemberEmails(admins.map((admin) => admin.id));
     const recipients = admins.flatMap((admin) => {
       const email = emails.get(admin.id);
-      return email ? [{ email, firstName: firstNameOf(admin.full_name) }] : [];
+      // The language the person picked for the app, else the one their brand's questions are asked in.
+      const locale = pickEmailLocale(admin.ui_language, brand.language);
+      return email ? [{ email, firstName: firstNameOf(admin.full_name), locale }] : [];
     });
     if (!recipients.length) return;
 
@@ -109,6 +111,8 @@ export async function sendCheckEndedMail(
           rival: report.rivals[0]?.name ?? null,
           plans: plansOnSale(),
           reportUrl: `${appUrl()}/dashboard`,
+          words: emailWords(recipient.locale),
+          locale: recipient.locale,
         }),
       );
     }

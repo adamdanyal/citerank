@@ -1,3 +1,4 @@
+import { emailWords, pickEmailLocale } from '@/lib/email-words';
 import { alertOwner } from '@/lib/owner-alert';
 import { sendEmail } from '@/lib/resend-email';
 import type { SendOutcome } from '@/lib/send-outcome';
@@ -14,9 +15,21 @@ export async function sendWelcomeEmail(
   firstName: string,
   fullName: string,
   website = '',
+  /** The language the person signed up in, when the sign-up page noted it. */
+  language: string | null = null,
 ): Promise<SendOutcome> {
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000').replace(/\/+$/, '');
-  const outcome = await sendEmail(email, renderWelcome(firstName, `${appUrl}/dashboard`, website));
+  const locale = pickEmailLocale(language);
+  const outcome = await sendEmail(
+    email,
+    renderWelcome({
+      firstName,
+      accountUrl: `${appUrl}/dashboard`,
+      website,
+      words: emailWords(locale),
+      locale,
+    }),
+  );
   if (outcome.result === 'accepted') {
     await alertOwner(`New sign-up: ${email}`, [
       'A new account confirmed its address and was sent the welcome email.',

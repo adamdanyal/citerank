@@ -47,7 +47,7 @@ test("puts the result in the subject and the three figures over one button to th
 	});
 	assert.equal(mail.subject, "Your AI report for Brewline Coffee: named in 1 of 4 answers");
 	const text = mail.html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
-	assert.match(text, /Hi Sam, Your AI report for Brewline Coffee is ready\. We asked ChatGPT, Gemini and Google AI Overviews 2 questions your buyers ask\./);
+	assert.match(text, /Hi Sam, Your AI report for Brewline Coffee is ready\. We asked ChatGPT, Gemini,? and Google AI Overviews the questions your buyers ask\./);
 	assert.match(text, /25% of AI answers named Brewline Coffee: 1 of 4/);
 	assert.match(text, /Northbean The competitor AI named most, in 3 of 4 answers/);
 	assert.match(text, /1 of 2 Questions where AI did not name Brewline Coffee/);
@@ -86,4 +86,13 @@ test("greets one reader by first name, and builds nothing when there are no answ
 	const several = await firstReportEmail(database({ prompt_results: ROWS }), { ...about, readerIds: ["u1", "u2"] });
 	assert.match(several.html, /Hi,/);
 	assert.equal(await firstReportEmail(database({ prompt_results: [] }), about), null);
+});
+
+
+test("writes to one reader in the language they picked for the app, else in the language of the brand's questions", async () => {
+	const about = { brandId: "b1", brandName: "Brewline Coffee", reportUrl: "https://app.example.com/dashboard", readerIds: ["u1"] };
+	const own = await firstReportEmail(database({ prompt_results: ROWS, profiles: [{ full_name: "Sam", ui_language: "de" }], brands: [{ language: "nl" }] }), about);
+	assert.equal(own.subject, renderFirstReportEmail({ firstName: "Sam", brand: "Brewline Coffee", reportUrl: about.reportUrl, report: countFirstReport(ROWS), locale: "de" }).subject);
+	const brands = await firstReportEmail(database({ prompt_results: ROWS, profiles: [{ full_name: "Sam", ui_language: null }], brands: [{ language: "nl" }] }), about);
+	assert.equal(brands.subject, renderFirstReportEmail({ firstName: "Sam", brand: "Brewline Coffee", reportUrl: about.reportUrl, report: countFirstReport(ROWS), locale: "nl" }).subject);
 });

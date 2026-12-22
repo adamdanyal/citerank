@@ -184,7 +184,7 @@
 			"why": "welcome e-mail: send the e-mail itself with the website the person entered, and tell the team of the new account",
 			"file": "src/lib/resend-event.ts",
 			"find": "  return sendResendEvent('user.signed_up', user.email, { first_name: firstNameOf(name) ?? '' });\n",
-			"replace": "  const website = typeof meta.setup_website === 'string' ? meta.setup_website : '';\n  return sendWelcomeEmail(user.email, firstNameOf(name) ?? '', name ?? '', website);\n"
+			"replace": "  const website = typeof meta.setup_website === 'string' ? meta.setup_website : '';\n  const language = typeof meta.signup_locale === 'string' ? meta.signup_locale : null;\n  return sendWelcomeEmail(user.email, firstNameOf(name) ?? '', name ?? '', website, language);\n"
 		},
 		{
 			"why": "team alert: nothing told the team when a trial or a plan started",
@@ -334,7 +334,7 @@
 			"why": "the website from the marketing site's box is kept on the new account too: the confirmation e-mail may be opened in another browser, where the sign-up page's storage isn't",
 			"file": "src/components/auth/sign-up-form.tsx",
 			"find": "        data: {\n          full_name: fullName,\n        },\n",
-			"replace": "        data: {\n          full_name: fullName,\n          ...(siteNamed ? { setup_website: siteNamed } : {}),\n        },\n"
+			"replace": "        data: {\n          full_name: fullName,\n          ...(siteNamed ? { setup_website: siteNamed } : {}),\n          signup_locale: signupLocale,\n        },\n"
 		},
 		{
 			"why": "a plan card can carry the yearly switch beside its price, as on the site's pricing page (our own component)",
@@ -712,7 +712,7 @@
 			"why": "setup's last step is the one look before the free check: it says what happens next in plain words and how many questions were picked, with the way to see them",
 			"file": "src/app/[locale]/(onboarding)/dashboard/onboarding/page.tsx",
 			"find": "              <h1 className=\"text-2xl font-bold tracking-tight\">Add your competitors</h1>\n              <p className=\"text-sm text-muted-foreground mt-1\">\n                We&apos;ll track how often competitors appear alongside your brand in AI responses.\n              </p>\n",
-			"replace": "              <h1 className=\"text-2xl font-bold tracking-tight\">Last look before your check</h1>\n              <p className=\"text-sm text-muted-foreground mt-1\">\n                We ask AI your questions and count how often it names you, and how often it names\n                these competitors.\n              </p>\n              <AutoSetupSummary\n                questions={topicPrompts.reduce(\n                  (sum, tp) => sum + tp.prompts.filter((p) => p.picked).length,\n                  0,\n                )}\n                onEdit={() => setStep(4)}\n              />\n"
+			"replace": "              <h1 className=\"text-2xl font-bold tracking-tight\">\n                {tSetup('autoSetup.lastLookTitle')}\n              </h1>\n              <p className=\"text-sm text-muted-foreground mt-1\">\n                {tSetup('autoSetup.lastLookBody')}\n              </p>\n              <AutoSetupSummary\n                questions={topicPrompts.reduce(\n                  (sum, tp) => sum + tp.prompts.filter((p) => p.picked).length,\n                  0,\n                )}\n                onEdit={() => setStep(4)}\n              />\n"
 		},
 		{
 			"why": "the report: a purchase started from it may name it as the place to come back to",
@@ -791,6 +791,18 @@
 			"file": "src/app/[locale]/(dashboard)/dashboard/admin/report-cards/page.tsx",
 			"find": "  const stats = await loadReportCardStats(supabaseAdmin);\n  return <ReportCardAdmin stats={stats} />;\n",
 			"replace": "  const stats = await loadFreeReportStats(supabaseAdmin);\n  return <FreeReportAdmin stats={stats} />;\n"
+		},
+		{
+			"why": "sign-up: the form can read the language its page is shown in",
+			"file": "src/components/auth/sign-up-form.tsx",
+			"find": "import { useTranslations } from 'next-intl';\n",
+			"replace": "import { useLocale, useTranslations } from 'next-intl';\n"
+		},
+		{
+			"why": "sign-up: the language the page is shown in is kept with the new account, so its first e-mail comes in that language",
+			"file": "src/components/auth/sign-up-form.tsx",
+			"find": "  const t = useTranslations('auth');\n",
+			"replace": "  const t = useTranslations('auth');\n  const signupLocale = useLocale();\n"
 		}
 	],
 	"server": [
@@ -1276,7 +1288,7 @@
 			"why": "first-report e-mail: the numbers e-mail goes to everyone, and the platform's own e-mail only when there are no answers to count",
 			"file": "src/lib/first-results-email.js",
 			"find": "    const { subject, html } = renderFirstResultsEmail({ brandName: brand.name, locale });\n",
-			"replace": "    const own = await firstReportEmail(supabaseAdmin, {\n      brandId,\n      brandName: brand.name,\n      reportUrl: `${appOrigin()}/dashboard`,\n      readerIds: group.map((person) => person.id),\n    }).catch(() => null);\n    const { subject, html } = own ?? renderFirstResultsEmail({ brandName: brand.name, locale });\n"
+			"replace": "    const own = await firstReportEmail(supabaseAdmin, {\n      brandId,\n      brandName: brand.name,\n      reportUrl: `${appOrigin()}/dashboard`,\n      readerIds: group.map((person) => person.id),\n      locale,\n    }).catch(() => null);\n    const { subject, html } = own ?? renderFirstResultsEmail({ brandName: brand.name, locale });\n"
 		}
 	]
 }

@@ -2,6 +2,7 @@
 // Run with: node --test deploy/platform/brand/tests/check-ended-email.test.mjs
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { EMAIL_WORDS } from "../assets/web/src/lib/email-words.ts";
 import { renderCheckEnded } from "../assets/web/src/lib/billing/check-ended-copy.ts";
 
 const details = {
@@ -11,10 +12,12 @@ const details = {
 	answers: 50,
 	rival: "Northbean",
 	plans: [
-		{ name: "Lite", monthlyUsd: 9, does: "your questions are asked again every week." },
-		{ name: "Starter", monthlyUsd: 49, does: "they are asked every day." },
+		{ id: "lite", name: "Lite", monthlyUsd: 9 },
+		{ id: "starter", name: "Starter", monthlyUsd: 49 },
+		{ id: "unknown", name: "Nameless", monthlyUsd: 1 },
 	],
 	reportUrl: "https://app.example.com/dashboard",
+	words: EMAIL_WORDS.en,
 };
 
 test("opens on the offer: what the service does for the brand, before anything else", () => {
@@ -36,10 +39,11 @@ test("says what the free report found and who was named most", () => {
 	assert.match(mail.text, /Your free report found Brewline Coffee in 3 of 50 AI answers\. Northbean was named most\./);
 });
 
-test("lists every plan with its price, and has one button, to choose a plan", () => {
+test("lists every plan it has words for with its price, and has one button, to choose a plan", () => {
 	const mail = renderCheckEnded(details);
-	assert.match(mail.text, /- Lite, \$9 a month: your questions are asked again every week\./);
-	assert.match(mail.text, /- Starter, \$49 a month: they are asked every day\./);
+	assert.match(mail.text, /- Lite, \$9 a month: ChatGPT is asked your questions again every week\./);
+	assert.match(mail.text, /- Starter, \$49 a month: ChatGPT and Google AI Overviews are asked every day, and our AI agents write and update pages for your site\./);
+	assert.doesNotMatch(mail.text, /Nameless/);
 	assert.equal(mail.html.match(/<a /g).length, 1);
 	assert.match(mail.html, /href="https:\/\/app\.example\.com\/dashboard"[^>]*>Choose a plan<\/a>/);
 });

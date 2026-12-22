@@ -3,8 +3,10 @@
  * platform's two plain sentences: the report's own numbers, then one button
  * to it. The counts follow the report screen's rules
  * (web: lib/billing/free-report.ts), so the e-mail and the screen agree.
- * Written in English, as the report screen is, and sent to everyone.
+ * Sent to everyone, in the reader's language (email-words.js).
  */
+
+import { emailWords, fill, isRtl, pickEmailLocale } from './email-words.js';
 
 const RUST = '#b84d25';
 const INK = '#1a1917';
@@ -28,8 +30,14 @@ const esc = (value) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
-const listed = (names) =>
-  names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+/** Names in a row, as the language lists them ("A, B and C"). */
+function listed(names, locale) {
+  try {
+    return new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(names);
+  } catch {
+    return names.join(', ');
+  }
+}
 
 /**
  * Counts a brand's stored answers: the latest one for each question on each
@@ -82,51 +90,59 @@ const figure = ([value, label], index) =>
 
 /**
  * @param {{ firstName: string | null, brand: string, reportUrl: string,
- *   report: ReturnType<typeof countFirstReport> }} details
+ *   report: ReturnType<typeof countFirstReport>, locale?: string | null }} details
  * @returns {{ subject: string, html: string }}
  */
-export function renderFirstReportEmail({ firstName, brand, reportUrl, report }) {
-  const name = esc(brand);
+export function renderFirstReportEmail({ firstName, brand, reportUrl, report, locale = 'en' }) {
+  const language = pickEmailLocale(locale);
+  const words = emailWords(language);
   const { answers, named, rival, questions, leftOut, tools } = report;
   const share = Math.round((named / answers) * 100);
   const figures = [
-    [`<span style="color:${RUST};">${share}%</span>`, `of AI answers named ${name}: ${named} of ${answers}`],
+    [
+      `<span style="color:${RUST};">${share}%</span>`,
+      esc(fill(words.ready.share, { brand, named, answers })),
+    ],
     rival
-      ? [esc(rival.name), `The competitor AI named most, in ${rival.answers} of ${answers} answers`]
+      ? [esc(rival.name), esc(fill(words.ready.rival, { count: rival.answers, answers }))]
       : null,
-    [`${leftOut} of ${questions}`, `Questions where AI did not name ${name}`],
+    [esc(fill(words.ready.leftOutValue, { leftOut, questions })), esc(fill(words.ready.leftOut, { brand }))],
   ]
     .filter(Boolean)
     .map(figure);
 
-  const paragraph = (words, colour = INK) =>
-    `  <p style="font-size:16px;line-height:1.6;margin:0 0 16px;color:${colour};">${words}</p>`;
+  const paragraph = (text, colour = INK) =>
+    `  <p style="font-size:16px;line-height:1.6;margin:0 0 16px;color:${colour};">${esc(text)}</p>`;
   const html = [
-    `<div style="font-family:${FONT};max-width:560px;margin:0 auto;padding:32px 24px;color:${INK};">`,
-    paragraph(firstName ? `Hi ${esc(firstName)},` : 'Hi,'),
-    paragraph(`Your AI report for ${name} is ready. We asked ${esc(listed(tools))} ${questions} questions your buyers ask.`),
+    `<div${isRtl(language) ? ' dir="rtl"' : ''} style="font-family:${FONT};max-width:560px;margin:0 auto;padding:32px 24px;color:${INK};">`,
+    paragraph(firstName ? fill(words.hello, { name: firstName }) : words.helloNoName),
+    paragraph(fill(words.ready.lead, { brand, tools: listed(tools, language) })),
     `  <table role="presentation" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:separate;background:${PAPER};border-radius:12px;margin:4px 0 24px 0;">`,
     ...figures,
     '  </table>',
-    `  <p style="margin:8px 0 28px;"><a href="${esc(reportUrl)}" style="display:inline-block;text-decoration:none;font-size:15px;line-height:1;font-weight:600;border-radius:10px;background:${RUST};color:#ffffff;padding:14px 22px;">See my report</a></p>`,
-    paragraph('Questions? Reply to this email.'),
-    paragraph('The CiteRank.com team', MUTED),
-    `  <p style="font-size:13px;line-height:1.5;color:${MUTED};border-top:1px solid ${LINE};padding-top:20px;margin:32px 0 0;">We send this once, when your first report is ready.</p>`,
+    `  <p style="margin:8px 0 28px;"><a href="${esc(reportUrl)}" style="display:inline-block;text-decoration:none;font-size:15px;line-height:1;font-weight:600;border-radius:10px;background:${RUST};color:#ffffff;padding:14px 22px;">${esc(words.ready.button)}</a></p>`,
+    paragraph(words.reply),
+    paragraph(words.sign, MUTED),
+    `  <p style="font-size:13px;line-height:1.5;color:${MUTED};border-top:1px solid ${LINE};padding-top:20px;margin:32px 0 0;">${esc(words.ready.footer)}</p>`,
     '</div>',
   ].join('\n');
 
-  return { subject: `Your AI report for ${brand}: named in ${named} of ${answers} answers`, html };
+  return { subject: fill(words.ready.subject, { brand, named, answers }), html };
 }
 
 /**
  * The e-mail for a brand's first report, or null when it has no answers to
  * count, so the sender falls back to the platform's own e-mail.
  *
+ * Its language: the one a single reader picked for the app, else the one the
+ * brand's questions are asked in. Several readers share `locale`, their own
+ * app language, and the brand's when that is unset (English).
+ *
  * @param {import('@supabase/supabase-js').SupabaseClient} db
- * @param {{ brandId: string, brandName: string, reportUrl: string, readerIds: string[] }} about
- *   One reader is greeted by first name; several are greeted together.
+ * @param {{ brandId: string, brandName: string, reportUrl: string, readerIds: string[],
+ *   locale?: string | null }} about One reader is greeted by first name; several are greeted together.
  */
-export async function firstReportEmail(db, { brandId, brandName, reportUrl, readerIds }) {
+export async function firstReportEmail(db, { brandId, brandName, reportUrl, readerIds, locale = null }) {
   const { data: rows, error } = await db
     .from('prompt_results')
     .select('prompt_id, platform, mention_count, competitor_mentions, created_at')
@@ -137,14 +153,23 @@ export async function firstReportEmail(db, { brandId, brandName, reportUrl, read
   const report = countFirstReport(rows);
   if (report.answers === 0) return null;
 
+  const { data: brand } = await db.from('brands').select('language').eq('id', brandId).maybeSingle();
   let firstName = null;
+  let picked = locale && locale !== 'en' ? locale : null;
   if (readerIds.length === 1) {
     const { data: profile } = await db
       .from('profiles')
-      .select('full_name')
+      .select('full_name, ui_language')
       .eq('id', readerIds[0])
       .maybeSingle();
     firstName = String(profile?.full_name ?? '').trim().split(/\s+/)[0] || null;
+    picked = profile?.ui_language ?? picked;
   }
-  return renderFirstReportEmail({ firstName, brand: brandName, reportUrl, report });
+  return renderFirstReportEmail({
+    firstName,
+    brand: brandName,
+    reportUrl,
+    report,
+    locale: pickEmailLocale(picked, brand?.language),
+  });
 }
