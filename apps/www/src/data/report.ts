@@ -1,4 +1,4 @@
-import { ENTRY_PLAN, planTools, TOP_PLAN } from "@/data/product";
+import { ENTRY_PLAN, firstCheckTools, toolNames } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
 
 /* The free report page's words. Each states what the product's first check does and nothing more, so a change there is a change here. */
@@ -24,7 +24,7 @@ export const REPORT_STEPS = [
 export const REPORT_SHOWS = [
 	{
 		title: "How often AI names you",
-		body: "How many of the answers name your company, for ChatGPT and for Gemini.",
+		body: "How many of the answers name your company, for each AI tool.",
 	},
 	{
 		title: "Who gets named in your place",
@@ -58,7 +58,8 @@ export const REPORT_FAQS: FaqItem[] = [
 	},
 	{
 		question: "Which AI tools does the report check?",
-		answer: `The free report checks ChatGPT and Gemini. Each question is asked once in each tool, for the country and language you choose. Plans check them every week or every day, and the ${TOP_PLAN.name} plan checks ${planTools(TOP_PLAN).length} AI tools.`,
+		answer: `The free report checks ${toolNames(firstCheckTools())}. Each question is asked once in each tool, for the country and language you choose. After it, each plan keeps checking the AI tools shown on the pricing page.`,
+		links: [{ text: "pricing page", href: "/pricing" }],
 	},
 	{
 		question: "What questions do you ask the AI tools?",

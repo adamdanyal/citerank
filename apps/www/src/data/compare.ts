@@ -874,6 +874,7 @@ const named = (tools: AiTool[]) => LIST.format(tools.map((tool) => tool.label));
 
 const AUDIT_CHECKS = 49;
 const APP_LANGUAGES = 13;
+const LITE_TOOLS = named(planTools(ENTRY_PLAN));
 const STARTER_TOOLS = named(planTools(STARTER_PLAN));
 const GROWTH_ONLY_TOOLS = named(planTools(TOP_PLAN).filter((tool) => tool.tier === "growth"));
 const GROWTH_TOOL_COUNT = planTools(TOP_PLAN).length;
@@ -993,7 +994,7 @@ function compareGroups(rival: Rival): CompareGroup[] {
 			rows: [
 				{
 					label: "AI tools tracked",
-					ours: `${STARTER_TOOLS} on ${LITE} and ${STARTER}; ${GROWTH_ONLY_TOOLS} added on ${TOP_PLAN.name}; ${ADD_ON_TOOLS} as add-ons on ${TOP_PLAN.name}`,
+					ours: `${LITE_TOOLS} on ${LITE}; ${STARTER_TOOLS} on ${STARTER}; ${GROWTH_ONLY_TOOLS} added on ${TOP_PLAN.name}; ${ADD_ON_TOOLS} as add-ons on ${TOP_PLAN.name}`,
 					theirs: rival.tools.cell,
 				},
 				...plan.tracking,
@@ -1054,7 +1055,7 @@ function differences(rival: Rival): Point[] {
 		{ title: "Entry price", text: `CiteRank.com starts at ${ENTRY_PRICE}. ${rival.price.sentence}` },
 		{
 			title: "AI tools",
-			text: `${LITE} and ${STARTER} follow ${STARTER_TOOLS}, and ${GROWTH} follows ${GROWTH_TOOL_COUNT} AI tools. ${rival.tools.sentence}`,
+			text: `${LITE} follows ${LITE_TOOLS}, ${STARTER} follows ${STARTER_TOOLS}, and ${GROWTH} follows ${GROWTH_TOOL_COUNT} AI tools. ${rival.tools.sentence}`,
 		},
 		{
 			title: "Starting free",
@@ -1128,7 +1129,7 @@ function compareFaqs(rival: Rival): FaqItem[] {
 		{
 			question: `Which AI tools do CiteRank.com and ${name} track?`,
 			answer: closedWith(
-				`CiteRank.com follows ${STARTER_TOOLS} on ${LITE} and ${STARTER}, and ${GROWTH_TOOL_COUNT} AI tools on ${GROWTH}. ${rival.tools.sentence}`,
+				`CiteRank.com follows ${LITE_TOOLS} on ${LITE}, ${STARTER_TOOLS} on ${STARTER}, and ${GROWTH_TOOL_COUNT} AI tools on ${GROWTH}. ${rival.tools.sentence}`,
 				[
 					"Lists change often.",
 					"Both lists change often.",
@@ -1513,7 +1514,7 @@ export const COMPARE_INDEX_FAQS: FaqItem[] = [
 	},
 	{
 		question: "Which AI tools does CiteRank.com track?",
-		answer: `${LITE} and ${STARTER} track ${STARTER_TOOLS}, and ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. ${ADD_ON_TOOLS} are sold as add-ons on ${GROWTH}. Each question is asked once a day on each, or every 7 days on ${LITE}.`,
+		answer: `${LITE} tracks ${LITE_TOOLS}, ${STARTER} tracks ${STARTER_TOOLS}, and ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. ${ADD_ON_TOOLS} are sold as add-ons on ${GROWTH}. Each question is asked once a day on each, or every 7 days on ${LITE}.`,
 	},
 	{
 		question: "What does CiteRank.com cost?",

@@ -32,9 +32,9 @@ export interface ProductPointer {
 	label: string;
 }
 
-const ENTRY_TOOLS = planTools(STARTER_PLAN);
-const TOP_PLAN_ADDS = planTools(TOP_PLAN).filter((tool) => !ENTRY_TOOLS.includes(tool));
-const PLAN_TOOLS = `CiteRank.com tracks ${toolNames(ENTRY_TOOLS)} on the ${ENTRY_PLAN.name} and ${STARTER_PLAN.name} plans, and adds ${toolNames(TOP_PLAN_ADDS)} on ${TOP_PLAN.name}.`;
+const STARTER_TOOLS = planTools(STARTER_PLAN);
+const TOP_PLAN_ADDS = planTools(TOP_PLAN).filter((tool) => !STARTER_TOOLS.includes(tool));
+const PLAN_TOOLS = `CiteRank.com tracks ${toolNames(planTools(ENTRY_PLAN))} on the ${ENTRY_PLAN.name} plan, ${toolNames(STARTER_TOOLS)} on ${STARTER_PLAN.name}, and adds ${toolNames(TOP_PLAN_ADDS)} on ${TOP_PLAN.name}.`;
 
 export const PRODUCT_POINTERS = {
 	overview: {

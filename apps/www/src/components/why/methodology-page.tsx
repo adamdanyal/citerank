@@ -61,7 +61,7 @@ const STEPS = [
 /* How each AI tool is asked, and one thing worth knowing about it. */
 const HOW_ASKED: Record<string, [string, string]> = {
 	chatgpt: ["Asked with web search on.", "It shares a sample of the web searches it ran."],
-	gemini: ["Asked in Gemini, Google's assistant.", "It is part of every plan."],
+	gemini: ["Asked in Gemini, Google's assistant.", `It is part of ${GROWTH}.`],
 	"google-ai-overviews": [
 		"Your question is run as a Google search, and the AI Overview at the top is read.",
 		"Google shows no AI Overview for some searches.",

@@ -45,9 +45,11 @@ import {
 	type AiTool,
 	addOnsOnSale,
 	allTools,
+	inEveryPlan,
 	PRODUCT_PLANS,
 	planTools,
 	SLOTS_PER_PACK,
+	STARTER_PLAN,
 	TOP_PLAN,
 	toolsOnSale,
 	usd,
@@ -323,7 +325,8 @@ function ToolMark({ tool }: { tool: AiTool }) {
 
 /* What a tool's tile says under its name: the plans that include it, or what a pack of its tracking costs. */
 function toolTag(tool: AiTool): string {
-	if (tool.tier === "starter") return "All plans";
+	if (inEveryPlan(tool)) return "All plans";
+	if (tool.tier === "starter") return `From ${STARTER_PLAN.name}`;
 	if (tool.tier === "growth") return TOP_PLAN.name;
 	const addOn = addOnsOnSale("slots").find((entry) => entry.toolId === tool.id);
 	return addOn?.monthlyUsd ? `+${usd(addOn.monthlyUsd)}` : "Add-on";
@@ -427,7 +430,9 @@ function sampleRow(tool?: Tool): ToolRow {
 function Legend() {
 	return (
 		<p className={`${SMALL} mt-6 flex flex-wrap gap-x-6 gap-y-2 text-zinc-600`}>
-			<span>All plans or {TOP_PLAN.name}: included</span>
+			<span>
+				All plans, From {STARTER_PLAN.name}, {TOP_PLAN.name}: included in those plans
+			</span>
 			<span>
 				+$: a {TOP_PLAN.name} add-on for {SLOTS_PER_PACK} tracked questions a month, each asked once a day
 			</span>

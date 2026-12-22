@@ -22,10 +22,10 @@ export interface AiTool {
 /* Every AI tool the product names, in the order the site lists them. */
 const AI_TOOLS: AiTool[] = [
 	{ id: "chatgpt", label: "ChatGPT", icon: "chatgpt", tier: "starter", soon: false },
-	{ id: "google-ai-overviews", label: "Google AI Overviews", icon: "google-ai-overview", tier: "growth", soon: false },
+	{ id: "google-ai-overviews", label: "Google AI Overviews", icon: "google-ai-overview", tier: "starter", soon: false },
 	{ id: "google-ai-mode", label: "Google AI Mode", icon: "google-ai-mode", tier: "growth", soon: false },
 	{ id: "bing-ai-mode", label: "Bing AI Mode", icon: "bing-ai-mode", tier: "growth", soon: false },
-	{ id: "gemini", label: "Gemini", icon: "gemini", tier: "starter", soon: false },
+	{ id: "gemini", label: "Gemini", icon: "gemini", tier: "growth", soon: false },
 	{ id: "claude", label: "Claude", icon: "claude", tier: "extra", soon: false },
 	{ id: "perplexity", label: "Perplexity", icon: "perplexity", tier: "extra", soon: false },
 	{ id: "copilot", label: "Microsoft Copilot", icon: "copilot", tier: "extra", soon: false },
@@ -85,7 +85,7 @@ export const PRODUCT_PLANS: ProductPlan[] = [
 	{
 		key: "lite",
 		name: "Lite",
-		sentence: "See what AI says about your business, once a week.",
+		sentence: "See what ChatGPT says about your business, once a week.",
 		monthlyUsd: 9,
 		yearlyUsd: 86,
 		brands: 1,
@@ -99,12 +99,13 @@ export const PRODUCT_PLANS: ProductPlan[] = [
 		addOns: false,
 		checked: "weekly",
 		agentsAndContent: false,
-		adds: ["ChatGPT and Gemini, checked every 7 days"],
+		adds: ["ChatGPT, checked every 7 days"],
 	},
 	{
 		key: "starter",
 		name: "Starter",
-		sentence: "See it every day, and our AI agents write and update pages for your site.",
+		sentence:
+			"See what ChatGPT and Google AI Overviews say every day. Our AI agents write and update pages for your site.",
 		monthlyUsd: 49,
 		yearlyUsd: 470,
 		brands: 1,
@@ -158,7 +159,7 @@ export const ENTRY_PLAN = PRODUCT_PLANS[0] as ProductPlan;
 export const STARTER_PLAN = PRODUCT_PLANS.find((plan) => plan.key === "starter") as ProductPlan;
 export const TOP_PLAN = PRODUCT_PLANS[PRODUCT_PLANS.length - 1] as ProductPlan;
 
-/** Every new account's questions are asked once on ChatGPT and Gemini, free and with no card. A plan is paid from its first day. */
+/** Every new account's questions are asked once on the four tools below, free and with no card. A plan is paid from its first day. */
 export const FIRST_CHECK = { free: true, cardRequired: false } as const;
 
 /** A year paid at once is twelve months less this, rounded to the dollar. */
@@ -253,10 +254,22 @@ export const SLOT_DISCOUNT_STEPS = [
 
 export const TOOL_COUNT = toolsOnSale().length;
 
-/** The AI tools a plan checks without add-ons: its own tier's and every tier's below it. Lite checks Starter's. */
+/** What the free first check asks: the tools the free report has always covered. */
+const FIRST_CHECK_TOOL_IDS = ["chatgpt", "gemini", "google-ai-overviews", "google-ai-mode"];
+
+export function firstCheckTools(): AiTool[] {
+	return FIRST_CHECK_TOOL_IDS.flatMap((id) => RUNNING_TOOLS.filter((tool) => tool.id === id));
+}
+
+/** The AI tools a plan checks without add-ons: its own tier's and every tier's below it. Lite checks ChatGPT alone. */
 export function planTools(plan: ProductPlan): AiTool[] {
-	const reach = TIER_ORDER.indexOf(plan.key === "lite" ? "starter" : plan.key);
+	if (plan.key === "lite") return RUNNING_TOOLS.filter((tool) => tool.id === "chatgpt");
+	const reach = TIER_ORDER.indexOf(plan.key);
 	return RUNNING_TOOLS.filter((tool) => TIER_ORDER.indexOf(tool.tier) <= reach);
+}
+
+export function inEveryPlan(tool: AiTool): boolean {
+	return PRODUCT_PLANS.every((plan) => planTools(plan).some((entry) => entry.id === tool.id));
 }
 
 /** Every question is asked on each of the plan's AI tools once a day, or once every 7 days. */

@@ -1,5 +1,5 @@
 import { Check, X } from "lucide-react";
-import { ENTRY_PLAN, usd } from "@/data/product";
+import { ENTRY_PLAN, firstCheckTools, toolNames, usd } from "@/data/product";
 import { BODY, SMALL } from "../v2/kit";
 import { SectionHead } from "./parts";
 
@@ -12,7 +12,7 @@ const STEPS: [string, string][] = [
 	],
 	[
 		"See your free first check",
-		"Your questions are asked once on ChatGPT and Gemini. No card. The results stay in your account.",
+		`Your questions are asked once on ${toolNames(firstCheckTools())}. No card. The results stay in your account.`,
 	],
 	[
 		"Pick a plan when you want it kept up to date",

@@ -2,6 +2,7 @@ import type { AppScreen } from "@/components/app-shot";
 import {
 	type AiTool,
 	ENTRY_PLAN,
+	inEveryPlan,
 	planTools,
 	STARTER_PLAN,
 	TOP_PLAN,
@@ -84,7 +85,8 @@ export type Industry = StandardIndustry | LongIndustry;
 
 /* Where each AI tool can be followed, read from the plans. */
 function toolPlan(tool: AiTool): string {
-	if (tool.tier === "starter") return "Every plan";
+	if (inEveryPlan(tool)) return "Every plan";
+	if (tool.tier === "starter") return `${STARTER_PLAN.name} and ${TOP_PLAN.name}`;
 	if (tool.tier === "growth") return TOP_PLAN.name;
 	return `${TOP_PLAN.name} add-on`;
 }
@@ -97,6 +99,7 @@ function toolCards(texts: Record<string, string>, visits: string): BlockCard[] {
 	return [...cards, { title: "Visits from AI", tag: `${STARTER_PLAN.name} and ${TOP_PLAN.name}`, text: visits }];
 }
 
+const LITE_TOOLS = toolNames(planTools(ENTRY_PLAN));
 const STARTER_TOOLS = toolNames(planTools(STARTER_PLAN));
 const GROWTH_TOOL_COUNT = planTools(TOP_PLAN).length;
 const MORE_TOOLS = GROWTH_TOOL_COUNT - planTools(STARTER_PLAN).length;
@@ -106,7 +109,7 @@ function measureCards(opts: { askers: string; sources: string; topics: string; f
 	return [
 		{
 			title: "Follow the questions",
-			text: `Follow what ${opts.askers} ask on ${STARTER_TOOLS}, and on ${GROWTH_TOOL_COUNT} AI tools with ${TOP_PLAN.name}, once a day, or every 7 days on ${ENTRY_PLAN.name}.`,
+			text: `Follow what ${opts.askers} ask on ${STARTER_TOOLS}, and on ${GROWTH_TOOL_COUNT} AI tools with ${TOP_PLAN.name}, once a day, or on ${LITE_TOOLS} every 7 days with ${ENTRY_PLAN.name}.`,
 		},
 		{
 			title: "See the searches behind an answer",
@@ -173,7 +176,7 @@ function agencyFaq(field: string): FaqItem {
 function planFaq(who: string): FaqItem {
 	return {
 		question: `Which plan fits ${who}?`,
-		answer: `${ENTRY_PLAN.name}, at ${usd(ENTRY_PLAN.monthlyUsd)} a month, covers ${ENTRY_PLAN.prompts} questions on ${STARTER_TOOLS} every 7 days, and ${STARTER_PLAN.name}, at ${usd(STARTER_PLAN.monthlyUsd)}, ${STARTER_PLAN.prompts} every day. ${TOP_PLAN.name} adds ${MORE_TOOLS} more AI tools, ${TOP_PLAN.brands} brands and tracking in more than one country. The first check is free, with no card.`,
+		answer: `${ENTRY_PLAN.name}, at ${usd(ENTRY_PLAN.monthlyUsd)} a month, covers ${ENTRY_PLAN.prompts} questions on ${LITE_TOOLS} every 7 days, and ${STARTER_PLAN.name}, at ${usd(STARTER_PLAN.monthlyUsd)}, ${STARTER_PLAN.prompts} on ${STARTER_TOOLS} every day. ${TOP_PLAN.name} adds ${MORE_TOOLS} more AI tools, ${TOP_PLAN.brands} brands and tracking in more than one country. The first check is free, with no card.`,
 	};
 }
 
@@ -832,7 +835,7 @@ export const industries: Industry[] = [
 			},
 			{
 				question: "Can CiteRank.com follow Google AI Overviews for product searches?",
-				answer: `Yes, on ${TOP_PLAN.name}. It records the brands and products that the summary at the top of Google results names. Each answer is kept with the pages it quotes, so you can see which sites shape what shoppers are told.`,
+				answer: `Yes, on ${STARTER_PLAN.name} and ${TOP_PLAN.name}. It records the brands and products that the summary at the top of Google results names. Each answer is kept with the pages it quotes, so you can see which sites shape what shoppers are told.`,
 			},
 			{
 				question: "How does CiteRank.com compare my brand with rivals?",
@@ -1527,7 +1530,7 @@ export const industries: Industry[] = [
 					},
 					{
 						title: "Follow Google AI Overviews",
-						text: `See which brands, dealers and sources the Google AI summary names, on ${TOP_PLAN.name}.`,
+						text: `See which brands, dealers and sources the Google AI summary names, on ${STARTER_PLAN.name} and ${TOP_PLAN.name}.`,
 					},
 					{
 						title: "Follow Google AI Mode",
@@ -1761,7 +1764,7 @@ export const industries: Industry[] = [
 			},
 			{
 				question: "Can CiteRank.com follow Google AI Overviews for car searches?",
-				answer: `Yes, on ${TOP_PLAN.name}. It records the brands, models, dealers and sites that the summary at the top of Google results names. Each one is kept with the pages it quotes, so you can see who shapes the answer you get.`,
+				answer: `Yes, on ${STARTER_PLAN.name} and ${TOP_PLAN.name}. It records the brands, models, dealers and sites that the summary at the top of Google results names. Each one is kept with the pages it quotes, so you can see who shapes the answer you get.`,
 			},
 			{
 				question: "What is a fan-out in a car search?",

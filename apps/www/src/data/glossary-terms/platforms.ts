@@ -1,6 +1,6 @@
 import { trackerSlug } from "@/data/features";
 import type { GlossaryTerm, ProductKey, ProductPointer } from "@/data/glossary";
-import { addOnsOnSale, SLOTS_PER_PACK, TOP_PLAN, usd } from "@/data/product";
+import { addOnsOnSale, SLOTS_PER_PACK, STARTER_PLAN, TOP_PLAN, usd } from "@/data/product";
 
 function packPrice(toolId: string): string | undefined {
 	const addOn = addOnsOnSale("slots").find((entry) => entry.toolId === toolId);
@@ -125,7 +125,7 @@ export const platformTerms: GlossaryTerm[] = [
 		],
 		related: ["google-ai-mode", "google-ai-overviews", "ai-search-platforms", "googlebot-google-extended", "grounding"],
 		product: {
-			text: "CiteRank.com asks Gemini your questions once a day on Starter and Growth, and once every 7 days on Lite, and keeps each answer with the pages it cited.",
+			text: `On the ${TOP_PLAN.name} plan, CiteRank.com asks Gemini your questions once a day, and keeps each answer with the pages it cited.`,
 			href: "/features/gemini-visibility-tracker",
 			label: "Gemini tracker",
 		},
@@ -327,7 +327,7 @@ export const platformTerms: GlossaryTerm[] = [
 		],
 		related: ["google-ai-mode", "answer-engines", "ai-citations", "zero-click-search", "google-ai-overviews-tracker"],
 		product: {
-			text: "On the Growth plan, CiteRank.com runs your questions as Google searches once a day and reads the AI Overview at the top.",
+			text: `On the ${STARTER_PLAN.name} and ${TOP_PLAN.name} plans, CiteRank.com runs your questions as Google searches once a day and reads the AI Overview at the top.`,
 			href: "/features/google-ai-overviews-rank-tracker",
 			label: "Google AI Overviews tracker",
 		},

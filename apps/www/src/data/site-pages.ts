@@ -11,6 +11,7 @@ import {
 	SLOTS_PER_PACK,
 	STARTER_PLAN,
 	TOP_PLAN,
+	toolNames,
 	usd,
 	YEARLY_PERCENT_OFF,
 } from "@/data/product";
@@ -33,6 +34,9 @@ const CUSTOM = CUSTOM_PLAN.name;
 const STARTER_PRICE = usd(STARTER_PLAN.monthlyUsd);
 const GROWTH_PRICE = usd(TOP_PLAN.monthlyUsd);
 const CUSTOM_PRICE = usd(CUSTOM_PLAN.fromMonthlyUsd);
+const LITE_TOOLS = toolNames(planTools(ENTRY_PLAN));
+const STARTER_TOOLS = toolNames(planTools(STARTER_PLAN));
+const GROWTH_ONLY_TOOLS = toolNames(planTools(TOP_PLAN).filter((tool) => tool.tier === "growth"));
 const GROWTH_TOOL_COUNT = planTools(TOP_PLAN).length;
 
 const count = (value: number) => value.toLocaleString("en-US");
@@ -64,7 +68,7 @@ export const whyPage: SitePage = {
 			},
 			{
 				question: "Which AI tools does CiteRank.com track?",
-				answer: `${LITE} and ${STARTER} follow ChatGPT and Gemini. ${GROWTH} follows ${GROWTH_TOOL_COUNT} AI tools, adding Google AI Overviews, Google AI Mode and Bing AI Mode. Each question is asked once a day on ${STARTER} and ${GROWTH}, and once every 7 days on ${LITE}. More tools can be added on ${GROWTH}.`,
+				answer: `${LITE} follows ${LITE_TOOLS}. ${STARTER} follows ${STARTER_TOOLS}. ${GROWTH} follows ${GROWTH_TOOL_COUNT} AI tools, adding ${GROWTH_ONLY_TOOLS}. Each question is asked once a day on ${STARTER} and ${GROWTH}, and once every 7 days on ${LITE}. More tools can be added on ${GROWTH}.`,
 			},
 			{
 				question: "How do I know what to work on first?",

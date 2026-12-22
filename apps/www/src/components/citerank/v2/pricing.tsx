@@ -179,7 +179,8 @@ function PlanApps({ plan }: { plan: ProductPlan }) {
 	return (
 		<>
 			<p className="text-[1rem] leading-snug font-medium text-ink">
-				{tools.length} AI tools, each asked {plan.checked === "daily" ? "once a day" : "once every 7 days"}
+				{tools.length === 1 ? "1 AI tool, asked" : `${tools.length} AI tools, each asked`}{" "}
+				{plan.checked === "daily" ? "once a day" : "once every 7 days"}
 			</p>
 			<ul className="mt-4 space-y-2">
 				{tools.map((tool) => (

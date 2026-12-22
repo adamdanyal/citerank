@@ -873,7 +873,7 @@ export const measurementTerms: GlossaryTerm[] = [
 		],
 		related: ["google-ai-overviews", "google-ai-mode", "ai-rank-tracking", "ai-visibility-tracking"],
 		product: {
-			text: "On the Growth plan, CiteRank.com runs your questions as Google searches once a day and reads the AI Overview at the top.",
+			text: "On the Starter and Growth plans, CiteRank.com runs your questions as Google searches once a day and reads the AI Overview at the top.",
 			href: "/features/google-ai-overviews-rank-tracker",
 			label: "Google AI Overviews tracker",
 		},

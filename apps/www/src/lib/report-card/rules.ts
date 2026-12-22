@@ -30,14 +30,14 @@ type EngineRow = ReportCard["engines"][number];
 type CitedSite = ReportCard["citedSites"][number];
 type Missed = ReportCard["missedQuestions"][number];
 
-/** The AI tools the headline counts: the entry plan's; every tool on an older report. */
+/** The AI tools the headline counts; every tool on an older report. */
 export function mainEngineRows(card: ReportCard): EngineRow[] {
 	const main = card.mainEngines;
 	if (!main?.length) return card.engines;
 	return card.engines.filter((e) => main.includes(e.engine));
 }
 
-/** The AI tools shown apart, as the next plan's: none on an older report. */
+/** The AI tools shown apart from the headline's: none on an older report. */
 export function growthEngineRows(card: ReportCard): EngineRow[] {
 	const main = card.mainEngines;
 	if (!main?.length) return [];

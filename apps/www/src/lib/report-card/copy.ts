@@ -94,7 +94,7 @@ export const STATUS = {
 	firstStep: "Your first step",
 	byEngine: "Visibility by AI tool",
 	growthBand: (starter: string) =>
-		`In CiteRank.com Growth: Google’s AI tools, measured too. Starter tracks ${starter}; Growth adds these.`,
+		`Google’s AI tools, measured too. CiteRank.com Starter tracks ${starter}; Growth tracks every AI tool in this report.`,
 	whoNamed: "Who AI names",
 	noCompetitor: "No competitor was named.",
 	you: (name: string) => `${name} (you)`,
@@ -231,7 +231,7 @@ export const QUESTIONS = {
 		`Searches a month: Google searches a month for the question’s keyword in your country, as Google’s range. ${low ? "Low: too few searches for Google to report; questions" : "Questions"} people ask AI are longer than Google searches, so a keyword’s count undercounts them.`,
 	groupCount: (n: number) => plural(n, "question", "questions"),
 	related: "A need your buyers also have",
-	growthKey: "The lighter marks are Google’s AI tools, in Growth.",
+	growthKey: "The lighter marks are Google’s AI tools.",
 };
 
 export const PLAN = {
@@ -304,10 +304,7 @@ export const VALUE = {
 	growthTag: "Adds more AI tools",
 	perMonth: (price: string) => `${price}/month`,
 	yearly: (price: string, off: number) => `or ${price} a year, paid yearly: ${off}% off`,
-	starterMatch: (engines: string, headed: boolean) =>
-		headed
-			? `Tracks ${engines} every day: the AI tools this report’s visibility counts.`
-			: `Tracks ${engines} every day.`,
+	starterMatch: (engines: string) => `Tracks ${engines} every day.`,
 	growthAdds: (engines: string) => `Adds ${engines} every day.`,
 	planLimits: (prompts: number, brands: number) =>
 		`${prompts} prompts tracked every day, ${plural(brands, "brand", "brands")}.`,

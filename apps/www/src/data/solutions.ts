@@ -147,8 +147,11 @@ export interface UseCaseSolution extends SolutionBase {
 
 export type Solution = TeamSolution | UseCaseSolution;
 
+const LITE_TOOLS = toolNames(planTools(ENTRY_PLAN));
 const STARTER_TOOLS = toolNames(planTools(STARTER_PLAN));
 const GROWTH_ONLY_TOOLS = toolNames(planTools(TOP_PLAN).filter((tool) => tool.tier === "growth"));
+const GOOGLE_AI_IDS = ["google-ai-overviews", "google-ai-mode"];
+const GROWTH_TOOLS_BESIDE_GOOGLE = toolNames(planTools(TOP_PLAN).filter((tool) => !GOOGLE_AI_IDS.includes(tool.id)));
 const GROWTH_TOOL_COUNT = planTools(TOP_PLAN).length;
 const ADD_ON_TOOLS = toolNames(toolsOnSale().filter((tool) => tool.tier === "extra"));
 const EXTRA_BRAND_USD = addOnsOnSale("brand")[0]?.monthlyUsd;
@@ -338,7 +341,7 @@ const tools = (...keys: ToolKey[]): Tool[] => keys.map((key) => ({ key, ...TOOLS
 const SHARED_FAQS: FaqItem[] = [
 	{
 		question: "Which AI tools does CiteRank.com track?",
-		answer: `${LITE} and ${STARTER} track ${STARTER_TOOLS}, every 7 days on ${LITE} and once a day on ${STARTER}. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. ${ADD_ON_TOOLS} can be added on ${GROWTH} as paid add-ons.`,
+		answer: `${LITE} tracks ${LITE_TOOLS} every 7 days, and ${STARTER} tracks ${STARTER_TOOLS} once a day. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. ${ADD_ON_TOOLS} can be added on ${GROWTH} as paid add-ons.`,
 	},
 	{
 		question: "How much does CiteRank.com cost?",
@@ -347,7 +350,7 @@ const SHARED_FAQS: FaqItem[] = [
 	{
 		question: "Can I try it for free?",
 		answer:
-			"Yes. Every new account gets one free check on ChatGPT and Gemini, and no card is needed. After it, you pick a plan, paid from its first day by the month or the year, and you can cancel any time.",
+			"Yes. Every new account gets one free check on ChatGPT, Gemini, Google AI Overviews and Google AI Mode, and no card is needed. After it, you pick a plan, paid from its first day by the month or the year, and you can cancel any time.",
 	},
 ];
 
@@ -1552,7 +1555,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			},
 			{
 				question: "Which AI tools does it cover?",
-				answer: `The ${LITE} and ${STARTER} plans cover ${STARTER_TOOLS}. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. Every tool is asked the same questions once a day, or every 7 days on ${LITE}, so their answers can be compared side by side.`,
+				answer: `The ${LITE} plan covers ${LITE_TOOLS}, and ${STARTER} covers ${STARTER_TOOLS}. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. Every tool is asked the same questions once a day, or every 7 days on ${LITE}, so their answers can be compared side by side.`,
 			},
 			{
 				question: "Can I change what AI says about my brand?",
@@ -1567,7 +1570,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 		more: [
 			{
 				title: "What to look for in a platform for managing AI answer reputation in 2027",
-				text: "A good platform shows what AI tools such as Gemini say about your brand, and where each answer came from, so you can correct what is wrong. CiteRank.com asks the questions buyers ask on ChatGPT and Gemini, every 7 days on Lite and once a day on Starter, and on Google AI Overviews, Google AI Mode and Bing AI Mode as well with Growth. It keeps every answer with its tone and the pages it quoted. AI answers can't be edited directly, so inaccurate ones are fixed by correcting or clarifying the pages they were built from.",
+				text: `A good platform shows what AI tools such as Gemini say about your brand, and where each answer came from, so you can correct what is wrong. CiteRank.com asks the questions buyers ask on ${LITE_TOOLS} every 7 days on ${LITE}, on ${STARTER_TOOLS} once a day on ${STARTER}, and on ${GROWTH_ONLY_TOOLS} as well with ${GROWTH}. It keeps every answer with its tone and the pages it quoted. AI answers can't be edited directly, so inaccurate ones are fixed by correcting or clarifying the pages they were built from.`,
 				points: [
 					{ title: "Coverage", text: "The AI tools your buyers actually use, all asked the same questions." },
 					{ title: "Daily checks with history", text: "Answers kept for every run, so you can compare any two days." },
@@ -1687,7 +1690,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			},
 			{
 				question: "Does it work for every AI tool?",
-				answer: `It works for each tool in your plan. ${LITE} and ${STARTER} cover ${STARTER_TOOLS}, and ${TOP_PLAN.name} adds ${GROWTH_ONLY_TOOLS}. Shares are shown for each tool and for all of them together, over any period.`,
+				answer: `It works for each tool in your plan. ${LITE} covers ${LITE_TOOLS}, ${STARTER} covers ${STARTER_TOOLS}, and ${TOP_PLAN.name} adds ${GROWTH_ONLY_TOOLS}. Shares are shown for each tool and for all of them together, over any period.`,
 			},
 			{
 				question: "Which AI share of voice tools can I compare in 2027?",
@@ -1908,7 +1911,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			},
 			{
 				question: "What does it cost to start?",
-				answer: `${LITE} is ${LITE_PRICE} a month for ${ENTRY_PLAN.prompts} questions on ${STARTER_TOOLS}, asked every 7 days. ${STARTER} is ${usd(STARTER_PLAN.monthlyUsd)} for ${STARTER_PLAN.prompts} questions, asked once a day, and the first check is free with no card. ${GROWTH} adds more AI tools, more questions and more brands.`,
+				answer: `${LITE} is ${LITE_PRICE} a month for ${ENTRY_PLAN.prompts} questions on ${LITE_TOOLS}, asked every 7 days. ${STARTER} is ${usd(STARTER_PLAN.monthlyUsd)} for ${STARTER_PLAN.prompts} questions, asked once a day, and the first check is free with no card. ${GROWTH} adds more AI tools, more questions and more brands.`,
 			},
 		],
 		closing: {
@@ -2189,7 +2192,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			},
 			{
 				question: "Which answer engines can I track?",
-				answer: `${LITE} and ${STARTER} track ${STARTER_TOOLS}. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. Each question is asked once a day on every tool in the plan, or every 7 days on ${LITE}, and each answer is kept so one day can be compared with another.`,
+				answer: `${LITE} tracks ${LITE_TOOLS}, and ${STARTER} tracks ${STARTER_TOOLS}. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. Each question is asked once a day on every tool in the plan, or every 7 days on ${LITE}, and each answer is kept so one day can be compared with another.`,
 			},
 			{
 				question: "How long before I see results?",
@@ -2527,7 +2530,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			cards: [
 				{
 					title: "Several AI tools at once",
-					text: `${LITE} and ${STARTER} follow ${STARTER_TOOLS}, and ${GROWTH} follows ${GROWTH_TOOL_COUNT} AI tools.`,
+					text: `${LITE} follows ${LITE_TOOLS}, ${STARTER} follows ${STARTER_TOOLS}, and ${GROWTH} follows ${GROWTH_TOOL_COUNT} AI tools.`,
 				},
 				{
 					title: "Mentions and citations",
@@ -2583,7 +2586,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			},
 			{
 				question: "Which AI tools does brand visibility monitoring cover, from ChatGPT to Gemini?",
-				answer: `${LITE} and ${STARTER} cover ${STARTER_TOOLS}. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. Each question is asked on every tool in the plan once a day, or every 7 days on ${LITE}, so you can compare how each of them answers the same question.`,
+				answer: `${LITE} covers ${LITE_TOOLS}, and ${STARTER} covers ${STARTER_TOOLS}. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. Each question is asked on every tool in the plan once a day, or every 7 days on ${LITE}, so you can compare how each of them answers the same question.`,
 			},
 			{
 				question: "What can I do with the results?",
@@ -2672,7 +2675,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			cards: [
 				{
 					title: "Both of Google's AI answers",
-					text: `${TOP_PLAN.name} follows Google AI Overviews and Google AI Mode, with ${STARTER_TOOLS} and Bing AI Mode.`,
+					text: `${TOP_PLAN.name} follows Google AI Overviews and Google AI Mode, with ${GROWTH_TOOLS_BESIDE_GOOGLE}.`,
 				},
 				{
 					title: "Tracking by place",
@@ -2715,7 +2718,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			},
 			{
 				question: "Which plan tracks Google's AI answers?",
-				answer: `${TOP_PLAN.name}, at ${usd(TOP_PLAN.monthlyUsd)} a month, tracks Google AI Overviews and Google AI Mode for ${TOP_PLAN.prompts} questions and ${TOP_PLAN.brands} brands. It also covers Bing AI Mode, with ${STARTER_TOOLS}, each asked once a day. ${STARTER_PLAN.name} covers ${STARTER_TOOLS} only.`,
+				answer: `${TOP_PLAN.name}, at ${usd(TOP_PLAN.monthlyUsd)} a month, tracks Google AI Overviews and Google AI Mode for ${TOP_PLAN.prompts} questions and ${TOP_PLAN.brands} brands. It also covers ${GROWTH_TOOLS_BESIDE_GOOGLE}, each asked once a day. ${STARTER_PLAN.name} covers ${STARTER_TOOLS} only.`,
 			},
 			{
 				question: "Can I track Google's AI answers by location?",

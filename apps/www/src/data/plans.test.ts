@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { ENTRY_PLAN, FIRST_CHECK, PRODUCT_PLANS, planTools, STARTER_PLAN } from "@/data/product";
+import {
+	ENTRY_PLAN,
+	FIRST_CHECK,
+	firstCheckTools,
+	inEveryPlan,
+	PRODUCT_PLANS,
+	planTools,
+	STARTER_PLAN,
+	TOP_PLAN,
+	toolsOnSale,
+} from "@/data/product";
 import { HEADER_BUTTON, PLAN_BUTTON, PRICE_LINE, SIGN_UP_BUTTON, START_BUTTON, START_NOTE } from "@/lib/sign-up";
 
 describe("the plans on sale", () => {
@@ -16,11 +26,44 @@ describe("the plans on sale", () => {
 	it("start from Lite's price, while Starter stays the first plan with agents", () => {
 		expect(ENTRY_PLAN.name).toBe("Lite");
 		expect(STARTER_PLAN.name).toBe("Starter");
-		expect(planTools(ENTRY_PLAN).map((tool) => tool.label)).toEqual(["ChatGPT", "Gemini"]);
+		expect(planTools(ENTRY_PLAN).map((tool) => tool.label)).toEqual(["ChatGPT"]);
+		expect(planTools(STARTER_PLAN).map((tool) => tool.label)).toEqual(["ChatGPT", "Google AI Overviews"]);
 	});
 
-	it("begin with a free first check that needs no card", () => {
+	it("check five AI tools on Growth: Starter's two, then Google AI Mode, Bing AI Mode and Gemini", () => {
+		expect(planTools(TOP_PLAN).map((tool) => tool.label)).toEqual([
+			"ChatGPT",
+			"Google AI Overviews",
+			"Google AI Mode",
+			"Bing AI Mode",
+			"Gemini",
+		]);
+	});
+
+	it("have ChatGPT alone in every plan", () => {
+		expect(
+			toolsOnSale()
+				.filter(inEveryPlan)
+				.map((tool) => tool.label),
+		).toEqual(["ChatGPT"]);
+	});
+
+	it("name their AI tools in the card's sentence when a plan has one or two, since two Google tools share a logo", () => {
+		for (const plan of PRODUCT_PLANS) {
+			const tools = planTools(plan);
+			if (tools.length > 2) continue;
+			for (const tool of tools) expect(plan.sentence).toContain(tool.label);
+		}
+	});
+
+	it("begin with a free first check that needs no card, on the four tools the free report covers", () => {
 		expect(FIRST_CHECK).toEqual({ free: true, cardRequired: false });
+		expect(firstCheckTools().map((tool) => tool.label)).toEqual([
+			"ChatGPT",
+			"Gemini",
+			"Google AI Overviews",
+			"Google AI Mode",
+		]);
 	});
 });
 
@@ -45,13 +88,13 @@ describe("the pricing cards", () => {
 		const { planRows, PAY_LINE } = await import("@/components/citerank/pricing/plans");
 		expect(PRODUCT_PLANS.map((plan) => planRows(plan))).toEqual([
 			[
-				["AI tools", "ChatGPT, Gemini"],
+				["AI tools", "ChatGPT"],
 				["Checked", "Every 7 days"],
 				["AI agents and content", "No"],
 				["Brands", "1"],
 			],
 			[
-				["AI tools", "ChatGPT, Gemini"],
+				["AI tools", "ChatGPT, Google AI Overviews"],
 				["Checked", "Every day"],
 				["AI agents and content", "Yes"],
 				["Brands", "1"],

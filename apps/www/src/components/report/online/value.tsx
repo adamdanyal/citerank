@@ -25,7 +25,6 @@ import {
 	buyVsEarn,
 	cents,
 	count,
-	growthEngineRows,
 	questionDemand,
 	roughly,
 	valueRows,
@@ -152,7 +151,7 @@ function PlanCard({
 }
 
 /* The two plans side by side, as the price list has them: what the first tracks, and what the second adds. */
-function Plans({ card }: { card: ReportCard }) {
+function Plans() {
 	const starterTools = planTools(STARTER_PLAN);
 	const added = planTools(TOP_PLAN).filter((tool) => !starterTools.includes(tool));
 	return (
@@ -164,7 +163,7 @@ function Plans({ card }: { card: ReportCard }) {
 					tag={VALUE.starterTag}
 					featured
 					lines={[
-						VALUE.starterMatch(toolNames(starterTools), growthEngineRows(card).length > 0),
+						VALUE.starterMatch(toolNames(starterTools)),
 						VALUE.planLimits(STARTER_PLAN.prompts, STARTER_PLAN.brands),
 						VALUE.aiIncluded,
 						VALUE.siteAudits(STARTER_PLAN.siteAuditsPerMonth),
@@ -196,7 +195,7 @@ export function ValuePart({ card }: { card: ReportCard }) {
 		<Part id="value" title={worthVerdict(card, usd)} lede={VALUE.subtitle}>
 			<Worth card={card} />
 			<BuyOrEarn card={card} />
-			<Plans card={card} />
+			<Plans />
 			<h3 className={`${SUBHEAD} mt-12 text-ink`}>{VALUE.workTitle}</h3>
 			<ul className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-3 print:grid-cols-3">
 				{VALUE.work.map((item) => (

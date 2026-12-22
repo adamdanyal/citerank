@@ -9,6 +9,8 @@ import {
 	allTools,
 	CUSTOM_PLAN,
 	ENTRY_PLAN,
+	firstCheckTools,
+	inEveryPlan,
 	PRODUCT_PLANS,
 	planTools,
 	SLOTS_PER_PACK,
@@ -365,6 +367,7 @@ const STARTER_PRICE = usd(STARTER_PLAN.monthlyUsd);
 const GROWTH_PRICE = usd(TOP_PLAN.monthlyUsd);
 const CUSTOM = CUSTOM_PLAN.name;
 const CUSTOM_PRICE = usd(CUSTOM_PLAN.fromMonthlyUsd);
+const LITE_TOOLS = toolNames(planTools(ENTRY_PLAN));
 const STARTER_TOOLS = toolNames(planTools(STARTER_PLAN));
 const GROWTH_TOOL_COUNT = planTools(TOP_PLAN).length;
 const GROWTH_ONLY_TOOLS = toolNames(planTools(TOP_PLAN).filter((tool) => tool.tier === "growth"));
@@ -955,7 +958,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				question: "How many tracked questions does a plan include?",
-				answer: `${STARTER} tracks ${STARTER_PLAN.prompts} questions once a day on ${STARTER_TOOLS}, and ${LITE} ${ENTRY_PLAN.prompts} every 7 days. ${GROWTH} tracks ${TOP_PLAN.prompts} questions on ${GROWTH_TOOL_COUNT} AI tools and can buy more tracking in packs of ${SLOTS_PER_PACK}. A question tracked in two countries counts as two toward your plan.`,
+				answer: `${STARTER} tracks ${STARTER_PLAN.prompts} questions once a day on ${STARTER_TOOLS}, and ${LITE} ${ENTRY_PLAN.prompts} every 7 days on ${LITE_TOOLS}. ${GROWTH} tracks ${TOP_PLAN.prompts} questions on ${GROWTH_TOOL_COUNT} AI tools and can buy more tracking in packs of ${SLOTS_PER_PACK}. A question tracked in two countries counts as two toward your plan.`,
 			},
 			{
 				question: "What are topics?",
@@ -2443,7 +2446,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				question: "Can I track competitors in Google AI Overviews?",
-				answer: `Yes, on ${GROWTH}, which tracks Google AI Overviews and Google AI Mode. Each answer is checked for your brand and every competitor you track. The head-to-head view then shows both scores for Google AI Overviews in its own row.`,
+				answer: `Yes, on ${STARTER} and ${GROWTH}, which both track Google AI Overviews. Each answer is checked for your brand and every competitor you track. The head-to-head view then shows both scores for Google AI Overviews in its own row.`,
 			},
 		],
 	},
@@ -3588,8 +3591,8 @@ const TRACKER_NOTES: Record<
 		note: "ChatGPT also shares a sample of the web searches it ran, so you can see what was behind an answer.",
 	},
 	gemini: {
-		asks: `CiteRank.com asks Gemini, Google's assistant, your buyers' questions once a day, or every 7 days on ${LITE}.`,
-		note: "Gemini is in every plan, so it is tracked from your first day.",
+		asks: "CiteRank.com asks Gemini, Google's assistant, your buyers' questions once a day.",
+		note: `Gemini is in the free first check, and ${GROWTH} tracks it every day.`,
 		dated: `As of ${MARKET_READ_IN}, 1,000 AI answers on the ${GROWTH} plan cost ${ANSWER_RATE} on CiteRank.com${RATE_NOTE}. We used public prices read that month.`,
 		sections: [
 			{
@@ -3616,7 +3619,7 @@ const TRACKER_NOTES: Record<
 					[
 						"CiteRank.com",
 						"Mentions, citations, competitors named and the pages cited in Gemini",
-						`Every question asked once a day, or every 7 days on ${LITE}`,
+						"Every question asked once a day",
 						"Yes, every figure opens the full answer with its date",
 						"Gaps become ranked tasks, and agents draft the work for your approval",
 					],
@@ -3628,7 +3631,7 @@ const TRACKER_NOTES: Record<
 		asks: "CiteRank.com runs your buyers' questions as Google searches once a day and reads the AI Overview at the top.",
 		note: "Google does not show an AI Overview for every search. A day without one is recorded as no answer.",
 		dated: `As of ${MARKET_READ_IN}, 1,000 AI answers on ${GROWTH} cost ${ANSWER_RATE} at public prices.`,
-		costIntro: `Google AI Overviews is in ${GROWTH} at ${GROWTH_PRICE} a month and in every ${CUSTOM} plan. ${STARTER}, at ${STARTER_PRICE} a month, does not include it.`,
+		costIntro: `Google AI Overviews is in ${STARTER} at ${STARTER_PRICE} a month, in ${GROWTH} at ${GROWTH_PRICE} and in every ${CUSTOM} plan. ${LITE}, at ${LITE_PRICE} a month, does not include it.`,
 		sections: [
 			{
 				kind: "prose",
@@ -3651,7 +3654,7 @@ const TRACKER_NOTES: Record<
 					[
 						"CiteRank.com",
 						"Asks each question once a day and reads the answer",
-						`Google AI Overviews needs ${GROWTH} or ${CUSTOM}`,
+						`Google AI Overviews needs ${STARTER}, ${GROWTH} or ${CUSTOM}`,
 					],
 				],
 			},
@@ -3782,8 +3785,11 @@ export function trackerSlug(toolId: string): string {
 }
 
 function trackerPlanAnswer(tool: AiTool): string {
-	if (tool.tier === "starter") {
+	if (inEveryPlan(tool)) {
 		return `${tool.label} is included in every plan, starting with ${LITE} at ${LITE_PRICE} a month, which asks each question every 7 days. ${STARTER}, at ${STARTER_PRICE}, tracks ${STARTER_PLAN.prompts} questions on it, each asked once a day. ${GROWTH}, at ${GROWTH_PRICE} a month, tracks ${TOP_PLAN.prompts} questions and adds ${GROWTH_TOOL_COUNT - planTools(STARTER_PLAN).length} more AI tools to it.`;
+	}
+	if (tool.tier === "starter") {
+		return `${tool.label} is included from ${STARTER}, at ${STARTER_PRICE} a month, which tracks ${STARTER_PLAN.prompts} questions on it, each asked once a day. ${GROWTH}, at ${GROWTH_PRICE} a month, tracks ${TOP_PLAN.prompts} questions and adds ${GROWTH_TOOL_COUNT - planTools(STARTER_PLAN).length} more AI tools to it. ${LITE}, at ${LITE_PRICE} a month, is limited to ${LITE_TOOLS}, so it does not include this one.`;
 	}
 	if (tool.tier === "growth") {
 		return `${tool.label} is part of the ${GROWTH} plan, which costs ${GROWTH_PRICE} a month. ${GROWTH} tracks ${TOP_PLAN.prompts} questions on ${GROWTH_TOOL_COUNT} AI tools, each asked once a day. ${STARTER}, at ${STARTER_PRICE} a month, is limited to ${STARTER_TOOLS}, so it does not include this one.`;
@@ -3798,7 +3804,8 @@ const TRACKER_PROSE_NAMES: Record<string, string> = { "chatgpt-ads": "ChatGPT wi
 
 /* Where a tool's tracking is sold, in the words of the line under a tracker's buttons. */
 function trackerAvailability(tool: AiTool, label: string): string {
-	if (tool.tier === "starter") return `${label} is in every plan.`;
+	if (inEveryPlan(tool)) return `${label} is in every plan.`;
+	if (tool.tier === "starter") return `${label} is in ${STARTER}, ${GROWTH} and ${CUSTOM}.`;
 	if (tool.tier === "growth") return `${label} is in ${GROWTH} and ${CUSTOM}.`;
 	return `${label} is a ${GROWTH} add-on.`;
 }
@@ -3809,8 +3816,11 @@ function trackerPackPrice(toolId: string): string {
 }
 
 function trackerCostAnswer(tool: AiTool, label: string): string {
-	if (tool.tier === "starter") {
+	if (inEveryPlan(tool)) {
 		return `${label} is in every plan: ${LITE} at ${LITE_PRICE} a month, ${STARTER} at ${STARTER_PRICE}, ${GROWTH} at ${GROWTH_PRICE} and ${CUSTOM}. On ${GROWTH}, 1,000 AI answers cost ${ANSWER_RATE}${RATE_NOTE}. Extra ${label} questions cost ${trackerPackPrice(tool.id)} a month for every ${SLOTS_PER_PACK}.`;
+	}
+	if (tool.tier === "starter") {
+		return `${label} is in ${STARTER} at ${STARTER_PRICE} a month, ${GROWTH} at ${GROWTH_PRICE} and ${CUSTOM}, and not in ${LITE}. On ${GROWTH}, 1,000 AI answers cost ${ANSWER_RATE}${RATE_NOTE}. Extra ${label} questions cost ${trackerPackPrice(tool.id)} a month for every ${SLOTS_PER_PACK}.`;
 	}
 	if (tool.tier === "growth") {
 		return `${label} is in ${GROWTH}, at ${GROWTH_PRICE} a month, and in every ${CUSTOM} plan. On ${GROWTH}, 1,000 AI answers cost ${ANSWER_RATE}${RATE_NOTE}. ${STARTER}, at ${STARTER_PRICE} a month, covers ${STARTER_TOOLS} and not this AI tool.`;
@@ -3819,7 +3829,8 @@ function trackerCostAnswer(tool: AiTool, label: string): string {
 }
 
 function trackerCostTitle(tool: AiTool): string {
-	if (tool.tier === "starter") return "In every plan, at a low cost per answer";
+	if (inEveryPlan(tool)) return "In every plan, at a low cost per answer";
+	if (tool.tier === "starter") return `In ${STARTER} and ${GROWTH}, at a low cost per answer`;
 	if (tool.tier === "growth") return `In ${GROWTH}, at a low cost per answer`;
 	return `A ${GROWTH} add-on, at a low cost per answer`;
 }
@@ -3831,6 +3842,15 @@ function trackerCheckText(tool: AiTool, label: string): string {
 		return `${start} ${label} is then added on ${GROWTH}, in packs of ${SLOTS_PER_PACK} tracked questions.`;
 	}
 	return `${start} No card is needed to start, and a plan can be cancelled any time.`;
+}
+
+function trackerFreeCheckAnswer(tool: AiTool, label: string): string {
+	const asked = firstCheckTools();
+	if (asked.some((entry) => entry.id === tool.id)) {
+		return `Yes. Every new account gets one free check, and ${label} is one of the ${asked.length} AI tools it asks. Add your brand and the questions your buyers ask, and read the first answers on the same day. No card is needed for it, and a plan is paid from its first day.`;
+	}
+	const where = tool.tier === "extra" ? `added on ${GROWTH} as a paid add-on` : `tracked on ${GROWTH}`;
+	return `Not for ${label}. Every new account gets one free check, with no card, on ${toolNames(asked)}. ${label} is ${where}.`;
 }
 
 function trackerShots(label: string): FeatureShot[] {
@@ -3901,7 +3921,7 @@ function trackerFaqs(tool: AiTool, label: string): FaqItem[] {
 		},
 		{
 			question: `How can I track my brand in ${label}?`,
-			answer: `Pick the questions your buyers ask, and each one is asked ${tool.tier === "starter" ? `once a day, or every 7 days on ${LITE}` : "once a day"}. Every answer is checked for your brand, your website and the competitors it names. The results add up to a visibility score you can follow.`,
+			answer: `Pick the questions your buyers ask, and each one is asked ${inEveryPlan(tool) ? `once a day, or every 7 days on ${LITE}` : "once a day"}. Every answer is checked for your brand, your website and the competitors it names. The results add up to a visibility score you can follow.`,
 		},
 		{
 			question: `Does it track mentions and citations in ${label}?`,
@@ -3926,8 +3946,7 @@ function trackerFaqs(tool: AiTool, label: string): FaqItem[] {
 		},
 		{
 			question: `Is there a free ${label} visibility check?`,
-			answer:
-				"Yes, every new account gets one free check. Add your brand and the questions your buyers ask, and read the first answers on the same day. No card is needed for it, and a plan is paid from its first day.",
+			answer: trackerFreeCheckAnswer(tool, label),
 		},
 		{ question: `How much does ${label} tracking cost?`, answer: trackerCostAnswer(tool, label) },
 		{
@@ -4185,7 +4204,7 @@ function soonTracker(tool: AiTool): ProductFeature {
 			},
 			{
 				question: "Which AI tools can I track today?",
-				answer: `${LITE} and ${STARTER} track ${STARTER_TOOLS}, every 7 days on ${LITE} and once a day on ${STARTER}. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. On ${GROWTH} you can add ${ADD_ON_TOOL_COUNT} more AI tools as paid add-ons, in packs of ${SLOTS_PER_PACK} tracked questions each.`,
+				answer: `${LITE} tracks ${LITE_TOOLS} every 7 days, and ${STARTER} tracks ${STARTER_TOOLS} once a day. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. On ${GROWTH} you can add ${ADD_ON_TOOL_COUNT} more AI tools as paid add-ons, in packs of ${SLOTS_PER_PACK} tracked questions each.`,
 			},
 			{
 				question: `How will I know when ${label} tracking is ready?`,
@@ -4242,7 +4261,7 @@ const PLATFORM_TOOLS: FeatureItem[] = [
 	...planTools(TOP_PLAN).map((tool) => ({
 		name: tool.label,
 		logo: tool.icon,
-		tag: tool.tier === "starter" ? "All plans" : GROWTH,
+		tag: inEveryPlan(tool) ? "All plans" : tool.tier === "starter" ? `${STARTER} and ${GROWTH}` : GROWTH,
 		text: PLATFORM_TOOL_NOTES[tool.id] ?? `Whether ${tool.label} names you, what it says and which pages it cites.`,
 		href: `/features/${trackerSlug(tool.id)}`,
 		link: "See the tracker",
@@ -4475,7 +4494,7 @@ export const platformPage: ProductFeature = {
 			intro:
 				"Follow the same questions on every AI tool in your plan, and compare where you appear, who is cited and which tool moves first.",
 			items: PLATFORM_TOOLS,
-			note: `${LITE} and ${STARTER} track ${planTools(STARTER_PLAN).length} AI tools and ${GROWTH} tracks ${GROWTH_TOOL_COUNT}. More can be added on ${GROWTH}, in packs of ${SLOTS_PER_PACK} tracked questions. [Compare plans](/pricing)`,
+			note: `${LITE} tracks ${LITE_TOOLS}, ${STARTER} tracks ${planTools(STARTER_PLAN).length} AI tools and ${GROWTH} tracks ${GROWTH_TOOL_COUNT}. More can be added on ${GROWTH}, in packs of ${SLOTS_PER_PACK} tracked questions. [Compare plans](/pricing)`,
 		},
 		{
 			kind: "cards",
@@ -4519,7 +4538,7 @@ export const platformPage: ProductFeature = {
 		},
 		{
 			question: "Which AI tools does CiteRank.com track?",
-			answer: `${LITE} and ${STARTER} track ${STARTER_TOOLS}, every 7 days on ${LITE} and once a day on ${STARTER}. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. More AI tools can be added on ${GROWTH} as paid add-ons, in packs of ${SLOTS_PER_PACK} tracked questions each.`,
+			answer: `${LITE} tracks ${LITE_TOOLS} every 7 days, and ${STARTER} tracks ${STARTER_TOOLS} once a day. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. More AI tools can be added on ${GROWTH} as paid add-ons, in packs of ${SLOTS_PER_PACK} tracked questions each.`,
 		},
 		{
 			question: "Does it track mentions and citations separately?",

@@ -2,6 +2,7 @@ import {
 	addOnsOnSale,
 	CUSTOM_PLAN,
 	ENTRY_PLAN,
+	firstCheckTools,
 	planTools,
 	SLOTS_PER_PACK,
 	STARTER_PLAN,
@@ -50,11 +51,11 @@ export const HOME_FAQS: FaqItem[] = [
 	},
 	{
 		question: "How much does CiteRank.com cost?",
-		answer: `${ENTRY_PLAN.name} is $${ENTRY_PLAN.monthlyUsd} a month and ${STARTER_PLAN.name} $${STARTER_PLAN.monthlyUsd}, each for ${STARTER_PLAN.brands} brand on ${toolNames(planTools(STARTER_PLAN))}. ${TOP_PLAN.name} is $${TOP_PLAN.monthlyUsd} a month for ${TOP_PLAN.brands} brands and ${TOP_PLAN.prompts} questions on ${planTools(TOP_PLAN).length} AI tools. A year paid at once costs ${usd(ENTRY_PLAN.yearlyUsd)}, ${usd(STARTER_PLAN.yearlyUsd)} or ${usd(TOP_PLAN.yearlyUsd)}, and custom plans start at ${usd(CUSTOM_PLAN.fromMonthlyUsd)} a month.`,
+		answer: `${ENTRY_PLAN.name} is $${ENTRY_PLAN.monthlyUsd} a month for ${ENTRY_PLAN.brands} brand on ${toolNames(planTools(ENTRY_PLAN))}, and ${STARTER_PLAN.name} $${STARTER_PLAN.monthlyUsd} for ${STARTER_PLAN.brands} brand on ${toolNames(planTools(STARTER_PLAN))}. ${TOP_PLAN.name} is $${TOP_PLAN.monthlyUsd} a month for ${TOP_PLAN.brands} brands and ${TOP_PLAN.prompts} questions on ${planTools(TOP_PLAN).length} AI tools. A year paid at once costs ${usd(ENTRY_PLAN.yearlyUsd)}, ${usd(STARTER_PLAN.yearlyUsd)} or ${usd(TOP_PLAN.yearlyUsd)}, and custom plans start at ${usd(CUSTOM_PLAN.fromMonthlyUsd)} a month.`,
 	},
 	{
 		question: "Can I try CiteRank.com for free?",
-		answer: `Yes. Every new account gets a free first check with no card: its questions are asked once on ChatGPT and Gemini. You pick a plan when you want it kept up to date.`,
+		answer: `Yes. Every new account gets a free first check with no card: its questions are asked once on ${toolNames(firstCheckTools())}. You pick a plan when you want it kept up to date.`,
 	},
 	{
 		question: "How quickly can I see results?",
@@ -255,7 +256,7 @@ export const DIRECTORY_FAQS: FaqItem[] = [
 	},
 	{
 		question: "How do I choose the best AI visibility tool?",
-		answer: `The right tool depends on which AI tools you need to track, your budget, and whether you need extras such as an API or white-label reports. This directory compares 100+ tools feature by feature. CiteRank.com starts at ${usd(STARTER_PLAN.monthlyUsd)}/mo.`,
+		answer: `The right tool depends on which AI tools you need to track, your budget, and whether you need extras such as an API or white-label reports. This directory compares 100+ tools feature by feature. CiteRank.com starts at ${usd(ENTRY_PLAN.monthlyUsd)}/mo.`,
 	},
 	{
 		question: "How does AI visibility tracking work?",

@@ -1,4 +1,5 @@
 import { CARD, CARD_LIFT, LEAD, PILL_QUIET, SMALL } from "@/components/citerank/v2/kit";
+import { planTools, STARTER_PLAN, toolNames } from "@/data/product";
 import { countryInSentence, STATUS, VERDICT } from "@/lib/report-card/copy";
 import type { ReportCard } from "@/lib/report-card/payload";
 import {
@@ -164,7 +165,7 @@ export function Overview({ card }: { card: ReportCard }) {
 	);
 }
 
-/** How often each AI tool names the company: the headline's tools in rust, the next plan's lighter. */
+/** How often each AI tool names the company: the headline's tools in rust, the others lighter. */
 export function ToolsPart({ card }: { card: ReportCard }) {
 	const main = mainEngineRows(card);
 	const growth = growthEngineRows(card);
@@ -186,7 +187,7 @@ export function ToolsPart({ card }: { card: ReportCard }) {
 				</ul>
 				{growth.length > 0 ? (
 					<div className="mt-4 border-t border-zinc-200 pt-5">
-						<Note>{STATUS.growthBand(engineList(main))}</Note>
+						<Note>{STATUS.growthBand(toolNames(planTools(STARTER_PLAN)))}</Note>
 						<ul className="mt-2">
 							{growth.map((e) => (
 								<Bar
