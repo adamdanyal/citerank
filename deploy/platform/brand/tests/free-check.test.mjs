@@ -2,7 +2,7 @@
 // Run with: node --test deploy/platform/brand/tests/free-check.test.mjs
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { endFreeCheck, isFreeCheck, runsFreeCheck } from "../assets/web/src/lib/billing/free-check.ts";
+import { endFreeCheck, isFreeCheck, leftWithoutPlan, runsFreeCheck } from "../assets/web/src/lib/billing/free-check.ts";
 
 /** Stand-ins for Stripe and the database that record what they were asked to do. */
 function stripe(subscription, { fails = false } = {}) {
@@ -103,4 +103,10 @@ test("a plan can be bought beside a free check that is still running, and beside
 
 test("when Stripe does not answer, the subscription is not taken for a free check", async () => {
 	assert.equal(await runsFreeCheck(stripe({ status: "trialing", metadata: { free_check: "1" } }, { fails: true }), "sub_1"), false);
+});
+
+test("the plans e-mail is owed when the check that ended is still the workspace's subscription, not when a plan took its place", () => {
+	assert.equal(leftWithoutPlan("sub_check", "sub_check"), true);
+	assert.equal(leftWithoutPlan("sub_check", null), true);
+	assert.equal(leftWithoutPlan("sub_check", "sub_plan"), false);
 });

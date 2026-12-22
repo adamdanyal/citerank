@@ -26,6 +26,20 @@ export function isFreeCheck(metadata: Record<string, string> | null | undefined)
 }
 
 /**
+ * Whether a free check that ended leaves its workspace without a plan, which
+ * is when the e-mail with the plans is owed. A plan bought in its place has
+ * put its own subscription in the workspace's row by then. Stripe gives a
+ * check that ended by itself the same reason as one ended on request
+ * (`cancellation_requested`), so the reason cannot tell the two apart.
+ */
+export function leftWithoutPlan(
+  endedSubscriptionId: string,
+  workspaceSubscriptionId: string | null | undefined,
+): boolean {
+  return !workspaceSubscriptionId || workspaceSubscriptionId === endedSubscriptionId;
+}
+
+/**
  * Whether the subscription is a free first check still running: a plan may
  * be bought beside it, and takes its place once it is paid. False when Stripe
  * does not answer, so a purchase is then held back as for any subscription.

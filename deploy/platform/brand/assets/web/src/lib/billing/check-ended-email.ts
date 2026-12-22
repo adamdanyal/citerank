@@ -1,7 +1,7 @@
 import type Stripe from 'stripe';
 import { PLANS, SUBSCRIBABLE_PLANS, type PlanId } from '@/config/plans';
 import { firstNameOf } from '@/lib/action-center/first-day';
-import { isFreeCheck } from '@/lib/billing/free-check';
+import { isFreeCheck, leftWithoutPlan } from '@/lib/billing/free-check';
 import { buildFreeReport, type ReportAnswer } from '@/lib/billing/free-report';
 import { readMemberEmails } from '@/lib/member-emails';
 import { sendEmail } from '@/lib/resend-email';
@@ -10,9 +10,9 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { renderCheckEnded, type CheckEndedPlan } from './check-ended-copy';
 
 /*
- * The e-mail for a free first check that ended by itself (ours): the
- * workspace's admins are told what it found, that the report is saved, and
- * what each plan costs. A check we ended because a plan was being bought
+ * The e-mail the day after a free report (ours), when the check has ended and
+ * the workspace has no plan: its admins are offered the service, with what
+ * the report found and what each plan costs. A workspace that bought a plan
  * gets none. Once a customer: Stripe keeps the mark, since a second delivery
  * of the same event would send it twice.
  */
@@ -47,8 +47,13 @@ export async function sendCheckEndedMail(
 ): Promise<void> {
   try {
     if (process.env[SWITCH] !== 'on' || !isFreeCheck(subscription.metadata)) return;
-    // Ended by us, as a plan was being bought (lib/billing/free-check.ts).
-    if (subscription.cancellation_details?.reason === 'cancellation_requested') return;
+    const { data: workspace } = await supabaseAdmin
+      .from('organizations')
+      .select('stripe_subscription_id')
+      .eq('id', organizationId)
+      .maybeSingle();
+    const current = workspace?.stripe_subscription_id as string | null | undefined;
+    if (!leftWithoutPlan(subscription.id, current)) return;
 
     const customerId =
       typeof subscription.customer === 'string' ? subscription.customer : subscription.customer?.id;
