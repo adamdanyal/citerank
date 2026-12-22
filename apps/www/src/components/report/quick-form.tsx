@@ -36,7 +36,7 @@ const LOOK = {
 } as const;
 
 /** The button of every box. */
-export const BOX_BUTTON = "Get your free AI report";
+export const BOX_BUTTON = "Get my free AI visibility report";
 
 /* The small line with every box: what the visitor gets for the website. */
 const BOX_NOTE = "Free. No card needed.";
