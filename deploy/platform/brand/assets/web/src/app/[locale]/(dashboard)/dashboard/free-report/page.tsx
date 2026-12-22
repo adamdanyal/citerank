@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PLATFORM_LABELS } from '@/config/platform-labels';
 import { SUBSCRIBABLE_PLANS } from '@/config/plans';
+import { STANDARD_SLOT_PLATFORMS } from '@/config/tracking-slots';
 import { useFirstRun } from '@/hooks/use-first-run';
 import { useUserRole } from '@/hooks/use-user-role';
 import { getFreeReport } from '@/lib/actions/free-report';
@@ -36,6 +37,12 @@ const READ_EVERY_MS = 6_000;
 const QUESTIONS_SHOWN = 6;
 
 const toolName = (platform: string) => PLATFORM_LABELS[platform] ?? platform;
+
+/** The tools in the order the plans list them, ChatGPT first, whichever answered first. */
+const toolRank = (platform: string) => {
+  const at = STANDARD_SLOT_PLATFORMS.indexOf(platform);
+  return at === -1 ? STANDARD_SLOT_PLATFORMS.length : at;
+};
 
 /** A share of a row's width, for the thin bars. */
 const share = (part: number, whole: number) =>
@@ -130,7 +137,9 @@ export default function FreeReportPage() {
   }, [brandId, running, load]);
 
   const shown = report && report.brandId === brandId ? report : null;
-  const tools = shown?.tools ?? [];
+  const tools = [...(shown?.tools ?? [])].sort(
+    (a, b) => toolRank(a.platform) - toolRank(b.platform),
+  );
   const toolNames = new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(
     tools.map((tool) => toolName(tool.platform)),
   );
