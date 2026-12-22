@@ -180,19 +180,19 @@
 		"ar": "مجانًا حتى {date}، ثم {price}/{interval, select, year {عام} other {شهر}}"
 	},
 	"onboarding.trackingStarts": {
-		"en": "Next, choose how to start. Tracking starts {trial, select, yes {when you start the free trial} other {when you choose a plan}}.",
-		"de": "Wählen Sie als Nächstes, wie Sie starten möchten. Das Tracking beginnt, {trial, select, yes {wenn Sie die kostenlose Testversion starten} other {wenn Sie ein Paket auswählen}}.",
-		"fr": "Ensuite, choisissez comment commencer. Le suivi démarre {trial, select, yes {lorsque vous démarrez l'essai gratuit} other {lorsque vous choisissez un forfait}}.",
-		"es": "A continuación, elija cómo empezar. El seguimiento comenzará {trial, select, yes {cuando inicie la prueba gratuita} other {cuando elija un plan}}.",
-		"it": "Ora scegli come iniziare. Il monitoraggio inizia {trial, select, yes {quando avvii la prova gratuita} other {quando scegli un piano}}.",
-		"nl": "Kies vervolgens hoe u wilt starten. Het volgen start {trial, select, yes {wanneer u de gratis proefperiode start} other {wanneer u een abonnement kiest}}.",
-		"pt-BR": "Em seguida, escolha como deseja começar. O monitoramento começa {trial, select, yes {quando você iniciar o teste grátis} other {quando você escolher um plano}}.",
-		"pl": "Następnie wybierz sposób rozpoczęcia. Śledzenie rozpocznie się {trial, select, yes {po rozpoczęciu bezpłatnego okresu próbnego} other {po wybraniu planu}}.",
-		"tr": "Ardından, nasıl başlamak istediğinizi seçin. Takip, {trial, select, yes {ücretsiz denemeyi başlattığınızda} other {bir plan seçtiğinizde}} başlar.",
-		"ja": "次に、開始方法を選択してください。追跡は{trial, select, yes {無料トライアルを開始した時} other {プランを選択した時}}に開始されます。",
-		"ko": "다음으로 시작 방식을 선택하세요. 추적은 {trial, select, yes {무료 체험을 시작할 때} other {플랜을 선택할 때}} 시작됩니다.",
-		"zh-CN": "接下来，请选择开始方式。跟踪将在{trial, select, yes {您开启免费试用时} other {您选择方案时}}开始。",
-		"ar": "بعد ذلك، اختر طريقة البدء. يبدأ التتبع {trial, select, yes {عند بدء الفترة التجريبية المجانية} other {عند اختيار خطة}}."
+		"en": "Next, your free first check runs: every question is asked once. No card.",
+		"ar": "بعد ذلك يبدأ فحصك المجاني الأول: يُطرح كل سؤال مرة واحدة. بلا بطاقة.",
+		"de": "Als Nächstes läuft Ihr kostenloser erster Check: Jede Frage wird einmal gestellt. Keine Karte.",
+		"es": "A continuación se ejecuta su primera revisión gratis: cada pregunta se hace una vez. Sin tarjeta.",
+		"fr": "Ensuite, votre première vérification gratuite démarre : chaque question est posée une fois. Sans carte.",
+		"it": "Poi parte il tuo primo controllo gratuito: ogni domanda viene posta una volta. Nessuna carta.",
+		"ja": "次に、最初の無料チェックが始まります。各質問を1回ずつ確認します。カードは不要です。",
+		"ko": "다음으로 첫 무료 확인이 실행됩니다. 모든 질문을 한 번씩 확인합니다. 카드는 필요 없습니다.",
+		"nl": "Daarna loopt uw gratis eerste check: elke vraag wordt één keer gesteld. Geen kaart.",
+		"pl": "Następnie rusza Twoje pierwsze bezpłatne sprawdzenie: każde pytanie zadajemy raz. Bez karty.",
+		"pt-BR": "Em seguida, sua primeira verificação grátis é executada: cada pergunta é feita uma vez. Sem cartão.",
+		"tr": "Sırada ilk ücretsiz kontrolünüz var: her soru bir kez sorulur. Kart gerekmez.",
+		"zh-CN": "接下来将运行您的首次免费检查：每个问题询问一次。无需银行卡。"
 	},
 	"onboarding.saved": {
 		"en": "Setup saved. Tracking starts {trial, select, yes {when you start the free trial} other {when you choose a plan}}.",
@@ -373,5 +373,20 @@
 		"pt-BR": "Sua marca ainda não é acompanhada. Escolha um plano para começar.",
 		"tr": "Markanız henüz takip edilmiyor. Başlamak için bir plan seçin.",
 		"zh-CN": "您的品牌尚未开始追踪。选择方案即可开始。"
+	},
+	"onboarding.competitors.continue": {
+		"en": "Run my free check",
+		"ar": "ابدأ فحصي المجاني",
+		"de": "Meinen kostenlosen Check starten",
+		"es": "Iniciar mi revisión gratis",
+		"fr": "Lancer ma vérification gratuite",
+		"it": "Avvia il mio controllo gratuito",
+		"ja": "無料チェックを開始",
+		"ko": "무료 확인 시작하기",
+		"nl": "Start mijn gratis check",
+		"pl": "Uruchom moje bezpłatne sprawdzenie",
+		"pt-BR": "Iniciar minha verificação grátis",
+		"tr": "Ücretsiz kontrolümü başlat",
+		"zh-CN": "开始免费检查"
 	}
 }
