@@ -3,7 +3,7 @@
  * platform's two plain sentences: the report's own numbers, then one button
  * to it. The counts follow the report screen's rules
  * (web: lib/billing/free-report.ts), so the e-mail and the screen agree.
- * English only: another language keeps the platform's e-mail.
+ * Written in English, as the report screen is, and sent to everyone.
  */
 
 const RUST = '#b84d25';

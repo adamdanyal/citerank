@@ -1255,10 +1255,10 @@
 			"replace": "import logger from './logger.js';\nimport { firstReportEmail } from './first-report-email.js';\n"
 		},
 		{
-			"why": "first-report e-mail: the numbers e-mail goes out where it can be built, and the platform's own e-mail otherwise (another language, or no answers to count)",
+			"why": "first-report e-mail: the numbers e-mail goes to everyone, and the platform's own e-mail only when there are no answers to count",
 			"file": "src/lib/first-results-email.js",
 			"find": "    const { subject, html } = renderFirstResultsEmail({ brandName: brand.name, locale });\n",
-			"replace": "    const own =\n      locale === DEFAULT_LOCALE\n        ? await firstReportEmail(supabaseAdmin, {\n            brandId,\n            brandName: brand.name,\n            reportUrl: `${appOrigin()}/dashboard`,\n            readerIds: group.map((person) => person.id),\n          }).catch(() => null)\n        : null;\n    const { subject, html } = own ?? renderFirstResultsEmail({ brandName: brand.name, locale });\n"
+			"replace": "    const own = await firstReportEmail(supabaseAdmin, {\n      brandId,\n      brandName: brand.name,\n      reportUrl: `${appOrigin()}/dashboard`,\n      readerIds: group.map((person) => person.id),\n    }).catch(() => null);\n    const { subject, html } = own ?? renderFirstResultsEmail({ brandName: brand.name, locale });\n"
 		}
 	]
 }
