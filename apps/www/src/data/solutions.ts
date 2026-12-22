@@ -350,7 +350,7 @@ const SHARED_FAQS: FaqItem[] = [
 	{
 		question: "Can I try it for free?",
 		answer:
-			"Yes. Every new account gets one free check on ChatGPT, Gemini, Google AI Overviews and Google AI Mode, and no card is needed. After it, you pick a plan, paid from its first day by the month or the year, and you can cancel any time.",
+			"Yes. Every new account gets one free check on ChatGPT and Google AI Overviews, and no card is needed. After it, you pick a plan, paid from its first day by the month or the year, and you can cancel any time.",
 	},
 ];
 

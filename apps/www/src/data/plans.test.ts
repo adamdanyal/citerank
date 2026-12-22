@@ -56,14 +56,9 @@ describe("the plans on sale", () => {
 		}
 	});
 
-	it("begin with a free first check that needs no card, on the four tools the free report covers", () => {
+	it("begin with a free first check that needs no card, on the tools Starter checks", () => {
 		expect(FIRST_CHECK).toEqual({ free: true, cardRequired: false });
-		expect(firstCheckTools().map((tool) => tool.label)).toEqual([
-			"ChatGPT",
-			"Gemini",
-			"Google AI Overviews",
-			"Google AI Mode",
-		]);
+		expect(firstCheckTools().map((tool) => tool.label)).toEqual(planTools(STARTER_PLAN).map((tool) => tool.label));
 	});
 });
 

@@ -159,7 +159,7 @@ export const ENTRY_PLAN = PRODUCT_PLANS[0] as ProductPlan;
 export const STARTER_PLAN = PRODUCT_PLANS.find((plan) => plan.key === "starter") as ProductPlan;
 export const TOP_PLAN = PRODUCT_PLANS[PRODUCT_PLANS.length - 1] as ProductPlan;
 
-/** Every new account's questions are asked once on the four tools below, free and with no card. A plan is paid from its first day. */
+/** Every new account's questions are asked once on the first check's tools below, free and with no card. A plan is paid from its first day. */
 export const FIRST_CHECK = { free: true, cardRequired: false } as const;
 
 /** A year paid at once is twelve months less this, rounded to the dollar. */
@@ -254,8 +254,8 @@ export const SLOT_DISCOUNT_STEPS = [
 
 export const TOOL_COUNT = toolsOnSale().length;
 
-/** What the free first check asks: the tools the free report has always covered. */
-const FIRST_CHECK_TOOL_IDS = ["chatgpt", "gemini", "google-ai-overviews", "google-ai-mode"];
+/** What the free first check asks: the tools Starter checks, so the report shows what that plan keeps up to date. */
+const FIRST_CHECK_TOOL_IDS = ["chatgpt", "google-ai-overviews"];
 
 export function firstCheckTools(): AiTool[] {
 	return FIRST_CHECK_TOOL_IDS.flatMap((id) => RUNNING_TOOLS.filter((tool) => tool.id === id));

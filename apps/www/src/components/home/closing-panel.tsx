@@ -24,7 +24,7 @@ export function ClosingPanel({ from = "marketing-closing" }: { from?: ReferralSo
 							Is AI recommending your brand?
 						</h2>
 						<p className="mx-auto mt-4 max-w-[40ch] text-pretty text-base/7 text-zinc-600 md:text-lg/8">
-							Enter your website and see what ChatGPT, Gemini and Google’s AI say about you.
+							Enter your website and see what ChatGPT and Google AI Overviews say about you.
 						</p>
 						<div className="mt-9 text-left">
 							<QuickReportForm place="closing" strong source={from} />

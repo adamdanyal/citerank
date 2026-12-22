@@ -4,7 +4,7 @@ import { EXAMPLE_REPORT_PATH, HOME_REPORT_ID } from "@/lib/report";
 
 /* What the free report holds, as the box beside it says before a website is typed. */
 const GETS = [
-	"Up to 25 buyer questions asked in ChatGPT, Gemini and Google’s AI",
+	"Up to 25 buyer questions asked in ChatGPT and Google AI Overviews",
 	"Your visibility score, the competitors AI names and the sites it cites",
 	"What to fix first, free and ready in minutes",
 ];

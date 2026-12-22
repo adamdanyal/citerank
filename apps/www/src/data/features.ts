@@ -3592,7 +3592,7 @@ const TRACKER_NOTES: Record<
 	},
 	gemini: {
 		asks: "CiteRank.com asks Gemini, Google's assistant, your buyers' questions once a day.",
-		note: `Gemini is in the free first check, and ${GROWTH} tracks it every day.`,
+		note: `${GROWTH} tracks Gemini every day.`,
 		dated: `As of ${MARKET_READ_IN}, 1,000 AI answers on the ${GROWTH} plan cost ${ANSWER_RATE} on CiteRank.com${RATE_NOTE}. We used public prices read that month.`,
 		sections: [
 			{
