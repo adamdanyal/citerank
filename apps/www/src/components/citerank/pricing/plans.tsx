@@ -109,6 +109,10 @@ function YearlySwitch({ plan, on, onChange }: { plan: string; on: boolean; onCha
 const TIP =
 	"rounded-lg bg-white px-2 py-1.5 text-[0.75rem] leading-4 font-medium text-ink shadow-[0_6px_20px_-6px_rgb(26_25_23/0.3)] ring-1 ring-zinc-200 [&>:last-child]:hidden";
 
+/* One tile for every AI tool on the page, in a plan or added to one. */
+const TILE =
+	"relative grid size-[30px] cursor-default place-items-center rounded-lg bg-white ring-2 ring-inset ring-zinc-200";
+
 /* The tick on a tool that is in the plan. */
 function TileTick() {
 	return (
@@ -124,14 +128,14 @@ function TileTick() {
 /* The AI tools a plan tracks, each on a small tile that names it when pointed at. */
 function ToolMarks({ tools }: { tools: AiTool[] }) {
 	return (
-		<ul aria-label="AI tools in this plan" className="flex flex-wrap items-center gap-2">
+		<ul aria-label="AI tools in this plan" className="flex flex-wrap items-center gap-1.5 xl:gap-2">
 			{tools.map((tool) => (
 				<li key={tool.id}>
 					<Tooltip>
 						<TooltipTrigger
 							type="button"
 							aria-label={tool.label}
-							className={`relative grid size-[26px] cursor-default place-items-center rounded-md bg-white text-[0.6875rem] font-medium text-zinc-600 ring-1 ring-inset ring-zinc-200 ${FOCUS}`}
+							className={`${TILE} text-[0.6875rem] font-medium text-zinc-600 ${FOCUS}`}
 						>
 							{tool.icon ? <AppLogo id={appIconId(tool.icon)} className="size-3.5" /> : tool.label.charAt(0)}
 							<TileTick />
@@ -149,7 +153,10 @@ function ToolMarks({ tools }: { tools: AiTool[] }) {
 /* The AI tools a plan can add, as grey tiles. Under the pointer a tile takes its colours and names the tool and its price; nothing is picked here, because they are added in the app. */
 function ExtraTools() {
 	return (
-		<ul aria-label="Additional AI tools" className="grid grid-cols-[repeat(8,minmax(0,30px))] items-center gap-1.5">
+		<ul
+			aria-label="Additional AI tools"
+			className="grid max-w-[296px] grid-cols-[repeat(8,30px)] items-center justify-between"
+		>
 			{EXTRA_PACKS.map((pack) => {
 				const tool = TOOL_BY_ID.get(pack.toolId ?? "");
 				// A tool that shares its mark with one in the plan is told apart by the word its name adds.
@@ -161,7 +168,7 @@ function ExtraTools() {
 							<TooltipTrigger
 								type="button"
 								aria-label={price}
-								className={`group relative grid aspect-square w-full cursor-default place-items-center rounded-lg bg-white ring-2 ring-inset ring-zinc-200 transition-shadow duration-150 hover:ring-zinc-400 ${FOCUS}`}
+								className={`group ${TILE} transition-shadow duration-150 hover:ring-zinc-400 ${FOCUS}`}
 							>
 								<span className="opacity-50 grayscale transition-[opacity,filter] duration-150 group-hover:opacity-100 group-hover:grayscale-0 group-focus-visible:opacity-100 group-focus-visible:grayscale-0">
 									{tool?.icon ? <AppLogo id={appIconId(tool.icon)} className="size-3.5" /> : pack.label.charAt(0)}
@@ -227,7 +234,7 @@ function PlanCard({
 	const shown = dollarsAndCents(yearly ? yearlyPerMonthUsd(plan) : plan.monthlyUsd);
 	return (
 		<article
-			className={`flex min-w-0 flex-col rounded-xl px-5 pt-[30px] pb-7 text-left sm:px-7 lg:row-span-5 lg:grid lg:grid-rows-subgrid lg:gap-y-0 ${
+			className={`flex min-w-0 flex-col rounded-xl px-5 pt-[30px] pb-7 text-left sm:px-7 lg:row-span-5 lg:px-5 xl:px-7 lg:grid lg:grid-rows-subgrid lg:gap-y-0 ${
 				picked ? "bg-blue-100/60" : "bg-zinc-50"
 			}`}
 		>
@@ -249,7 +256,7 @@ function PlanCard({
 				{planRows(plan).map(([label, value]) => (
 					<div
 						key={label}
-						className={`flex items-center justify-between gap-4 border-t border-zinc-200 text-[0.875rem] leading-[1.35] ${label === TOOLS_ROW ? "py-2" : "py-[11px]"}`}
+						className={`flex items-center justify-between gap-4 border-t border-zinc-200 text-[0.875rem] leading-[1.35] ${label === TOOLS_ROW ? "py-1.5" : "py-[11px]"}`}
 					>
 						<dt className="text-zinc-600">{label}</dt>
 						<dd className="text-right font-medium text-ink tabular-nums">
@@ -276,7 +283,7 @@ function PlanCard({
 /* The custom plan under the three: what it holds, the tools it tracks and one way to ask for it. */
 function CustomCard() {
 	return (
-		<article className="grid min-w-0 gap-x-10 gap-y-6 rounded-xl bg-zinc-50 px-5 pt-[30px] pb-7 text-left sm:px-7 lg:grid-cols-[minmax(444px,2fr)_minmax(0,3fr)]">
+		<article className="grid min-w-0 gap-x-10 gap-y-6 rounded-xl bg-zinc-50 px-5 pt-[30px] pb-7 text-left sm:px-7 lg:grid-cols-[minmax(468px,2fr)_minmax(0,3fr)] lg:px-5 xl:grid-cols-[minmax(492px,2fr)_minmax(0,3fr)] xl:px-7">
 			<div className="min-w-0">
 				<h2 className="font-heading text-[1.75rem] leading-[1.5] font-semibold text-ink">{CUSTOM_PLAN.name}</h2>
 				<p className="text-[0.875rem] leading-[1.5] text-zinc-600">

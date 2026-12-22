@@ -29,7 +29,7 @@ describe("the start buttons and the lines beside them", () => {
 
 	it("never name a trial or ask for a card", () => {
 		for (const text of texts) {
-			expect(text).not.toMatch(/trial|card required|card needed/i);
+			expect(text).not.toMatch(/trial|card required|(?<!no )card needed/i);
 		}
 	});
 
