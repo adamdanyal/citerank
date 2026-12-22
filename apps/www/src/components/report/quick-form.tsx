@@ -2,6 +2,7 @@ import { cloudSignupUrlFor, type ReferralSource } from "@workspace/config/referr
 import { ArrowRight, Globe } from "lucide-react";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { FOCUS, SMALL } from "@/components/citerank/v2/kit";
+import { firstCheckTools, toolNames } from "@/data/product";
 import { trackGoal } from "@/lib/google-analytics";
 import { trackEvent } from "@/lib/posthog";
 import { websiteHost, websiteProblem } from "@/lib/report-request";
@@ -40,8 +41,25 @@ const LOOK = {
 /** The button of every box. */
 export const BOX_BUTTON = "Get my free AI report";
 
-/* The small line with every box: what the visitor gets for the website. */
-const BOX_NOTE = "Free. No card needed.";
+/*
+ * The small line with every box: what the visitor gets for the website. It
+ * stays on one line: a box too narrow for the sentence says it in fewer
+ * words, and in smaller type where even those would not fit.
+ */
+const BOX_NOTE = `Free report. Checks ${toolNames(firstCheckTools())}. No card needed.`;
+const BOX_NOTE_SHORT = `Free. ${firstCheckTools()
+	.map((tool) => tool.label)
+	.join(" + ")}. No card.`;
+
+/** Inside a box that is a container: `className` sets the type's size from the box's width. */
+function BoxNote({ className }: { className: string }) {
+	return (
+		<p className={`leading-snug text-balance text-zinc-600 ${className}`}>
+			<span className="@[31rem]:hidden">{BOX_NOTE_SHORT}</span>
+			<span className="hidden @[31rem]:inline">{BOX_NOTE}</span>
+		</p>
+	);
+}
 
 /*
  * What every box does with a website: checks it, then opens sign-up in the
@@ -161,7 +179,7 @@ export function QuickReportForm({
 						{problem}
 					</p>
 				) : (
-					<p className={`${CAPTION} text-zinc-600`}>{BOX_NOTE}</p>
+					<BoxNote className="px-3 py-2.5 text-[length:clamp(0.6875rem,3.9cqw,0.8125rem)]" />
 				)}
 			</div>
 			<noscript>
@@ -183,7 +201,7 @@ export function StackedReportForm({ place, onStart }: { place: string; onStart?:
 	const { input, ready, problem, clear, take } = useSiteStart(place, onStart);
 
 	return (
-		<form method="post" noValidate onSubmit={take}>
+		<form method="post" noValidate onSubmit={take} className="@container">
 			<label htmlFor={`${scope}-website`} className="block text-[0.9375rem] font-semibold text-ink">
 				Enter your website
 			</label>
@@ -214,7 +232,7 @@ export function StackedReportForm({ place, onStart }: { place: string; onStart?:
 					{problem}
 				</p>
 			) : (
-				<p className="mt-3 text-[0.8125rem] leading-snug text-balance text-zinc-600">{BOX_NOTE}</p>
+				<BoxNote className="mt-3 text-[length:clamp(0.6875rem,4.35cqw,0.8125rem)]" />
 			)}
 		</form>
 	);
