@@ -15,10 +15,10 @@
 		"zh-CN": "每周查看一次 AI 如何介绍您的企业。"
 	},
 	"settings.planCards.lite.engines": {
-		"copyOf": "settings.planCards.starter.engines"
+		"all": "ChatGPT"
 	},
 	"settings.planCards.lite.enginesHint": {
-		"copyOf": "settings.planCards.starter.enginesHint"
+		"all": "ChatGPT"
 	},
 	"prompts.usage.planLabel.lite": {
 		"all": "Lite"
@@ -129,7 +129,7 @@
 		"all": "Keep your report up to date"
 	},
 	"freeReport.plans.body": {
-		"all": "AI answers change. A plan asks your questions again every week or every day, and keeps each answer."
+		"all": "AI answers change. A plan asks your questions again every week or every day, on the AI tools shown on its card."
 	},
 	"freeReport.plans.askAdmin": {
 		"all": "Ask an admin of your workspace to choose a plan."
@@ -298,5 +298,17 @@
 	},
 	"freeReport.start.agents": {
 		"all": "On Starter and Growth, our AI agents write and update a page for each."
+	},
+	"prompts.usage.planLabel.check": {
+		"all": "Free report"
+	},
+	"settings.planCards.check.tagline": {
+		"all": "What AI says about your business, asked once."
+	},
+	"settings.planCards.check.engines": {
+		"all": "4 AI tools"
+	},
+	"settings.planCards.check.enginesHint": {
+		"all": "ChatGPT, Gemini, Google AI Overviews, Google AI Mode"
 	}
 }

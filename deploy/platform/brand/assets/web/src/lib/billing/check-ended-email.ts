@@ -24,9 +24,10 @@ const SENT_KEY = 'check_ended_mail';
 
 /** What each plan does, as the end of "Name, $9 a month: …". */
 const DOES: Partial<Record<PlanId, string>> = {
-  lite: 'your questions are asked again every week.',
-  starter: 'they are asked every day, and our AI agents write and update pages for your site.',
-  growth: 'the same as Starter, for more brands and more AI tools.',
+  lite: 'ChatGPT is asked your questions again every week.',
+  starter:
+    'ChatGPT and Google AI Overviews are asked every day, and our AI agents write and update pages for your site.',
+  growth: 'the same as Starter, for more brands and five AI tools.',
 };
 
 function plansOnSale(): CheckEndedPlan[] {

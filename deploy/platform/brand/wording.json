@@ -433,5 +433,20 @@
 		"pt-BR": "Seu espaço de trabalho não tem um plano, então nada novo está sendo verificado. Tudo continua aqui.",
 		"tr": "Çalışma alanınızda plan yok, bu yüzden yeni hiçbir şey kontrol edilmiyor. Her şey burada duruyor.",
 		"zh-CN": "您的工作区没有方案，因此不会进行新的检查。所有内容均已保留。"
+	},
+	"settings.planCards.starter.enginesHint": {
+		"ar": "ChatGPT وGoogle AI Overviews",
+		"de": "ChatGPT und Google AI Overviews",
+		"en": "ChatGPT and Google AI Overviews",
+		"es": "ChatGPT y Google AI Overviews",
+		"fr": "ChatGPT et Google AI Overviews",
+		"it": "ChatGPT e Google AI Overviews",
+		"ja": "ChatGPTとGoogle AI Overviews",
+		"ko": "ChatGPT와 Google AI Overviews",
+		"nl": "ChatGPT en Google AI Overviews",
+		"pl": "ChatGPT i Google AI Overviews",
+		"pt-BR": "ChatGPT e Google AI Overviews",
+		"tr": "ChatGPT ve Google AI Overviews",
+		"zh-CN": "ChatGPT 和 Google AI Overviews"
 	}
 }

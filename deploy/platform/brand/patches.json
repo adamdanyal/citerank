@@ -409,22 +409,22 @@
 			"replace": "                  )}\n                </div>\n                  <YearlySwitch\n                    on={period === 'year'}\n                    onChange={(on) => setPeriod(on ? 'year' : 'month')}\n                    className=\"mt-1.5\"\n                  />\n                </div>\n\n                {action && canAdmin && (\n"
 		},
 		{
-			"why": "Lite plan: the app knows a plan id under Starter",
+			"why": "Lite plan and the free report: the app knows a plan id under Starter, and one for the free report a new account gets",
 			"file": "src/config/plans.ts",
 			"find": "export type PlanId = 'self_hosted' | 'starter' | 'growth' | 'enterprise';\n",
-			"replace": "export type PlanId = 'self_hosted' | 'lite' | 'starter' | 'growth' | 'enterprise';\n"
+			"replace": "export type PlanId = 'self_hosted' | 'check' | 'lite' | 'starter' | 'growth' | 'enterprise';\n"
 		},
 		{
-			"why": "Lite plan: $9 a month for ChatGPT and Gemini, checked once a week, to look at only (no AI budget, no content, agents, audits, volumes, reports or runs on demand)",
+			"why": "Lite plan: $9 a month for ChatGPT, checked once a week, to look at only (no AI budget, no content, no agents). The free report: the same limits on four AI tools (ChatGPT, Gemini, Google AI Overviews, Google AI Mode), asked once, not for sale",
 			"file": "src/config/plans.ts",
 			"find": "  starter: {\n    id: 'starter',\n    name: 'Starter',\n    tagline: 'Track your brand across AI platforms',\n",
-			"replace": "  lite: {\n    id: 'lite',\n    name: 'Lite',\n    tagline: 'See what AI says about your business, once a week',\n    pricing: { monthly: 9, annual: 86 },\n    limits: {\n      // Our own plan under Starter: ChatGPT and Gemini, checked once a week\n      // (no daily_monitoring: the server's lib/weekly-tracking.js), to look\n      // at only. No AI budget, so nothing that writes runs. A new account's\n      // free first check runs on it too (lib/billing/free-check.ts).\n      maxBrands: 1,\n      maxPrompts: 25,\n      maxPlatforms: 2,\n      maxTeamMembers: -1,\n      maxDomainsPerBrand: 3,\n      maxVolumeAnalyses: 0,\n      maxBriefGenerations: 0,\n      improveMonthlyBudgetUsd: 0,\n      // 0.1% of the $9 price, as the other plans have it.\n      relevanceMonthlyBudgetUsd: 0.009,\n      maxOpportunitiesPerMonth: 0,\n      maxOpportunitiesPerRequest: 0,\n      maxSiteAudits: 0,\n      maxBotEventsPerMonth: 0,\n      maxBotRawRecordsPerMonth: 0,\n      maxCatalogProducts: 0,\n      maxStorageGb: 1,\n      maxDailyOnDemand: 0,\n      onDemandCooldownMinutes: 15,\n      allowedScrapers: ['chatgpt-web', 'gemini-web'],\n      allowedModels: [],\n      features: ['basic_insights', 'competitor_tracking'],\n    },\n  },\n  starter: {\n    id: 'starter',\n    name: 'Starter',\n    tagline: 'Track your brand across AI platforms',\n"
+			"replace": "  check: {\n    id: 'check',\n    name: 'Free report',\n    tagline: 'What AI says about your business, asked once',\n    pricing: null,\n    limits: {\n      // What a new account's free report runs on (lib/billing/free-check.ts):\n      // Lite's limits on four AI tools, asked once. Not for sale: a workspace\n      // is on it for the day its report is free, and then picks a plan.\n      maxBrands: 1,\n      maxPrompts: 25,\n      maxPlatforms: 4,\n      maxTeamMembers: -1,\n      maxDomainsPerBrand: 3,\n      maxVolumeAnalyses: 0,\n      maxBriefGenerations: 0,\n      improveMonthlyBudgetUsd: 0,\n      // 0.1% of the $9 price, as the other plans have it.\n      relevanceMonthlyBudgetUsd: 0.009,\n      maxOpportunitiesPerMonth: 0,\n      maxOpportunitiesPerRequest: 0,\n      maxSiteAudits: 0,\n      maxBotEventsPerMonth: 0,\n      maxBotRawRecordsPerMonth: 0,\n      maxCatalogProducts: 0,\n      maxStorageGb: 1,\n      maxDailyOnDemand: 0,\n      onDemandCooldownMinutes: 15,\n      allowedScrapers: ['chatgpt-web', 'gemini-web', 'google-aio', 'google-aimode'],\n      allowedModels: [],\n      features: ['basic_insights', 'competitor_tracking'],\n    },\n  },\n  lite: {\n    id: 'lite',\n    name: 'Lite',\n    tagline: 'See what AI says about your business, once a week',\n    pricing: { monthly: 9, annual: 86 },\n    limits: {\n      // Our own plan under Starter: ChatGPT, checked once a week (no\n      // daily_monitoring: the server's lib/weekly-tracking.js), to look at\n      // only. No AI budget, so nothing that writes runs.\n      maxBrands: 1,\n      maxPrompts: 25,\n      maxPlatforms: 1,\n      maxTeamMembers: -1,\n      maxDomainsPerBrand: 3,\n      maxVolumeAnalyses: 0,\n      maxBriefGenerations: 0,\n      improveMonthlyBudgetUsd: 0,\n      // 0.1% of the $9 price, as the other plans have it.\n      relevanceMonthlyBudgetUsd: 0.009,\n      maxOpportunitiesPerMonth: 0,\n      maxOpportunitiesPerRequest: 0,\n      maxSiteAudits: 0,\n      maxBotEventsPerMonth: 0,\n      maxBotRawRecordsPerMonth: 0,\n      maxCatalogProducts: 0,\n      maxStorageGb: 1,\n      maxDailyOnDemand: 0,\n      onDemandCooldownMinutes: 15,\n      allowedScrapers: ['chatgpt-web'],\n      allowedModels: [],\n      features: ['basic_insights', 'competitor_tracking'],\n    },\n  },\n  starter: {\n    id: 'starter',\n    name: 'Starter',\n    tagline: 'Track your brand across AI platforms',\n"
 		},
 		{
-			"why": "Lite plan: it is the lowest plan, and one a workspace can buy by itself",
+			"why": "Lite plan: it is the lowest plan a workspace can buy by itself; the free report sits under every plan",
 			"file": "src/config/plans.ts",
 			"find": "export const PLAN_ORDER: PlanId[] = ['starter', 'growth', 'enterprise'];\n\nexport const SUBSCRIBABLE_PLANS: PlanId[] = ['starter', 'growth'];\n",
-			"replace": "export const PLAN_ORDER: PlanId[] = ['lite', 'starter', 'growth', 'enterprise'];\n\nexport const SUBSCRIBABLE_PLANS: PlanId[] = ['lite', 'starter', 'growth'];\n"
+			"replace": "export const PLAN_ORDER: PlanId[] = ['check', 'lite', 'starter', 'growth', 'enterprise'];\n\nexport const SUBSCRIBABLE_PLANS: PlanId[] = ['lite', 'starter', 'growth'];\n"
 		},
 		{
 			"why": "Lite plan: its two Stripe prices, read from the server's settings like the others",
@@ -448,13 +448,13 @@
 			"why": "Lite plan: at its prompt limit the usage card sends the person to the plans",
 			"file": "src/lib/prompt-usage-summary.ts",
 			"find": "  self_hosted: null,\n  starter: 'upgrade_growth',\n",
-			"replace": "  self_hosted: null,\n  lite: 'upgrade',\n  starter: 'upgrade_growth',\n"
+			"replace": "  self_hosted: null,\n  check: 'upgrade',\n  lite: 'upgrade',\n  starter: 'upgrade_growth',\n"
 		},
 		{
 			"why": "Lite plan: it ranks under Starter for what an extension shows",
 			"file": "src/lib/extensions/access.ts",
 			"find": "> = {\n  starter: 1,\n  growth: 2,\n",
-			"replace": "> = {\n  lite: 0,\n  starter: 1,\n  growth: 2,\n"
+			"replace": "> = {\n  check: 0,\n  lite: 0,\n  starter: 1,\n  growth: 2,\n"
 		},
 		{
 			"why": "no trial: no plan starts with a free trial any more (a new account gets one free first check instead), so the app never offers or grants one; FREE_TRIAL=on in the server's settings brings it back",
@@ -550,13 +550,13 @@
 			"why": "Lite plan: at its prompt limit the button leads to the plans, not to the contact form meant for custom plans",
 			"file": "src/app/[locale]/(dashboard)/dashboard/prompts/_plan-limit-buttons.tsx",
 			"find": "  if (planId === 'self_hosted') return null;\n  if (planId === 'starter') {\n",
-			"replace": "  if (planId === 'self_hosted') return null;\n  if (planId === 'lite') {\n    return (\n      <Link href={BILLING} className={buttonVariants({ variant: 'outline', size })}>\n        {t('seePlans')}\n      </Link>\n    );\n  }\n  if (planId === 'starter') {\n"
+			"replace": "  if (planId === 'self_hosted') return null;\n  if (planId === 'lite' || planId === 'check') {\n    return (\n      <Link href={BILLING} className={buttonVariants({ variant: 'outline', size })}>\n        {t('seePlans')}\n      </Link>\n    );\n  }\n  if (planId === 'starter') {\n"
 		},
 		{
 			"why": "Lite plan: at its prompt limit the window says to move to a bigger plan, not to contact us",
 			"file": "src/app/[locale]/(dashboard)/dashboard/prompts/_prompt-limit-dialog.tsx",
 			"find": "          {plan.id === 'starter'\n            ? t('howStarter')\n",
-			"replace": "          {plan.id === 'starter' || plan.id === 'lite'\n            ? t('howStarter')\n"
+			"replace": "          {plan.id === 'starter' || plan.id === 'lite' || plan.id === 'check'\n            ? t('howStarter')\n"
 		},
 		{
 			"why": "free first check: a workspace that set up its brand and never had a plan or its check can start the check from the band at the top of its dashboard (an account from before the check existed, or one whose check could not start at the end of setup)",
@@ -737,6 +737,18 @@
 			"file": "next.config.ts",
 			"find": "const nextConfig: NextConfig = {\n",
 			"replace": "const nextConfig: NextConfig = {\n  typescript: { ignoreBuildErrors: process.env.TYPES_CHECKED === '1' },\n"
+		},
+		{
+			"why": "Starter checks ChatGPT and Google AI Overviews, in place of ChatGPT and Gemini: the AI answer on a Google search is what a small business asks about next after ChatGPT",
+			"file": "src/config/plans.ts",
+			"find": "      allowedScrapers: ['chatgpt-web', 'gemini-web'],\n",
+			"replace": "      allowedScrapers: ['chatgpt-web', 'google-aio'],\n"
+		},
+		{
+			"why": "Starter checks ChatGPT and Google AI Overviews: the help article on plans says so",
+			"file": "src/lib/help/approved-articles.json",
+			"find": "Starter tracks 50 prompts a day in ChatGPT and Gemini.",
+			"replace": "Starter tracks 50 prompts a day in ChatGPT and Google AI Overviews."
 		}
 	],
 	"server": [
@@ -1189,10 +1201,10 @@
 			"replace": "    // A plan without daily checks is checked weekly (lib/weekly-tracking.js).\n    if (\n      !hasFeature(plan, 'daily_monitoring') &&\n      !(await weeklyCheckIsDue(supabaseAdmin, brand.id, logger))\n    ) {\n      continue;\n    }\n"
 		},
 		{
-			"why": "Lite plan: the server knows its limits (the same as the app's entry), so a Lite workspace is not given Starter's",
+			"why": "Lite plan and the free report: the server knows their limits (the same as the app's entries), so neither is given Starter's",
 			"file": "src/config/plans.js",
 			"find": "  starter: {\n    id: 'starter',\n    name: 'Starter',\n    limits: {\n",
-			"replace": "  lite: {\n    id: 'lite',\n    name: 'Lite',\n    limits: {\n      // Our own plan under Starter: ChatGPT and Gemini, checked once a week\n      // (no daily_monitoring: lib/weekly-tracking.js), to look at only. No AI\n      // budget, so nothing that writes runs. Must match the web's entry.\n      maxBrands: 1,\n      maxPrompts: 25,\n      maxPlatforms: 2,\n      maxTeamMembers: -1,\n      maxDomainsPerBrand: 3,\n      maxVolumeAnalyses: 0,\n      maxBriefGenerations: 0,\n      improveMonthlyBudgetUsd: 0,\n      relevanceMonthlyBudgetUsd: 0.009,\n      maxOpportunitiesPerMonth: 0,\n      maxOpportunitiesPerRequest: 0,\n      maxSiteAudits: 0,\n      maxBotEventsPerMonth: 0,\n      maxBotRawRecordsPerMonth: 0,\n      maxCatalogProducts: 0,\n      maxDailyOnDemand: 0,\n      onDemandCooldownMinutes: 15,\n      allowedScrapers: ['chatgpt-web', 'gemini-web'],\n      allowedModels: [],\n      features: ['basic_insights', 'competitor_tracking'],\n    },\n  },\n  starter: {\n    id: 'starter',\n    name: 'Starter',\n    limits: {\n"
+			"replace": "  check: {\n    id: 'check',\n    name: 'Free report',\n    limits: {\n      // Our own plan under Starter: ChatGPT, checked once a week\n      // (no daily_monitoring: lib/weekly-tracking.js), to look at only. No AI\n      // budget, so nothing that writes runs. Must match the web's entry.\n      maxBrands: 1,\n      maxPrompts: 25,\n      maxPlatforms: 4,\n      maxTeamMembers: -1,\n      maxDomainsPerBrand: 3,\n      maxVolumeAnalyses: 0,\n      maxBriefGenerations: 0,\n      improveMonthlyBudgetUsd: 0,\n      relevanceMonthlyBudgetUsd: 0.009,\n      maxOpportunitiesPerMonth: 0,\n      maxOpportunitiesPerRequest: 0,\n      maxSiteAudits: 0,\n      maxBotEventsPerMonth: 0,\n      maxBotRawRecordsPerMonth: 0,\n      maxCatalogProducts: 0,\n      maxDailyOnDemand: 0,\n      onDemandCooldownMinutes: 15,\n      allowedScrapers: ['chatgpt-web', 'gemini-web', 'google-aio', 'google-aimode'],\n      allowedModels: [],\n      features: ['basic_insights', 'competitor_tracking'],\n    },\n  },\n  lite: {\n    id: 'lite',\n    name: 'Lite',\n    limits: {\n      // Our own plan under Starter: ChatGPT, checked once a week\n      // (no daily_monitoring: lib/weekly-tracking.js), to look at only. No AI\n      // budget, so nothing that writes runs. Must match the web's entry.\n      maxBrands: 1,\n      maxPrompts: 25,\n      maxPlatforms: 1,\n      maxTeamMembers: -1,\n      maxDomainsPerBrand: 3,\n      maxVolumeAnalyses: 0,\n      maxBriefGenerations: 0,\n      improveMonthlyBudgetUsd: 0,\n      relevanceMonthlyBudgetUsd: 0.009,\n      maxOpportunitiesPerMonth: 0,\n      maxOpportunitiesPerRequest: 0,\n      maxSiteAudits: 0,\n      maxBotEventsPerMonth: 0,\n      maxBotRawRecordsPerMonth: 0,\n      maxCatalogProducts: 0,\n      maxDailyOnDemand: 0,\n      onDemandCooldownMinutes: 15,\n      allowedScrapers: ['chatgpt-web'],\n      allowedModels: [],\n      features: ['basic_insights', 'competitor_tracking'],\n    },\n  },\n  starter: {\n    id: 'starter',\n    name: 'Starter',\n    limits: {\n"
 		},
 		{
 			"why": "the e-mail sent when a first check finishes says who asked what, in plain words, and calls it a report as the site does",
@@ -1205,6 +1217,12 @@
 			"file": "src/lib/first-results-email.js",
 			"find": "  const url = `${appOrigin()}/dashboard/insights`;\n",
 			"replace": "  const url = `${appOrigin()}/dashboard`;\n"
+		},
+		{
+			"why": "Starter checks ChatGPT and Google AI Overviews, as the app's entry says",
+			"file": "src/config/plans.js",
+			"find": "      allowedScrapers: ['chatgpt-web', 'gemini-web'],\n",
+			"replace": "      allowedScrapers: ['chatgpt-web', 'google-aio'],\n"
 		}
 	]
 }

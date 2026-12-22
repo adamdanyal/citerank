@@ -2,14 +2,19 @@ import type Stripe from 'stripe';
 import type { supabaseAdmin } from '@/lib/supabase/admin';
 
 /*
- * The free first check: a new account's own questions, asked once on the Lite
- * plan's AI tools, before any plan is chosen and with no card. It is a one-day
- * Stripe subscription on the Lite price that ends by itself, so every part of
- * the app that reads the workspace's plan meets a plan it knows, and the
- * workspace is read-only afterwards as after any plan that ended.
+ * The free first check: a new account's own questions, asked once on four AI
+ * tools (ChatGPT, Gemini, Google AI Overviews and Google AI Mode: what the
+ * free report has always covered), before any plan is chosen and with no
+ * card. It is a one-day Stripe subscription that ends by itself, so every
+ * part of the app that reads the workspace's plan meets a plan it knows, and
+ * the workspace is read-only afterwards as after any plan that ended.
  */
 
-export const FREE_CHECK_PLAN = 'lite';
+/** The plan a workspace is on for the day of its check (config/plans.ts): not for sale. */
+export const FREE_CHECK_PLAN = 'check';
+
+/** The plan whose Stripe price the one-day subscription sits on. Nothing is charged on it. */
+export const FREE_CHECK_PRICE_PLAN = 'lite';
 
 export const FREE_CHECK_DAYS = 1;
 

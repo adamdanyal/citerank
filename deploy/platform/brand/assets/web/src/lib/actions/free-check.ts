@@ -11,6 +11,7 @@ import {
   FREE_CHECK_DAYS,
   FREE_CHECK_METADATA_KEY,
   FREE_CHECK_PLAN,
+  FREE_CHECK_PRICE_PLAN,
 } from '@/lib/billing/free-check';
 import {
   assertWritable,
@@ -78,9 +79,9 @@ export async function startFreeCheck(brandId: string): Promise<FinishSetupResult
   }
   if (org.stripe_subscription_id) return { ok: false, reason: 'no_plan' };
 
-  const priceId = priceIdFor(FREE_CHECK_PLAN, 'month');
+  const priceId = priceIdFor(FREE_CHECK_PRICE_PLAN, 'month');
   if (!priceId) {
-    console.error(`[${CTX}] No price is set for the ${FREE_CHECK_PLAN} plan`);
+    console.error(`[${CTX}] No price is set for the ${FREE_CHECK_PRICE_PLAN} plan`);
     return { ok: false, reason: 'no_plan' };
   }
 
