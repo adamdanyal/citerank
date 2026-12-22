@@ -3,7 +3,6 @@ import type { ComponentProps } from "react";
 import { Faq } from "@/components/citerank/v2/faq";
 import { SKIP_LINK } from "@/components/citerank/v2/shell";
 import { Footer } from "@/components/footer";
-import { Announcement } from "@/components/home/announcement";
 import { AppMap } from "@/components/home/app-map";
 import { ClosingPanel } from "@/components/home/closing-panel";
 import { DeepSections } from "@/components/home/deep-sections";
@@ -104,7 +103,6 @@ function HomePage() {
 			<a href="#content" className={SKIP_LINK}>
 				Skip to content
 			</a>
-			<Announcement />
 			<Navbar />
 			<main id="content">
 				<Hero {...variant} />
