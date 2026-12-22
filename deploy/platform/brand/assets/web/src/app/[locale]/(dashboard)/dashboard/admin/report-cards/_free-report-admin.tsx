@@ -32,12 +32,12 @@ function Stat({ title, value, sub }: { title: string; value: string; sub?: strin
   );
 }
 
-/** The free reports made in accounts (ours), over the staff page's figures for the report cards of the website form. */
+/** The staff page (ours): the free reports made in accounts, in place of the report cards of the old website form. */
 export function FreeReportAdmin({ stats }: { stats: FreeReportStats }) {
   const t = useTranslations('freeReportAdmin');
   const { month, rows } = stats;
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 p-6 pb-0">
+    <div className="mx-auto flex max-w-6xl flex-col gap-6 p-6">
       <div>
         <h1 className="text-xl font-semibold">{t('title')}</h1>
         <p className="mt-1 max-w-prose text-sm text-muted-foreground">
