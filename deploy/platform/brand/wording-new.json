@@ -85,5 +85,89 @@
 	},
 	"prompts.waiting.dialog.seePlans": {
 		"copyOf": "readOnly.banner.seePlans"
+	},
+	"freeReport.title": {
+		"all": "Your AI report"
+	},
+	"freeReport.subtitle": {
+		"all": "{brand} · checked {date} on {tools}"
+	},
+	"freeReport.running.title": {
+		"all": "Asking AI about {brand}"
+	},
+	"freeReport.running.note": {
+		"all": "This takes a few minutes. Your report fills in as the answers arrive."
+	},
+	"freeReport.running.count": {
+		"all": "{done} of {total} answers in"
+	},
+	"freeReport.headline.of": {
+		"all": "of {answers}"
+	},
+	"freeReport.headline.line": {
+		"all": "AI answers named {brand}"
+	},
+	"freeReport.tool": {
+		"all": "{named} of {answers} answers"
+	},
+	"freeReport.rivals.title": {
+		"all": "Named instead of you"
+	},
+	"freeReport.rivals.count": {
+		"all": "{count, plural, one {# answer} other {# answers}}"
+	},
+	"freeReport.rivals.none": {
+		"all": "These answers named none of your competitors."
+	},
+	"freeReport.questions.title": {
+		"all": "Your questions"
+	},
+	"freeReport.questions.question": {
+		"all": "Question"
+	},
+	"freeReport.questions.named": {
+		"all": "Named"
+	},
+	"freeReport.questions.notNamed": {
+		"all": "Not named"
+	},
+	"freeReport.questions.noAnswer": {
+		"all": "No answer yet"
+	},
+	"freeReport.questions.instead": {
+		"all": "Named most: {name}"
+	},
+	"freeReport.questions.showAll": {
+		"all": "Show all {count}"
+	},
+	"freeReport.questions.showFewer": {
+		"all": "Show fewer"
+	},
+	"freeReport.fix.title": {
+		"all": "What would change this"
+	},
+	"freeReport.fix.body": {
+		"all": "{count, plural, =0 {AI named you in every one of your {total} questions. On Starter and Growth, our AI agents write and update pages for your site to keep it that way.} one {AI did not name you in # of your {total} questions. On Starter and Growth, our AI agents write and update pages for your site, starting there.} other {AI did not name you in # of your {total} questions. On Starter and Growth, our AI agents write and update pages for your site, starting with those.}}"
+	},
+	"freeReport.plans.title": {
+		"all": "Keep your report up to date"
+	},
+	"freeReport.plans.body": {
+		"all": "AI answers change. A plan asks your questions again every week or every day, and keeps each answer."
+	},
+	"freeReport.plans.askAdmin": {
+		"all": "Ask an admin of your workspace to choose a plan."
+	},
+	"freeReport.empty.title": {
+		"all": "No answers yet"
+	},
+	"freeReport.empty.body": {
+		"all": "Your report shows here once your questions have been asked."
+	},
+	"freeReport.failed": {
+		"all": "Your report could not be loaded."
+	},
+	"freeReport.retry": {
+		"all": "Try again"
 	}
 }

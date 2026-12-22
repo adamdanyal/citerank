@@ -623,6 +623,18 @@
 			"file": "src/components/billing/plan-start.tsx",
 			"find": "    <div className=\"space-y-2 text-xs\">\n      <p className=\"text-muted-foreground\">{tagline}</p>\n",
 			"replace": "    <div className=\"space-y-2.5 text-[13px] leading-snug\">\n      <p className=\"text-sm text-foreground\">{tagline}</p>\n"
+		},
+		{
+			"why": "the report is the home of a workspace with no plan: the dashboard's own address can read our rule for it",
+			"file": "src/app/[locale]/(dashboard)/dashboard/page.tsx",
+			"find": "import { readMyHome } from '@/lib/my-home';\n",
+			"replace": "import { readMyHome } from '@/lib/my-home';\nimport { REPORT_PATH, reportIsHome } from '@/lib/billing/report-home';\n"
+		},
+		{
+			"why": "a workspace on its free first check, or with no plan, opens on its report with the plans under it; a first check's job comes along, so the report shows it arriving",
+			"file": "src/app/[locale]/(dashboard)/dashboard/page.tsx",
+			"find": "  const job = typeof jobId === 'string' ? jobId : null;\n",
+			"replace": "  const job = typeof jobId === 'string' ? jobId : null;\n  if (await reportIsHome()) redirect(withJobId(REPORT_PATH, job));\n"
 		}
 	],
 	"server": [
@@ -1085,6 +1097,12 @@
 			"file": "messages/en.json",
 			"find": "    \"subject\": \"Your first results are ready: {brand}\",\n    \"title\": \"Your first results are ready\",\n    \"body\": \"AI assistants have answered {brand}'s prompts for the first time. See where you stand against your competitors, and the first actions in the Action Center.\",\n    \"button\": \"See your results\",\n    \"footer\": \"We send this once, when your first tracking finishes.\"\n",
 			"replace": "    \"subject\": \"Your AI report is ready: {brand}\",\n    \"title\": \"Your AI report is ready\",\n    \"body\": \"CiteRank.com asked AI tools your buyers' questions about {brand}. See how often they name you, who they name instead, and what to fix first.\",\n    \"button\": \"See my report\",\n    \"footer\": \"We send this once, when your first check finishes.\"\n"
+		},
+		{
+			"why": "the e-mail sent when a first check finishes opens the person's home, which is the report for a workspace with no plan and Visibility for one that pays",
+			"file": "src/lib/first-results-email.js",
+			"find": "  const url = `${appOrigin()}/dashboard/insights`;\n",
+			"replace": "  const url = `${appOrigin()}/dashboard`;\n"
 		}
 	]
 }
