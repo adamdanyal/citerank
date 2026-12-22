@@ -142,7 +142,8 @@ STRIPE_GROWTH_MONTHLY_PRICE_ID=${STRIPE_GROWTH_MONTHLY_PRICE_ID:-}
 STRIPE_GROWTH_ANNUAL_PRICE_ID=${STRIPE_GROWTH_ANNUAL_PRICE_ID:-}
 EOF
 # STAFF_EMAILS (in .env) opens the app's staff-only pages to those sign-in addresses.
-optional GOOGLE_GENERATIVE_AI_API_KEY STAFF_EMAILS >>.env.web
+# FREE_CHECK_ENDED_EMAIL=on (in .env) sends the e-mail that offers the plans the day after a free report.
+optional GOOGLE_GENERATIVE_AI_API_KEY STAFF_EMAILS FREE_CHECK_ENDED_EMAIL >>.env.web
 
 # The app's build fixes the public values into the browser code. Their stamp
 # goes to .env, where the build reads it, so a changed one rebuilds the app.
