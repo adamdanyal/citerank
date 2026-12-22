@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 import type { CSSProperties } from "react";
 import { toolsOnSale } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
-import { TRIAL_BUTTON } from "@/lib/sign-up";
+import { START_BUTTON } from "@/lib/sign-up";
 import { dotTile, seeded, usePhase } from "./moving";
 
 const BUTTON =
@@ -261,7 +261,7 @@ export function Closing({ from = "marketing-closing" }: { from?: ReferralSource 
 								onClick={() => trackEvent("signup_click", { from })}
 								className={`${BUTTON} bg-blue-600 text-white hover:bg-blue-700`}
 							>
-								{TRIAL_BUTTON}
+								{START_BUTTON}
 								<ArrowRight className="size-4" aria-hidden="true" />
 							</a>
 							<Link

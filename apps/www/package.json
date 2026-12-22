@@ -11,7 +11,8 @@
 		"build": "vite build && node ../../scripts/check-server-bundle.mjs .",
 		"start": "node .output/server/index.mjs",
 		"check-types": "tsc --noEmit",
-		"generate-icons": "tsx scripts/generate-brand-icons.tsx"
+		"generate-icons": "tsx scripts/generate-brand-icons.tsx",
+		"test": "vitest run"
 	},
 	"dependencies": {
 		"@base-ui/react": "catalog:",
@@ -61,6 +62,7 @@
 		"png-to-ico": "catalog:",
 		"tar-stream": "3.2.2",
 		"typescript": "catalog:",
-		"vite": "catalog:"
+		"vite": "catalog:",
+		"vitest": "catalog:"
 	}
 }

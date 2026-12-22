@@ -9,8 +9,8 @@ import {
 	planTools,
 	SLOT_DISCOUNT_STEPS,
 	SLOTS_PER_PACK,
+	STARTER_PLAN,
 	TOP_PLAN,
-	TRIAL,
 	usd,
 	YEARLY_PERCENT_OFF,
 } from "@/data/product";
@@ -25,10 +25,12 @@ export interface SitePage {
 	page: ShownPage;
 }
 
-const STARTER = ENTRY_PLAN.name;
+const LITE = ENTRY_PLAN.name;
+const LITE_PRICE = usd(ENTRY_PLAN.monthlyUsd);
+const STARTER = STARTER_PLAN.name;
 const GROWTH = TOP_PLAN.name;
 const CUSTOM = CUSTOM_PLAN.name;
-const STARTER_PRICE = usd(ENTRY_PLAN.monthlyUsd);
+const STARTER_PRICE = usd(STARTER_PLAN.monthlyUsd);
 const GROWTH_PRICE = usd(TOP_PLAN.monthlyUsd);
 const CUSTOM_PRICE = usd(CUSTOM_PLAN.fromMonthlyUsd);
 const GROWTH_TOOL_COUNT = planTools(TOP_PLAN).length;
@@ -62,7 +64,7 @@ export const whyPage: SitePage = {
 			},
 			{
 				question: "Which AI tools does CiteRank.com track?",
-				answer: `${STARTER} follows ChatGPT and Gemini. ${GROWTH} follows ${GROWTH_TOOL_COUNT} AI tools, adding Google AI Overviews, Google AI Mode and Bing AI Mode. Each question is asked once a day on every AI tool in your plan, and more tools can be added.`,
+				answer: `${LITE} and ${STARTER} follow ChatGPT and Gemini. ${GROWTH} follows ${GROWTH_TOOL_COUNT} AI tools, adding Google AI Overviews, Google AI Mode and Bing AI Mode. Each question is asked once a day on ${STARTER} and ${GROWTH}, and once every 7 days on ${LITE}. More tools can be added on ${GROWTH}.`,
 			},
 			{
 				question: "How do I know what to work on first?",
@@ -80,7 +82,7 @@ export const whyPage: SitePage = {
 			},
 			{
 				question: "What does CiteRank.com cost?",
-				answer: `${STARTER} is ${STARTER_PRICE} a month and ${GROWTH} is ${GROWTH_PRICE} a month, or ${YEARLY_PERCENT_OFF}% less when you pay for a year. Both start with a ${TRIAL.days}-day free trial, and a card is required to begin it. ${CUSTOM} plans are sold by contract, from ${CUSTOM_PRICE} a month.`,
+				answer: `${LITE} is ${LITE_PRICE} a month, ${STARTER} is ${STARTER_PRICE} and ${GROWTH} is ${GROWTH_PRICE}, or ${YEARLY_PERCENT_OFF}% less when you pay for a year. Your first check is free and needs no card. ${CUSTOM} plans are sold by contract, from ${CUSTOM_PRICE} a month.`,
 			},
 		],
 	},
@@ -100,8 +102,7 @@ export const methodologyPage: SitePage = {
 		faqs: [
 			{
 				question: "Where do the answers come from?",
-				answer:
-					"They come from the AI tools themselves. CiteRank.com sends each tracked question to every AI tool in your plan once a day and saves the full answer. The scores are counted from those answers, not estimated.",
+				answer: `They come from the AI tools themselves. CiteRank.com sends each tracked question to every AI tool in your plan once a day on ${STARTER} and ${GROWTH}, and once every 7 days on ${LITE}, and saves the full answer. The scores are counted from those answers, not estimated.`,
 			},
 			{
 				question: "How is the visibility score worked out?",
@@ -120,8 +121,7 @@ export const methodologyPage: SitePage = {
 			},
 			{
 				question: "Can I check a number myself?",
-				answer:
-					"Yes, every score opens the answers behind it, each with its AI tool, its date and the pages it cites. You can also export the tables as CSV. The API and the MCP server give your own tools the same data on every plan.",
+				answer: `Yes, every score opens the answers behind it, each with its AI tool, its date and the pages it cites. You can also export the tables as CSV. The API and the MCP server give your own tools the same data on ${STARTER} and ${GROWTH}.`,
 			},
 		],
 	},
@@ -207,8 +207,8 @@ export const costPage: SitePage = {
 				answer: `On public middle plans in ${MARKET_READ_IN}, 1,000 AI answers cost ${MONTHLY_COST} on CiteRank.com ${GROWTH}. They cost ${OTHER_RATES_LINE}. ${NO_PRICE_LINE || "Each price was read on the tool's own pricing page."}`,
 			},
 			{
-				question: "Is there a free trial or a discount?",
-				answer: `Yes, every plan starts with a ${TRIAL.days}-day free trial, and you need a card to start it. Paying for a whole year at once costs ${YEARLY_PERCENT_OFF}% less than paying by the month.`,
+				question: "Is there a free start or a discount?",
+				answer: `Yes, every account starts with a free first check, and no card is needed for it. Paying for a whole year at once costs ${YEARLY_PERCENT_OFF}% less than paying by the month.`,
 			},
 			{
 				question: "Does the calculator include add-on AI tools?",

@@ -16,7 +16,6 @@ import {
 	WHY_SWITCH,
 	WHY_US,
 } from "@/data/compare";
-import { ENTRY_PLAN, TOOL_COUNT, TOP_PLAN, TRIAL, usd } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
 import { HubFaq, HubHero, RivalFinder, SwitchBand, ToolLists } from "./hub";
 import {
@@ -41,8 +40,8 @@ const FROM = "marketing-page-cta";
 
 /*
  * One rival's page, in order: the matchup, the answer in short, the app's own
- * screen, the AI tools we track, what CiteRank.com gives, what every
- * plan includes, how the two differ, the table, what is not tracked yet, what
+ * screen, the AI tools we track, what CiteRank.com gives, what the
+ * plans include, how the two differ, the table, what is not tracked yet, what
  * the rival does well, what to check in any tool, how to start and the price,
  * the questions, the other comparisons, the source and the sign-up.
  */

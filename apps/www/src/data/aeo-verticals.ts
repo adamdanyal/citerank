@@ -1,4 +1,4 @@
-import { ENTRY_PLAN, type ProductPlan, planTools, TOOL_COUNT, toolNames, usd } from "@/data/product";
+import { ENTRY_PLAN, type ProductPlan, planTools, STARTER_PLAN, TOOL_COUNT, toolNames, usd } from "@/data/product";
 
 export interface AeoVertical {
 	slug: string;
@@ -38,7 +38,7 @@ export const aeoVerticals: AeoVertical[] = [
 			"Track AI visibility for every client and report it in your own decks, on a platform with unlimited seats for the whole agency.",
 		intro: [
 			"Agencies tend to feel the shift to AI search first, because clients start asking why a competitor shows up in ChatGPT and they do not. AEO turns into a service line: measure each client's presence across the answer engines, find the content gaps, and show the work.",
-			"The hard part is doing that across many clients without paying per seat for each one. Every CiteRank.com plan includes unlimited seats, so bringing in more account managers, writers, and analysts never changes the bill.",
+			"The hard part is doing that across many clients without paying per seat for each one. CiteRank.com Starter and Growth include unlimited seats, so bringing in more account managers, writers, and analysts never changes the bill.",
 		],
 		examplePrompts: [
 			"What are the best accounting firms for startups?",
@@ -242,7 +242,7 @@ export const aeoVerticals: AeoVertical[] = [
 		short: `Build AI visibility from zero without enterprise pricing, on self-serve plans from ${usd(ENTRY_PLAN.monthlyUsd)}/mo.`,
 		intro: [
 			"A new brand starts out invisible to AI engines, because there is little for the models to have learned. The job is to build a credible footprint quickly: clear content, early reviews, and mentions on sources the models trust.",
-			`Budgets are tight, and most tools in this space are priced for larger companies. CiteRank.com's ${ENTRY_PLAN.name} plan tracks ${ENTRY_PLAN.prompts} prompts in ${toolNames(planTools(ENTRY_PLAN))} for ${usd(ENTRY_PLAN.monthlyUsd)}/mo, so you can start measuring on day one and only pay more when you track more.`,
+			`Budgets are tight, and most tools in this space are priced for larger companies. CiteRank.com's ${STARTER_PLAN.name} plan tracks ${STARTER_PLAN.prompts} prompts in ${toolNames(planTools(STARTER_PLAN))} for ${usd(STARTER_PLAN.monthlyUsd)}/mo, so you can start measuring on day one and only pay more when you track more.`,
 		],
 		examplePrompts: [
 			"What are the best AI meeting note tools?",
@@ -271,7 +271,7 @@ export const aeoVerticals: AeoVertical[] = [
 		faqs: [
 			{
 				question: "What does AI visibility tracking cost a startup?",
-				answer: `AI visibility tracking costs a startup ${usd(ENTRY_PLAN.monthlyUsd)}/mo on CiteRank.com's ${ENTRY_PLAN.name} plan. It checks ${ENTRY_PLAN.prompts} prompts once a day in ${toolNames(planTools(ENTRY_PLAN))}, with unlimited seats. Move up a plan for more AI apps, more prompts or more brands.`,
+				answer: `AI visibility tracking costs a startup from ${usd(ENTRY_PLAN.monthlyUsd)}/mo on CiteRank.com's ${ENTRY_PLAN.name} plan, which checks ${ENTRY_PLAN.prompts} prompts every 7 days. ${STARTER_PLAN.name}, at ${usd(STARTER_PLAN.monthlyUsd)}/mo, checks ${STARTER_PLAN.prompts} prompts once a day in ${toolNames(planTools(STARTER_PLAN))}, with unlimited seats. Move up a plan for more AI apps, more prompts or more brands.`,
 			},
 			{
 				question: "When should a startup start doing AEO?",
@@ -516,7 +516,7 @@ export const aeoVerticals: AeoVertical[] = [
 				text: "Pricing ranges, response times, service radius, and what happens on a first visit are exactly what people ask assistants. Publishing them plainly gives the engine something concrete to quote.",
 			},
 		],
-		fit: "CiteRank.com runs the same questions for every location you operate, tagged by city, and reports visibility for each tag, so a strong city never hides a weak one. Seats are unlimited on every plan, so each location manager can log in and check their own city.",
+		fit: "CiteRank.com runs the same questions for every location you operate, tagged by city, and reports visibility for each tag, so a strong city never hides a weak one. Seats are unlimited on Starter and Growth, so each location manager can log in and check their own city.",
 		faqs: [
 			{
 				question: "Do AI assistants give local recommendations?",
@@ -857,7 +857,7 @@ export const aeoVerticals: AeoVertical[] = [
 				text: "'How much goes to the programme' is the most common donor question and the most commonly dodged. A clear, current answer earns citations precisely because it is rare.",
 			},
 		],
-		fit: `CiteRank.com tracks cause-area and legitimacy prompts across engines so you can see whether donors researching your cause are being pointed at your organisation. Plans start at ${usd(ENTRY_PLAN.monthlyUsd)}/mo with unlimited seats, so staff and volunteers can each have a login.`,
+		fit: `CiteRank.com tracks cause-area and legitimacy prompts across engines so you can see whether donors researching your cause are being pointed at your organisation. Plans start at ${usd(ENTRY_PLAN.monthlyUsd)}/mo, and seats are unlimited on ${STARTER_PLAN.name} and Growth, so staff and volunteers can each have a login.`,
 		faqs: [
 			{
 				question: "Do donors use AI to decide where to give?",

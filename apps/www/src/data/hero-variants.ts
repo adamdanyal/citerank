@@ -51,7 +51,7 @@ export const heroVariants: Record<string, HeroVariant> = {
 	},
 	price: {
 		title: `AI visibility tracking from $${ENTRY_PLAN.monthlyUsd}/mo`,
-		lede: "Track how AI tools talk about your brand without an enterprise contract. Unlimited seats on every plan, no sales call, and you can start in minutes.",
+		lede: "Track how AI tools talk about your brand without an enterprise contract. No sales call, no card for your first check, and you can start in minutes.",
 	},
 	"win-ai-search": {
 		title: "Win AI search",

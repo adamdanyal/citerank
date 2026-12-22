@@ -23,9 +23,9 @@ import {
 	TAG,
 } from "@/components/resources/parts";
 import { ResourceShell } from "@/components/resources/shell";
-import { ClosingBand, TrialLink, WRAP_WIDE } from "@/components/site-page-kit";
+import { ClosingBand, StartLink, WRAP_WIDE } from "@/components/site-page-kit";
 import { resolveAuthor } from "@/data/authors";
-import { TOP_PLAN, TRIAL, toolNames, toolsOnSale, usdPerThousandAnswers } from "@/data/product";
+import { TOP_PLAN, toolNames, toolsOnSale, usdPerThousandAnswers } from "@/data/product";
 import { formatPostDate } from "@/lib/format";
 import { canonicalUrl } from "@/lib/seo";
 import type { BlogPostFaqItem, BlogPostLoaderData } from "@/routes/blog/$";
@@ -231,13 +231,11 @@ const EXTRA_TOOLS = toolNames(
 		.slice(0, 3),
 );
 
-/** The trial, set out on a card in the side column. */
-function TrialCard() {
+/** The free first check, set out on a card in the side column. */
+function FirstCheckCard() {
 	return (
 		<div className={`${CARD_LIFT} p-4`}>
-			<p className="text-[0.9375rem] leading-[1.4] font-semibold text-ink">
-				Try CiteRank.com free for {TRIAL.days} days
-			</p>
+			<p className="text-[0.9375rem] leading-[1.4] font-semibold text-ink">Check your brand on CiteRank.com for free</p>
 			<p className="mt-1 text-[0.8125rem] leading-[1.5] text-zinc-600">
 				Tracking, chat, AI agents and the action list in one app.
 			</p>
@@ -251,7 +249,7 @@ function TrialCard() {
 				</p>
 			</div>
 			<p className="mt-2 text-[0.8125rem] leading-[1.5] text-zinc-600">{EXTRA_TOOLS} and more as extra tracking.</p>
-			<TrialLink
+			<StartLink
 				from="marketing-cta"
 				className={`mt-3.5 flex h-10 w-full items-center justify-center rounded-[10px] bg-rust text-[0.875rem] font-medium text-paper transition-colors duration-150 hover:bg-blue-700 ${FOCUS}`}
 			/>
@@ -287,7 +285,7 @@ function TocLinks({ toc, faq }: { toc: TocEntry[]; faq: boolean }) {
 	);
 }
 
-/* The column beside the text: ways to read it with AI, the trial, and the post's contents. It stays in view as the text scrolls. */
+/* The column beside the text: ways to read it with AI, the free first check, and the post's contents. It stays in view as the text scrolls. */
 function SideColumn({ toc, faq, path }: { toc: TocEntry[]; faq: boolean; path: string }) {
 	return (
 		<aside className="min-w-0">
@@ -295,7 +293,7 @@ function SideColumn({ toc, faq, path }: { toc: TocEntry[]; faq: boolean; path: s
 				<ExploreWithAi path={path} />
 				<div className="h-px bg-zinc-200 max-lg:hidden" />
 				<div className="max-lg:hidden">
-					<TrialCard />
+					<FirstCheckCard />
 				</div>
 				{toc.length > 0 ? (
 					<>

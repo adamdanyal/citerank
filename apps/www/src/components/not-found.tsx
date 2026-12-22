@@ -9,7 +9,7 @@ const suggestedLinks = [
 	{
 		label: "Pricing",
 		href: "/pricing",
-		description: `Two plans and a custom one, from ${usd(ENTRY_PLAN.monthlyUsd)} a month`,
+		description: `Three plans and a custom one, from ${usd(ENTRY_PLAN.monthlyUsd)} a month`,
 	},
 ];
 

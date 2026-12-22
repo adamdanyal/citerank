@@ -35,8 +35,8 @@ import {
 	WRAP,
 } from "@/components/resources/parts";
 import { ResourceShell } from "@/components/resources/shell";
-import { CheckList, ClosingBand, IconTile, TITLE, TrialLink } from "@/components/site-page-kit";
-import { allTools, TOOL_COUNT, TOP_PLAN, TRIAL, usd, usdPerThousandAnswers } from "@/data/product";
+import { CheckList, ClosingBand, IconTile, StartLink, TITLE } from "@/components/site-page-kit";
+import { allTools, TOOL_COUNT, TOP_PLAN, usd, usdPerThousandAnswers } from "@/data/product";
 import type { GlossaryCard, GlossaryIndexData, GlossaryTermData } from "@/lib/glossary-pages";
 import { GLOSSARY_PATH, glossaryPath } from "@/lib/glossary-paths";
 import type { CompareBandData } from "@/lib/resource-pages";
@@ -55,12 +55,12 @@ const BLOCK = "mt-12 first:mt-0";
 const TERM_HEAD =
 	"font-heading text-[clamp(2.25rem,2.4vw+1.4rem,3rem)] leading-[1.1] font-semibold tracking-[-0.03em] text-balance text-ink [overflow-wrap:break-word] max-sm:text-[length:min(2.25rem,calc((100vw_-_2rem)_/_9.4))]";
 
-/** The price in a line under the trial, as the platform's own pages set it. */
+/** The price in a line under the start button, as the platform's own pages set it. */
 function PriceLine() {
 	return (
 		<p className="text-[0.8125rem] leading-5 text-zinc-600">
 			<strong className="font-semibold text-ink">{PER_THOUSAND} per 1,000 AI answers</strong> on {TOP_PLAN.name} ·{" "}
-			{TOOL_COUNT} AI tools · {TRIAL.days}-day free trial
+			{TOOL_COUNT} AI tools · first check free, no card
 		</p>
 	);
 }
@@ -112,7 +112,7 @@ function TermHead({ term, topic }: { term: GlossaryTermData["term"]; topic: stri
 							{term.short}
 						</p>
 						<div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3">
-							<TrialLink from={FROM} className={ACTION} />
+							<StartLink from={FROM} className={ACTION} />
 							<a
 								href="/pricing"
 								className={`${LINK} inline-flex items-center gap-1 text-[0.9375rem] font-semibold text-ink`}
@@ -159,7 +159,7 @@ const PRODUCT_TILES = [
 	},
 ];
 
-/** What the product does, on one card: four parts, the AI tools it tracks, the price and the trial. */
+/** What the product does, on one card: four parts, the AI tools it tracks, the price and the free first check. */
 function ProductCard() {
 	return (
 		<section className={`${PANEL} pb-6`}>
@@ -207,13 +207,13 @@ function ProductCard() {
 						<p className="text-[0.9375rem] leading-[1.6] text-zinc-700">
 							<strong className="font-semibold text-ink">{PER_THOUSAND} per 1,000 AI answers</strong> on {TOP_PLAN.name}
 							, {usd(TOP_PLAN.monthlyUsd)} a month.{" "}
-							<strong className="font-semibold text-ink">{TRIAL.days}-day free trial</strong>.{" "}
+							<strong className="font-semibold text-ink">Your first check is free, with no card</strong>.{" "}
 							<a href="/ai-visibility-cost-calculator" className={`${LINK} font-semibold text-ink`}>
 								Work out your cost
 							</a>
 						</p>
 						<div className="mt-5 flex flex-col gap-3 sm:flex-row">
-							<TrialLink from={FROM} arrow className={ACTION} />
+							<StartLink from={FROM} arrow className={ACTION} />
 							<a href="/pricing" className={`${ACTION_QUIET} bg-white`}>
 								See all plans
 							</a>
@@ -274,7 +274,7 @@ function RelatedTerms({ related }: { related: GlossaryCard[] }) {
 
 /*
  * One term's page, in order: the way back and the topic, the term, its
- * one-sentence definition beside a card that names it, the trial, the
+ * one-sentence definition beside a card that names it, the start button, the
  * contents, what it means, why it matters, how to measure and improve it,
  * where the product shows it, further reading, the questions, the product
  * card, the moving sign-up card, the related terms, the Google
@@ -861,7 +861,7 @@ export function GlossaryIndexPage({ cards, topics, compare }: GlossaryIndexData 
 							</p>
 							<CheckList items={ADVANTAGE} className="mt-5" />
 							<div className="mt-7 flex flex-col gap-3 sm:flex-row">
-								<TrialLink from={FROM} />
+								<StartLink from={FROM} />
 								<a href="/pricing" className={ACTION_QUIET}>
 									See all plans
 								</a>

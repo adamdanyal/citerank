@@ -6,7 +6,6 @@ import {
 	PRODUCT_PLANS,
 	type ProductPlan,
 	planTools,
-	TRIAL,
 	toolNames,
 	usd,
 	YEARLY_PERCENT_OFF,
@@ -15,6 +14,7 @@ import { trackEvent } from "@/lib/posthog";
 import { CARD, SectionHeading } from "./ui";
 
 const FROM: Record<ProductPlan["key"], ReferralSource> = {
+	lite: "marketing-plan-lite",
 	starter: "marketing-plan-starter",
 	growth: "marketing-page-cta",
 };
@@ -24,7 +24,7 @@ function planLines(plan: ProductPlan): string[] {
 	return [
 		`${plan.brands} brand${plan.brands === 1 ? "" : "s"}, ${plan.prompts} questions`,
 		tools.length <= 2 ? toolNames(tools) : `${tools.length} AI tools`,
-		"Every question asked once a day",
+		plan.checked === "daily" ? "Every question asked once a day" : "Every question asked every 7 days",
 		`${plan.siteAuditsPerMonth} site audits and ${plan.contentBriefsPerMonth} content briefs a month`,
 		...plan.adds,
 	];
@@ -75,8 +75,8 @@ export function Plans() {
 			<div className="mx-auto max-w-6xl px-4 py-20 md:px-6 lg:py-28">
 				<SectionHeading
 					align="center"
-					title="Two plans, and a custom one"
-					lede={`Start with a ${TRIAL.days}-day free trial.`}
+					title="Three plans, and a custom one"
+					lede="Start with a free first check. No card."
 				/>
 
 				<div className="mx-auto mt-12 grid max-w-4xl gap-4 md:grid-cols-2">
@@ -86,7 +86,7 @@ export function Plans() {
 				</div>
 
 				<p className="mx-auto mt-4 max-w-4xl text-pretty text-center text-[13px]/5 text-zinc-500">
-					The trial needs a card, and your plan starts when the {TRIAL.days} days end.
+					A plan is paid from its first day, by the month or the year. Cancel any time.
 				</p>
 
 				<div className="mx-auto mt-4 flex max-w-4xl flex-col gap-4 rounded-2xl bg-zinc-50/80 p-6 ring-1 ring-zinc-200/80 md:flex-row md:items-center md:justify-between md:gap-8">

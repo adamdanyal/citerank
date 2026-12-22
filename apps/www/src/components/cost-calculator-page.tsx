@@ -28,20 +28,19 @@ import {
 	addOnsOnSale,
 	allTools,
 	CUSTOM_PLAN,
-	ENTRY_PLAN,
 	planTools,
 	SLOT_DISCOUNT_STEPS,
 	SLOTS_PER_PACK,
+	STARTER_PLAN,
 	TOOL_COUNT,
 	TOP_PLAN,
-	TRIAL,
 	toolNames,
 	usd,
 	YEARLY_PERCENT_OFF,
 } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
 import { trackEvent } from "@/lib/posthog";
-import { TRIAL_BUTTON } from "@/lib/sign-up";
+import { START_BUTTON } from "@/lib/sign-up";
 import { CostCalculator } from "./cost-calculator";
 import {
 	cents,
@@ -72,7 +71,7 @@ const FACTS = [
 	{ figure: cents(OUR_RATE.monthly), text: `for 1,000 AI answers on ${GROWTH}` },
 	{ figure: cents(OUR_RATE.yearly), text: "paid yearly" },
 	{ figure: count(PLAN_ANSWERS), text: `AI answers a month for ${usd(TOP_PLAN.monthlyUsd)}` },
-	{ figure: `${TRIAL.days}-day`, text: TRIAL.cardRequired ? "free trial, card required" : "free trial" },
+	{ figure: "Free", text: "first check, no card" },
 ];
 
 /* The small label over the list of other pages: a rust dot, then a few words in the body face. */
@@ -112,7 +111,7 @@ function Hero({ title, lede }: { title: string; lede: string }) {
 				</p>
 				<div className="mt-9 flex flex-col gap-3 sm:flex-row">
 					<a href={cloudSignupUrl(HERO)} onClick={() => trackEvent("signup_click", { from: HERO })} className={ACTION}>
-						{TRIAL_BUTTON}
+						{START_BUTTON}
 					</a>
 					<Link to="/platform" className={ACTION_QUIET}>
 						See the platform
@@ -230,12 +229,12 @@ function Plans() {
 			</Head>
 			<ul className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
 				<PlanCard
-					name={ENTRY_PLAN.name}
-					price={usd(ENTRY_PLAN.monthlyUsd)}
+					name={STARTER_PLAN.name}
+					price={usd(STARTER_PLAN.monthlyUsd)}
 					per="a month"
 					lines={[
-						{ id: "tools", body: toolNames(planTools(ENTRY_PLAN)) },
-						{ id: "questions", body: `${count(ENTRY_PLAN.prompts)} tracked questions` },
+						{ id: "tools", body: toolNames(planTools(STARTER_PLAN)) },
+						{ id: "questions", body: `${count(STARTER_PLAN.prompts)} tracked questions` },
 						{ id: "start", body: "A low-cost way to begin tracking" },
 					]}
 				/>
@@ -489,7 +488,7 @@ const EXTRAS: Extra[] = [
 	},
 	{
 		icon: Code,
-		title: "API on every plan",
+		title: `API on ${STARTER_PLAN.name} and ${GROWTH}`,
 		text: "An API with keys and an MCP server, so your data reaches your own tools.",
 		link: (
 			<Link to="/docs" className={`${LINK} font-medium text-ink`}>
@@ -524,9 +523,9 @@ function Beyond() {
 
 			<div className="mt-10 flex flex-col gap-x-8 gap-y-5 rounded-card bg-white px-6 py-7 shadow-lift ring-1 ring-zinc-200 md:flex-row md:items-center md:justify-between md:px-8 lg:mt-14">
 				<div className="min-w-0">
-					<h3 className={`${SUBHEAD} text-ink`}>Try {GROWTH} on your own questions</h3>
+					<h3 className={`${SUBHEAD} text-ink`}>Try it on your own questions</h3>
 					<p className="mt-1 text-[0.9375rem] leading-[1.55] text-zinc-600">
-						Free for {TRIAL.days} days with a card. Pay yearly and save {YEARLY_PERCENT_OFF}%.
+						Your first check is free, with no card. Pay yearly and save {YEARLY_PERCENT_OFF}%.
 					</p>
 				</div>
 				<div className="flex shrink-0 flex-col gap-3 sm:flex-row">
@@ -535,7 +534,7 @@ function Beyond() {
 						onClick={() => trackEvent("signup_click", { from: STRIP })}
 						className={ACTION}
 					>
-						{TRIAL_BUTTON}
+						{START_BUTTON}
 					</a>
 					<Link to="/pricing" hash="add-ons" className={ACTION_QUIET}>
 						See add-ons

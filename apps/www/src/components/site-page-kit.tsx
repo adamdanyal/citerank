@@ -7,7 +7,7 @@ import { ClosingPanel } from "@/components/home/closing-panel";
 import { toolsOnSale } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
 import { trackEvent } from "@/lib/posthog";
-import { TRIAL_BUTTON, TRIAL_NOTE } from "@/lib/sign-up";
+import { START_BUTTON, START_NOTE } from "@/lib/sign-up";
 
 /* One container a page kind: the hubs sit narrower than the pages that explain the product. */
 const GUTTER = "mx-auto w-full px-4 sm:px-6";
@@ -109,8 +109,8 @@ export function IconTile({ children, className = "" }: { children: ReactNode; cl
 	);
 }
 
-/** The trial button. `arrow` adds the arrow the hubs' buttons carry. */
-export function TrialLink({
+/** The start button. `arrow` adds the arrow the hubs' buttons carry. */
+export function StartLink({
 	from,
 	arrow = false,
 	className = ACTION,
@@ -121,27 +121,27 @@ export function TrialLink({
 }) {
 	return (
 		<a href={cloudSignupUrl(from)} onClick={() => trackEvent("signup_click", { from })} className={className}>
-			{TRIAL_BUTTON}
+			{START_BUTTON}
 			{arrow ? <ArrowRight aria-hidden="true" className="size-4" /> : null}
 		</a>
 	);
 }
 
-/** The trial as a line of text with an arrow, for under a box that is the page's main action. */
-export function TrialTextLink({ from }: { from: ReferralSource }) {
+/** The start button as a line of text with an arrow, for under a box that is the page's main action. */
+export function StartTextLink({ from }: { from: ReferralSource }) {
 	return (
 		<a
 			href={cloudSignupUrl(from)}
 			onClick={() => trackEvent("signup_click", { from })}
 			className={`inline-flex items-center gap-1 font-medium text-ink ${LINK}`}
 		>
-			{TRIAL_BUTTON}
+			{START_BUTTON}
 			<ArrowRight aria-hidden="true" className="size-3.5" />
 		</a>
 	);
 }
 
-/** The trial button beside one quiet button, and the line that says a card is needed. */
+/** The start button beside one quiet button, and the line that says what starting needs. */
 export function HeroActions({
 	from,
 	quiet,
@@ -156,13 +156,13 @@ export function HeroActions({
 			<div
 				className={`flex flex-col items-stretch gap-3 sm:flex-row sm:items-center ${centered ? "sm:justify-center" : ""}`}
 			>
-				<TrialLink from={from} />
+				<StartLink from={from} />
 				<a href={quiet.href} className={ACTION_QUIET}>
 					{quiet.label}
 				</a>
 			</div>
 			<p className={`${SMALL} mt-4 text-zinc-600 ${centered ? "text-center text-balance" : "max-sm:text-center"}`}>
-				{TRIAL_NOTE}
+				{START_NOTE}
 			</p>
 		</div>
 	);

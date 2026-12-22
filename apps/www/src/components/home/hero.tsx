@@ -5,7 +5,7 @@ import { AppPicture } from "@/components/app-shot";
 import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
 import { QuickReportForm } from "@/components/report/quick-form";
 import { HeroActions } from "@/components/site-page-kit";
-import { ENTRY_PLAN, TOOL_COUNT, toolsOnSale } from "@/data/product";
+import { STARTER_PLAN, TOOL_COUNT, toolsOnSale } from "@/data/product";
 import { BrowserFrame } from "./ui";
 
 // The names at the end of the line under the headline are the AI tools a buyer knows by sight. ChatGPT with ads would only repeat ChatGPT's mark.
@@ -176,7 +176,7 @@ function HeroVisual() {
 
 /* What a customer gets, as three counted lines under the promise. */
 const HERO_ROWS: [string, string][] = [
-	[`${ENTRY_PLAN.prompts} buyer questions`, "asked in AI tools every day."],
+	[`${STARTER_PLAN.prompts} buyer questions`, "asked in AI tools every day."],
 	["A ranked list of fixes,", "scored from 0 to 100."],
 	["Pages written for you", "by AI agents. You approve each one."],
 ];
@@ -185,7 +185,7 @@ const HERO_ROWS: [string, string][] = [
  * The top of the home page: the promise in the headline, one sentence on how,
  * the one box that starts sign-up, and the product beside it. Title,
  * lede and source are overridden when a visitor arrives from an AI assistant,
- * or on a tested variant. A page that borrows this top shows the trial button
+ * or on a tested variant. A page that borrows this top shows the start button
  * in place of the box.
  */
 export function Hero({

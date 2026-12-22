@@ -26,7 +26,7 @@ import { EngineIcon } from "@/components/home/engines";
 import { Hero } from "@/components/home/hero";
 import { LABEL } from "@/components/pillar";
 import { type AeoVertical, aeoHeadline, aeoVerticals, getAeoVertical } from "@/data/aeo-verticals";
-import { ENTRY_PLAN, PRODUCT_PLANS, planTools, TOP_PLAN, toolNames, usd } from "@/data/product";
+import { PRODUCT_PLANS, planTools, STARTER_PLAN, TOP_PLAN, toolNames, usd } from "@/data/product";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, howToJsonLd, itemListJsonLd, ogMeta } from "@/lib/seo";
 import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 
@@ -191,7 +191,7 @@ function VerticalPage() {
 		vertical: AeoVertical;
 		others: AeoVertical[];
 	};
-	const plan = PRODUCT_PLANS.find((entry) => entry.key === vertical.plan) ?? ENTRY_PLAN;
+	const plan = PRODUCT_PLANS.find((entry) => entry.key === vertical.plan) ?? STARTER_PLAN;
 	const tools = planTools(plan);
 	const platforms = tools.length <= 2 ? toolNames(tools) : `${tools.length} AI tools`;
 	return (
@@ -201,7 +201,7 @@ function VerticalPage() {
 			<Playbook vertical={vertical} />
 			<HowItWorks />
 			<Pricing
-				lede={`We recommend ${plan.name} for ${vertical.audience}: ${plan.prompts} prompts on ${platforms}, checked once a day, for ${usd(plan.monthlyUsd)}/mo.`}
+				lede={`We recommend ${plan.name} for ${vertical.audience}: ${plan.prompts} prompts on ${platforms}, checked ${plan.checked === "daily" ? "once a day" : "every 7 days"}, for ${usd(plan.monthlyUsd)}/mo.`}
 				recommended={{ plan: vertical.plan, label: `Best for ${vertical.audience}` }}
 			/>
 			<Faq items={vertical.faqs} />

@@ -1,4 +1,4 @@
-import { ENTRY_PLAN } from "@/data/product";
+import { STARTER_PLAN } from "@/data/product";
 import { type FeatureTag, list, QUESTIONS, STATUS, type TargetKind, VERDICT, WINS } from "./copy";
 import type { CitedSiteKind, Mark, ReportCard, ReportEngine } from "./payload";
 
@@ -580,7 +580,7 @@ export function buyVsEarn(card: ReportCard) {
 		visits: row.visits,
 		adsMonthly: row.monthly,
 		adsYearly: row.yearly,
-		cheap: row.monthly < ENTRY_PLAN.monthlyUsd,
+		cheap: row.monthly < STARTER_PLAN.monthlyUsd,
 	};
 }
 

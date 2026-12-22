@@ -1,27 +1,30 @@
 import { Check, X } from "lucide-react";
-import { ENTRY_PLAN, TRIAL, usd } from "@/data/product";
+import { ENTRY_PLAN, usd } from "@/data/product";
 import { BODY, SMALL } from "../v2/kit";
 import { SectionHead } from "./parts";
 
-/* The way from the website box to the first payment, with the card in its own step. */
+/* The way from the website box to a plan: the first check comes before any card. */
 const STEPS: [string, string][] = [
-	["Sign up", "With Google or your email. Enter your website and the app reads it."],
-	["Check your setup", "Confirm the topics, questions and competitors the app suggests for your brand."],
+	["Enter your website", "Sign up with Google or your email, then enter your website. The app reads it."],
 	[
-		`Start the ${TRIAL.days}-day free trial`,
-		"A card is needed. Your questions are asked that day, and every day after.",
+		"Confirm what we read about your business",
+		"Check the topics, questions and competitors the app suggests for your brand.",
 	],
 	[
-		`Then from ${usd(ENTRY_PLAN.monthlyUsd)} a month`,
-		"Billing starts when the trial ends. Cancel before then and you pay nothing.",
+		"See your free first check",
+		"Your questions are asked once on ChatGPT and Gemini. No card. The results stay in your account.",
+	],
+	[
+		"Pick a plan when you want it kept up to date",
+		`From ${usd(ENTRY_PLAN.monthlyUsd)} a month, paid by the month or the year. Cancel any time.`,
 	],
 ];
 
-/** The trial as four numbered steps: where the card comes in, and when the first payment is. */
-export function TrialSteps() {
+/** How an account starts, as four numbered steps: the free first check, then a plan. */
+export function StartSteps() {
 	return (
 		<div>
-			<SectionHead title="How the free trial works" />
+			<SectionHead title="How starting works" />
 			<ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4">
 				{STEPS.map(([lead, rest], index) => (
 					<li key={lead} className="min-w-0 rounded-card bg-white p-6 ring-1 ring-zinc-200">
@@ -50,7 +53,7 @@ const FOR = [
 const NOT_FOR = [
 	"A promise of a place in AI answers. No tool can promise one.",
 	"Running your ads. It tracks answers and helps you earn a place in them.",
-	"A one-off check. Answers change daily, so tracking is daily and plans are monthly.",
+	"A one-off check. Answers change, so plans check them every week or every day.",
 ];
 
 /** Who the product suits and who it does not, said plainly, so a visitor can rule it out as well as in. */

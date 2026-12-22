@@ -3,7 +3,7 @@ import { ArrowRight, Check, Minus, Plug } from "lucide-react";
 import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
 import { toolsOnSale } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
-import { TRIAL_BUTTON } from "@/lib/sign-up";
+import { START_BUTTON } from "@/lib/sign-up";
 import { usePhase } from "./moving";
 import { SectionHeading } from "./ui";
 
@@ -64,7 +64,7 @@ export function Open() {
 						<SectionHeading
 							label="Open data · API and MCP"
 							title="CiteRank.com is the AI visibility platform that shows its working"
-							lede="Every score opens the answers and the formula behind it. Read your data in the app, or pull it into your own tools through the API and the MCP server, on every plan."
+							lede="Every score opens the answers and the formula behind it. Read your data in the app, or pull it into your own tools through the API and the MCP server, on Starter and Growth."
 						/>
 						<div className="mt-7 flex flex-wrap gap-3">
 							<a
@@ -78,7 +78,7 @@ export function Open() {
 								onClick={() => trackEvent("signup_click", { from: FROM })}
 								className={`${BUTTON} bg-blue-600 text-white hover:bg-blue-700`}
 							>
-								{TRIAL_BUTTON}
+								{START_BUTTON}
 								<ArrowRight className="size-4" aria-hidden="true" />
 							</a>
 						</div>
@@ -91,7 +91,7 @@ export function Open() {
 								<span className="text-zinc-600">app.citerank.com /</span>
 								<span className="font-semibold">api</span>
 								<span className="rounded-full px-2 py-0.5 text-[11.5px] text-zinc-700 ring-1 ring-zinc-200">
-									Every plan
+									Starter and Growth
 								</span>
 								<span className="rounded-full bg-blue-100 px-2 py-0.5 text-[11.5px] font-medium text-blue-900">
 									API and MCP

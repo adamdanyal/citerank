@@ -1,6 +1,6 @@
 import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals";
 import { ArrowRight, Check } from "lucide-react";
-import { ENTRY_PLAN, type ProductPlan, planTools, TOP_PLAN, TRIAL, usd } from "@/data/product";
+import { ENTRY_PLAN, PRODUCT_PLANS, type ProductPlan, planTools, STARTER_PLAN, TOP_PLAN, usd } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
 import { PLAN_BUTTON } from "@/lib/sign-up";
 import { SectionHeading } from "./ui";
@@ -9,20 +9,27 @@ const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 const LINK = `inline-flex items-center gap-1 rounded-sm font-medium text-zinc-950 underline decoration-zinc-300 decoration-dotted underline-offset-4 hover:text-blue-700 ${FOCUS}`;
 
 const SIGN_UP_FROM: Record<ProductPlan["key"], ReferralSource> = {
+	lite: "marketing-plan-lite",
 	starter: "marketing-plan-starter",
 	growth: "marketing-page-cta",
 };
 
 const BEST_FOR: Record<ProductPlan["key"], string> = {
+	lite: "Best for keeping watch",
 	starter: "Best for one brand",
 	growth: "Best for several brands, and agencies",
 };
 
 function lines(plan: ProductPlan): string[] {
+	const brands = `${plan.brands} ${plan.brands === 1 ? "brand" : "brands"}`;
+	const tools = `${planTools(plan).length} AI tools on every question`;
+	if (!plan.agentsAndContent) {
+		return [brands, `${plan.prompts} questions asked every 7 days`, tools, "To look at only, no AI agents or content"];
+	}
 	return [
-		`${plan.brands} ${plan.brands === 1 ? "brand" : "brands"}`,
+		brands,
 		`${plan.prompts} questions asked every day`,
-		`${planTools(plan).length} AI tools on every question`,
+		tools,
 		`${plan.contentBriefsPerMonth} content briefs a month`,
 		`${plan.siteAuditsPerMonth} site audits a month`,
 		"Unlimited users",
@@ -30,7 +37,7 @@ function lines(plan: ProductPlan): string[] {
 }
 
 /*
- * What it costs, said in one paragraph before the two plans, so a visitor has
+ * What it costs, said in one paragraph before the three plans, so a visitor has
  * the whole offer without reading a card. Each plan then says who it is for.
  */
 export function HomePricing({ centered = false }: { centered?: boolean }) {
@@ -44,11 +51,11 @@ export function HomePricing({ centered = false }: { centered?: boolean }) {
 							What it costs, <span className="text-blue-600">in plain words</span>
 						</>
 					}
-					lede={`${ENTRY_PLAN.name} is ${usd(ENTRY_PLAN.monthlyUsd)} a month for ${ENTRY_PLAN.brands} brand and ${ENTRY_PLAN.prompts} questions, asked every day. ${TOP_PLAN.name} is ${usd(TOP_PLAN.monthlyUsd)} a month for ${TOP_PLAN.brands} brands and ${TOP_PLAN.prompts} questions. Both start with a ${TRIAL.days}-day free trial: $0 today, a card to start it, and you can cancel any time.`}
+					lede={`${ENTRY_PLAN.name} is ${usd(ENTRY_PLAN.monthlyUsd)} a month for ${ENTRY_PLAN.prompts} questions, asked every 7 days. ${STARTER_PLAN.name} is ${usd(STARTER_PLAN.monthlyUsd)} a month for ${STARTER_PLAN.prompts} questions, asked every day. ${TOP_PLAN.name} is ${usd(TOP_PLAN.monthlyUsd)} a month for ${TOP_PLAN.brands} brands and ${TOP_PLAN.prompts} questions. Your first check is free, with no card, and you can cancel any time.`}
 				/>
-				<ul className="mt-10 grid gap-5 md:grid-cols-2">
-					{[ENTRY_PLAN, TOP_PLAN].map((plan) => {
-						const top = plan.key === TOP_PLAN.key;
+				<ul className="mt-10 grid gap-5 lg:grid-cols-3">
+					{PRODUCT_PLANS.map((plan) => {
+						const top = plan.key === STARTER_PLAN.key;
 						return (
 							<li
 								key={plan.key}
@@ -82,7 +89,7 @@ export function HomePricing({ centered = false }: { centered?: boolean }) {
 									{PLAN_BUTTON}
 									<ArrowRight aria-hidden="true" className="size-4" />
 								</a>
-								<p className="mt-3 text-center text-[13px] text-zinc-600">Nothing to pay today. Card needed.</p>
+								<p className="mt-3 text-center text-[13px] text-zinc-600">First check free. No card.</p>
 							</li>
 						);
 					})}
@@ -100,8 +107,8 @@ export function HomePricing({ centered = false }: { centered?: boolean }) {
 
 const STEPS: [string, string][] = [
 	[
-		`Start your ${TRIAL.days}-day free trial`,
-		"Enter your website and create your account. It costs $0 today, and a card is needed.",
+		"See your free first check",
+		"Enter your website and create your account. Your questions are asked once, free and with no card.",
 	],
 	[
 		"Tell us about your brand",
@@ -109,11 +116,11 @@ const STEPS: [string, string][] = [
 	],
 	[
 		"Start monitoring, fixing and growing",
-		"Your questions are asked in AI every day. You get a ranked list of fixes, and our AI agents write and update pages for your site.",
+		"Pick a plan and your questions are asked again and again. On Starter and Growth, our AI agents write and update pages for your site.",
 	],
 ];
 
-/* A customer's path as three cards: the trial, their brand, then the work the product does. The first says a card is needed. */
+/* A customer's path as three cards: the free first check, their brand, then the work the product does. */
 export function HowStartingWorks() {
 	return (
 		<section className="border-t border-zinc-200/80 bg-white">

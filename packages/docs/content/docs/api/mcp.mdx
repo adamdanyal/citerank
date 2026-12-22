@@ -412,12 +412,12 @@ The REST routes answer the same refusal with `403`.
 
 | Plan | With an API key | By signing in |
 |------|-----------------|---------------|
-| Free trial | Reads | Can't connect |
+| Lite | Can't connect | Can't connect |
 | Starter | Reads | Reads |
 | Growth, Custom | Reads and changes | Reads and changes |
 | Plan ended | Reads | Every tool is refused until an admin chooses a plan |
 
-On Starter and in the free trial, the tools that change something stay listed, so the assistant can tell you why, but every call is refused before it runs:
+On Starter, the tools that change something stay listed, so the assistant can tell you why, but every call is refused before it runs:
 
 ```json
 {

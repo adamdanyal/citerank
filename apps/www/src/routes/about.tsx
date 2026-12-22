@@ -33,9 +33,9 @@ import {
 import {
 	CUSTOM_PLAN,
 	ENTRY_PLAN,
+	STARTER_PLAN,
 	TOOL_COUNT,
 	TOP_PLAN,
-	TRIAL,
 	toolNames,
 	toolsOnSale,
 	usd,
@@ -209,7 +209,7 @@ function AboutPage() {
 		},
 		{
 			term: "Pricing",
-			detail: `${ENTRY_PLAN.name} ${usd(ENTRY_PLAN.monthlyUsd)}/mo and ${TOP_PLAN.name} ${usd(TOP_PLAN.monthlyUsd)}/mo, with unlimited seats and a ${TRIAL.days}-day free trial that needs a card. Custom plans from ${usd(CUSTOM_PLAN.fromMonthlyUsd)}/mo.`,
+			detail: `${ENTRY_PLAN.name} ${usd(ENTRY_PLAN.monthlyUsd)}/mo, ${STARTER_PLAN.name} ${usd(STARTER_PLAN.monthlyUsd)}/mo and ${TOP_PLAN.name} ${usd(TOP_PLAN.monthlyUsd)}/mo, with a free first check that needs no card. Custom plans from ${usd(CUSTOM_PLAN.fromMonthlyUsd)}/mo.`,
 		},
 		{
 			term: "Contract terms",

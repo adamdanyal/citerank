@@ -2,7 +2,7 @@ import { useLocation } from "@tanstack/react-router";
 import { cloudSignupUrl } from "@workspace/config/referrals";
 import { ArrowRight, LineChart, type LucideIcon, MessageCircle, Plug, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { ENTRY_PLAN, TRIAL, toolsOnSale } from "@/data/product";
+import { ENTRY_PLAN, toolsOnSale, usd } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
 import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 
@@ -71,7 +71,7 @@ const PARTS: { id: string; icon: LucideIcon; title: string; text: string }[] = [
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust";
 
 /*
- * A small card that offers the trial once a visitor has really read a page:
+ * A small card that offers sign-up once a visitor has really read a page:
  * half a minute on it and half way down, or the pointer leaving through the
  * top. It waits while the cookie question is open, and stays away for days
  * after it was seen, closed or used.
@@ -132,7 +132,7 @@ export function SignUpNudge() {
 		<div
 			role="dialog"
 			data-cta="nudge"
-			aria-label="Start your CiteRank.com free trial"
+			aria-label="Start your free CiteRank.com check"
 			className="cr-rise fixed inset-x-4 bottom-24 z-40 rounded-[18px] bg-white p-5 text-left shadow-[0_18px_55px_rgb(26_25_23/0.28)] ring-1 ring-zinc-200 sm:inset-x-auto sm:right-6 sm:w-[24.75rem]"
 		>
 			<button
@@ -145,7 +145,7 @@ export function SignUpNudge() {
 			</button>
 			<p className="flex items-center gap-2 text-[0.75rem] font-semibold text-blue-800">
 				<span aria-hidden="true" className="size-1.5 rounded-full bg-blue-600" />
-				{TRIAL.days}-day free trial
+				First check free, no card
 			</p>
 			<p className="mt-2 mr-8 text-[1.25rem] leading-[1.3] font-semibold tracking-[-0.02em] text-ink">
 				See what AI says about you. Then change it.
@@ -168,7 +168,7 @@ export function SignUpNudge() {
 				<ArrowRight className="size-3.5" aria-hidden="true" />
 			</a>
 			<p className="mt-2 text-center text-[0.71875rem] text-zinc-600">
-				Free trial or the offer: you choose after sign-up.
+				Then plans from {usd(ENTRY_PLAN.monthlyUsd)} a month, monthly or yearly.
 			</p>
 		</div>
 	);

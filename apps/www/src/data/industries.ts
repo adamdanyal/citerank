@@ -1,5 +1,14 @@
 import type { AppScreen } from "@/components/app-shot";
-import { type AiTool, ENTRY_PLAN, planTools, TOP_PLAN, toolNames, toolsOnSale, usd } from "@/data/product";
+import {
+	type AiTool,
+	ENTRY_PLAN,
+	planTools,
+	STARTER_PLAN,
+	TOP_PLAN,
+	toolNames,
+	toolsOnSale,
+	usd,
+} from "@/data/product";
 import type { Point } from "@/data/solutions";
 import type { FaqItem } from "@/lib/faqs";
 
@@ -85,19 +94,19 @@ function toolCards(texts: Record<string, string>, visits: string): BlockCard[] {
 	const cards = toolsOnSale()
 		.filter((tool) => tool.id in texts)
 		.map((tool) => ({ title: tool.label, tag: toolPlan(tool), text: texts[tool.id] ?? "" }));
-	return [...cards, { title: "Visits from AI", tag: "Every plan", text: visits }];
+	return [...cards, { title: "Visits from AI", tag: `${STARTER_PLAN.name} and ${TOP_PLAN.name}`, text: visits }];
 }
 
-const STARTER_TOOLS = toolNames(planTools(ENTRY_PLAN));
+const STARTER_TOOLS = toolNames(planTools(STARTER_PLAN));
 const GROWTH_TOOL_COUNT = planTools(TOP_PLAN).length;
-const MORE_TOOLS = GROWTH_TOOL_COUNT - planTools(ENTRY_PLAN).length;
+const MORE_TOOLS = GROWTH_TOOL_COUNT - planTools(STARTER_PLAN).length;
 
 /** What can be measured, the same five readings in each field's own words. */
 function measureCards(opts: { askers: string; sources: string; topics: string; fifth: Point }): Point[] {
 	return [
 		{
 			title: "Follow the questions",
-			text: `Follow what ${opts.askers} ask, once a day on ${STARTER_TOOLS}, and on ${GROWTH_TOOL_COUNT} AI tools with ${TOP_PLAN.name}.`,
+			text: `Follow what ${opts.askers} ask on ${STARTER_TOOLS}, and on ${GROWTH_TOOL_COUNT} AI tools with ${TOP_PLAN.name}, once a day, or every 7 days on ${ENTRY_PLAN.name}.`,
 		},
 		{
 			title: "See the searches behind an answer",
@@ -134,7 +143,7 @@ function workflowSteps(askers: string, subject: string, page: string): Point[] {
 		},
 		{
 			title: "Track the answers",
-			text: "Each question is asked once a day, and every answer is kept with the names and pages in it.",
+			text: "Each question is asked once a day, or every 7 days on Lite, and every answer is kept with the names and pages in it.",
 		},
 		{
 			title: "Close the gaps",
@@ -164,7 +173,7 @@ function agencyFaq(field: string): FaqItem {
 function planFaq(who: string): FaqItem {
 	return {
 		question: `Which plan fits ${who}?`,
-		answer: `${ENTRY_PLAN.name}, at ${usd(ENTRY_PLAN.monthlyUsd)} a month, covers one brand and ${ENTRY_PLAN.prompts} questions on ${STARTER_TOOLS}. ${TOP_PLAN.name} adds ${MORE_TOOLS} more AI tools, ${TOP_PLAN.brands} brands and tracking in more than one country. Both start with a 7-day free trial, and a card is required.`,
+		answer: `${ENTRY_PLAN.name}, at ${usd(ENTRY_PLAN.monthlyUsd)} a month, covers ${ENTRY_PLAN.prompts} questions on ${STARTER_TOOLS} every 7 days, and ${STARTER_PLAN.name}, at ${usd(STARTER_PLAN.monthlyUsd)}, ${STARTER_PLAN.prompts} every day. ${TOP_PLAN.name} adds ${MORE_TOOLS} more AI tools, ${TOP_PLAN.brands} brands and tracking in more than one country. The first check is free, with no card.`,
 	};
 }
 
@@ -228,7 +237,7 @@ export const industries: Industry[] = [
 		},
 		measure: {
 			title: "Turn software visibility into numbers",
-			lede: "Five readings, taken every day.",
+			lede: "Five readings, taken daily or weekly.",
 			cards: measureCards({
 				askers: "software buyers",
 				sources: "review sites, comparisons and docs",
@@ -274,7 +283,7 @@ export const industries: Industry[] = [
 			{
 				question: "What is AI visibility for SaaS and technology companies?",
 				answer:
-					"It is how often AI tools name your product when buyers ask which software to use. CiteRank.com asks those questions every day on each AI tool. You see where you are named, how you are described and which pages are quoted.",
+					"It is how often AI tools name your product when buyers ask which software to use. CiteRank.com asks those questions every day on each AI tool, or every 7 days on Lite. You see where you are named, how you are described and which pages are quoted.",
 			},
 			{
 				question: "Why does AI visibility matter for software companies?",
@@ -338,7 +347,7 @@ export const industries: Industry[] = [
 		},
 		measure: {
 			title: "Turn AI visibility into numbers",
-			lede: "Five readings, taken every day.",
+			lede: "Five readings, taken daily or weekly.",
 			cards: measureCards({
 				askers: "developers and buyers",
 				sources: "docs, benchmarks and community threads",
@@ -384,7 +393,7 @@ export const industries: Industry[] = [
 			{
 				question: "What is AI visibility for AI companies?",
 				answer:
-					"It is how often AI tools name your product when people ask which model, agent or AI app to choose. CiteRank.com asks those questions every day. You see where you are named, how you are described and which pages are quoted.",
+					"It is how often AI tools name your product when people ask which model, agent or AI app to choose. CiteRank.com asks those questions every day, or every 7 days on Lite. You see where you are named, how you are described and which pages are quoted.",
 			},
 			{
 				question: "Why does AI visibility matter for AI companies?",
@@ -405,7 +414,7 @@ export const industries: Industry[] = [
 			{
 				question: "Can I use the data inside my own tools?",
 				answer:
-					"Yes. Every plan includes an API and an MCP server. You can read your numbers from code, or connect Claude or ChatGPT and ask in plain words. A webhook can send finished drafts on to your own systems as soon as they are ready.",
+					"Yes. Starter and Growth include an API and an MCP server. You can read your numbers from code, or connect Claude or ChatGPT and ask in plain words. A webhook can send finished drafts on to your own systems as soon as they are ready.",
 			},
 			fanOutFaq("AI product", "benchmarks, prices, docs and model limits"),
 			{
@@ -457,7 +466,7 @@ export const industries: Industry[] = [
 		},
 		measure: {
 			title: "Turn retail visibility into numbers",
-			lede: "Five readings, taken every day.",
+			lede: "Five readings, taken daily or weekly.",
 			cards: measureCards({
 				askers: "shoppers",
 				sources: "review sites, guides and shops",
@@ -517,7 +526,10 @@ export const industries: Industry[] = [
 						title: "Question ideas",
 						text: "Get shopping questions suggested from your website and your product feed.",
 					},
-					{ title: "Daily tracking", text: "Each question is asked every day, and every answer is kept." },
+					{
+						title: "Daily tracking",
+						text: "Each question is asked every day, or every 7 days on Lite, and every answer is kept.",
+					},
 					{ title: "Content plan", text: "Line up the product pages and buying guides worth writing next." },
 					{ title: "Content editor", text: "Write and improve pages with an AI helper beside you." },
 					{ title: "Site audit", text: "Find what stops AI tools from reading your product pages." },
@@ -556,7 +568,7 @@ export const industries: Industry[] = [
 			{
 				question: "What is AI visibility for e-commerce and retail?",
 				answer:
-					"It is how often AI tools recommend your products or your shop when shoppers ask what to buy. CiteRank.com asks those questions every day. You see which products are named, which shops are shown and which pages are quoted.",
+					"It is how often AI tools recommend your products or your shop when shoppers ask what to buy. CiteRank.com asks those questions every day, or every 7 days on Lite. You see which products are named, which shops are shown and which pages are quoted.",
 			},
 			{
 				question: "Why does AI visibility matter for shops?",
@@ -791,7 +803,7 @@ export const industries: Industry[] = [
 			{
 				question: "What is AI visibility for consumer brands?",
 				answer:
-					"It is how often AI tools name your brand when people ask which product to pick. CiteRank.com asks those questions every day on each AI tool in your plan. You see where you are named, how you are described and which pages are quoted.",
+					"It is how often AI tools name your brand when people ask which product to pick. CiteRank.com asks those questions every day on each AI tool in your plan, or every 7 days on Lite. You see where you are named, how you are described and which pages are quoted.",
 			},
 			{
 				question: "Why does AI visibility matter for consumer brands?",
@@ -834,7 +846,7 @@ export const industries: Industry[] = [
 			},
 			{
 				question: "Which teams use CiteRank.com at a consumer brand?",
-				answer: `Brand, shop, content, research, press and data teams all work from the same answers. Every plan includes unlimited users, so nobody waits for a copy. Each team reads the same questions, sources and open tasks.`,
+				answer: `Brand, shop, content, research, press and data teams all work from the same answers. Starter and Growth include unlimited users, so nobody waits for a copy. Each team reads the same questions, sources and open tasks.`,
 			},
 			{
 				question: "Which kinds of consumer brand can CiteRank.com track?",
@@ -890,7 +902,7 @@ export const industries: Industry[] = [
 		},
 		measure: {
 			title: "Turn healthcare visibility into numbers",
-			lede: "Five readings, taken every day.",
+			lede: "Five readings, taken daily or weekly.",
 			cards: measureCards({
 				askers: "patients and families",
 				sources: "health publishers, directories and review sites",
@@ -936,7 +948,7 @@ export const industries: Industry[] = [
 			{
 				question: "What is AI visibility for healthcare?",
 				answer:
-					"It is how often AI tools name your organisation when people ask about conditions, treatments or where to get care. CiteRank.com asks those questions every day. You see where you are named, what is said and which pages are quoted.",
+					"It is how often AI tools name your organisation when people ask about conditions, treatments or where to get care. CiteRank.com asks those questions every day, or every 7 days on Lite. You see where you are named, what is said and which pages are quoted.",
 			},
 			{
 				question: "Why does AI visibility matter for healthcare organisations?",
@@ -1009,7 +1021,7 @@ export const industries: Industry[] = [
 		},
 		measure: {
 			title: "Turn financial visibility into numbers",
-			lede: "Five readings, taken every day.",
+			lede: "Five readings, taken daily or weekly.",
 			cards: measureCards({
 				askers: "customers",
 				sources: "comparison sites, publishers and review sites",
@@ -1055,7 +1067,7 @@ export const industries: Industry[] = [
 			{
 				question: "What is AI visibility for financial services?",
 				answer:
-					"It is how often AI tools name your company when people ask which account, card, loan or adviser to choose. CiteRank.com asks those questions every day. You see where you are named, what is said and which pages are quoted.",
+					"It is how often AI tools name your company when people ask which account, card, loan or adviser to choose. CiteRank.com asks those questions every day, or every 7 days on Lite. You see where you are named, what is said and which pages are quoted.",
 			},
 			{
 				question: "Why does AI visibility matter for financial companies?",
@@ -1120,7 +1132,7 @@ export const industries: Industry[] = [
 		},
 		measure: {
 			title: "Turn legal visibility into numbers",
-			lede: "Five readings, taken every day.",
+			lede: "Five readings, taken daily or weekly.",
 			cards: measureCards({
 				askers: "clients",
 				sources: "directories, review sites and articles",
@@ -1166,7 +1178,7 @@ export const industries: Industry[] = [
 			{
 				question: "What is AI visibility for legal services?",
 				answer:
-					"It is how often AI tools name your firm when people describe a legal problem and ask who can help. CiteRank.com asks those questions every day, in the places you practise. You see where you are named and what is said.",
+					"It is how often AI tools name your firm when people describe a legal problem and ask who can help. CiteRank.com asks those questions every day, in the places you practise, or every 7 days on Lite. You see where you are named and what is said.",
 			},
 			{
 				question: "Why does AI visibility matter for law firms?",
@@ -1231,7 +1243,7 @@ export const industries: Industry[] = [
 		},
 		measure: {
 			title: "Turn education visibility into numbers",
-			lede: "Five readings, taken every day.",
+			lede: "Five readings, taken daily or weekly.",
 			cards: measureCards({
 				askers: "students and parents",
 				sources: "rankings, guides and forums",
@@ -1277,7 +1289,7 @@ export const industries: Industry[] = [
 			{
 				question: "What is AI visibility for education?",
 				answer:
-					"It is how often AI tools name your institution or product when people ask where to study or which tool to use. CiteRank.com asks those questions every day. You see where you are named, what is said and which pages are quoted.",
+					"It is how often AI tools name your institution or product when people ask where to study or which tool to use. CiteRank.com asks those questions every day, or every 7 days on Lite. You see where you are named, what is said and which pages are quoted.",
 			},
 			{
 				question: "Why does AI visibility matter for education providers?",
@@ -1342,7 +1354,7 @@ export const industries: Industry[] = [
 		},
 		measure: {
 			title: "Turn industrial visibility into numbers",
-			lede: "Five readings, taken every day.",
+			lede: "Five readings, taken daily or weekly.",
 			cards: measureCards({
 				askers: "engineers and buyers",
 				sources: "directories, distributors and trade publishers",
@@ -1388,7 +1400,7 @@ export const industries: Industry[] = [
 			{
 				question: "What is AI visibility for manufacturers?",
 				answer:
-					"It is how often AI tools name your company when engineers and buyers ask who makes a part or which supplier fits a need. CiteRank.com asks those questions every day. You see where you are named and which pages are quoted.",
+					"It is how often AI tools name your company when engineers and buyers ask who makes a part or which supplier fits a need. CiteRank.com asks those questions every day, or every 7 days on Lite. You see where you are named and which pages are quoted.",
 			},
 			{
 				question: "Why does AI visibility matter for industrial companies?",
@@ -1740,7 +1752,7 @@ export const industries: Industry[] = [
 			{
 				question: "What is AI visibility for car brands?",
 				answer:
-					"It is how often AI tools name your brand, your models or your dealers when people ask which car to buy. CiteRank.com asks those questions every day. You see where you are named, what is said and which pages are quoted.",
+					"It is how often AI tools name your brand, your models or your dealers when people ask which car to buy. CiteRank.com asks those questions every day, or every 7 days on Lite. You see where you are named, what is said and which pages are quoted.",
 			},
 			{
 				question: "How can a car brand see which models AI recommends?",
@@ -1827,7 +1839,7 @@ export const industries: Industry[] = [
 		},
 		measure: {
 			title: "Turn property visibility into numbers",
-			lede: "Five readings, taken every day.",
+			lede: "Five readings, taken daily or weekly.",
 			cards: measureCards({
 				askers: "buyers, sellers and renters",
 				sources: "portals, directories and local guides",
@@ -1873,7 +1885,7 @@ export const industries: Industry[] = [
 			{
 				question: "What is AI visibility for real estate?",
 				answer:
-					"It is how often AI tools name you when people ask about an area, a price or who to work with. CiteRank.com asks those questions every day, in the places you work. You see where you are named and which pages are quoted.",
+					"It is how often AI tools name you when people ask about an area, a price or who to work with. CiteRank.com asks those questions every day, in the places you work, or every 7 days on Lite. You see where you are named and which pages are quoted.",
 			},
 			{
 				question: "Why does AI visibility matter in real estate?",
@@ -1939,7 +1951,7 @@ export const industries: Industry[] = [
 		},
 		measure: {
 			title: "Turn travel visibility into numbers",
-			lede: "Five readings, taken every day.",
+			lede: "Five readings, taken daily or weekly.",
 			cards: measureCards({
 				askers: "travellers",
 				sources: "review sites, guides and booking sites",
@@ -1985,7 +1997,7 @@ export const industries: Industry[] = [
 			{
 				question: "What is AI visibility for travel and hospitality?",
 				answer:
-					"It is how often AI tools name your hotel, tour or destination when travellers ask where to go and where to stay. CiteRank.com asks those questions every day. You see where you are named, what is said and which pages are quoted.",
+					"It is how often AI tools name your hotel, tour or destination when travellers ask where to go and where to stay. CiteRank.com asks those questions every day, or every 7 days on Lite. You see where you are named, what is said and which pages are quoted.",
 			},
 			{
 				question: "Why does AI visibility matter in travel?",
@@ -2011,7 +2023,7 @@ export const industries: Industry[] = [
 			severalFaq("Can hotel groups track several properties?", "property"),
 			{
 				question: "How is a hotel's AI visibility measured?",
-				answer: `Each tracked question is asked every day, and every answer is kept. You see how often your hotel is named, where it comes in the list and how it is described. The pages each answer quotes are kept as well.`,
+				answer: `Each tracked question is asked every day, or every 7 days on Lite, and every answer is kept. You see how often your hotel is named, where it comes in the list and how it is described. The pages each answer quotes are kept as well.`,
 			},
 			{
 				question: "How is share of voice measured for travel brands?",

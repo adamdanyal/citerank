@@ -19,27 +19,27 @@ import {
 } from "@/components/citerank/v2/kit";
 import { Rich } from "@/components/features/parts";
 import { LABEL, PROSE } from "@/components/pillar";
-import { ENTRY_PLAN, planTools, TOP_PLAN, toolNames } from "@/data/product";
+import { planTools, STARTER_PLAN, TOP_PLAN, toolNames } from "@/data/product";
 import type { Point } from "@/data/solutions";
 import { trackEvent } from "@/lib/posthog";
-import { TRIAL_BUTTON, TRIAL_NOTE } from "@/lib/sign-up";
+import { START_BUTTON, START_NOTE } from "@/lib/sign-up";
 
-/** The trial button, the way to the prices, and the line that says a card is needed. */
-export function TrialActions({ from, centered = false }: { from: ReferralSource; centered?: boolean }) {
+/** The start button, the way to the prices, and the line that says what starting needs. */
+export function StartActions({ from, centered = false }: { from: ReferralSource; centered?: boolean }) {
 	return (
 		<div>
 			<div
 				className={`flex flex-col items-stretch gap-3 sm:flex-row sm:items-center ${centered ? "sm:justify-center" : ""}`}
 			>
 				<a href={cloudSignupUrl(from)} onClick={() => trackEvent("signup_click", { from })} className={ACTION}>
-					{TRIAL_BUTTON}
+					{START_BUTTON}
 				</a>
 				<Link to="/pricing" className={ACTION_QUIET}>
 					See pricing
 				</Link>
 			</div>
 			<p className={`${SMALL} mt-4 text-zinc-600 ${centered ? "text-center text-balance" : "max-sm:text-center"}`}>
-				{TRIAL_NOTE}
+				{START_NOTE}
 			</p>
 		</div>
 	);
@@ -74,7 +74,7 @@ export function SolutionHero({
 						{lede}
 					</p>
 					<div className="mt-9">
-						<TrialActions from={from} />
+						<StartActions from={from} />
 					</div>
 				</div>
 				{children ? <div className="min-w-0 lg:col-span-7">{children}</div> : null}
@@ -105,7 +105,7 @@ export function PromptCard({
 				))}
 			</ul>
 			<p className={`${SMALL} mt-5 border-t border-zinc-200 pt-4 text-zinc-600`}>
-				Asked once a day on {toolNames(planTools(ENTRY_PLAN))}, and on {planTools(TOP_PLAN).length} AI tools with{" "}
+				Asked once a day on {toolNames(planTools(STARTER_PLAN))}, and on {planTools(TOP_PLAN).length} AI tools with{" "}
 				{TOP_PLAN.name}.
 			</p>
 		</div>
@@ -177,7 +177,7 @@ export function CtaBand({ title, text, from }: { title: string; text: string; fr
 					</h2>
 					<p className={`${LEAD} mx-auto mt-5 max-w-[46ch] text-zinc-600`}>{text}</p>
 					<div className="mt-8">
-						<TrialActions from={from} centered />
+						<StartActions from={from} centered />
 					</div>
 				</div>
 			</Page>

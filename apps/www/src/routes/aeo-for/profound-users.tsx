@@ -21,14 +21,14 @@ import { Pricing } from "@/components/citerank/v2/pricing";
 import { PageShell } from "@/components/citerank/v2/shell";
 import { Hero } from "@/components/home/hero";
 import { Tools } from "@/components/home/tools";
-import { ENTRY_PLAN, planTools, TOP_PLAN, TRIAL, usd } from "@/data/product";
+import { ENTRY_PLAN, planTools, STARTER_PLAN, TOP_PLAN, usd } from "@/data/product";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
 import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 
 const PATH = "/aeo-for/profound-users";
 const TITLE = "The simpler Profound alternative";
 const META_TITLE = "Profound Alternative: Simpler, Self-Serve AI Visibility · CiteRank.com";
-const META_DESCRIPTION = `Switching from Profound? CiteRank.com tracks your brand in ChatGPT, Gemini and Google’s AI every day, with no sales call and API access on every plan. From ${usd(ENTRY_PLAN.monthlyUsd)}/mo, with a ${TRIAL.days}-day free trial.`;
+const META_DESCRIPTION = `Switching from Profound? CiteRank.com tracks your brand in ChatGPT, Gemini and Google’s AI every day, with no sales call and API access on ${STARTER_PLAN.name} and ${TOP_PLAN.name}. From ${usd(ENTRY_PLAN.monthlyUsd)}/mo, with a free first check and no card.`;
 const FROM = "marketing-profound-users-hero";
 
 const RECOMMENDED = TOP_PLAN;
@@ -41,15 +41,15 @@ const REASONS = [
 	},
 	{
 		name: "Prices you can see",
-		text: `${ENTRY_PLAN.name} is ${usd(ENTRY_PLAN.monthlyUsd)}/mo and ${TOP_PLAN.name} is ${usd(TOP_PLAN.monthlyUsd)}/mo, both on the pricing page. Every prompt is asked once a day on each AI tool in the plan, and every answer is kept in full.`,
+		text: `${ENTRY_PLAN.name} is ${usd(ENTRY_PLAN.monthlyUsd)}/mo, ${STARTER_PLAN.name} is ${usd(STARTER_PLAN.monthlyUsd)}/mo and ${TOP_PLAN.name} is ${usd(TOP_PLAN.monthlyUsd)}/mo, all on the pricing page. Every prompt is asked once a day on each AI tool in the plan, or every 7 days on ${ENTRY_PLAN.name}, and every answer is kept in full.`,
 	},
 	{
 		name: "Fully self-serve",
-		text: `Pick a plan, start the ${TRIAL.days}-day free trial with a card, and start tracking. There is no demo to book, no procurement cycle, and no sales rep between you and your data.`,
+		text: `Run your free first check with no card, pick a plan, and keep tracking. There is no demo to book, no procurement cycle, and no sales rep between you and your data.`,
 	},
 	{
 		name: "No paywall maze",
-		text: "The API and the MCP server are on every plan, not held back for Enterprise. Each plan is a number of brands, prompts and AI tools, and add-ons are optional.",
+		text: `The API and the MCP server are on ${STARTER_PLAN.name} and ${TOP_PLAN.name}, not held back for Enterprise. Each plan is a number of brands, prompts and AI tools, and add-ons are optional.`,
 	},
 ];
 
@@ -57,29 +57,33 @@ const REASONS = [
 const COMPARISON: { label: string; ours: string; profound: string; profoundHas?: boolean }[] = [
 	{
 		label: "Getting started",
-		ours: `${TRIAL.days}-day free trial with a card, then from ${usd(ENTRY_PLAN.monthlyUsd)}/mo`,
+		ours: `Free first check, no card, then from ${usd(ENTRY_PLAN.monthlyUsd)}/mo`,
 		profound: "7-day trial, then a call with sales",
 	},
 	{ label: "Published pricing", ours: "Every plan, on the pricing page", profound: "Enterprise is custom-quoted" },
 	{
 		label: "How often answers are checked",
-		ours: "Daily, plus runs you start yourself",
+		ours: `Daily on ${STARTER_PLAN.name} and ${TOP_PLAN.name}, plus runs you start yourself`,
 		profound: "Daily",
 		profoundHas: true,
 	},
-	{ label: "API and MCP access", ours: "Every plan", profound: "API on Enterprise only" },
+	{
+		label: "API and MCP access",
+		ours: `${STARTER_PLAN.name} and ${TOP_PLAN.name}`,
+		profound: "API on Enterprise only",
+	},
 	{
 		label: "Usage credits",
-		ours: "An AI usage allowance in every plan, with optional top-ups",
+		ours: `An AI usage allowance on ${STARTER_PLAN.name} and ${TOP_PLAN.name}, with optional top-ups`,
 		profound: "Credit allotments, more via sales",
 	},
-	{ label: "Unlimited seats", ours: "Every plan", profound: "Yes", profoundHas: true },
+	{ label: "Unlimited seats", ours: `${STARTER_PLAN.name} and ${TOP_PLAN.name}`, profound: "Yes", profoundHas: true },
 ];
 
 const STEPS = [
 	{
 		name: "Create an account",
-		text: "Sign up and choose a plan. No call, no contract, cancel any time.",
+		text: "Sign up, run your free first check, then choose a plan. No call, no contract, cancel any time.",
 	},
 	{
 		name: "Paste your prompt list",
@@ -94,7 +98,7 @@ const STEPS = [
 const FAQS = [
 	{
 		question: "Do I need to talk to sales to use CiteRank.com?",
-		answer: `No. ${ENTRY_PLAN.name} and ${TOP_PLAN.name} are self-serve: sign up, start the trial with a card, and start tracking. Plans start at ${usd(ENTRY_PLAN.monthlyUsd)}/mo, and you can change or cancel from the billing page. Only a custom plan needs a conversation with us.`,
+		answer: `No. ${ENTRY_PLAN.name}, ${STARTER_PLAN.name} and ${TOP_PLAN.name} are self-serve: sign up, run your free first check with no card, and pick a plan. Plans start at ${usd(ENTRY_PLAN.monthlyUsd)}/mo, and you can change or cancel from the billing page. Only a custom plan needs a conversation with us.`,
 	},
 	{
 		question: "Can I bring my prompts over from Profound?",
@@ -103,8 +107,7 @@ const FAQS = [
 	},
 	{
 		question: "Is CiteRank.com’s data comparable to Profound’s?",
-		answer:
-			"CiteRank.com and Profound both track how AI tools answer your buyers’ prompts. CiteRank.com checks each prompt once a day on every AI tool in your plan. It keeps every answer in full, so you can check each number.",
+		answer: `CiteRank.com and Profound both track how AI tools answer your buyers’ prompts. CiteRank.com checks each prompt once a day on every AI tool in your plan, or every 7 days on ${ENTRY_PLAN.name}. It keeps every answer in full, so you can check each number.`,
 	},
 	{
 		question: "Which CiteRank.com plan matches a Profound setup?",
@@ -252,7 +255,7 @@ function ProfoundUsersPage() {
 		<PageShell>
 			<Hero
 				title={TITLE}
-				lede="Everything you check in Profound, at a price you can see and start by card today."
+				lede="Everything you check in Profound, at a price you can see, with a free first check and no card."
 				from={FROM}
 				start="button"
 			/>

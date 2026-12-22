@@ -36,10 +36,10 @@ const LOOK = {
 } as const;
 
 /** The button of every box. */
-export const START_BUTTON = "Analyze my site for free";
+export const BOX_BUTTON = "Analyze my site for free";
 
 /* The small line with every box: what the visitor gets for the website. */
-const START_NOTE = "Free trial. Get a full analysis and 7 days of daily AI answers for free.";
+const BOX_NOTE = "Your first check is free. No card.";
 
 /*
  * What every box does with a website: checks it, then opens sign-up in the
@@ -150,7 +150,7 @@ export function QuickReportForm({
 						disabled={!ready}
 						className={`${look.button} disabled:cursor-default! disabled:opacity-100!`}
 					>
-						{START_BUTTON}
+						{BOX_BUTTON}
 						<ArrowRight aria-hidden="true" className="size-4" />
 					</button>
 				</div>
@@ -159,7 +159,7 @@ export function QuickReportForm({
 						{problem}
 					</p>
 				) : (
-					<p className={`${CAPTION} text-zinc-600`}>{START_NOTE}</p>
+					<p className={`${CAPTION} text-zinc-600`}>{BOX_NOTE}</p>
 				)}
 			</div>
 			<noscript>
@@ -200,7 +200,7 @@ export function StackedReportForm({ place, onStart }: { place: string; onStart?:
 				disabled={!ready}
 				className={`mt-3 inline-flex h-[3.125rem] w-full items-center justify-center gap-2 rounded-[10px] bg-rust px-5 text-[1rem] font-semibold text-paper transition-colors duration-150 hover:bg-blue-700 active:bg-blue-800 disabled:cursor-default! disabled:opacity-100! ${FOCUS}`}
 			>
-				{START_BUTTON}
+				{BOX_BUTTON}
 				<ArrowRight aria-hidden="true" className="size-4" />
 			</button>
 			{problem ? (
@@ -212,7 +212,7 @@ export function StackedReportForm({ place, onStart }: { place: string; onStart?:
 					{problem}
 				</p>
 			) : (
-				<p className="mt-3 text-[0.8125rem] leading-snug text-balance text-zinc-600">{START_NOTE}</p>
+				<p className="mt-3 text-[0.8125rem] leading-snug text-balance text-zinc-600">{BOX_NOTE}</p>
 			)}
 		</form>
 	);

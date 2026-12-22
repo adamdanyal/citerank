@@ -1,11 +1,11 @@
 import { cloudSignupUrl } from "@workspace/config/referrals";
 import { useEffect } from "react";
 import { ACTION, ACTION_QUIET, DISPLAY_S, LEAD, LINK, PILL_QUIET, SMALL } from "@/components/citerank/v2/kit";
-import { START_BUTTON } from "@/components/report/quick-form";
+import { BOX_BUTTON } from "@/components/report/quick-form";
 import { countryInSentence, STATUS, VERDICT } from "@/lib/report-card/copy";
 import type { ReportCard } from "@/lib/report-card/payload";
 import { dateOf, engineList, mainEngineRows } from "@/lib/report-card/rules";
-import { TRIAL_BUTTON, TRIAL_NOTE } from "@/lib/sign-up";
+import { START_BUTTON, START_NOTE } from "@/lib/sign-up";
 import { type Embedding, ReportFrame, type ReportPart, usePartId } from "./frame";
 import { PlanPart } from "./plan";
 import { QuestionsPart } from "./questions";
@@ -23,7 +23,7 @@ const PARTS: ReportPart[] = [
 	{ id: "next", label: "Next step" },
 ];
 
-const GET_YOURS = { href: "/", label: START_BUTTON, short: "Start free" };
+const GET_YOURS = { href: "/", label: BOX_BUTTON, short: "Start free" };
 
 /* The PDF is the report itself, saved from the browser's own print window, so it looks as the page does. */
 const savePdf = () => window.print();
@@ -63,13 +63,13 @@ function Opening({
 	card,
 	action,
 	pdf,
-	trialNote,
+	startNote,
 	asPageHead,
 }: {
 	card: ReportCard;
 	action: { href: string; label: string };
 	pdf?: { label: string; onClick: () => void };
-	trialNote: boolean;
+	startNote: boolean;
 	/** The page's own h1. Inside another page that page has one already, and this is a head under it. */
 	asPageHead: boolean;
 }) {
@@ -105,7 +105,7 @@ function Opening({
 					</button>
 				) : null}
 			</div>
-			{trialNote ? <p className={`${SMALL} mt-4 text-zinc-600`}>{TRIAL_NOTE}</p> : null}
+			{startNote ? <p className={`${SMALL} mt-4 text-zinc-600`}>{START_NOTE}</p> : null}
 			<div className="mt-10">
 				<Overview card={card} />
 			</div>
@@ -117,19 +117,19 @@ function Opening({
  * A finished report, in the PDF's order: where the company stands, every
  * question, what to do first, and what it is worth.
  *
- * With an `id` it is someone's own report: the one action is the trial, and
+ * With an `id` it is someone's own report: the one action is sign-up, and
  * saving it as a PDF is offered beside it. Without one it is the example, whose one
  * action is to get a report of your own. `embedding` draws it inside another
  * page, as the free report page shows the example.
  */
 export function OnlineReport({ card, id, embedding }: { card: ReportCard; id?: string; embedding?: Embedding }) {
-	const trial = {
+	const start = {
 		href: cloudSignupUrl("marketing-report"),
-		label: TRIAL_BUTTON,
-		short: "Start free trial",
-		note: TRIAL_NOTE,
+		label: START_BUTTON,
+		short: "Start for $0",
+		note: START_NOTE,
 	};
-	const action = id ? trial : GET_YOURS;
+	const action = id ? start : GET_YOURS;
 	const pdf = id ? { label: "Save as PDF", onClick: savePdf } : undefined;
 	usePdfReady(card.domain);
 	return (
@@ -150,7 +150,7 @@ export function OnlineReport({ card, id, embedding }: { card: ReportCard; id?: s
 				)
 			}
 		>
-			<Opening card={card} action={action} pdf={pdf} trialNote={Boolean(id)} asPageHead={!embedding} />
+			<Opening card={card} action={action} pdf={pdf} startNote={Boolean(id)} asPageHead={!embedding} />
 			<ToolsPart card={card} />
 			<RivalsPart card={card} />
 			<SourcesPart card={card} />

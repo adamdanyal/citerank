@@ -19,7 +19,7 @@ import {
 import { BrowserFrame } from "@/components/home/ui";
 import type { FeatureItem, FeatureScan } from "@/data/features";
 import { trackEvent } from "@/lib/posthog";
-import { TRIAL_BUTTON, TRIAL_NOTE } from "@/lib/sign-up";
+import { START_BUTTON, START_NOTE } from "@/lib/sign-up";
 import { Sample, tone } from "./figures";
 import { Icon, Looping, MoreLink, nth } from "./parts";
 
@@ -33,15 +33,15 @@ export function Shine() {
 	);
 }
 
-export function TrialButtons({
+export function StartButtons({
 	from,
-	trial = TRIAL_BUTTON,
+	label = START_BUTTON,
 	second = { href: "/platform", label: "Explore all features" },
 	center = false,
 	arrow = false,
 }: {
 	from: ReferralSource;
-	trial?: string;
+	label?: string;
 	second?: { href: string; label: string };
 	center?: boolean;
 	arrow?: boolean;
@@ -53,7 +53,7 @@ export function TrialButtons({
 				onClick={() => trackEvent("signup_click", { from })}
 				className={`${ACTION} relative overflow-hidden`}
 			>
-				{trial}
+				{label}
 				{arrow ? <ArrowRight aria-hidden="true" className="size-4" /> : null}
 				<Shine />
 			</a>
@@ -75,8 +75,8 @@ export function notifyHref(awaited: string): string {
 	return `mailto:team@citerank.com?subject=${encodeURIComponent(`Tell me when ${awaited} tracking is ready`)}`;
 }
 
-/** The small line under the buttons: what the trial needs, said beside the button that starts it. */
-export function TrialNote({ children = TRIAL_NOTE, center = false }: { children?: ReactNode; center?: boolean }) {
+/** The small line under the buttons: what starting needs, said beside the button that starts it. */
+export function StartNote({ children = START_NOTE, center = false }: { children?: ReactNode; center?: boolean }) {
 	return (
 		<p className={`${SMALL} mt-4 flex items-start gap-2 text-zinc-600 ${center ? "justify-center" : ""}`}>
 			<Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-zinc-500" />

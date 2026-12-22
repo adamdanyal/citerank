@@ -1,6 +1,6 @@
 import { ArrowDown } from "lucide-react";
 import { APP_SCREENS, type AppScreen } from "@/components/app-shot";
-import { ENTRY_PLAN, planTools, toolNames } from "@/data/product";
+import { planTools, STARTER_PLAN, toolNames } from "@/data/product";
 import { SectionHeading } from "./ui";
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
@@ -21,7 +21,7 @@ const CARDS: Card[] = [
 		to: "ask",
 		name: "Prompts",
 		title: "Your buyers’ questions, asked every day",
-		text: `Up to ${ENTRY_PLAN.prompts} questions run in ${toolNames(planTools(ENTRY_PLAN))} each day on ${ENTRY_PLAN.name}.`,
+		text: `Up to ${STARTER_PLAN.prompts} questions run in ${toolNames(planTools(STARTER_PLAN))} each day on ${STARTER_PLAN.name}.`,
 		screen: "prompts",
 	},
 	{

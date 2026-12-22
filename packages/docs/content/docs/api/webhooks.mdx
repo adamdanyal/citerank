@@ -332,7 +332,7 @@ For `content_draft.sent`:
 
 ## When the plan has ended
 
-A workspace without an active plan is read-only: a canceled plan or a free trial reached its end, or a payment failed.
+A workspace without an active plan is read-only: no plan was chosen after the free first check, a canceled plan reached its end, or a payment failed.
 
 - **Nothing is sent.** Sending an opportunity, a task or a page, and **Test Webhook**, are refused. No Daily Pulse is made.
 - **Callbacks store nothing.** Both callbacks check the secret first, so a wrong one still answers `401`. With the right secret they answer `202` with this body and change nothing:

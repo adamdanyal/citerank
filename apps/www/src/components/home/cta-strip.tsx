@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { cloudSignupUrl } from "@workspace/config/referrals";
 import { ArrowRight } from "lucide-react";
 import { trackEvent } from "@/lib/posthog";
-import { TRIAL_BUTTON, TRIAL_NOTE } from "@/lib/sign-up";
+import { START_BUTTON, START_NOTE } from "@/lib/sign-up";
 
 const FROM = "marketing-page-cta";
 
@@ -19,7 +19,7 @@ export function CtaStrip() {
 						<h2 className="text-pretty text-[21px]/[1.3] font-semibold tracking-[-0.02em] text-zinc-950">
 							Read your first AI answers today
 						</h2>
-						<p className="mt-1.5 text-pretty text-sm/[1.5] text-zinc-600">{TRIAL_NOTE} Cancel any time.</p>
+						<p className="mt-1.5 text-pretty text-sm/[1.5] text-zinc-600">{START_NOTE} Cancel any time.</p>
 					</div>
 					<div className="flex w-full flex-wrap gap-2.5 sm:w-auto">
 						<a
@@ -27,7 +27,7 @@ export function CtaStrip() {
 							onClick={() => trackEvent("signup_click", { from: "home-strip" })}
 							className={`${BUTTON} bg-blue-600 text-white hover:bg-blue-700`}
 						>
-							{TRIAL_BUTTON}
+							{START_BUTTON}
 							<ArrowRight className="size-4" aria-hidden="true" />
 						</a>
 						<Link

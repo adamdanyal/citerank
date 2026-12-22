@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { productFeatures } from "@/data/features";
-import { CUSTOM_PLAN, ENTRY_PLAN, planTools, TOOL_COUNT, TOP_PLAN, TRIAL, toolNames, usd } from "@/data/product";
+import { CUSTOM_PLAN, ENTRY_PLAN, planTools, STARTER_PLAN, TOOL_COUNT, TOP_PLAN, toolNames, usd } from "@/data/product";
 import { GLOSSARY_PATH } from "@/lib/glossary-paths";
 import { SITE_URL } from "@/lib/seo";
 
@@ -15,7 +15,7 @@ const llmsTxt = `# CiteRank.com
 
 > CiteRank.com is an AI visibility tracker. Track how AI answer engines like ${toolNames(planTools(TOP_PLAN))} talk about your brand: monitor mentions and sentiment, analyze citations, and benchmark competitors. Because CiteRank.com keeps every answer in full and bills month to month, you can check every number and you're never locked in.
 
-CiteRank.com is answer engine optimization (AEO), also called generative engine optimization (GEO), without the black box. On a schedule, it runs your prompts across the AI tools you choose, then measures how often your brand appears, how the answers describe it, which competitors show up alongside it, and which sources the models cite. The methodology is documented and every answer is kept in full, so each number is something you can independently verify. It then lists what to do next. CiteRank.com is a trading name of Danx Digital Limited, registered in the United Kingdom, and was founded by Adam Danyal and Julia Danyal. Plans: ${ENTRY_PLAN.name} ${usd(ENTRY_PLAN.monthlyUsd)}/month and ${TOP_PLAN.name} ${usd(TOP_PLAN.monthlyUsd)}/month, each with a ${TRIAL.days}-day free trial that needs a card, and custom plans from ${usd(CUSTOM_PLAN.fromMonthlyUsd)}/month. Billed monthly or yearly, cancel any time.
+CiteRank.com is answer engine optimization (AEO), also called generative engine optimization (GEO), without the black box. On a schedule, it runs your prompts across the AI tools you choose, then measures how often your brand appears, how the answers describe it, which competitors show up alongside it, and which sources the models cite. The methodology is documented and every answer is kept in full, so each number is something you can independently verify. It then lists what to do next. CiteRank.com is a trading name of Danx Digital Limited, registered in the United Kingdom, and was founded by Adam Danyal and Julia Danyal. Plans: ${ENTRY_PLAN.name} ${usd(ENTRY_PLAN.monthlyUsd)}/month (ChatGPT and Gemini, checked every 7 days, to look at only), ${STARTER_PLAN.name} ${usd(STARTER_PLAN.monthlyUsd)}/month and ${TOP_PLAN.name} ${usd(TOP_PLAN.monthlyUsd)}/month (checked every day, with AI agents that write and update pages), and custom plans from ${usd(CUSTOM_PLAN.fromMonthlyUsd)}/month. Every account starts with one free first check and no card. No trial: billed monthly or yearly from the first day, cancel any time.
 
 ## Product
 
@@ -28,7 +28,7 @@ CiteRank.com is answer engine optimization (AEO), also called generative engine 
 - [Cost calculator](${SITE_URL}/ai-visibility-cost-calculator): What one AI answer costs for your number of questions and AI tools.
 - [Platform](${SITE_URL}/platform): Visibility dashboard, per-prompt and per-model tracking, share of voice, sentiment analysis, query fan-out, citation analysis, ranked opportunities, prompt management, full responses, and long-term trends.
 ${featureLinks}
-- [Pricing](${SITE_URL}/pricing): Two self-serve plans from ${usd(ENTRY_PLAN.monthlyUsd)}/month with a ${TRIAL.days}-day free trial, add-ons, and custom plans from ${usd(CUSTOM_PLAN.fromMonthlyUsd)}/month.
+- [Pricing](${SITE_URL}/pricing): Three self-serve plans from ${usd(ENTRY_PLAN.monthlyUsd)}/month after a free first check with no card, add-ons, and custom plans from ${usd(CUSTOM_PLAN.fromMonthlyUsd)}/month.
 - [About](${SITE_URL}/about): Company facts, founders, pricing, contract terms, and how the team works.
 - [Support](${SITE_URL}/support): How to reach the team by chat or email, plus the LinkedIn community.
 

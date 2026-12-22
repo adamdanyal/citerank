@@ -1,6 +1,6 @@
 import type { ReferralSource } from "@workspace/config/referrals";
 import { HEADING, Tick } from "../v2/kit";
-import { TrialOrFeatures } from "./parts";
+import { StartOrFeatures } from "./parts";
 
 /* What a customer does in the app, in the order they do it. Each line is short, so it can stay on one line on a phone. */
 const STEPS = [
@@ -30,7 +30,7 @@ export function ProductSteps({ from = "marketing-page-cta" }: { from?: ReferralS
 					See, measure and improve what AI says about you
 				</h2>
 				<div className="mt-8">
-					<TrialOrFeatures from={from} />
+					<StartOrFeatures from={from} />
 				</div>
 			</div>
 			<ol className="min-w-0">

@@ -1,14 +1,14 @@
 import {
 	type AiTool,
 	addOnsOnSale,
-	ENTRY_PLAN,
 	type ProductPlan,
 	planTools,
 	SLOTS_PER_PACK,
+	STARTER_PLAN,
 	TOP_PLAN,
 } from "@/data/product";
 
-const STARTER_IDS = new Set(planTools(ENTRY_PLAN).map((tool) => tool.id));
+const STARTER_IDS = new Set(planTools(STARTER_PLAN).map((tool) => tool.id));
 const GROWTH_IDS = new Set(planTools(TOP_PLAN).map((tool) => tool.id));
 const PACK_USD = new Map(addOnsOnSale("slots").map((addOn) => [addOn.toolId, addOn.monthlyUsd]));
 
@@ -32,8 +32,8 @@ export interface TrackingCost {
  * no pack on sale has no list price.
  */
 export function trackingCost(questions: number, tools: AiTool[]): TrackingCost | undefined {
-	if (questions <= ENTRY_PLAN.prompts && tools.every((tool) => STARTER_IDS.has(tool.id))) {
-		return { plan: ENTRY_PLAN, packs: [], monthlyUsd: ENTRY_PLAN.monthlyUsd };
+	if (questions <= STARTER_PLAN.prompts && tools.every((tool) => STARTER_IDS.has(tool.id))) {
+		return { plan: STARTER_PLAN, packs: [], monthlyUsd: STARTER_PLAN.monthlyUsd };
 	}
 	const packs: ToolPacks[] = [];
 	for (const tool of tools) {

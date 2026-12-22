@@ -14,7 +14,7 @@ import {
 	Sparkles,
 } from "lucide-react";
 import type { Industry } from "@/data/industries";
-import { ENTRY_PLAN, planTools, TOP_PLAN } from "@/data/product";
+import { planTools, STARTER_PLAN, TOP_PLAN } from "@/data/product";
 
 const SYMBOLS: Record<string, LucideIcon> = {
 	"saas-technology": AppWindow,
@@ -33,9 +33,9 @@ const SYMBOLS: Record<string, LucideIcon> = {
 
 /* What tracking covers, from the plans themselves: nothing here is a measured figure. */
 const COVERS = [
-	{ value: String(ENTRY_PLAN.prompts), label: `questions on ${ENTRY_PLAN.name}` },
+	{ value: String(STARTER_PLAN.prompts), label: `questions on ${STARTER_PLAN.name}` },
 	{ value: String(planTools(TOP_PLAN).length), label: `AI tools on ${TOP_PLAN.name}` },
-	{ value: "Daily", label: "every question is asked" },
+	{ value: "Daily", label: `every question is asked on ${STARTER_PLAN.name}` },
 ];
 
 /* The kind of question, read from its own words. */

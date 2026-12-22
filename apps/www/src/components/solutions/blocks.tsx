@@ -37,7 +37,7 @@ import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
 import { Faq } from "@/components/citerank/v2/faq";
 import { BODY, FOCUS, HEADING, LINK, PANEL, PANEL_PAD, Page } from "@/components/citerank/v2/kit";
 import { BrowserFrame } from "@/components/home/ui";
-import { TOOL_COUNT, TOP_PLAN, TRIAL, toolsOnSale, usdPerThousandAnswers } from "@/data/product";
+import { STARTER_PLAN, TOOL_COUNT, TOP_PLAN, toolsOnSale, usdPerThousandAnswers } from "@/data/product";
 import type { CutScreen, PageRef, ShownPoint, Tool, ToolKey } from "@/data/solutions";
 import type { FaqItem } from "@/lib/faqs";
 import { useListedPaths } from "@/lib/site-menu";
@@ -246,8 +246,8 @@ const FACTS: { value: string; label: string }[] = [
 		value: `$${usdPerThousandAnswers(TOP_PLAN).toFixed(2)}`,
 		label: `for every 1,000 AI answers on ${TOP_PLAN.name}`,
 	},
-	{ value: `${TRIAL.days} days`, label: "free trial, cancel any time" },
-	{ value: "Unlimited", label: "team members on every plan" },
+	{ value: "Free", label: "first check, no card" },
+	{ value: "Unlimited", label: `team members on ${STARTER_PLAN.name} and ${TOP_PLAN.name}` },
 ];
 
 /** Four facts about the product on one white strip. */

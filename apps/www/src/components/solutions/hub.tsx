@@ -14,9 +14,9 @@ import {
 	Page,
 	SMALL,
 } from "@/components/citerank/v2/kit";
-import { HeroActions, TrialLink } from "@/components/site-page-kit";
+import { HeroActions, StartLink } from "@/components/site-page-kit";
 import type { Point } from "@/data/solutions";
-import { TRIAL_NOTE } from "@/lib/sign-up";
+import { START_NOTE } from "@/lib/sign-up";
 
 const FROM = "marketing-page-cta";
 
@@ -40,7 +40,7 @@ export function inSentence(name: string): string {
 	return /^[A-Z][^A-Z]*$/.test(first) ? name.charAt(0).toLowerCase() + name.slice(1) : name;
 }
 
-/** A hub's centred opening: the h1, one sentence, the trial and the platform. On a phone it fills the first screen. */
+/** A hub's centred opening: the h1, one sentence, the start button and the platform. On a phone it fills the first screen. */
 export function HubHero({ title, lede }: { title: string; lede: string }) {
 	return (
 		<section className={`${PANEL} border-b border-zinc-200 pt-12 pb-14 sm:pt-16 sm:pb-18 lg:pt-22 lg:pb-22`}>
@@ -230,9 +230,9 @@ export function PlanBand({ title, text }: { title: string; text: string }) {
 								See pricing
 								<ArrowRight aria-hidden="true" className="size-4" />
 							</a>
-							<TrialLink from={FROM} />
+							<StartLink from={FROM} />
 						</div>
-						<p className={`${SMALL} mt-4 text-zinc-600 max-sm:text-center`}>{TRIAL_NOTE}</p>
+						<p className={`${SMALL} mt-4 text-zinc-600 max-sm:text-center`}>{START_NOTE}</p>
 					</div>
 				</div>
 			</Page>
@@ -253,8 +253,8 @@ export function CompareBand() {
 				<div className="min-w-0">
 					<h2 className={`${HEADING} max-w-[16ch] text-ink`}>Compare before you choose</h2>
 					<p className={`${LEAD} mt-5 max-w-[30rem] text-zinc-600`}>
-						See CiteRank.com beside other AI visibility tools: the price, the trial, the AI tools tracked and what each
-						one does.
+						See CiteRank.com beside other AI visibility tools: the price, how to start, the AI tools tracked and what
+						each one does.
 					</p>
 					<a href="/compare" className={`${ACTION_QUIET} mt-8 max-sm:w-full`}>
 						Compare tools

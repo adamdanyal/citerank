@@ -9,7 +9,15 @@ import {
 	SUBHEAD,
 	Tick,
 } from "@/components/citerank/v2/kit";
-import { ENTRY_PLAN, type ProductPlan, planTools, TOP_PLAN, toolNames, usd, YEARLY_PERCENT_OFF } from "@/data/product";
+import {
+	type ProductPlan,
+	planTools,
+	STARTER_PLAN,
+	TOP_PLAN,
+	toolNames,
+	usd,
+	YEARLY_PERCENT_OFF,
+} from "@/data/product";
 import { countryInSentence, VALUE, VERDICT } from "@/lib/report-card/copy";
 import type { ReportCard } from "@/lib/report-card/payload";
 import {
@@ -86,12 +94,12 @@ function Worth({ card }: { card: ReportCard }) {
 function BuyOrEarn({ card }: { card: ReportCard }) {
 	const compare = buyVsEarn(card);
 	if (!compare) return null;
-	const price = usd(ENTRY_PLAN.monthlyUsd);
+	const price = usd(STARTER_PLAN.monthlyUsd);
 	return (
 		<>
 			{compare.cheap ? (
 				<div className={`${CARD} mt-8`}>
-					<p className="text-ink">{VALUE.cheap(usd(compare.adsMonthly), ENTRY_PLAN.name, price)}</p>
+					<p className="text-ink">{VALUE.cheap(usd(compare.adsMonthly), STARTER_PLAN.name, price)}</p>
 				</div>
 			) : (
 				<div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-2 print:grid-cols-2">
@@ -101,7 +109,7 @@ function BuyOrEarn({ card }: { card: ReportCard }) {
 						</CardHead>
 					</div>
 					<div className={CARD}>
-						<CardHead title={VALUE.earning}>{VALUE.earningBody(ENTRY_PLAN.name, price)}</CardHead>
+						<CardHead title={VALUE.earning}>{VALUE.earningBody(STARTER_PLAN.name, price)}</CardHead>
 					</div>
 				</div>
 			)}
@@ -145,21 +153,21 @@ function PlanCard({
 
 /* The two plans side by side, as the price list has them: what the first tracks, and what the second adds. */
 function Plans({ card }: { card: ReportCard }) {
-	const starterTools = planTools(ENTRY_PLAN);
+	const starterTools = planTools(STARTER_PLAN);
 	const added = planTools(TOP_PLAN).filter((tool) => !starterTools.includes(tool));
 	return (
 		<>
 			<h3 className={`${SUBHEAD} mt-12 text-ink`}>{VALUE.planTitle}</h3>
 			<div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-2 print:grid-cols-2">
 				<PlanCard
-					plan={ENTRY_PLAN}
+					plan={STARTER_PLAN}
 					tag={VALUE.starterTag}
 					featured
 					lines={[
 						VALUE.starterMatch(toolNames(starterTools), growthEngineRows(card).length > 0),
-						VALUE.planLimits(ENTRY_PLAN.prompts, ENTRY_PLAN.brands),
+						VALUE.planLimits(STARTER_PLAN.prompts, STARTER_PLAN.brands),
 						VALUE.aiIncluded,
-						VALUE.siteAudits(ENTRY_PLAN.siteAuditsPerMonth),
+						VALUE.siteAudits(STARTER_PLAN.siteAuditsPerMonth),
 						VALUE.starterAgents,
 						VALUE.mcpRead,
 					]}
@@ -214,7 +222,7 @@ export function NextPart({
 		<Part
 			id="next"
 			title={VERDICT.next}
-			lede={VALUE.ctaBody(ENTRY_PLAN.prompts, toolNames(planTools(ENTRY_PLAN)), card.questionCount)}
+			lede={VALUE.ctaBody(STARTER_PLAN.prompts, toolNames(planTools(STARTER_PLAN)), card.questionCount)}
 		>
 			<div className={CARD}>
 				<ol className="space-y-3">
