@@ -388,5 +388,50 @@
 		"pt-BR": "Iniciar minha verificação grátis",
 		"tr": "Ücretsiz kontrolümü başlat",
 		"zh-CN": "开始免费检查"
+	},
+	"readOnly.dialog.title.ended": {
+		"en": "Choose a plan",
+		"ar": "اختر خطة",
+		"de": "Wählen Sie einen Tarif",
+		"es": "Elija un plan",
+		"fr": "Choisissez un forfait",
+		"it": "Scegli un piano",
+		"ja": "プランを選択してください",
+		"ko": "플랜을 선택하세요",
+		"nl": "Kies een abonnement",
+		"pl": "Wybierz plan",
+		"pt-BR": "Escolha um plano",
+		"tr": "Bir plan seçin",
+		"zh-CN": "选择方案"
+	},
+	"readOnly.dialog.body.ended": {
+		"en": "Your workspace has no plan, so nothing new is being checked. Everything you set up is still here. Pick a plan to carry on.",
+		"ar": "ليس لمساحة العمل الخاصة بك خطة، لذلك لا يجري فحص أي شيء جديد. كل ما أعددته ما زال موجودًا. اختر خطة للمتابعة.",
+		"de": "Ihr Workspace hat keinen Tarif, deshalb wird nichts Neues geprüft. Alles, was Sie eingerichtet haben, bleibt erhalten. Wählen Sie einen Tarif, um fortzufahren.",
+		"es": "Su espacio de trabajo no tiene un plan, así que no se revisa nada nuevo. Todo lo que configuró sigue aquí. Elija un plan para continuar.",
+		"fr": "Votre espace de travail n’a pas de forfait, donc rien de nouveau n’est vérifié. Tout ce que vous avez configuré est conservé. Choisissez un forfait pour continuer.",
+		"it": "Il tuo spazio di lavoro non ha un piano, quindi non viene controllato nulla di nuovo. Tutto ciò che hai configurato è ancora qui. Scegli un piano per continuare.",
+		"ja": "ワークスペースにプランがないため、新しいチェックは行われていません。設定内容はすべて保持されています。続けるにはプランを選択してください。",
+		"ko": "워크스페이스에 플랜이 없어 새로운 확인이 이루어지지 않습니다. 설정한 모든 내용은 그대로 유지됩니다. 계속하려면 플랜을 선택하세요.",
+		"nl": "Uw werkruimte heeft geen abonnement, dus er wordt niets nieuws gecontroleerd. Alles wat u heeft ingesteld, is er nog. Kies een abonnement om door te gaan.",
+		"pl": "Twój obszar roboczy nie ma planu, więc nic nowego nie jest sprawdzane. Wszystko, co skonfigurowano, nadal tu jest. Wybierz plan, aby kontynuować.",
+		"pt-BR": "Seu espaço de trabalho não tem um plano, então nada novo está sendo verificado. Tudo o que você configurou continua aqui. Escolha um plano para continuar.",
+		"tr": "Çalışma alanınızda plan yok, bu yüzden yeni hiçbir şey kontrol edilmiyor. Ayarladığınız her şey burada duruyor. Devam etmek için bir plan seçin.",
+		"zh-CN": "您的工作区没有方案，因此不会进行新的检查。您配置的所有内容均已保留。请选择方案以继续。"
+	},
+	"readOnly.banner.ended": {
+		"en": "Your workspace has no plan, so nothing new is being checked. Everything is still here.",
+		"ar": "ليس لمساحة العمل الخاصة بك خطة، لذلك لا يجري فحص أي شيء جديد. كل شيء ما زال موجودًا.",
+		"de": "Ihr Workspace hat keinen Tarif, deshalb wird nichts Neues geprüft. Alles bleibt erhalten.",
+		"es": "Su espacio de trabajo no tiene un plan, así que no se revisa nada nuevo. Todo sigue aquí.",
+		"fr": "Votre espace de travail n’a pas de forfait, donc rien de nouveau n’est vérifié. Tout est conservé.",
+		"it": "Il tuo spazio di lavoro non ha un piano, quindi non viene controllato nulla di nuovo. Tutto è ancora qui.",
+		"ja": "ワークスペースにプランがないため、新しいチェックは行われていません。すべての内容は保持されています。",
+		"ko": "워크스페이스에 플랜이 없어 새로운 확인이 이루어지지 않습니다. 모든 내용은 그대로 유지됩니다.",
+		"nl": "Uw werkruimte heeft geen abonnement, dus er wordt niets nieuws gecontroleerd. Alles is er nog.",
+		"pl": "Twój obszar roboczy nie ma planu, więc nic nowego nie jest sprawdzane. Wszystko nadal tu jest.",
+		"pt-BR": "Seu espaço de trabalho não tem um plano, então nada novo está sendo verificado. Tudo continua aqui.",
+		"tr": "Çalışma alanınızda plan yok, bu yüzden yeni hiçbir şey kontrol edilmiyor. Her şey burada duruyor.",
+		"zh-CN": "您的工作区没有方案，因此不会进行新的检查。所有内容均已保留。"
 	}
 }

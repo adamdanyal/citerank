@@ -683,6 +683,12 @@
 			"file": "src/components/billing/plan-start.tsx",
 			"find": "        className=\"min-h-[4.25rem] rounded-lg border bg-muted/30 px-3 py-2 text-xs text-muted-foreground\"\n",
 			"replace": "        className=\"text-xs text-muted-foreground\"\n"
+		},
+		{
+			"why": "plan window: no label stands over its heading when it only repeats that the workspace is read-only; what was clicked still shows there",
+			"file": "src/components/billing/choose-plan-dialog.tsx",
+			"find": "            data-slot=\"upgrade-action\"\n            className=\"mb-1.5 inline-flex w-fit items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground\"\n",
+			"replace": "            data-slot=\"upgrade-action\"\n            className={cn(\n              'mb-1.5 inline-flex w-fit items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground',\n              !action && 'hidden',\n            )}\n"
 		}
 	],
 	"server": [
