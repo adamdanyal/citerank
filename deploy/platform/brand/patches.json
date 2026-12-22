@@ -749,6 +749,24 @@
 			"file": "src/lib/help/approved-articles.json",
 			"find": "Starter tracks 50 prompts a day in ChatGPT and Gemini.",
 			"replace": "Starter tracks 50 prompts a day in ChatGPT and Google AI Overviews."
+		},
+		{
+			"why": "Starter holds a platform Lite does not (Google AI Overviews): a locked platform may need only Starter",
+			"file": "src/lib/prompt-positions.ts",
+			"find": "  | { state: 'locked'; requiredPlan: 'growth' | 'enterprise'; addSlots?: true };",
+			"replace": "  | { state: 'locked'; requiredPlan: 'starter' | 'growth' | 'enterprise'; addSlots?: true };"
+		},
+		{
+			"why": "A locked platform names the lowest plan that holds it, Starter included, in place of Enterprise for anything that is not Growth",
+			"file": "src/lib/prompt-positions.ts",
+			"find": "  return { state: 'locked', requiredPlan: upgrade === 'growth' ? 'growth' : 'enterprise' };",
+			"replace": "  return {\n    state: 'locked',\n    requiredPlan: upgrade === 'starter' || upgrade === 'growth' ? upgrade : 'enterprise',\n  };"
+		},
+		{
+			"why": "The positions panel says \"Available on Starter\" with the Upgrade button for a platform Starter holds",
+			"file": "src/components/prompts/prompt-positions-sheet.tsx",
+			"find": "  const growth = platform.access.requiredPlan === 'growth';\n  const note = growth\n    ? t('locked.growth')\n    : planId === 'enterprise'\n      ? t('locked.notEnabled')\n      : t('locked.enterprise');\n",
+			"replace": "  const required = platform.access.requiredPlan;\n  const growth = required === 'starter' || required === 'growth';\n  const note =\n    required === 'starter'\n      ? t('locked.starter')\n      : growth\n        ? t('locked.growth')\n        : planId === 'enterprise'\n          ? t('locked.notEnabled')\n          : t('locked.enterprise');\n"
 		}
 	],
 	"server": [

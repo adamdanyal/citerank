@@ -138,7 +138,7 @@ export async function startFreeCheck(brandId: string): Promise<FinishSetupResult
     return { ok: false, reason: 'no_plan' };
   }
 
-  // The check asks what the Lite plan holds: prompts past it wait, as on any
+  // The check asks what its plan holds: prompts past it wait, as on any
   // plan that is full (lib/prompt-capacity.ts). Nothing is deleted.
   try {
     await waitOverCapacity(orgId, PLANS[FREE_CHECK_PLAN].limits.maxPrompts);

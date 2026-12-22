@@ -310,5 +310,20 @@
 	},
 	"settings.planCards.check.enginesHint": {
 		"all": "ChatGPT, Gemini, Google AI Overviews, Google AI Mode"
+	},
+	"prompts.positionsSheet.locked.starter": {
+		"ar": "متاح في خطة Starter",
+		"de": "Verfügbar im Starter-Tarif",
+		"en": "Available on Starter",
+		"es": "Disponible en Starter",
+		"fr": "Disponible avec l'offre Starter",
+		"it": "Disponibile nel piano Starter",
+		"ja": "Starterプランで利用できます",
+		"ko": "Starter 요금제에서 사용 가능",
+		"nl": "Beschikbaar met Starter",
+		"pl": "Dostępne w planie Starter",
+		"pt-BR": "Disponível no Starter",
+		"tr": "Starter planında kullanılabilir",
+		"zh-CN": "Starter 套餐可用"
 	}
 }
