@@ -539,6 +539,30 @@
 			"file": "src/components/settings/plan-switcher.tsx",
 			"find": "          className={cn('gap-4', currentPlanId === 'enterprise' && 'ring-2 ring-primary')}\n",
 			"replace": "          className={cn(\n            'gap-4 xl:col-span-3',\n            currentPlanId === 'enterprise' && 'ring-2 ring-primary',\n          )}\n"
+		},
+		{
+			"why": "free first check: while it runs, Billing's plan cards start a plan through checkout as they do when no plan runs (the check has no card to charge, so buying it outright would fail)",
+			"file": "src/components/settings/plan-switcher.tsx",
+			"find": "          if (ended) {\n            return (\n              <PlanStartCard\n",
+			"replace": "          if (ended || trialing) {\n            return (\n              <PlanStartCard\n"
+		},
+		{
+			"why": "free first check: the period those cards show is the one chosen on them",
+			"file": "src/components/settings/plan-switcher.tsx",
+			"find": "  const period = ended ? choicePeriod(choice) : periodPicked;\n",
+			"replace": "  const period = ended || trialing ? choicePeriod(choice) : periodPicked;\n"
+		},
+		{
+			"why": "Lite plan: at its prompt limit the button leads to the plans, not to the contact form meant for custom plans",
+			"file": "src/app/[locale]/(dashboard)/dashboard/prompts/_plan-limit-buttons.tsx",
+			"find": "  if (planId === 'self_hosted') return null;\n  if (planId === 'starter') {\n",
+			"replace": "  if (planId === 'self_hosted') return null;\n  if (planId === 'lite') {\n    return (\n      <Link href={BILLING} className={buttonVariants({ variant: 'outline', size })}>\n        {t('seePlans')}\n      </Link>\n    );\n  }\n  if (planId === 'starter') {\n"
+		},
+		{
+			"why": "Lite plan: at its prompt limit the window says to move to a bigger plan, not to contact us",
+			"file": "src/app/[locale]/(dashboard)/dashboard/prompts/_prompt-limit-dialog.tsx",
+			"find": "          {plan.id === 'starter'\n            ? t('howStarter')\n",
+			"replace": "          {plan.id === 'starter' || plan.id === 'lite'\n            ? t('howStarter')\n"
 		}
 	],
 	"server": [

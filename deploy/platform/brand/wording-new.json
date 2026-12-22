@@ -127,5 +127,8 @@
 		"pt-BR": "Agentes de IA escrevem e atualizam páginas para o seu site",
 		"tr": "AI ajanları siteniz için sayfalar yazar ve günceller",
 		"zh-CN": "AI Agent 为您的网站撰写并更新页面"
+	},
+	"prompts.waiting.dialog.seePlans": {
+		"copyOf": "readOnly.banner.seePlans"
 	}
 }
