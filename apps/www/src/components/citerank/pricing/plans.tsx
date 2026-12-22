@@ -66,7 +66,7 @@ export function planRows(plan: ProductPlan): [string, string][] {
 /** A plan's button: what it does, then the price paid for the period picked. */
 export function planButton(plan: ProductPlan, yearly: boolean): string {
 	return yearly
-		? `${ACTION_WORDS[plan.key]} ${usd(plan.yearlyUsd)} a year`
+		? `${ACTION_WORDS[plan.key]} ${usd(plan.yearlyUsd)}`
 		: `${ACTION_WORDS[plan.key]} ${usd(plan.monthlyUsd)}`;
 }
 
@@ -237,7 +237,7 @@ function PlanCard({
 	const shown = dollarsAndCents(yearly ? yearlyPerMonthUsd(plan) : plan.monthlyUsd);
 	return (
 		<article
-			className={`flex min-w-0 flex-col rounded-xl px-7 pt-[30px] pb-7 text-left lg:row-span-5 lg:grid lg:grid-rows-subgrid lg:gap-y-0 ${
+			className={`flex min-w-0 flex-col rounded-xl px-5 pt-[30px] pb-7 text-left sm:px-7 lg:row-span-5 lg:grid lg:grid-rows-subgrid lg:gap-y-0 ${
 				picked ? "bg-blue-100/60" : "bg-zinc-50"
 			}`}
 		>
@@ -284,7 +284,7 @@ function PlanCard({
 /* The custom plan under the three: what it holds, the tools it tracks and one way to ask for it. */
 function CustomCard() {
 	return (
-		<article className="grid min-w-0 gap-x-10 gap-y-6 rounded-xl bg-zinc-50 px-7 pt-[30px] pb-7 text-left lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+		<article className="grid min-w-0 gap-x-10 gap-y-6 rounded-xl bg-zinc-50 px-5 pt-[30px] pb-7 text-left sm:px-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
 			<div className="min-w-0">
 				<h2 className="font-heading text-[1.75rem] leading-[1.5] font-semibold text-ink">{CUSTOM_PLAN.name}</h2>
 				<p className="text-[0.875rem] leading-[1.5] text-zinc-600">

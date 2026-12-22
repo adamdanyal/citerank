@@ -68,7 +68,7 @@ describe("the pricing cards", () => {
 			"Start fixing for $49",
 			"Start for $249",
 		]);
-		expect(planButton(ENTRY_PLAN, true)).toBe("Keep watching for $86 a year");
+		expect(planButton(ENTRY_PLAN, true)).toBe("Keep watching for $86");
 		expect(PAY_LINE).toBe("No trial. Pay by the month or the year, and cancel any time.");
 	});
 });
