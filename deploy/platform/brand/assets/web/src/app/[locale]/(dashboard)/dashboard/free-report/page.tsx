@@ -56,7 +56,7 @@ const CHIP_NOT = `${CHIP} bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text
 const CHIP_RIVAL = `${CHIP} bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300`;
 const CHIP_FACT = `${CHIP} border border-primary/30 bg-card text-primary`;
 /** Four tools side by side leave no room for the word on a narrow screen: the mark and its colour say it. */
-const CHIP_WORD = 'sr-only lg:not-sr-only';
+const CHIP_WORD = 'sr-only lg:not-sr-only lg:whitespace-nowrap';
 
 const toolName = (platform: string) => PLATFORM_LABELS[platform] ?? platform;
 

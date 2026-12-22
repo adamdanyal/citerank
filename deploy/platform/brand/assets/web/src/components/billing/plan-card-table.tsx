@@ -30,8 +30,8 @@ export function PlanCardTable({ planId }: { planId: PlanId }) {
 
   return (
     <div data-slot="plan-details" className="space-y-3">
-      {/* Three lines' height where the cards sit side by side: the rows under it line up across them. */}
-      <p className="text-sm text-pretty text-foreground lg:min-h-[3.75rem]">
+      {/* Four lines' height where the cards sit side by side: the rows under it line up across them. */}
+      <p className="text-sm text-pretty text-foreground lg:min-h-[5rem]">
         {tCards(`${planId}.tagline`)}
       </p>
       <dl className="text-sm">
