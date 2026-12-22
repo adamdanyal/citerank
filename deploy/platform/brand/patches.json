@@ -635,6 +635,18 @@
 			"file": "src/app/[locale]/(dashboard)/dashboard/page.tsx",
 			"find": "  const job = typeof jobId === 'string' ? jobId : null;\n",
 			"replace": "  const job = typeof jobId === 'string' ? jobId : null;\n  if (await reportIsHome()) redirect(withJobId(REPORT_PATH, job));\n"
+		},
+		{
+			"why": "a free first check that ended by itself: the webhook can send the e-mail of our own that says the report is saved and what each plan costs",
+			"file": "src/app/api/stripe/webhook/route.ts",
+			"find": "import { sendBillingEvent } from '@/lib/billing/trial-events';\n",
+			"replace": "import { sendBillingEvent } from '@/lib/billing/trial-events';\nimport { sendCheckEndedMail } from '@/lib/billing/check-ended-email';\n"
+		},
+		{
+			"why": "a free first check that ended by itself: its admins are told once what it found and what each plan costs (off until FREE_CHECK_ENDED_EMAIL is on; one ended for a purchase gets none)",
+			"file": "src/app/api/stripe/webhook/route.ts",
+			"find": "          // PostHog: trial_canceled, for a trial that ended early. Never fails.\n          await sendBillingEvent(event, subscription, orgBefore?.id ?? null);\n",
+			"replace": "          // PostHog: trial_canceled, for a trial that ended early. Never fails.\n          await sendBillingEvent(event, subscription, orgBefore?.id ?? null);\n          // Ours: the free first check's own ending, said once by e-mail. Never fails.\n          if (orgBefore?.id) await sendCheckEndedMail(subscription, orgBefore.id);\n"
 		}
 	],
 	"server": [
