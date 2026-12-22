@@ -689,6 +689,30 @@
 			"file": "src/components/billing/choose-plan-dialog.tsx",
 			"find": "            data-slot=\"upgrade-action\"\n            className=\"mb-1.5 inline-flex w-fit items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground\"\n",
 			"replace": "            data-slot=\"upgrade-action\"\n            className={cn(\n              'mb-1.5 inline-flex w-fit items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground',\n              !action && 'hidden',\n            )}\n"
+		},
+		{
+			"why": "setup that works by itself: the wizard can show our screens for it",
+			"file": "src/app/[locale]/(onboarding)/dashboard/onboarding/page.tsx",
+			"find": "import { startFreeCheck } from '@/lib/actions/free-check';\n",
+			"replace": "import { startFreeCheck } from '@/lib/actions/free-check';\nimport { AutoSetupProgress, AutoSetupSummary } from '@/components/onboarding/auto-setup';\n"
+		},
+		{
+			"why": "setup that works by itself: the topics and questions steps are pressed for a new person, who cannot judge either list; a failure, a step back or a long wait gives the steps back",
+			"file": "src/app/[locale]/(onboarding)/dashboard/onboarding/page.tsx",
+			"find": "  const handleFinish = async () => {\n",
+			"replace": "  // Ours: setup works by itself from the topics on (components/onboarding/\n  // auto-setup.tsx). The topics and questions the app suggests are taken as\n  // they come: each of the two steps has its own Continue pressed for the\n  // person as soon as it has what it needs, and the last step shows how many\n  // questions were picked and asks for one yes. A failure, a step back or a\n  // long wait hands the steps back as they are.\n  const [autoSetup, setAutoSetup] = useState(true);\n  const autoRan = useRef<Set<number>>(new Set());\n  const furthestStep = useRef(step);\n  useEffect(() => {\n    if (!autoSetup || initialLoading) return;\n    // Going back is the person taking over.\n    if (step < furthestStep.current) {\n      setAutoSetup(false);\n      return;\n    }\n    furthestStep.current = step;\n    if (topicSuggestError || promptGenError || topicSaveError || saveError) {\n      setAutoSetup(false);\n      return;\n    }\n    const once = (n: number, run: () => void) => {\n      if (autoRan.current.has(n)) return;\n      autoRan.current.add(n);\n      run();\n    };\n    if (step === 3 && !loadingTopics && !loadingPrompts && selectedTopics.size > 0) {\n      once(3, () => void handleGeneratePrompts());\n    } else if (step === 4 && !loadingPrompts && !isLoading && topicPrompts.length > 0) {\n      once(4, () => void handleSavePromptsAndContinue());\n    }\n    // eslint-disable-next-line react-hooks/exhaustive-deps\n  }, [\n    autoSetup,\n    initialLoading,\n    step,\n    loadingTopics,\n    loadingPrompts,\n    isLoading,\n    selectedTopics,\n    topicPrompts,\n    topicSuggestError,\n    promptGenError,\n    topicSaveError,\n    saveError,\n  ]);\n  // A minute and a half on a step it presses for: the person gets the step itself.\n  useEffect(() => {\n    if (!autoSetup || (step !== 3 && step !== 4)) return;\n    const timer = setTimeout(() => setAutoSetup(false), 90_000);\n    return () => clearTimeout(timer);\n  }, [autoSetup, step]);\n\n  const handleFinish = async () => {\n"
+		},
+		{
+			"why": "setup that works by itself: one screen says what is being done while the topics and questions steps are pressed",
+			"file": "src/app/[locale]/(onboarding)/dashboard/onboarding/page.tsx",
+			"find": "    if (step === 3) {\n      return (\n",
+			"replace": "    // Ours: while setup presses these two steps itself, one screen says what is being done.\n    if (autoSetup && (step === 3 || step === 4)) {\n      return <AutoSetupProgress name={brandName.trim()} writing={step === 4 || loadingPrompts} />;\n    }\n\n    if (step === 3) {\n      return (\n"
+		},
+		{
+			"why": "setup's last step is the one look before the free check: it says what happens next in plain words and how many questions were picked, with the way to see them",
+			"file": "src/app/[locale]/(onboarding)/dashboard/onboarding/page.tsx",
+			"find": "              <h1 className=\"text-2xl font-bold tracking-tight\">Add your competitors</h1>\n              <p className=\"text-sm text-muted-foreground mt-1\">\n                We&apos;ll track how often competitors appear alongside your brand in AI responses.\n              </p>\n",
+			"replace": "              <h1 className=\"text-2xl font-bold tracking-tight\">Last look before your check</h1>\n              <p className=\"text-sm text-muted-foreground mt-1\">\n                We ask AI your questions and count how often it names you, and how often it names\n                these competitors.\n              </p>\n              <AutoSetupSummary\n                questions={topicPrompts.reduce(\n                  (sum, tp) => sum + tp.prompts.filter((p) => p.picked).length,\n                  0,\n                )}\n                onEdit={() => setStep(4)}\n              />\n"
 		}
 	],
 	"server": [
