@@ -89,6 +89,11 @@ export function summarizeFreeReports(runs: FreeReportRun[], now: Date): FreeRepo
   };
 }
 
+/** Whether a workspace is one of our own tests: it has people, and each signs in with an address at our own domain. */
+export function isOwnWorkspace(emails: string[]): boolean {
+  return emails.length > 0 && emails.every((email) => /@citerank\.com$/i.test(email.trim()));
+}
+
 const sum = (rows: { cost_usd: number | string | null }[] | null) =>
   (rows ?? []).reduce((total, row) => total + (Number(row.cost_usd) || 0), 0);
 
@@ -125,9 +130,32 @@ export async function loadFreeReportStats(
     const kept = byOrg.get(org);
     if (!kept || found.run.completed_at < kept.run.completed_at) byOrg.set(org, found);
   }
-  const reports = [...byOrg.entries()].filter(
+  const since = [...byOrg.entries()].filter(
     ([, found]) => found.run.completed_at >= FREE_REPORTS_SINCE,
   );
+  if (since.length === 0) return summarizeFreeReports([], now);
+
+  // Our own test accounts are not customers: a workspace whose people all sign in with an address of ours is left out.
+  const { data: people } = await db
+    .from('profiles')
+    .select('id, organization_id')
+    .in(
+      'organization_id',
+      since.map(([org]) => org),
+    );
+  const addresses = new Map<string, string[]>();
+  await Promise.all(
+    ((people ?? []) as { id: string; organization_id: string | null }[]).map(async (person) => {
+      const { data } = await db.auth.admin.getUserById(person.id);
+      const email = data?.user?.email;
+      if (!email || !person.organization_id) return;
+      addresses.set(person.organization_id, [
+        ...(addresses.get(person.organization_id) ?? []),
+        email,
+      ]);
+    }),
+  );
+  const reports = since.filter(([org]) => !isOwnWorkspace(addresses.get(org) ?? []));
   if (reports.length === 0) return summarizeFreeReports([], now);
 
   const { data: orgs } = await db

@@ -2,7 +2,7 @@
 // Run with: node --test deploy/platform/brand/tests/free-report-admin.test.mjs
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ANSWER_COST_USD, summarizeFreeReports } from "../assets/web/src/lib/billing/free-report-admin.ts";
+import { ANSWER_COST_USD, isOwnWorkspace, summarizeFreeReports } from "../assets/web/src/lib/billing/free-report-admin.ts";
 
 const NOW = new Date("2026-12-22T18:00:00Z");
 const run = (over) => ({
@@ -66,4 +66,12 @@ test("is empty, not broken, with no report", () => {
 test("carries each report's website to its row", () => {
 	const { rows } = summarizeFreeReports([run({}), run({ brand: "No site", domain: null, at: "2026-12-22T09:00:00Z" })], NOW);
 	assert.deepEqual(rows.map((row) => row.domain), ["brewline.com", null]);
+});
+
+test("leaves out a workspace whose people all sign in with an address of ours, and keeps a customer's", () => {
+	assert.equal(isOwnWorkspace(["team+walk@citerank.com"]), true);
+	assert.equal(isOwnWorkspace(["team@CiteRank.com", "sam@example.com"]), false);
+	assert.equal(isOwnWorkspace(["sam@example.com"]), false);
+	assert.equal(isOwnWorkspace(["sam@notciterank.com.example.org"]), false);
+	assert.equal(isOwnWorkspace([]), false);
 });
