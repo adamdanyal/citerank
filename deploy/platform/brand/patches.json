@@ -517,12 +517,6 @@
 			"replace": "import { PLANS, SUBSCRIBABLE_PLANS, type PlanId } from '@/config/plans';\nimport { usePlanRows } from '@/components/billing/plan-rows';\n"
 		},
 		{
-			"why": "plan cards: a plan's button says what it does and what is paid today (Keep watching for $9, Start fixing for $49, Start for $249) in place of Choose <plan>",
-			"file": "src/components/billing/plan-start.tsx",
-			"find": "        ) : (\n          tSettings('choosePlanFor', { plan: plan.name })\n        )}\n",
-			"replace": "        ) : (\n          tSettings(`planCards.${planId}.start`, { price: money(due ?? monthly ?? 0) })\n        )}\n"
-		},
-		{
 			"why": "plan cards: three plans stand in one row at the plan step where there is room",
 			"file": "src/app/[locale]/(onboarding)/dashboard/onboarding/page.tsx",
 			"find": "          <div className=\"grid gap-4 sm:grid-cols-2\">\n            {SUBSCRIBABLE_PLANS.map((planId) => (",
@@ -575,6 +569,60 @@
 			"file": "src/components/billing/read-only-banner.tsx",
 			"find": "import { Button } from '@/components/ui/button';\n",
 			"replace": "import { Button } from '@/components/ui/button';\nimport { FreeCheckButton } from '@/components/billing/free-check-button';\n"
+		},
+		{
+			"why": "a plan with no AI usage (Lite, the free first check): the AI usage banner can read our own check for it",
+			"file": "src/components/ai-usage/ai-usage-banner.tsx",
+			"find": "import { useAiUsage } from '@/components/providers/ai-usage-provider';\n",
+			"replace": "import { useAiUsage } from '@/components/providers/ai-usage-provider';\nimport { planHasNoAi } from '@/lib/billing/no-ai';\n"
+		},
+		{
+			"why": "a plan with no AI usage: no banner says its AI credit is used up, since it never had one",
+			"file": "src/components/ai-usage/ai-usage-banner.tsx",
+			"find": "  if (!usage || usage.unlimited) return null;\n",
+			"replace": "  if (!usage || usage.unlimited || planHasNoAi(usage.plan)) return null;\n"
+		},
+		{
+			"why": "a plan with no AI usage: the meter beside Ask Chat can read our own check for it",
+			"file": "src/components/ai-usage/ai-usage-meter.tsx",
+			"find": "import { useAiUsage } from '@/components/providers/ai-usage-provider';\n",
+			"replace": "import { useAiUsage } from '@/components/providers/ai-usage-provider';\nimport { planHasNoAi } from '@/lib/billing/no-ai';\n"
+		},
+		{
+			"why": "a plan with no AI usage: no meter beside Ask Chat reads Used up",
+			"file": "src/components/ai-usage/ai-usage-meter.tsx",
+			"find": "  if (usage === null || usage.unlimited) return null;\n",
+			"replace": "  if (usage === null || usage.unlimited || planHasNoAi(usage.plan)) return null;\n"
+		},
+		{
+			"why": "a plan with no AI usage: Billing's AI usage box can read our own check for it",
+			"file": "src/components/settings/ai-usage-card.tsx",
+			"find": "import { getAiUsage } from '@/lib/actions/ai-usage';\n",
+			"replace": "import { getAiUsage } from '@/lib/actions/ai-usage';\nimport { planHasNoAi } from '@/lib/billing/no-ai';\n"
+		},
+		{
+			"why": "a plan with no AI usage: Billing shows no AI usage box, in place of one that says the credit is used up",
+			"file": "src/components/settings/ai-usage-card.tsx",
+			"find": "  if (usage === null || usage?.unlimited) return null;\n",
+			"replace": "  if (usage === null || usage?.unlimited || planHasNoAi(usage?.plan)) return null;\n"
+		},
+		{
+			"why": "plan cards: what a plan is for and its four points stand above its price and button on every card, so the plans can be told apart where one is chosen; they were behind Show plan details, in place of the price",
+			"file": "src/components/billing/plan-start.tsx",
+			"find": "    <div className=\"grid flex-1\">\n      <div className={cn('col-start-1 row-start-1 flex flex-col gap-3', details && 'invisible')}>\n        {children}\n      </div>\n      <div\n        data-slot=\"plan-details\"\n        className={cn('col-start-1 row-start-1', !details && 'invisible')}\n      >\n        {info}\n      </div>\n    </div>\n",
+			"replace": "    <div className=\"flex flex-1 flex-col gap-4\" data-details={details || undefined}>\n      <div data-slot=\"plan-details\">{info}</div>\n      <div className=\"mt-auto flex flex-col gap-3\">{children}</div>\n    </div>\n"
+		},
+		{
+			"why": "plan cards: with the details always on the cards, the Show plan details switch has nothing left to do",
+			"file": "src/components/billing/plan-start.tsx",
+			"find": "      data-slot=\"plan-details-toggle\"\n      aria-expanded={open}\n      onClick={onToggle}\n      className=\"inline-flex ",
+			"replace": "      data-slot=\"plan-details-toggle\"\n      aria-expanded={open}\n      onClick={onToggle}\n      className=\"hidden "
+		},
+		{
+			"why": "plan cards: a plan's sentence and points are set a size up, now that they are read before the price",
+			"file": "src/components/billing/plan-start.tsx",
+			"find": "    <div className=\"space-y-2 text-xs\">\n      <p className=\"text-muted-foreground\">{tagline}</p>\n",
+			"replace": "    <div className=\"space-y-2.5 text-[13px] leading-snug\">\n      <p className=\"text-sm text-foreground\">{tagline}</p>\n"
 		}
 	],
 	"server": [
@@ -1031,6 +1079,12 @@
 			"file": "src/config/plans.js",
 			"find": "  starter: {\n    id: 'starter',\n    name: 'Starter',\n    limits: {\n",
 			"replace": "  lite: {\n    id: 'lite',\n    name: 'Lite',\n    limits: {\n      // Our own plan under Starter: ChatGPT and Gemini, checked once a week\n      // (no daily_monitoring: lib/weekly-tracking.js), to look at only. No AI\n      // budget, so nothing that writes runs. Must match the web's entry.\n      maxBrands: 1,\n      maxPrompts: 25,\n      maxPlatforms: 2,\n      maxTeamMembers: -1,\n      maxDomainsPerBrand: 3,\n      maxVolumeAnalyses: 0,\n      maxBriefGenerations: 0,\n      improveMonthlyBudgetUsd: 0,\n      relevanceMonthlyBudgetUsd: 0.009,\n      maxOpportunitiesPerMonth: 0,\n      maxOpportunitiesPerRequest: 0,\n      maxSiteAudits: 0,\n      maxBotEventsPerMonth: 0,\n      maxBotRawRecordsPerMonth: 0,\n      maxCatalogProducts: 0,\n      maxDailyOnDemand: 0,\n      onDemandCooldownMinutes: 15,\n      allowedScrapers: ['chatgpt-web', 'gemini-web'],\n      allowedModels: [],\n      features: ['basic_insights', 'competitor_tracking'],\n    },\n  },\n  starter: {\n    id: 'starter',\n    name: 'Starter',\n    limits: {\n"
+		},
+		{
+			"why": "the e-mail sent when a first check finishes says who asked what, in plain words, and calls it a report as the site does",
+			"file": "messages/en.json",
+			"find": "    \"subject\": \"Your first results are ready: {brand}\",\n    \"title\": \"Your first results are ready\",\n    \"body\": \"AI assistants have answered {brand}'s prompts for the first time. See where you stand against your competitors, and the first actions in the Action Center.\",\n    \"button\": \"See your results\",\n    \"footer\": \"We send this once, when your first tracking finishes.\"\n",
+			"replace": "    \"subject\": \"Your AI report is ready: {brand}\",\n    \"title\": \"Your AI report is ready\",\n    \"body\": \"CiteRank.com asked AI tools your buyers' questions about {brand}. See how often they name you, who they name instead, and what to fix first.\",\n    \"button\": \"See my report\",\n    \"footer\": \"We send this once, when your first check finishes.\"\n"
 		}
 	]
 }

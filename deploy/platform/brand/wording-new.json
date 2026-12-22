@@ -23,51 +23,6 @@
 	"prompts.usage.planLabel.lite": {
 		"all": "Lite"
 	},
-	"settings.planCards.lite.start": {
-		"en": "Keep watching for {price}",
-		"ar": "تابِع المراقبة مقابل {price}",
-		"de": "Weiter beobachten für {price}",
-		"es": "Seguir observando por {price}",
-		"fr": "Continuer à suivre pour {price}",
-		"it": "Continua a seguire per {price}",
-		"ja": "{price}で確認を続ける",
-		"ko": "{price}에 계속 확인하기",
-		"nl": "Blijf volgen voor {price}",
-		"pl": "Obserwuj dalej za {price}",
-		"pt-BR": "Continuar acompanhando por {price}",
-		"tr": "{price} karşılığında izlemeye devam edin",
-		"zh-CN": "以 {price} 继续查看"
-	},
-	"settings.planCards.starter.start": {
-		"en": "Start fixing for {price}",
-		"ar": "ابدأ الإصلاح مقابل {price}",
-		"de": "Verbesserungen starten für {price}",
-		"es": "Empezar a corregir por {price}",
-		"fr": "Commencer à corriger pour {price}",
-		"it": "Inizia a correggere per {price}",
-		"ja": "{price}で改善を始める",
-		"ko": "{price}에 개선 시작하기",
-		"nl": "Begin met verbeteren voor {price}",
-		"pl": "Zacznij poprawiać za {price}",
-		"pt-BR": "Começar a corrigir por {price}",
-		"tr": "{price} karşılığında düzeltmeye başlayın",
-		"zh-CN": "以 {price} 开始改进"
-	},
-	"settings.planCards.growth.start": {
-		"en": "Start for {price}",
-		"ar": "ابدأ مقابل {price}",
-		"de": "Starten für {price}",
-		"es": "Empezar por {price}",
-		"fr": "Commencer pour {price}",
-		"it": "Inizia per {price}",
-		"ja": "{price}で始める",
-		"ko": "{price}에 시작하기",
-		"nl": "Start voor {price}",
-		"pl": "Zacznij za {price}",
-		"pt-BR": "Começar por {price}",
-		"tr": "{price} karşılığında başlayın",
-		"zh-CN": "以 {price} 开始"
-	},
 	"settings.planRows.weekly": {
 		"en": "Checked every 7 days",
 		"ar": "فحص كل 7 أيام",
