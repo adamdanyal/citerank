@@ -17,7 +17,7 @@ import {
 	usd,
 } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
-import { TRIAL_BUTTON, TRIAL_NOTE } from "@/lib/sign-up";
+import { START_BUTTON, START_NOTE } from "@/lib/sign-up";
 import { Shine } from "./hero";
 import { Looping, MoreLink, nth, Rich } from "./parts";
 import type { ToolRow } from "./sample";
@@ -159,7 +159,7 @@ function WhereIncluded({ tool }: { tool: Tool }) {
 	return (
 		<div className={`${CARD_LIFT} fx-up flex min-w-0 flex-col p-5 sm:p-7`}>
 			<h3 className="text-[0.9375rem] leading-6 font-semibold text-ink">Where {tool.label} tracking is included</h3>
-			<ul className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
+			<ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
 				{PRODUCT_PLANS.map((plan) => (
 					<PlanTile
 						key={plan.key}
@@ -268,7 +268,7 @@ export function ToolCost({ tool }: { tool: Tool }) {
 	);
 }
 
-/** The trial on a card of its own, with three figures of the kind the first day shows. */
+/** The start button on a card of its own, with three figures of the kind the first day shows. */
 export function CheckCard({
 	title,
 	text,
@@ -297,11 +297,11 @@ export function CheckCard({
 					onClick={() => trackEvent("signup_click", { from })}
 					className={`${ACTION} relative mt-8 overflow-hidden`}
 				>
-					{TRIAL_BUTTON}
+					{START_BUTTON}
 					<ArrowRight aria-hidden="true" className="size-4" />
 					<Shine />
 				</a>
-				<p className={`${SMALL} mt-4 text-zinc-600`}>{TRIAL_NOTE}</p>
+				<p className={`${SMALL} mt-4 text-zinc-600`}>{START_NOTE}</p>
 			</div>
 			<figure className="min-w-0">
 				<figcaption className="sr-only">

@@ -4,21 +4,22 @@ import { ArrowRight, Search } from "lucide-react";
 import { useState } from "react";
 import { Faq } from "@/components/citerank/v2/faq";
 import { BODY, CARD_LIFT, FOCUS, HEADING, PANEL, PANEL_PAD, PANEL_TINT, SMALL } from "@/components/citerank/v2/kit";
-import { ACTION_WHITE_SM, HeroActions, TITLE, TrialLink, WRAP_HUB } from "@/components/site-page-kit";
+import { ACTION_WHITE_SM, HeroActions, StartLink, TITLE, WRAP_HUB } from "@/components/site-page-kit";
 import type { PageLink, RivalCard } from "@/data/compare";
 import type { Point } from "@/data/solutions";
 import type { FaqItem } from "@/lib/faqs";
-import { TRIAL_NOTE } from "@/lib/sign-up";
+import { START_NOTE } from "@/lib/sign-up";
 import { CARD_TITLE, CONTACT } from "./parts";
 
-/** The index's opening: the h1 on a line of its own, then one sentence with the trial beside it. */
+/** The index's opening: the h1 on a line of its own, then one sentence with the start button beside it. */
 export function HubHero({ count, from }: { count: number; from: ReferralSource }) {
 	return (
 		<section className={`${PANEL} pt-10 sm:pt-14 lg:pt-16`}>
 			<div className={WRAP_HUB}>
 				<h1 className={`${TITLE} text-ink`}>CiteRank.com vs other AI visibility tools</h1>
 				<p data-speakable className="mt-4 max-w-[35rem] text-[1.0625rem] leading-[1.55] text-pretty text-zinc-600">
-					Prices, trials and features for {count} tools, side by side, so you can see the differences before you choose.
+					Prices, ways to start and features for {count} tools, side by side, so you can see the differences before you
+					choose.
 				</p>
 				<div className="mt-7">
 					<HeroActions from={from} quiet={{ href: "/pricing", label: "See pricing" }} />

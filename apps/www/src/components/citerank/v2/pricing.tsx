@@ -3,18 +3,18 @@ import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals
 import { type ReactNode, useState } from "react";
 import {
 	CUSTOM_PLAN,
+	ENTRY_PLAN,
 	PRODUCT_PLANS,
 	type ProductPlan,
 	planTools,
 	TOP_PLAN,
-	TRIAL,
 	usd,
 	YEARLY_PERCENT_OFF,
 	yearlyPerMonthUsd,
 	yearlySavingUsd,
 } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
-import { TRIAL_BUTTON } from "@/lib/sign-up";
+import { START_BUTTON } from "@/lib/sign-up";
 import { AppLogo, appIconId } from "./app-logo";
 import {
 	ACTION,
@@ -41,20 +41,35 @@ const BILLING: { value: Billing; label: string }[] = [
 ];
 
 const SIGN_UP_FROM: Record<PlanKey, ReferralSource> = {
+	lite: "marketing-plan-basic",
 	starter: "marketing-plan-starter",
 	growth: "marketing-page-cta",
 };
 
 const count = (amount: number) => amount.toLocaleString("en-US");
 
-/* What differs between the plans, one line each, then what both share. A plan with none of something says so, and the lists stay level. */
-const LINES: ((plan: ProductPlan) => { figure?: string; text: string; shared?: boolean })[] = [
+type Line = { figure?: string; text: string; shared?: boolean } | null;
+
+/* What differs between the plans, one line each. A plan with none of something says so, and the lists stay level. */
+const LINES: ((plan: ProductPlan) => Line)[] = [
 	(plan) => ({ figure: String(plan.brands), text: plan.brands === 1 ? "brand" : "brands" }),
 	(plan) => ({ figure: count(plan.prompts), text: "questions tracked" }),
-	(plan) => ({ figure: count(plan.siteAuditsPerMonth), text: "site audits a month" }),
-	(plan) => ({ figure: count(plan.contentBriefsPerMonth), text: "content briefs a month" }),
-	() => ({ figure: "Unlimited", text: "team members" }),
-	() => ({ text: "API and MCP access", shared: true }),
+	(plan) => ({ text: plan.checked === "daily" ? "Checked every day" : "Checked every 7 days", shared: true }),
+	(plan) =>
+		plan.agentsAndContent
+			? { text: "Our AI agents write and update pages for your site", shared: true }
+			: { text: "No AI agents or content writing" },
+	(plan) =>
+		plan.siteAuditsPerMonth > 0
+			? { figure: count(plan.siteAuditsPerMonth), text: "site audits a month" }
+			: { text: "No site audits" },
+	(plan) =>
+		plan.contentBriefsPerMonth > 0
+			? { figure: count(plan.contentBriefsPerMonth), text: "content briefs a month" }
+			: { text: "No content briefs" },
+	/* Lite's seats are not stated, so its card says nothing about them. */
+	(plan) => (plan.agentsAndContent ? { figure: "Unlimited", text: "team members" } : null),
+	(plan) => (plan.agentsAndContent ? { text: "API and MCP access", shared: true } : { text: "No API" }),
 	(plan) => (plan.addOns ? { text: "Add-ons for more tracking and brands", shared: true } : { text: "No add-ons" }),
 ];
 
@@ -156,14 +171,16 @@ export function PlanLine({ children, none = false }: { children: ReactNode; none
 	);
 }
 
-export const PLAN_GRID = "grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2 xl:grid-cols-3 xl:gap-6";
+export const PLAN_GRID = "grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2 xl:grid-cols-4 xl:gap-6";
 
-/* The AI apps a plan asks, each once a day. */
+/* The AI apps a plan asks, each once a day or once every 7 days. */
 function PlanApps({ plan }: { plan: ProductPlan }) {
 	const tools = planTools(plan);
 	return (
 		<>
-			<p className="text-[1rem] leading-snug font-medium text-ink">{tools.length} AI tools, each asked once a day</p>
+			<p className="text-[1rem] leading-snug font-medium text-ink">
+				{tools.length} AI tools, each asked {plan.checked === "daily" ? "once a day" : "once every 7 days"}
+			</p>
 			<ul className="mt-4 space-y-2">
 				{tools.map((tool) => (
 					<li key={tool.id} className={`${SMALL} flex items-center gap-2.5 text-zinc-700`}>
@@ -217,14 +234,16 @@ export function PlanTable({
 										onClick={() => trackEvent("plan_click", { plan: plan.key, from })}
 										className={`w-full ${isRecommended ? ACTION : ACTION_QUIET}`}
 									>
-										{TRIAL_BUTTON}
+										{START_BUTTON}
 									</a>
-									<p className={`${SMALL} mt-3 text-center text-zinc-600`}>Card required</p>
+									<p className={`${SMALL} mt-3 text-center text-zinc-600`}>First check free, no card</p>
 								</>
 							}
 						>
 							{LINES.map((line) => {
-								const { figure, text, shared } = line(plan);
+								const entry = line(plan);
+								if (!entry) return null;
+								const { figure, text, shared } = entry;
 								return (
 									<PlanLine key={text} none={!figure && !shared}>
 										{figure ? <strong className="font-medium text-ink tabular-nums">{figure}</strong> : null}
@@ -241,7 +260,6 @@ export function PlanTable({
 					price={usd(CUSTOM_PLAN.fromMonthlyUsd)}
 					from
 					note="Sold by contract"
-					className="md:max-xl:col-span-2"
 					action={
 						<a href="mailto:team@citerank.com?subject=Custom%20plan" className={`w-full ${ACTION_QUIET}`}>
 							Email us
@@ -258,7 +276,7 @@ export function PlanTable({
 				</PlanCard>
 			</div>
 			<p className={`${SMALL} mt-8 max-w-[80ch] text-zinc-600`}>
-				Prices in US dollars. The trial lasts {TRIAL.days} days, and your plan starts when it ends.
+				Prices in US dollars. A plan is paid from its first day, by the month or the year.
 				{children ? <> {children}</> : null}
 			</p>
 		</div>
@@ -266,7 +284,7 @@ export function PlanTable({
 }
 
 export function Pricing({
-	lede = `Start with a ${TRIAL.days}-day free trial. Cancel any time.`,
+	lede = `Your first check is free, with no card. Then from ${usd(ENTRY_PLAN.monthlyUsd)} a month. Cancel any time.`,
 	recommended,
 }: {
 	lede?: ReactNode;

@@ -27,8 +27,8 @@ import {
 	HeroActions,
 	IconTile,
 	QUESTION,
+	StartLink,
 	TextLink,
-	TrialLink,
 } from "@/components/site-page-kit";
 import type { AiTool } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
@@ -344,7 +344,7 @@ export function OfferPanel({
 }) {
 	return (
 		<ActionPanel title={title} text={text} className="mt-12 lg:mt-16">
-			<TrialLink from={MIDDLE_FROM} />
+			<StartLink from={MIDDLE_FROM} />
 			<a href={quiet.href} className={ACTION_WHITE}>
 				{quiet.label}
 			</a>

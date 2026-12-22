@@ -54,7 +54,7 @@ import {
 } from "@/data/product";
 import { externalRel } from "@/lib/external-link";
 import type { FaqItem } from "@/lib/faqs";
-import { NOTIFY_BUTTON, TRIAL_NOTE } from "@/lib/sign-up";
+import { NOTIFY_BUTTON, START_NOTE } from "@/lib/sign-up";
 import { FeatureFaq } from "./faq";
 import { Figure } from "./figure";
 import {
@@ -64,9 +64,9 @@ import {
 	ScanCard,
 	ShotHero,
 	SplitHero,
+	StartButtons,
+	StartNote,
 	ToolHero,
-	TrialButtons,
-	TrialNote,
 	WideShot,
 } from "./hero";
 import { Count, Entrances, FeatureStyles, Flow, Head, IconTile, type Look, Looping, nth, Rich } from "./parts";
@@ -406,7 +406,7 @@ function ToolPlans({ toolId, label }: { toolId: string; label: string }) {
 			plan.name,
 			`${usd(plan.monthlyUsd)} a month`,
 			access,
-			`${plan.prompts} questions, asked once a day`,
+			`${plan.prompts} questions, asked ${plan.checked === "daily" ? "once a day" : "once every 7 days"}`,
 			plan.brands === 1 ? "1 brand" : `${plan.brands} brands`,
 		];
 	});
@@ -866,15 +866,15 @@ function CtaBand({ section }: { section: Of<"cta"> }) {
 					<p className={`${LEAD} mt-5 max-w-[52ch] text-zinc-700`}>{section.text}</p>
 				</div>
 				<div className="mt-8 shrink-0 lg:mt-0">
-					<TrialButtons from={MIDDLE} second={{ href: "/support", label: "Contact us" }} />
-					<p className={`${SMALL} mt-4 text-zinc-600`}>{TRIAL_NOTE}</p>
+					<StartButtons from={MIDDLE} second={{ href: "/support", label: "Contact us" }} />
+					<p className={`${SMALL} mt-4 text-zinc-600`}>{START_NOTE}</p>
 				</div>
 			</Page>
 		</section>
 	);
 }
 
-/* For an AI tool that is not running yet: the trial on the tools that run today, the email that asks to hear when it opens, and three figures. */
+/* For an AI tool that is not running yet: the start button for the tools that run today, the email that asks to hear when it opens, and three figures. */
 function EarlyBand({ section, awaited }: { section: Of<"early">; awaited: string }) {
 	return (
 		<section className={`${PANEL_TINT} border-y border-zinc-200 ${BAND_PAD}`}>
@@ -894,8 +894,8 @@ function EarlyBand({ section, awaited }: { section: Of<"early">; awaited: string
 					</ul>
 				</div>
 				<div className="mt-8 shrink-0 lg:mt-0">
-					<TrialButtons from={MIDDLE} second={{ href: notifyHref(awaited), label: NOTIFY_BUTTON }} arrow />
-					<p className={`${SMALL} mt-4 text-zinc-600`}>{TRIAL_NOTE}</p>
+					<StartButtons from={MIDDLE} second={{ href: notifyHref(awaited), label: NOTIFY_BUTTON }} arrow />
+					<p className={`${SMALL} mt-4 text-zinc-600`}>{START_NOTE}</p>
 				</div>
 			</Page>
 		</section>
@@ -937,9 +937,9 @@ function CtaCard({ section }: { section: Of<"cta"> }) {
 						<h2 className={`${HEADING} mx-auto max-w-[18ch] text-ink`}>{section.title}</h2>
 						<p className={`${LEAD} mx-auto mt-5 max-w-[46ch] text-zinc-600`}>{section.text}</p>
 						<div className="mt-8 flex justify-center">
-							<TrialButtons from={MIDDLE} second={{ href: "/pricing", label: "See pricing" }} arrow center />
+							<StartButtons from={MIDDLE} second={{ href: "/pricing", label: "See pricing" }} arrow center />
 						</div>
-						<TrialNote center>{TRIAL_NOTE} Cancel any time.</TrialNote>
+						<StartNote center>{START_NOTE} Cancel any time.</StartNote>
 						<ul aria-hidden="true" className="mt-8 flex flex-wrap justify-center gap-3">
 							{marks.map((tool) => (
 								<li
@@ -1104,8 +1104,8 @@ interface OpeningParts {
 function PageActions({ page, back }: OpeningParts) {
 	return (
 		<>
-			<TrialButtons from={HERO} arrow={page.look === "product"} second={page.second} />
-			<TrialNote />
+			<StartButtons from={HERO} arrow={page.look === "product"} second={page.second} />
+			<StartNote />
 			{page.counts ? (
 				<ul className="mt-7 flex flex-wrap gap-x-7 gap-y-3 text-[0.9375rem] leading-6 text-zinc-600">
 					{page.counts.map((count) => (
@@ -1136,8 +1136,8 @@ function WindowOpening({ page, hero }: OpeningParts) {
 			lede={page.lede}
 			actions={
 				<>
-					<TrialButtons from={HERO} second={{ href: "/pricing", label: "See plans and pricing" }} center />
-					<TrialNote center />
+					<StartButtons from={HERO} second={{ href: "/pricing", label: "See plans and pricing" }} center />
+					<StartNote center />
 					<p className={`${SMALL} mt-3 text-center text-zinc-600`}>
 						Chat · Analytics · Actions · Agent skills, in one place
 					</p>
@@ -1179,7 +1179,7 @@ function ToolOpening({ page, hero }: { page: ShownPage; hero: Extract<FeatureHer
 			lede={page.lede}
 			actions={
 				<>
-					<TrialButtons from={HERO} trial={hero.button} second={{ href: "/pricing", label: "See pricing" }} arrow />
+					<StartButtons from={HERO} label={hero.button} second={{ href: "/pricing", label: "See pricing" }} arrow />
 					<p className={`${SMALL} mt-4 text-zinc-600`}>{hero.note}</p>
 				</>
 			}

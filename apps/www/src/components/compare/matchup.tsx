@@ -28,7 +28,7 @@ export function Block({ children, className = "" }: { children: ReactNode; class
 	);
 }
 
-/** A rival's page opens on the matchup, one sentence, the trial button and the day it was written. The short answer follows at once, so the words do not fill a phone's first screen here. */
+/** A rival's page opens on the matchup, one sentence, the start button and the day it was written. The short answer follows at once, so the words do not fill a phone's first screen here. */
 export function MatchupHero({
 	rival,
 	lede,
@@ -115,13 +115,13 @@ export function GivesCards({ points }: { points: Point[] }) {
 	);
 }
 
-/** What every plan has: the head, one line and the way to the plans on the left of a tinted panel, five ticked facts on the right. */
+/** What the plans have: the head, one line and the way to the plans on the left of a tinted panel, five ticked facts on the right. */
 export function EveryPlanPanel({ lede, items }: { lede: string; items: Point[] }) {
 	return (
 		<Block>
 			<div className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-9 rounded-[1.25rem] bg-paper-2 p-6 ring-1 ring-zinc-200 sm:p-9 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
 				<div className="min-w-0">
-					<h2 className={`${HEADING} text-ink`}>What every plan includes</h2>
+					<h2 className={`${HEADING} text-ink`}>What the plans include</h2>
 					<p className={`${BODY} mt-4 max-w-[46ch] text-zinc-700`}>{lede}</p>
 					<a href="/pricing" className={`${ACTION_WHITE} mt-6 max-sm:w-full`}>
 						Compare the plans

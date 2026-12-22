@@ -23,7 +23,7 @@ export const Route = createFileRoute("/compare/$slug")({
 		const { rival, path, checked, faqs } = loaderData;
 		const matchup = `CiteRank.com vs ${rival.name}`;
 		const title = `${matchup}: Prices, AI Tools and Features · CiteRank.com`;
-		const description = `CiteRank.com and ${rival.product ?? rival.name} side by side: price, trial, AI tools and features. Facts about ${rival.name} were read on its own site on ${checked}.`;
+		const description = `CiteRank.com and ${rival.product ?? rival.name} side by side: price, how to start, AI tools and features. Facts about ${rival.name} were read on its own site on ${checked}.`;
 		return {
 			meta: [{ title }, { name: "description", content: description }, ...ogMeta({ title, description, path })],
 			links: [{ rel: "canonical", href: canonicalUrl(path) }],

@@ -15,10 +15,11 @@ import { CheckList, ClosingBand, PlatformUsersStrip, TextLink } from "@/componen
 import { MARKET_READ_IN } from "@/data/market-costs";
 import {
 	addOnsOnSale,
+	ENTRY_PLAN,
 	SLOTS_PER_PACK,
+	STARTER_PLAN,
 	TOOL_COUNT,
 	TOP_PLAN,
-	TRIAL,
 	toolNames,
 	toolsOnSale,
 	usd,
@@ -49,7 +50,7 @@ const REASONS: IconCard[] = [
 		icon: Database,
 		label: "01 · Data you can check",
 		title: "Every number opens the answers behind it",
-		text: "Each question is asked once a day on every AI tool in your plan. Open any score and read the answers it was counted from, with the pages they cite.",
+		text: `Each question is asked once a day, or every 7 days on ${ENTRY_PLAN.name}, on every AI tool in your plan. Open any score and read the answers it was counted from, with the pages they cite.`,
 		link: { href: "/ai-visibility-methodology", label: "How we collect AI answers" },
 	},
 	{
@@ -77,7 +78,7 @@ const REASONS: IconCard[] = [
 
 const STEPS = [
 	{ title: "Questions", text: "Yours, or picked from suggestions built from your website." },
-	{ title: "Ask", text: "Once a day, on every AI tool in your plan." },
+	{ title: "Ask", text: `Once a day, or every 7 days on ${ENTRY_PLAN.name}, on every AI tool in your plan.` },
 	{ title: "Keep", text: "The full answer, the brands it names and the pages it cites." },
 	{ title: "Read", text: "Your brand, your competitors, the tone and how early you are named." },
 	{ title: "Score", text: "By formulas you can open on every score." },
@@ -95,7 +96,7 @@ const CHECKS: IconCard[] = [
 	{
 		icon: Code,
 		title: "API and MCP server",
-		text: "Every plan includes an API and an MCP server, and the tables export as CSV.",
+		text: `${STARTER_PLAN.name} and ${TOP_PLAN.name} include an API and an MCP server, and the tables export as CSV.`,
 		link: { href: "/docs", label: "Read the docs" },
 	},
 	{
@@ -254,7 +255,7 @@ export function WhyPage({ title, lede, faqs }: { title: string; lede: string; fa
 				after={
 					<OfferPanel
 						title="See it on your own brand"
-						text={`${TRIAL.days}-day free trial. Pay yearly and save ${YEARLY_PERCENT_OFF}%.`}
+						text={`First check free, no card. Pay yearly and save ${YEARLY_PERCENT_OFF}%.`}
 						quiet={{ href: "/compare", label: "Compare tools" }}
 					/>
 				}

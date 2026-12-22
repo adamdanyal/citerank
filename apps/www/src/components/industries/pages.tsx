@@ -28,12 +28,12 @@ import {
 } from "@/components/citerank/v2/kit";
 import { PageShell } from "@/components/citerank/v2/shell";
 import { StartAndPrice } from "@/components/home/start-and-price";
-import { HeroActions, PlatformUsersStrip, TrialLink } from "@/components/site-page-kit";
+import { HeroActions, PlatformUsersStrip, StartLink } from "@/components/site-page-kit";
 import { Marked } from "@/components/solutions/blocks";
 import type { Industry, StandardIndustry } from "@/data/industries";
 import type { FaqItem } from "@/lib/faqs";
 import { HOME_REPORT_ID } from "@/lib/report";
-import { TRIAL_NOTE } from "@/lib/sign-up";
+import { START_NOTE } from "@/lib/sign-up";
 import { IndustryBlocks } from "./blocks";
 import { IndustryVisual } from "./visual";
 
@@ -109,12 +109,12 @@ export function IndustryPage({ industry }: { industry: Industry }) {
 						</div>
 						<div className="min-w-0">
 							<div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-								<TrialLink from={FROM} />
+								<StartLink from={FROM} />
 								<Link to="/pricing" className={ACTION_QUIET}>
 									See pricing
 								</Link>
 							</div>
-							<p className={`${SMALL} mt-3 text-zinc-600 max-sm:text-center`}>{TRIAL_NOTE}</p>
+							<p className={`${SMALL} mt-3 text-zinc-600 max-sm:text-center`}>{START_NOTE}</p>
 						</div>
 					</div>
 				</Page>

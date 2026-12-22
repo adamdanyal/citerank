@@ -160,7 +160,7 @@ function SectionBlock({ section }: { section: AppSection }) {
 
 /*
  * The features page: the whole app, section by section, in the order and under
- * the names of its own menu. It opens on what the page is and the trial
+ * the names of its own menu. It opens on what the page is and the start
  * button, lists the sections to jump to, goes through each one, and closes
  * on the questions and the website box.
  */

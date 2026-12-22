@@ -22,7 +22,7 @@ import {
 import { PageShell } from "@/components/citerank/v2/shell";
 import { Rich } from "@/components/features/parts";
 import { StartAndPrice } from "@/components/home/start-and-price";
-import { HeroActions, PlatformUsersStrip, TrialLink } from "@/components/site-page-kit";
+import { HeroActions, PlatformUsersStrip, StartLink } from "@/components/site-page-kit";
 import { ENTRY_PLAN, TOOL_COUNT, usd } from "@/data/product";
 import {
 	type ExtraSection,
@@ -65,7 +65,7 @@ function TeamHero({ solution }: { solution: TeamSolution }) {
 					</div>
 					<p className={`${SMALL} mt-4 text-zinc-600`}>
 						<strong className="font-semibold text-ink">{TOOL_COUNT} AI tools</strong> · Search Console and Google
-						Analytics built in · card required, then from {usd(ENTRY_PLAN.monthlyUsd)} a month
+						Analytics built in · first check free, no card, then from {usd(ENTRY_PLAN.monthlyUsd)} a month
 					</p>
 				</div>
 				<div className="relative min-w-0 max-lg:hidden">
@@ -376,7 +376,7 @@ function AiSearchShift() {
 						{TOOL_COUNT} AI tools
 					</p>
 					<p className={`${SMALL} relative mt-5 text-zinc-600`}>
-						Each question is asked once a day, and{" "}
+						Each question is asked once a day, or every 7 days on {ENTRY_PLAN.name}, and{" "}
 						<strong className="font-semibold text-ink">every answer is kept</strong>, so you can go back to any date.
 					</p>
 				</div>

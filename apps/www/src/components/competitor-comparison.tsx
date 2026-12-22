@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { cloudSignupUrl } from "@workspace/config/referrals";
 import { AlertTriangle } from "lucide-react";
-import { TOOL_COUNT } from "@/data/product";
+import { STARTER_PLAN, TOOL_COUNT, TOP_PLAN } from "@/data/product";
 import {
 	type Competitor,
 	ELMO_FEATURES,
@@ -265,7 +265,7 @@ export function CompetitorComparison({ competitor }: { competitor: Competitor })
 								},
 								{
 									title: "Your data, in your stack",
-									body: "Pull every metric, sentiment included, into your own code with the REST API, or ask Claude Code and Cursor about it over MCP. Both come with every plan, and you can export or migrate at any time.",
+									body: `Pull every metric, sentiment included, into your own code with the REST API, or ask Claude Code and Cursor about it over MCP. Both come with ${STARTER_PLAN.name} and ${TOP_PLAN.name}, and you can export or migrate at any time.`,
 								},
 							]}
 						/>

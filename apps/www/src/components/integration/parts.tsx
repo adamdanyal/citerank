@@ -4,9 +4,9 @@ import { Fragment } from "react";
 import { APP_SCREENS } from "@/components/app-shot";
 import { BODY, FOCUS, HEADING, LEAD, LINK, PANEL, SMALL } from "@/components/citerank/v2/kit";
 import { Rich } from "@/components/features/parts";
-import { ACTION_WHITE, HeroActions, TITLE, TrialLink, WRAP_WIDE } from "@/components/site-page-kit";
+import { ACTION_WHITE, HeroActions, StartLink, TITLE, WRAP_WIDE } from "@/components/site-page-kit";
 import type { Integration, IntegrationCard, NotConnected } from "@/data/integrations";
-import { TRIAL_NOTE } from "@/lib/sign-up";
+import { START_NOTE } from "@/lib/sign-up";
 import { IntegrationMark, MarkTile } from "./marks";
 
 const css = `
@@ -119,7 +119,7 @@ export function NotConnectedSection({ items }: { items: NotConnected[] }) {
 						<a href="mailto:team@citerank.com" className={ACTION_WHITE}>
 							Email us
 						</a>
-						<TrialLink from="marketing-page-cta" />
+						<StartLink from="marketing-page-cta" />
 					</div>
 				</div>
 			</div>
@@ -127,7 +127,7 @@ export function NotConnectedSection({ items }: { items: NotConnected[] }) {
 	);
 }
 
-/** An integration's page opens centred: its mark, the h1, one sentence and the trial. */
+/** An integration's page opens centred: its mark, the h1, one sentence and the start button. */
 export function DetailHero({ integration, from }: { integration: Integration; from: ReferralSource }) {
 	return (
 		<section className={`${PANEL} pt-12 pb-9 sm:pt-16 lg:pt-20 lg:pb-14`}>

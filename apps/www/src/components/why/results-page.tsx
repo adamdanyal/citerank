@@ -23,7 +23,7 @@ import { SUBHEAD } from "@/components/citerank/v2/kit";
 import { PageShell } from "@/components/citerank/v2/shell";
 import { BOX, BOX_META, BOX_PAD, BOX_TITLE, CAPS, Sample } from "@/components/features/figures";
 import { CheckList, ClosingBand, PlatformUsersStrip, TextLink } from "@/components/site-page-kit";
-import { CUSTOM_PLAN, TOP_PLAN, TRIAL } from "@/data/product";
+import { CUSTOM_PLAN, TOP_PLAN } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
 import {
 	CARD_TEXT,
@@ -391,7 +391,7 @@ export function ResultsView({ title, lede, faqs }: { title: string; lede: string
 				<IconCards items={REPORTS} />
 				<OfferPanel
 					title="Start measuring what AI search brings in"
-					text={`Connect Google Analytics on day one. ${TRIAL.days}-day free trial.`}
+					text="Connect Google Analytics on day one. First check free, no card."
 					quiet={{ href: "/features/ai-traffic-analytics", label: "See AI traffic analytics" }}
 				/>
 			</Section>

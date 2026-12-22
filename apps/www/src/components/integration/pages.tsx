@@ -10,7 +10,7 @@ const FROM = "marketing-page-cta";
 /*
  * One integration's page, in order: its mark and what it is, its own text as
  * an article (what it does, the steps, its facts at a glance, its questions),
- * the other integrations, what winning a question brings with the trial, and
+ * the other integrations, what winning a question brings with the start button, and
  * the sign-up.
  */
 export function IntegrationPage({ integration, others }: { integration: Integration; others: IntegrationCard[] }) {

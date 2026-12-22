@@ -3,9 +3,9 @@ import type { ReferralSource } from "@workspace/config/referrals";
 import type { CSSProperties } from "react";
 import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
 import { SMALL } from "@/components/citerank/v2/kit";
-import { QUESTION, TrialLink, WRAP_WIDE } from "@/components/site-page-kit";
+import { QUESTION, StartLink, WRAP_WIDE } from "@/components/site-page-kit";
 import { type AiTool, toolsOnSale } from "@/data/product";
-import { TRIAL_NOTE } from "@/lib/sign-up";
+import { START_NOTE } from "@/lib/sign-up";
 
 /* Everything here turns or fades, and at rest the card is whole: every name in place, every tool on its ring. */
 const css = `
@@ -78,7 +78,7 @@ function Ring({ tools, radius, lap }: { tools: AiTool[]; radius: number; lap: nu
 
 /**
  * The card an integration's page ends its own part on: what winning a question
- * brings, drawn as the AI tools turning round the product, then the trial.
+ * brings, drawn as the AI tools turning round the product, then the start button.
  */
 export function GrowthScene({ line, text, from }: { line: string; text: string; from: ReferralSource }) {
 	const tools = toolsOnSale();
@@ -121,9 +121,9 @@ export function GrowthScene({ line, text, from }: { line: string; text: string; 
 					</p>
 					<p className="mx-auto mt-3 max-w-[40rem] text-[1rem] leading-[1.6] text-zinc-600">{text}</p>
 					<div className="mt-6 flex justify-center max-sm:flex-col">
-						<TrialLink from={from} arrow />
+						<StartLink from={from} arrow />
 					</div>
-					<p className={`${SMALL} mt-3 text-balance text-zinc-600`}>{TRIAL_NOTE} Cancel any time.</p>
+					<p className={`${SMALL} mt-3 text-balance text-zinc-600`}>{START_NOTE} Cancel any time.</p>
 					<p
 						aria-hidden="true"
 						className="mt-8 hidden items-center justify-between text-[0.75rem] leading-5 text-zinc-600 sm:flex"

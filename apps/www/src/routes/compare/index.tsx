@@ -6,7 +6,7 @@ import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, itemListJsonLd, ogMeta } fro
 
 const title = "CiteRank.com vs Other AI Visibility Tools: Side-by-Side Comparisons · CiteRank.com";
 const description =
-	"CiteRank.com beside other AI visibility tools, one page each: entry price, free trial, AI tools tracked and features, with the day each rival's site was read.";
+	"CiteRank.com beside other AI visibility tools, one page each: entry price, how to start, AI tools tracked and features, with the day each rival's site was read.";
 
 export const Route = createFileRoute("/compare/")({
 	/* The head reads this so the comparison data stays out of the client entry bundle. */

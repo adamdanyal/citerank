@@ -17,7 +17,7 @@ import {
 import { CARD_LIFT, MONO } from "@/components/citerank/v2/kit";
 import { PageShell } from "@/components/citerank/v2/shell";
 import { ACTION_WHITE, CheckList, ClosingBand, PlatformUsersStrip } from "@/components/site-page-kit";
-import { allTools, ENTRY_PLAN, TOP_PLAN, toolsOnSale } from "@/data/product";
+import { allTools, ENTRY_PLAN, STARTER_PLAN, TOP_PLAN, toolsOnSale } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
 import {
 	CARD_TEXT,
@@ -39,7 +39,8 @@ import {
 	ToolName,
 } from "./parts";
 
-const STARTER = ENTRY_PLAN.name;
+const LITE = ENTRY_PLAN.name;
+const STARTER = STARTER_PLAN.name;
 const GROWTH = TOP_PLAN.name;
 const RUNNING = toolsOnSale();
 const SOON = allTools().filter((tool) => tool.soon);
@@ -49,7 +50,7 @@ const STEPS = [
 		title: "Questions",
 		text: "The questions your buyers ask. Leave your brand name out, so the score shows how AI finds you by itself.",
 	},
-	{ title: "Ask", text: "Each question, once a day, on every AI tool in your plan." },
+	{ title: "Ask", text: `Each question, once a day or every 7 days on ${LITE}, on every AI tool in your plan.` },
 	{ title: "Keep", text: "The full answer, with the pages it cites and the date." },
 	{ title: "Read", text: "Each answer is checked for your brand, your domain and your competitors." },
 	{ title: "Score", text: "Mentions, citations and position, counted over every answer in your dates." },
@@ -204,7 +205,7 @@ export function MethodologyView({ title, lede, faqs }: { title: string; lede: st
 				title={title}
 				lede={lede}
 				facts={[
-					{ figure: "Once a day", text: "for each question and AI tool" },
+					{ figure: "Once a day", text: `for each question and AI tool, on ${STARTER} and ${GROWTH}` },
 					{ figure: String(RUNNING.length), text: "AI tools tracked" },
 					{ figure: "0 to 100", text: "visibility score" },
 					{ figure: "Formulas", text: "open on every score" },
@@ -246,7 +247,8 @@ export function MethodologyView({ title, lede, faqs }: { title: string; lede: st
 
 			<Section>
 				<Head title="How does CiteRank.com collect every answer?">
-					We ask your questions on each AI tool every day. You do not sign in anywhere, add keys or install anything.
+					We ask your questions on each AI tool every day, or every 7 days on {LITE}. You do not sign in anywhere, add
+					keys or install anything.
 				</Head>
 				<FactTable
 					rows={[
@@ -287,20 +289,21 @@ export function MethodologyView({ title, lede, faqs }: { title: string; lede: st
 
 			<Section>
 				<Head title="How often does CiteRank.com ask each question?">
-					Once a day, on every AI tool and in every country you track. Need a fresh read sooner? Start a run yourself.
+					Once a day on {STARTER} and {GROWTH}, and every 7 days on {LITE}, on every AI tool and in every country you
+					track. Need a fresh read sooner? On {STARTER} and {GROWTH}, start a run yourself.
 				</Head>
 				<FactTable
 					rows={[
 						{
 							key: "daily",
 							term: "Daily run",
-							detail: "Every question is asked once a day on each AI tool in your plan.",
+							detail: `Every question is asked once a day on each AI tool in your plan, or every 7 days on ${LITE}.`,
 						},
 						{ key: "unit", term: "One AI answer", detail: "1 question × 1 country × 1 AI tool × 1 day" },
 						{
 							key: "own",
 							term: "Runs you start",
-							detail: `${ENTRY_PLAN.onDemandRunsPerDay} a day on ${STARTER} and ${TOP_PLAN.onDemandRunsPerDay} on ${GROWTH}.`,
+							detail: `${STARTER_PLAN.onDemandRunsPerDay} a day on ${STARTER} and ${TOP_PLAN.onDemandRunsPerDay} on ${GROWTH}.`,
 						},
 						{
 							key: "new-question",
@@ -440,11 +443,11 @@ export function MethodologyView({ title, lede, faqs }: { title: string; lede: st
 					rows={[
 						{ key: "csv", term: "CSV", detail: "The tables export as CSV, with the filters you have set." },
 						{ key: "pdf", term: "PDF reports", detail: "A report downloads as a PDF you can attach to an email." },
-						{ key: "api", term: "API", detail: "An API with keys on every plan." },
+						{ key: "api", term: "API", detail: `An API with keys on ${STARTER} and ${GROWTH}.` },
 						{
 							key: "mcp",
 							term: "MCP server",
-							detail: "Read your data from Claude, ChatGPT and other AI apps, on every plan.",
+							detail: `Read your data from Claude, ChatGPT and other AI apps, on ${STARTER} and ${GROWTH}.`,
 						},
 						{ key: "name", term: "Your own name", detail: `On ${GROWTH}, reports can carry your own name and logo.` },
 					]}
