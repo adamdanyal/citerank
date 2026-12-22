@@ -563,6 +563,18 @@
 			"file": "src/app/[locale]/(dashboard)/dashboard/prompts/_prompt-limit-dialog.tsx",
 			"find": "          {plan.id === 'starter'\n            ? t('howStarter')\n",
 			"replace": "          {plan.id === 'starter' || plan.id === 'lite'\n            ? t('howStarter')\n"
+		},
+		{
+			"why": "free first check: a workspace that set up its brand and never had a plan or its check can start the check from the band at the top of its dashboard (an account from before the check existed, or one whose check could not start at the end of setup)",
+			"file": "src/components/billing/read-only-banner.tsx",
+			"find": "      ) : pathname.startsWith(CHOOSE_PLAN_HREF) ? null : (\n        <Button variant=\"outline\" size=\"sm\" onClick={() => openUpgrade()}>\n          {t('banner.seePlans')}\n        </Button>\n      )}\n",
+			"replace": "      ) : pathname.startsWith(CHOOSE_PLAN_HREF) ? null : (\n        <>\n          {reason === 'trial' && canAdmin && <FreeCheckButton onUnavailable={openUpgrade} />}\n          <Button variant=\"outline\" size=\"sm\" onClick={() => openUpgrade()}>\n            {t('banner.seePlans')}\n          </Button>\n        </>\n      )}\n"
+		},
+		{
+			"why": "free first check: the band's button is a file of our own",
+			"file": "src/components/billing/read-only-banner.tsx",
+			"find": "import { Button } from '@/components/ui/button';\n",
+			"replace": "import { Button } from '@/components/ui/button';\nimport { FreeCheckButton } from '@/components/billing/free-check-button';\n"
 		}
 	],
 	"server": [

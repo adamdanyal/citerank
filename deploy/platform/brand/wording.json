@@ -360,19 +360,19 @@
 		"zh-CN": "免费检查期间"
 	},
 	"readOnly.banner.trial": {
-		"en": "Your brand isn’t tracked yet. Pick a plan to start.",
-		"ar": "علامتك التجارية غير متتبَّعة بعد. اختر خطة للبدء.",
-		"de": "Ihre Marke wird noch nicht verfolgt. Wählen Sie einen Tarif, um zu starten.",
-		"es": "Su marca aún no tiene seguimiento. Elija un plan para empezar.",
-		"fr": "Votre marque n’est pas encore suivie. Choisissez un forfait pour commencer.",
-		"it": "Il tuo brand non è ancora monitorato. Scegli un piano per iniziare.",
-		"ja": "ブランドはまだ追跡されていません。プランを選んで開始してください。",
-		"ko": "브랜드가 아직 추적되지 않고 있습니다. 플랜을 선택해 시작하세요.",
-		"nl": "Uw merk wordt nog niet gevolgd. Kies een abonnement om te starten.",
-		"pl": "Twoja marka nie jest jeszcze śledzona. Wybierz plan, aby zacząć.",
-		"pt-BR": "Sua marca ainda não é acompanhada. Escolha um plano para começar.",
-		"tr": "Markanız henüz takip edilmiyor. Başlamak için bir plan seçin.",
-		"zh-CN": "您的品牌尚未开始追踪。选择方案即可开始。"
+		"en": "Your brand isn’t tracked yet. Run your free first check: no card needed.",
+		"ar": "علامتك التجارية غير متتبَّعة بعد. ابدأ فحصك المجاني الأول: بلا بطاقة.",
+		"de": "Ihre Marke wird noch nicht verfolgt. Starten Sie Ihren kostenlosen ersten Check: ohne Karte.",
+		"es": "Su marca aún no tiene seguimiento. Inicie su primera revisión gratis: sin tarjeta.",
+		"fr": "Votre marque n’est pas encore suivie. Lancez votre première vérification gratuite : sans carte.",
+		"it": "Il tuo brand non è ancora monitorato. Avvia il tuo primo controllo gratuito: nessuna carta.",
+		"ja": "ブランドはまだ追跡されていません。最初の無料チェックを実行しましょう。カードは不要です。",
+		"ko": "브랜드가 아직 추적되지 않고 있습니다. 첫 무료 확인을 실행하세요. 카드는 필요 없습니다.",
+		"nl": "Uw merk wordt nog niet gevolgd. Start uw gratis eerste check: geen kaart nodig.",
+		"pl": "Twoja marka nie jest jeszcze śledzona. Uruchom pierwsze bezpłatne sprawdzenie: bez karty.",
+		"pt-BR": "Sua marca ainda não é acompanhada. Inicie sua primeira verificação grátis: sem cartão.",
+		"tr": "Markanız henüz takip edilmiyor. İlk ücretsiz kontrolünüzü başlatın: kart gerekmez.",
+		"zh-CN": "您的品牌尚未开始追踪。运行首次免费检查，无需银行卡。"
 	},
 	"onboarding.competitors.continue": {
 		"en": "Run my free check",
