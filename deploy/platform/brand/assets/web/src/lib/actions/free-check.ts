@@ -2,9 +2,10 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
-import { isCloud, isSubscriptionActive } from '@/config/plans';
+import { isCloud, isSubscriptionActive, PLANS } from '@/config/plans';
 import { priceIdFor, stripe } from '@/lib/stripe';
 import { periodEndIso } from '@/lib/billing/period-end';
+import { waitOverCapacity } from '@/lib/prompt-capacity';
 import { CHECKOUT_USER_METADATA_KEY } from '@/lib/billing/trial-events';
 import {
   FREE_CHECK_DAYS,
@@ -134,6 +135,14 @@ export async function startFreeCheck(brandId: string): Promise<FinishSetupResult
   } catch (err) {
     console.error(`[${CTX}] Could not start the free check:`, err);
     return { ok: false, reason: 'no_plan' };
+  }
+
+  // The check asks what the Lite plan holds: prompts past it wait, as on any
+  // plan that is full (lib/prompt-capacity.ts). Nothing is deleted.
+  try {
+    await waitOverCapacity(orgId, PLANS[FREE_CHECK_PLAN].limits.maxPrompts);
+  } catch (err) {
+    console.error(`[${CTX}] Could not fit the prompts to the check's plan:`, err);
   }
 
   return finishSetupAfterPurchase(brandId);
