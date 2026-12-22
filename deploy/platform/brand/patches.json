@@ -475,16 +475,16 @@
 			"replace": "      // Cloud mode: the free first check starts now, with no card (our\n      // lib/actions/free-check.ts), and the dashboard shows the run as after\n      // a purchase. A workspace that has had its check, or one Stripe did not\n      // answer for, meets the plan step as before.\n      if (isCloud()) {\n        const check = await startFreeCheck(createdBrand.id).catch(() => null);\n        if (check?.ok) {\n          track('onboarding_finished', { paid: false, free_check: true });\n          // A full page navigation, as after a purchase: the layout reads the fresh plan.\n          window.location.href = setupLanding(check.jobId);\n          return;\n        }\n        setSavingCompetitors(false);\n        toast.success(tSetup('saved', { trial: trialDays != null ? 'yes' : 'no' }));\n        setStep(PLAN_STEP);\n        return;\n      }\n"
 		},
 		{
-			"why": "free first check: buying a plan while the check runs ends the check first, so the plan takes its place and two subscriptions never share one customer",
+			"why": "free first check: a plan can be bought while the check runs; the check stays until the plan is paid (the webhook ends it then), so leaving Stripe's page changes nothing",
 			"file": "src/app/api/stripe/checkout/route.ts",
 			"find": "    // A subscription still there (billing, trialing, or a payment being\n    // retried) is changed or fixed in Billing: a second Checkout would start\n    // a second subscription on the same card.\n    if (\n      org?.stripe_subscription_id &&\n      !subscriptionEnded(org.subscription_status as string | null)\n    ) {\n      return NextResponse.json(\n        { error: 'This organization already has a subscription', code: 'subscription_exists' },\n        { status: 409 },\n      );\n    }\n",
-			"replace": "    // A free first check still running ends here: the plan being bought\n    // takes its place (our lib/billing/free-check.ts). Any other subscription\n    // still there (billing, or a payment being retried) is changed or fixed\n    // in Billing: a second Checkout would start a second subscription on the\n    // same card.\n    let liveStatus = (org?.subscription_status as string | null) ?? null;\n    if (\n      org?.stripe_subscription_id &&\n      liveStatus === 'trialing' &&\n      (await endFreeCheck(\n        stripe,\n        supabaseAdmin,\n        organizationId,\n        org.stripe_subscription_id as string,\n      ))\n    ) {\n      liveStatus = 'canceled';\n    }\n    if (org?.stripe_subscription_id && !subscriptionEnded(liveStatus)) {\n      return NextResponse.json(\n        { error: 'This organization already has a subscription', code: 'subscription_exists' },\n        { status: 409 },\n      );\n    }\n"
+			"replace": "    // A free first check still running does not stand in the way: the plan\n    // being bought takes its place once it is paid, when the webhook ends\n    // the check (our lib/billing/free-check.ts), so leaving Stripe's page\n    // changes nothing. Any other subscription still there (billing, or a\n    // payment being retried) is changed or fixed in Billing: a second\n    // Checkout would start a second subscription on the same card.\n    const liveStatus = (org?.subscription_status as string | null) ?? null;\n    const freeCheckRuns =\n      !!org?.stripe_subscription_id &&\n      liveStatus === 'trialing' &&\n      (await runsFreeCheck(stripe, org.stripe_subscription_id as string));\n    if (org?.stripe_subscription_id && !freeCheckRuns && !subscriptionEnded(liveStatus)) {\n      return NextResponse.json(\n        { error: 'This organization already has a subscription', code: 'subscription_exists' },\n        { status: 409 },\n      );\n    }\n"
 		},
 		{
-			"why": "free first check: the checkout route can end one",
+			"why": "free first check: the checkout route can tell one that is still running",
 			"file": "src/app/api/stripe/checkout/route.ts",
 			"find": "import { TRIAL_DAYS, hasUsedTrial } from '@/lib/billing/trial';\n",
-			"replace": "import { TRIAL_DAYS, hasUsedTrial } from '@/lib/billing/trial';\nimport { endFreeCheck } from '@/lib/billing/free-check';\n"
+			"replace": "import { TRIAL_DAYS, hasUsedTrial } from '@/lib/billing/trial';\nimport { runsFreeCheck } from '@/lib/billing/free-check';\n"
 		},
 		{
 			"why": "free first check: a subscription that ended after the workspace moved to another (its free check, ended when a plan was bought) no longer resets the workspace to a cancelled Starter",
@@ -647,6 +647,24 @@
 			"file": "src/app/api/stripe/webhook/route.ts",
 			"find": "          // PostHog: trial_canceled, for a trial that ended early. Never fails.\n          await sendBillingEvent(event, subscription, orgBefore?.id ?? null);\n",
 			"replace": "          // PostHog: trial_canceled, for a trial that ended early. Never fails.\n          await sendBillingEvent(event, subscription, orgBefore?.id ?? null);\n          // Ours: the free first check's own ending, said once by e-mail. Never fails.\n          if (orgBefore?.id) await sendCheckEndedMail(subscription, orgBefore.id);\n"
+		},
+		{
+			"why": "free first check: the webhook can end one once the plan bought in its place is paid",
+			"file": "src/app/api/stripe/webhook/route.ts",
+			"find": "import { sendCheckEndedMail } from '@/lib/billing/check-ended-email';\n",
+			"replace": "import { sendCheckEndedMail } from '@/lib/billing/check-ended-email';\nimport { endFreeCheck } from '@/lib/billing/free-check';\n"
+		},
+		{
+			"why": "free first check: a paid checkout remembers the subscription the workspace had before, which may be its free check",
+			"file": "src/app/api/stripe/webhook/route.ts",
+			"find": "          if (orgId) {\n            // The period end too: no update event follows a new subscription\n",
+			"replace": "          if (orgId) {\n            // Ours: what the workspace ran on until now, which may be its free first check.\n            const { data: orgBeforeCheckout } = await supabaseAdmin\n              .from('organizations')\n              .select('stripe_subscription_id')\n              .eq('id', orgId)\n              .maybeSingle();\n            const previousSubscriptionId =\n              (orgBeforeCheckout?.stripe_subscription_id as string | null | undefined) ?? null;\n            // The period end too: no update event follows a new subscription\n"
+		},
+		{
+			"why": "free first check: once the plan bought in its place is paid and written to the workspace, the check ends in Stripe; its ending is then not the workspace's subscription any more, so nothing else follows from it",
+			"file": "src/app/api/stripe/webhook/route.ts",
+			"find": "              console.log('[webhook] DB updated successfully for org:', orgId);\n",
+			"replace": "              console.log('[webhook] DB updated successfully for org:', orgId);\n              // Ours: the free first check this plan replaces ends now. Never fails.\n              if (previousSubscriptionId && previousSubscriptionId !== subscriptionId) {\n                await endFreeCheck(stripe, supabaseAdmin, orgId, previousSubscriptionId);\n              }\n"
 		}
 	],
 	"server": [

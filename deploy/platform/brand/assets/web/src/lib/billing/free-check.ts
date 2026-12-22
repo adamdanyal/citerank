@@ -21,10 +21,29 @@ export function isFreeCheck(metadata: Record<string, string> | null | undefined)
 }
 
 /**
- * Ends the organization's free first check now, in Stripe and in its row, so
- * the plan being bought takes its place and two subscriptions never share one
- * customer. False when the subscription is not a free check (nothing changes)
- * or could not be ended.
+ * Whether the subscription is a free first check still running: a plan may
+ * be bought beside it, and takes its place once it is paid. False when Stripe
+ * does not answer, so a purchase is then held back as for any subscription.
+ */
+export async function runsFreeCheck(
+  client: Pick<Stripe, 'subscriptions'>,
+  subscriptionId: string,
+): Promise<boolean> {
+  try {
+    const subscription = await client.subscriptions.retrieve(subscriptionId);
+    return isFreeCheck(subscription.metadata) && subscription.status === 'trialing';
+  } catch (err) {
+    console.error('[free-check] Could not read the subscription:', err);
+    return false;
+  }
+}
+
+/**
+ * Ends a free first check now, in Stripe and in the organization's row while
+ * the row still names it: called once the plan bought in its place is paid,
+ * so pressing a plan's button and leaving Stripe's page changes nothing.
+ * False when the subscription is not a free check (nothing changes) or could
+ * not be ended.
  */
 export async function endFreeCheck(
   client: Pick<Stripe, 'subscriptions'>,

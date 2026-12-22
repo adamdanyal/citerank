@@ -1,8 +1,8 @@
-// A free first check ends when a plan is bought, and only a free check does.
+// A free first check ends once the plan bought in its place is paid, and only a free check does.
 // Run with: node --test deploy/platform/brand/tests/free-check.test.mjs
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { endFreeCheck, isFreeCheck } from "../assets/web/src/lib/billing/free-check.ts";
+import { endFreeCheck, isFreeCheck, runsFreeCheck } from "../assets/web/src/lib/billing/free-check.ts";
 
 /** Stand-ins for Stripe and the database that record what they were asked to do. */
 function stripe(subscription, { fails = false } = {}) {
@@ -92,4 +92,15 @@ test("when Stripe or the database fails, nothing is reported as ended", async ()
 	assert.equal(await quiet(() => endFreeCheck(stripe({}, { fails: true }), database(), "org-1", "sub-1")), false);
 	const client = stripe({ status: "trialing", metadata: { free_check: "1" } });
 	assert.equal(await quiet(() => endFreeCheck(client, database({ message: "timeout" }), "org-1", "sub-1")), false);
+});
+
+test("a plan can be bought beside a free check that is still running, and beside nothing else", async () => {
+	assert.equal(await runsFreeCheck(stripe({ status: "trialing", metadata: { free_check: "1" } }), "sub_1"), true);
+	assert.equal(await runsFreeCheck(stripe({ status: "canceled", metadata: { free_check: "1" } }), "sub_1"), false);
+	assert.equal(await runsFreeCheck(stripe({ status: "trialing", metadata: {} }), "sub_1"), false);
+	assert.equal(await runsFreeCheck(stripe({ status: "active", metadata: { plan_id: "starter" } }), "sub_1"), false);
+});
+
+test("when Stripe does not answer, the subscription is not taken for a free check", async () => {
+	assert.equal(await runsFreeCheck(stripe({ status: "trialing", metadata: { free_check: "1" } }, { fails: true }), "sub_1"), false);
 });
