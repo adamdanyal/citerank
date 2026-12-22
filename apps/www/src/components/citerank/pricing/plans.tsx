@@ -18,6 +18,7 @@ import {
 	yearlyPerMonthUsd,
 } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
+import { START_BUTTON } from "@/lib/sign-up";
 import { AppLogo, appIconId } from "../v2/app-logo";
 import { ACTION, FOCUS } from "../v2/kit";
 
@@ -27,13 +28,6 @@ const SIGN_UP_FROM: Record<ProductPlan["key"], ReferralSource> = {
 	lite: "marketing-plan-lite",
 	starter: "marketing-plan-starter",
 	growth: "marketing-page-cta",
-};
-
-/* The words before the price on each plan's button. */
-const ACTION_WORDS: Record<ProductPlan["key"], string> = {
-	lite: "Keep watching for",
-	starter: "Start fixing for",
-	growth: "Start for",
 };
 
 /* The plan to pick: its box is tinted and its button filled. */
@@ -53,21 +47,17 @@ function toolsValue(tools: AiTool[]): string {
 	return NUMBER_WORDS[tools.length] ?? String(tools.length);
 }
 
+/* The row that shows each tool's own mark in place of its name. */
+const TOOLS_ROW = "AI tools";
+
 /** The same four rows on every plan's box, in the same order. */
 export function planRows(plan: ProductPlan): [string, string][] {
 	return [
-		["AI tools", toolsValue(planTools(plan))],
+		[TOOLS_ROW, toolsValue(planTools(plan))],
 		["Checked", plan.checked === "daily" ? "Every day" : "Every 7 days"],
 		["AI agents and content", plan.agentsAndContent ? "Yes" : "No"],
 		["Brands", String(plan.brands)],
 	];
-}
-
-/** A plan's button: what it does, then the price paid for the period picked. */
-export function planButton(plan: ProductPlan, yearly: boolean): string {
-	return yearly
-		? `${ACTION_WORDS[plan.key]} ${usd(plan.yearlyUsd)}`
-		: `${ACTION_WORDS[plan.key]} ${usd(plan.monthlyUsd)}`;
 }
 
 const CUSTOM_LINES = [
@@ -132,7 +122,7 @@ function TileTick() {
 }
 
 /* The AI tools a plan tracks, each on a small tile that names it when pointed at. */
-function ToolMarks({ tools }: { tools: AiTool[] }) {
+function ToolMarks({ tools, ticks = true }: { tools: AiTool[]; ticks?: boolean }) {
 	return (
 		<ul aria-label="AI tools in this plan" className="flex flex-wrap items-center gap-2">
 			{tools.map((tool) => (
@@ -144,7 +134,7 @@ function ToolMarks({ tools }: { tools: AiTool[] }) {
 							className={`relative grid size-[26px] cursor-default place-items-center rounded-md bg-white text-[0.6875rem] font-medium text-zinc-600 ring-1 ring-inset ring-zinc-200 ${FOCUS}`}
 						>
 							{tool.icon ? <AppLogo id={appIconId(tool.icon)} className="size-3.5" /> : tool.label.charAt(0)}
-							<TileTick />
+							{ticks ? <TileTick /> : null}
 						</TooltipTrigger>
 						<TooltipContent sideOffset={6} className={TIP}>
 							{tool.label}
@@ -159,7 +149,7 @@ function ToolMarks({ tools }: { tools: AiTool[] }) {
 /* The AI tools a plan can add, as grey tiles. Under the pointer a tile takes its colours and names the tool and its price; nothing is picked here, because they are added in the app. */
 function ExtraTools() {
 	return (
-		<ul aria-label="Additional AI tools" className="flex flex-wrap items-center gap-2">
+		<ul aria-label="Additional AI tools" className="grid grid-cols-[repeat(8,minmax(0,30px))] items-center gap-1.5">
 			{EXTRA_PACKS.map((pack) => {
 				const tool = TOOL_BY_ID.get(pack.toolId ?? "");
 				// A tool that shares its mark with one in the plan is told apart by the word its name adds.
@@ -171,7 +161,7 @@ function ExtraTools() {
 							<TooltipTrigger
 								type="button"
 								aria-label={price}
-								className={`group relative grid size-[30px] cursor-default place-items-center rounded-lg bg-white ring-2 ring-inset ring-zinc-200 transition-shadow duration-150 hover:ring-zinc-400 ${FOCUS}`}
+								className={`group relative grid aspect-square w-full cursor-default place-items-center rounded-lg bg-white ring-2 ring-inset ring-zinc-200 transition-shadow duration-150 hover:ring-zinc-400 ${FOCUS}`}
 							>
 								<span className="opacity-50 grayscale transition-[opacity,filter] duration-150 group-hover:opacity-100 group-hover:grayscale-0 group-focus-visible:opacity-100 group-focus-visible:grayscale-0">
 									{tool?.icon ? <AppLogo id={appIconId(tool.icon)} className="size-3.5" /> : pack.label.charAt(0)}
@@ -259,10 +249,12 @@ function PlanCard({
 				{planRows(plan).map(([label, value]) => (
 					<div
 						key={label}
-						className="flex items-baseline justify-between gap-4 border-t border-zinc-200 py-[11px] text-[0.875rem] leading-[1.35]"
+						className={`flex items-center justify-between gap-4 border-t border-zinc-200 text-[0.875rem] leading-[1.35] ${label === TOOLS_ROW ? "py-2" : "py-[11px]"}`}
 					>
 						<dt className="text-zinc-600">{label}</dt>
-						<dd className="text-right font-medium text-ink tabular-nums">{value}</dd>
+						<dd className="text-right font-medium text-ink tabular-nums">
+							{label === TOOLS_ROW ? <ToolMarks tools={planTools(plan)} ticks={false} /> : value}
+						</dd>
 					</div>
 				))}
 			</dl>
@@ -272,7 +264,7 @@ function PlanCard({
 					onClick={() => trackEvent("plan_click", { plan: plan.key, from })}
 					className={`w-full tabular-nums ${picked ? ACTION : ACTION_WHITE}`}
 				>
-					{planButton(plan, yearly)}
+					{START_BUTTON}
 					<ArrowRight className="size-4" aria-hidden="true" />
 				</a>
 			</div>
@@ -284,14 +276,13 @@ function PlanCard({
 /* The custom plan under the three: what it holds, the tools it tracks and one way to ask for it. */
 function CustomCard() {
 	return (
-		<article className="grid min-w-0 gap-x-10 gap-y-6 rounded-xl bg-zinc-50 px-5 pt-[30px] pb-7 text-left sm:px-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+		<article className="grid min-w-0 gap-x-10 gap-y-6 rounded-xl bg-zinc-50 px-5 pt-[30px] pb-7 text-left sm:px-7 lg:grid-cols-[minmax(444px,2fr)_minmax(0,3fr)]">
 			<div className="min-w-0">
 				<h2 className="font-heading text-[1.75rem] leading-[1.5] font-semibold text-ink">{CUSTOM_PLAN.name}</h2>
 				<p className="text-[0.875rem] leading-[1.5] text-zinc-600">
 					For large companies and agencies that manage AI visibility at scale.
 				</p>
-				<p className={`${FIGURE} mt-6`}>Custom</p>
-				<p className={`${BLOCK_LABEL} mt-1.5 tabular-nums`}>
+				<p className={`${BLOCK_LABEL} mt-6 tabular-nums`}>
 					From {usd(CUSTOM_PLAN.fromMonthlyUsd)} a month, billed yearly
 				</p>
 				<div className="mt-5">

@@ -1,15 +1,15 @@
 import { ENTRY_PLAN, usd } from "@/data/product";
 
-export const SIGN_UP_BUTTON = "Start for $0";
+export const SIGN_UP_BUTTON = "Start for free";
 
 /** The button in the site's header, on every page. */
-export const HEADER_BUTTON = "Start for $0";
+export const HEADER_BUTTON = "Start for free";
 
 /** The button on a plan's card. */
-export const PLAN_BUTTON = "Start for $0";
+export const PLAN_BUTTON = "Start for free";
 
 /** A start button that stands beside START_NOTE. */
-export const START_BUTTON = "Start for $0";
+export const START_BUTTON = "Start for free";
 
 export const START_NOTE = `No card. Plans from ${usd(ENTRY_PLAN.monthlyUsd)} a month.`;
 

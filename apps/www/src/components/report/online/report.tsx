@@ -126,7 +126,7 @@ export function OnlineReport({ card, id, embedding }: { card: ReportCard; id?: s
 	const start = {
 		href: cloudSignupUrl("marketing-report"),
 		label: START_BUTTON,
-		short: "Start for $0",
+		short: "Start for free",
 		note: START_NOTE,
 	};
 	const action = id ? start : GET_YOURS;

@@ -34,7 +34,7 @@ describe("the start buttons and the lines beside them", () => {
 	});
 
 	it("say the first check is free and plans start at $9", () => {
-		expect(START_BUTTON).toBe("Start for $0");
+		expect(START_BUTTON).toBe("Start for free");
 		expect(START_NOTE).toBe("No card. Plans from $9 a month.");
 		expect(PRICE_LINE).toBe("First check free, no card. Then from $9 a month.");
 	});
@@ -42,7 +42,7 @@ describe("the start buttons and the lines beside them", () => {
 
 describe("the pricing cards", () => {
 	it("show the same four rows on every plan and a button with its price", async () => {
-		const { planRows, planButton, PAY_LINE } = await import("@/components/citerank/pricing/plans");
+		const { planRows, PAY_LINE } = await import("@/components/citerank/pricing/plans");
 		expect(PRODUCT_PLANS.map((plan) => planRows(plan))).toEqual([
 			[
 				["AI tools", "ChatGPT, Gemini"],
@@ -63,12 +63,6 @@ describe("the pricing cards", () => {
 				["Brands", "4"],
 			],
 		]);
-		expect(PRODUCT_PLANS.map((plan) => planButton(plan, false))).toEqual([
-			"Keep watching for $9",
-			"Start fixing for $49",
-			"Start for $249",
-		]);
-		expect(planButton(ENTRY_PLAN, true)).toBe("Keep watching for $86");
 		expect(PAY_LINE).toBe("No trial. Pay by the month or the year, and cancel any time.");
 	});
 });
