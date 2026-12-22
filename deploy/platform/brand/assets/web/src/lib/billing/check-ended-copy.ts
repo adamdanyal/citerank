@@ -87,7 +87,7 @@ export function renderCheckEnded(details: CheckEndedDetails): CheckEndedMail {
       '<html lang="en"><body style="margin:0;padding:0;background:#ffffff;">',
       `<div style="max-width:520px;margin:0 auto;padding:32px 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">`,
       paragraph(hello),
-      `<p style="margin:0 0 12px;font-size:21px;line-height:1.35;font-weight:700;color:${INK};">${esc(offer)}</p>`,
+      `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;font-weight:700;color:${INK};">${esc(offer)}</p>`,
       paragraph(how),
       ...(found ? [paragraph(found)] : []),
       `<p style="margin:0 0 8px;font-size:16px;line-height:1.6;color:${INK};">${esc(pick)}</p>`,
