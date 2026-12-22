@@ -36,10 +36,10 @@ const LOOK = {
 } as const;
 
 /** The button of every box. */
-export const BOX_BUTTON = "Analyze my site for free";
+export const BOX_BUTTON = "Get your free AI report";
 
 /* The small line with every box: what the visitor gets for the website. */
-const BOX_NOTE = "Your first check is free. No card.";
+const BOX_NOTE = "Free. No card.";
 
 /*
  * What every box does with a website: checks it, then opens sign-up in the
