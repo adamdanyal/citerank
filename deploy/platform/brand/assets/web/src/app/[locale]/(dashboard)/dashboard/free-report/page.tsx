@@ -58,7 +58,11 @@ function ReportPlans({ organizationId }: { organizationId: string | null }) {
   const { canAdmin } = useUserRole();
   const [choice, setChoice] = useStartChoice(false);
   const period = choicePeriod(choice);
-  const { checkout, failed, start } = useStartCheckout({ organizationId, period });
+  const { checkout, failed, start } = useStartCheckout({
+    organizationId,
+    period,
+    returnTo: 'report',
+  });
 
   return (
     <section aria-labelledby="report-plans" className="space-y-4">

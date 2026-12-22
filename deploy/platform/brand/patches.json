@@ -713,6 +713,24 @@
 			"file": "src/app/[locale]/(onboarding)/dashboard/onboarding/page.tsx",
 			"find": "              <h1 className=\"text-2xl font-bold tracking-tight\">Add your competitors</h1>\n              <p className=\"text-sm text-muted-foreground mt-1\">\n                We&apos;ll track how often competitors appear alongside your brand in AI responses.\n              </p>\n",
 			"replace": "              <h1 className=\"text-2xl font-bold tracking-tight\">Last look before your check</h1>\n              <p className=\"text-sm text-muted-foreground mt-1\">\n                We ask AI your questions and count how often it names you, and how often it names\n                these competitors.\n              </p>\n              <AutoSetupSummary\n                questions={topicPrompts.reduce(\n                  (sum, tp) => sum + tp.prompts.filter((p) => p.picked).length,\n                  0,\n                )}\n                onEdit={() => setStep(4)}\n              />\n"
+		},
+		{
+			"why": "the report: a purchase started from it may name it as the place to come back to",
+			"file": "src/app/api/stripe/checkout/route.ts",
+			"find": "  returnTo: z.literal('billing').optional(),\n",
+			"replace": "  returnTo: z.enum(['billing', 'report']).optional(),\n"
+		},
+		{
+			"why": "the report: a person who leaves Stripe's page after pressing a plan there comes back to the report, not to Billing",
+			"file": "src/app/api/stripe/checkout/route.ts",
+			"find": "      cancel_url: `${appUrl}${returnTo === 'billing' ? '/dashboard/settings/billing' : '/dashboard/onboarding'}?${CHECKOUT_CANCELED_PARAM}=${CHECKOUT_CANCELED_VALUE}`,\n",
+			"replace": "      cancel_url: `${appUrl}${returnTo === 'billing' ? '/dashboard/settings/billing' : returnTo === 'report' ? '/dashboard/free-report' : '/dashboard/onboarding'}?${CHECKOUT_CANCELED_PARAM}=${CHECKOUT_CANCELED_VALUE}`,\n"
+		},
+		{
+			"why": "the report: its plan cards can ask to come back to it",
+			"file": "src/components/billing/plan-start.tsx",
+			"find": "  returnTo?: 'billing' | null;\n",
+			"replace": "  returnTo?: 'billing' | 'report' | null;\n"
 		}
 	],
 	"server": [
