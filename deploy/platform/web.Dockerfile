@@ -27,8 +27,15 @@ RUN BRAND_APP_URL=$BRAND_APP_URL BRAND_API_URL=$BRAND_API_URL node /brand/apply-
 # without the secret ones. Docker leaves a secret out of its cache key, so the
 # stamp of the public values (made by write-env.sh) is named here: without it a
 # changed public setting would silently reuse the previous build.
+# The types are checked here, by themselves, and the build below is told so.
+# Checked inside the build, as Next does unless told otherwise, the check and
+# the build hold their memory at once: more than the builder is given
+# (deploy.sh), and the build is killed. `next typegen` writes the route types
+# the build would have written before its own check.
+RUN --mount=type=secret,id=web_env,target=/app/.env yarn next typegen && yarn typecheck && rm -f tsconfig.tsbuildinfo
+
 ARG PUBLIC_SETTINGS_STAMP
-RUN --mount=type=secret,id=web_env,target=/app/.env PUBLIC_SETTINGS_STAMP=$PUBLIC_SETTINGS_STAMP yarn build
+RUN --mount=type=secret,id=web_env,target=/app/.env PUBLIC_SETTINGS_STAMP=$PUBLIC_SETTINGS_STAMP TYPES_CHECKED=1 yarn build
 
 FROM node:20-alpine
 WORKDIR /app

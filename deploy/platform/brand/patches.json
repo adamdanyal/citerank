@@ -731,6 +731,12 @@
 			"file": "src/components/billing/plan-start.tsx",
 			"find": "  returnTo?: 'billing' | null;\n",
 			"replace": "  returnTo?: 'billing' | 'report' | null;\n"
+		},
+		{
+			"why": "the app's build: the type check runs as its own step before it (web.Dockerfile), which says so here, so the two never hold their memory at once; a build run any other way still checks its types itself",
+			"file": "next.config.ts",
+			"find": "const nextConfig: NextConfig = {\n",
+			"replace": "const nextConfig: NextConfig = {\n  typescript: { ignoreBuildErrors: process.env.TYPES_CHECKED === '1' },\n"
 		}
 	],
 	"server": [
