@@ -3,9 +3,9 @@ import {
 	type AddOn,
 	addOnsOnSale,
 	allTools,
-	ENTRY_PLAN,
 	SLOT_DISCOUNT_STEPS,
 	SLOTS_PER_PACK,
+	STARTER_PLAN,
 	TOP_PLAN,
 	usd,
 } from "@/data/product";
@@ -132,7 +132,7 @@ export function AddOns() {
 			body: (
 				<Lines
 					lines={aiUsage.map((addOn) => `${addOn.label.replace("AI usage ", "")} for ${usd(addOn.onceUsd ?? 0)}`)}
-					note={`One payment each. 5x is five times ${ENTRY_PLAN.name}’s AI usage.`}
+					note={`One payment each. 5x is five times ${STARTER_PLAN.name}’s AI usage.`}
 				/>
 			),
 		});

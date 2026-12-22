@@ -1,7 +1,7 @@
 import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals";
 import { ArrowRight } from "lucide-react";
 import { AppPicture, type AppScreen } from "@/components/app-shot";
-import { ENTRY_PLAN, planTools, TOP_PLAN, TRIAL, toolNames } from "@/data/product";
+import { planTools, STARTER_PLAN, TOP_PLAN, toolNames } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
 import { PLAN_BUTTON } from "@/lib/sign-up";
 import { BrowserFrame } from "./ui";
@@ -27,7 +27,7 @@ const DEEP: Deep[] = [
 			["Add your brand once.", "The app suggests the questions your buyers ask. You pick the ones to track."],
 			[
 				"Asked every day.",
-				`In ${toolNames(planTools(ENTRY_PLAN))} on ${ENTRY_PLAN.name}, and in ${planTools(TOP_PLAN).length} AI tools on ${TOP_PLAN.name}.`,
+				`In ${toolNames(planTools(STARTER_PLAN))} on ${STARTER_PLAN.name}, and in ${planTools(TOP_PLAN).length} AI tools on ${TOP_PLAN.name}.`,
 			],
 			["Every answer kept.", "Open any answer and read it in full, with its date."],
 		],
@@ -134,10 +134,10 @@ export function DeepSections({ from = "marketing-page-cta" }: { from?: ReferralS
 				<div className="mb-10 flex flex-col items-start justify-between gap-5 rounded-2xl bg-zinc-50 px-6 py-6 ring-1 ring-zinc-200/80 sm:flex-row sm:items-center sm:px-8 lg:mb-14">
 					<p className="min-w-0">
 						<span className="block text-lg font-semibold tracking-[-0.01em] text-zinc-950">
-							Try all five for {TRIAL.days} days. It costs $0 today.
+							See all five on {TOP_PLAN.name}. Your first check is free.
 						</span>
 						<span className="mt-1 block text-[15px]/6 text-zinc-600">
-							A card is needed to start the trial. Cancel any time before it ends.
+							No card for the first check. Pay by the month or the year, and cancel any time.
 						</span>
 					</p>
 					<a

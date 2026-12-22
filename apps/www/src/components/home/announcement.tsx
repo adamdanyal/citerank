@@ -2,7 +2,7 @@ import { cloudSignupUrl } from "@workspace/config/referrals";
 import { ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { trackEvent } from "@/lib/posthog";
-import { TRIAL_BUTTON } from "@/lib/sign-up";
+import { START_BUTTON } from "@/lib/sign-up";
 
 const FROM = "marketing-page-cta";
 const SIGN_UP = cloudSignupUrl(FROM);
@@ -21,7 +21,7 @@ const MESSAGES = [
 		href: "/ai-visibility-methodology",
 	},
 	{ id: "workspace", text: "Workspace, Chat and MCP in one place.", action: "Start now", href: SIGN_UP },
-	{ id: "tools", text: "Track ChatGPT, Gemini and Google’s AI every day.", action: TRIAL_BUTTON, href: SIGN_UP },
+	{ id: "tools", text: "Track ChatGPT, Gemini and Google’s AI every day.", action: START_BUTTON, href: SIGN_UP },
 ];
 
 const TURN_MS = 4000;

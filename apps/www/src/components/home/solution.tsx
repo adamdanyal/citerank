@@ -3,9 +3,9 @@ import { cloudSignupUrl } from "@workspace/config/referrals";
 import { ArrowRight, Check } from "lucide-react";
 import type { CSSProperties } from "react";
 import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
-import { ENTRY_PLAN, toolsOnSale } from "@/data/product";
+import { STARTER_PLAN, toolsOnSale } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
-import { TRIAL_BUTTON } from "@/lib/sign-up";
+import { START_BUTTON } from "@/lib/sign-up";
 import { usePhase } from "./moving";
 import { SOLUTION_STEPS } from "./steps";
 import { SectionHeading } from "./ui";
@@ -215,7 +215,7 @@ export function Solution() {
 										aria-hidden="true"
 										className="sol-shine pointer-events-none absolute inset-y-0 left-0 -z-10 w-[35%] [transform:translateX(-130%)] bg-[linear-gradient(100deg,transparent,rgb(255_255_255/0.3),transparent)]"
 									/>
-									{TRIAL_BUTTON}
+									{START_BUTTON}
 									<ArrowRight className="size-4" aria-hidden="true" />
 								</a>
 							</span>
@@ -223,7 +223,7 @@ export function Solution() {
 								to="/pricing"
 								className={`${BUTTON} bg-white text-zinc-950 ring-1 ring-inset ring-zinc-200 hover:bg-zinc-50 hover:ring-zinc-300`}
 							>
-								See plans from ${ENTRY_PLAN.monthlyUsd} a month
+								See plans from ${STARTER_PLAN.monthlyUsd} a month
 							</Link>
 						</div>
 					</div>

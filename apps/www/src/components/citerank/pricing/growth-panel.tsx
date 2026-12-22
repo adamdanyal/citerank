@@ -8,7 +8,7 @@ import { PanelDots } from "@/components/home/panel-dots";
 import { QuickReportForm } from "@/components/report/quick-form";
 import { type AiTool, toolsOnSale } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
-import { TRIAL_BUTTON, TRIAL_NOTE } from "@/lib/sign-up";
+import { START_BUTTON, START_NOTE } from "@/lib/sign-up";
 import { AppLogo, appIconId } from "../v2/app-logo";
 import { ACTION, ACTION_QUIET, DISPLAY, HEADING, LEAD, SMALL } from "../v2/kit";
 

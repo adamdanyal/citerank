@@ -4,18 +4,18 @@ import { Compare } from "@/components/citerank/pricing/compare";
 import { PlanExtras } from "@/components/citerank/pricing/extras";
 import { GrowthPanel } from "@/components/citerank/pricing/growth-panel";
 import { PricingPlans } from "@/components/citerank/pricing/plans";
+import { FitOrNot, StartSteps } from "@/components/citerank/pricing/start-and-fit";
 import { ProductSteps } from "@/components/citerank/pricing/steps";
-import { FitOrNot, TrialSteps } from "@/components/citerank/pricing/trial-and-fit";
 import { Faq } from "@/components/citerank/v2/faq";
 import { DISPLAY, LEAD, PANEL, Page } from "@/components/citerank/v2/kit";
 import { PageShell, PanelSection } from "@/components/citerank/v2/shell";
-import { CUSTOM_PLAN, ENTRY_PLAN, TOP_PLAN, TRIAL, usd, YEARLY_PERCENT_OFF } from "@/data/product";
+import { CUSTOM_PLAN, ENTRY_PLAN, STARTER_PLAN, TOP_PLAN, usd, YEARLY_PERCENT_OFF } from "@/data/product";
 import { PRICING_FAQS } from "@/lib/faqs";
 import { HOME_REPORT_ID } from "@/lib/report";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
 
 const title = "Pricing: AI Visibility Platform Plans · CiteRank.com";
-const description = `CiteRank.com plans: ${ENTRY_PLAN.name} at ${usd(ENTRY_PLAN.monthlyUsd)} a month, ${TOP_PLAN.name} at ${usd(TOP_PLAN.monthlyUsd)}, and custom plans from ${usd(CUSTOM_PLAN.fromMonthlyUsd)}. Every plan starts with a ${TRIAL.days}-day free trial.`;
+const description = `CiteRank.com plans: ${ENTRY_PLAN.name} at ${usd(ENTRY_PLAN.monthlyUsd)} a month, ${STARTER_PLAN.name} at ${usd(STARTER_PLAN.monthlyUsd)}, ${TOP_PLAN.name} at ${usd(TOP_PLAN.monthlyUsd)}, and custom plans from ${usd(CUSTOM_PLAN.fromMonthlyUsd)}. Your first check is free, with no card.`;
 
 export const Route = createFileRoute("/pricing")({
 	head: () => ({
@@ -44,9 +44,9 @@ function PricingPage() {
 				<Page>
 					<h1 className={`${DISPLAY} mx-auto max-w-[18ch] text-ink`}>Pricing for brands and agencies</h1>
 					<p data-speakable className={`${LEAD} mx-auto mt-6 max-w-[58ch] text-zinc-600`}>
-						{ENTRY_PLAN.name} is {usd(ENTRY_PLAN.monthlyUsd)} a month and {TOP_PLAN.name} is {usd(TOP_PLAN.monthlyUsd)}{" "}
-						a month, with {CUSTOM_PLAN.name} billed yearly. Every plan starts with a {TRIAL.days}-day free trial, and
-						paying yearly saves {YEARLY_PERCENT_OFF}%.
+						{ENTRY_PLAN.name} is {usd(ENTRY_PLAN.monthlyUsd)} a month, {STARTER_PLAN.name}{" "}
+						{usd(STARTER_PLAN.monthlyUsd)} and {TOP_PLAN.name} {usd(TOP_PLAN.monthlyUsd)}. Your first check is free with
+						no card, and paying yearly saves {YEARLY_PERCENT_OFF}%.
 					</p>
 					<div className="mt-9">
 						<PricingPlans />
@@ -55,7 +55,7 @@ function PricingPage() {
 			</section>
 
 			<PanelSection>
-				<TrialSteps />
+				<StartSteps />
 			</PanelSection>
 
 			<PanelSection>

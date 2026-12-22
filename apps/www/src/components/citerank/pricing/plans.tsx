@@ -1,7 +1,7 @@
 import { cloudSignupUrl, type ReferralSource } from "@workspace/config/referrals";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { ArrowRight, Check } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import { ACTION_WHITE } from "@/components/site-page-kit";
 import {
 	type AiTool,
@@ -18,63 +18,56 @@ import {
 	yearlyPerMonthUsd,
 } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
-import { PLAN_BUTTON } from "@/lib/sign-up";
 import { AppLogo, appIconId } from "../v2/app-logo";
 import { ACTION, FOCUS } from "../v2/kit";
 
 type Billing = "monthly" | "annual";
 
 const SIGN_UP_FROM: Record<ProductPlan["key"], ReferralSource> = {
+	lite: "marketing-plan-lite",
 	starter: "marketing-plan-starter",
 	growth: "marketing-page-cta",
 };
 
-const FOR: Record<ProductPlan["key"], string> = {
-	starter: "For small teams getting started with tracking and improving their AI visibility.",
-	growth: "For growing teams that track their AI visibility and write content for AI search.",
+/* The words before the price on each plan's button. */
+const ACTION_WORDS: Record<ProductPlan["key"], string> = {
+	lite: "Keep watching for",
+	starter: "Start fixing for",
+	growth: "Start for",
 };
 
-/* About how many pages a plan's AI allowance writes or improves in a month, as the app's plan cards say it. */
-const CONTENT: Record<ProductPlan["key"], { pages: number; optimizations: number }> = {
-	starter: { pages: 25, optimizations: 50 },
-	growth: { pages: 125, optimizations: 250 },
-};
+/* The plan to pick: its box is tinted and its button filled. */
+const PICKED: ProductPlan["key"] = "starter";
+
+export const PAY_LINE = "No trial. Pay by the month or the year, and cancel any time.";
 
 const count = (amount: number) => amount.toLocaleString("en-US");
 const dollarsAndCents = (amount: number) =>
 	`$${amount.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(amount) ? 0 : 2 })}`;
 
-function lines(plan: ProductPlan): string[] {
-	const content = CONTENT[plan.key];
-	const shared = [
-		`${plan.brands} ${plan.brands === 1 ? "brand" : "brands"}`,
-		`${count(plan.prompts)} questions tracked`,
-		`${planTools(plan).length} AI tools`,
-	];
-	const work = [
-		`${count(plan.siteAuditsPerMonth)} site audits a month`,
-		`${count(plan.contentBriefsPerMonth)} content briefs a month`,
-		`Up to ${content.pages} new pages or ${content.optimizations} page optimizations a month`,
-	];
-	if (plan.key === "starter") {
-		return [
-			...shared,
-			"Each question asked once a day",
-			"Unlimited seats",
-			...work,
-			"Chat, AI agents and MCP",
-			"Team roles and settings",
-		];
-	}
+const NUMBER_WORDS = ["None", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+
+/* A short list of tools is named; a longer one is counted. */
+function toolsValue(tools: AiTool[]): string {
+	if (tools.length <= 2) return tools.map((tool) => tool.label).join(", ");
+	return NUMBER_WORDS[tools.length] ?? String(tools.length);
+}
+
+/** The same four rows on every plan's box, in the same order. */
+export function planRows(plan: ProductPlan): [string, string][] {
 	return [
-		...shared,
-		"Tracking in more than one country",
-		...work,
-		`${plan.aiUsageMultiple}x AI usage`,
-		"MCP that can create and change",
-		"White-label reports",
-		"Add-ons for more tracking and brands",
+		["AI tools", toolsValue(planTools(plan))],
+		["Checked", plan.checked === "daily" ? "Every day" : "Every 7 days"],
+		["AI agents and content", plan.agentsAndContent ? "Yes" : "No"],
+		["Brands", String(plan.brands)],
 	];
+}
+
+/** A plan's button: what it does, then the price paid for the period picked. */
+export function planButton(plan: ProductPlan, yearly: boolean): string {
+	return yearly
+		? `${ACTION_WORDS[plan.key]} ${usd(plan.yearlyUsd)} a year`
+		: `${ACTION_WORDS[plan.key]} ${usd(plan.monthlyUsd)}`;
 }
 
 const CUSTOM_LINES = [
@@ -126,7 +119,7 @@ function YearlySwitch({ plan, on, onChange }: { plan: string; on: boolean; onCha
 const TIP =
 	"rounded-lg bg-white px-2 py-1.5 text-[0.75rem] leading-4 font-medium text-ink shadow-[0_6px_20px_-6px_rgb(26_25_23/0.3)] ring-1 ring-zinc-200 [&>:last-child]:hidden";
 
-/* The tick on a tool that is in the plan, or that the visitor has added. */
+/* The tick on a tool that is in the plan. */
 function TileTick() {
 	return (
 		<span
@@ -204,85 +197,7 @@ function ExtraTools() {
 }
 
 const BLOCK_LABEL = "text-[0.8125rem] leading-[1.4] text-zinc-600";
-
-function Card({
-	name,
-	about,
-	price,
-	billing,
-	note,
-	tools,
-	extras,
-	action,
-	listLabel,
-	items,
-	picked = false,
-}: {
-	name: string;
-	about: string;
-	price: ReactNode;
-	/** The yearly switch, on the plans that are sold by the month or the year. */
-	billing?: ReactNode;
-	note: ReactNode;
-	tools: AiTool[];
-	/** What the plan can add to its AI tools, or the sentence that says where they are added. */
-	extras?: ReactNode;
-	action: ReactNode;
-	listLabel: string;
-	items: string[];
-	/** Set on the plan to pick: its box is tinted and its name carries a tag. */
-	picked?: boolean;
-}) {
-	return (
-		<article
-			className={`flex min-w-0 flex-col rounded-xl px-7 pt-[30px] pb-7 text-left lg:row-span-8 lg:grid lg:grid-rows-subgrid lg:gap-y-0 ${
-				picked ? "bg-blue-100/60" : "bg-zinc-50"
-			}`}
-		>
-			<div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-				<h2 className="font-heading text-[1.75rem] leading-[1.5] font-semibold text-ink">{name}</h2>
-				{picked ? (
-					<span className="rounded bg-blue-200 px-[7px] py-[3px] text-[0.6875rem] leading-[0.9375rem] font-medium text-blue-800">
-						Most popular
-					</span>
-				) : null}
-			</div>
-			<p className="text-[0.875rem] leading-[1.5] text-zinc-600">{about}</p>
-			<div className="mt-6 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
-				<p className="flex items-baseline gap-1.5">{price}</p>
-				{billing}
-			</div>
-			<p className={`${BLOCK_LABEL} mt-1.5`}>{note}</p>
-			<div className="mt-5">
-				<p className={BLOCK_LABEL}>Included</p>
-				<div className="mt-3">
-					<ToolMarks tools={tools} />
-				</div>
-				{extras ? <div className="mt-6">{extras}</div> : null}
-			</div>
-			<div className="mt-5">{action}</div>
-			<p className={`${BLOCK_LABEL} mt-7`}>{listLabel}</p>
-			<ul className="mt-3">
-				{items.map((item) => (
-					<li
-						key={item}
-						className="flex items-center gap-2.5 border-t border-zinc-200 py-[13px] text-[0.875rem] leading-[1.35] text-ink"
-					>
-						<span
-							aria-hidden="true"
-							className="grid size-4 shrink-0 place-items-center rounded-full text-zinc-600 ring-1 ring-inset ring-zinc-300"
-						>
-							<Check className="size-2.5" strokeWidth={2.5} />
-						</span>
-						<span>{item}</span>
-					</li>
-				))}
-			</ul>
-		</article>
-	);
-}
-
-const FIGURE = "font-heading text-[2.75rem] leading-[1.1] font-semibold tracking-[-0.04em] text-ink";
+const FIGURE = "font-heading text-[2.75rem] leading-[1.1] font-semibold tracking-[-0.04em] text-ink tabular-nums";
 const PER = "text-[0.8125rem] leading-none text-zinc-600";
 
 /* The line under a price: how the plan is billed. */
@@ -291,15 +206,8 @@ function PriceNote({ plan, yearly }: { plan: ProductPlan; yearly: boolean }) {
 	return "Billed monthly";
 }
 
-/* The tools a plan can add, with what a pack holds and where it is bought; or where a plan without them finds them. */
-function PlanExtras({ plan }: { plan: ProductPlan }) {
-	if (!plan.addOns) {
-		return (
-			<p className={BLOCK_LABEL}>
-				Additional AI tools are not on {plan.name}. You can add them on {TOP_PLAN.name} or {CUSTOM_PLAN.name}.
-			</p>
-		);
-	}
+/* The tools Growth can add, as tiles that name themselves and their price, and where they are bought. */
+function PlanExtras() {
 	return (
 		<>
 			<p className={BLOCK_LABEL}>Additional AI tools, {EXTRA_PRICE_RANGE} a month each</p>
@@ -307,17 +215,123 @@ function PlanExtras({ plan }: { plan: ProductPlan }) {
 				<ExtraTools />
 			</div>
 			<p className={`${BLOCK_LABEL} mt-2.5`}>
-				<span className="font-medium text-ink">Not included in the free trial.</span> You add them in the app once your
-				paid plan starts, at {SLOTS_PER_PACK} questions a month for each tool.
+				You add them in the app on {TOP_PLAN.name}, at {SLOTS_PER_PACK} questions a month for each tool.
 			</p>
 		</>
 	);
 }
 
+/* One plan's box: name and price with the yearly switch, its sentence, the four rows, one button, and Growth's extra tools. */
+function PlanCard({
+	plan,
+	yearly,
+	onYearly,
+	from,
+}: {
+	plan: ProductPlan;
+	yearly: boolean;
+	onYearly: (on: boolean) => void;
+	from: string;
+}) {
+	const picked = plan.key === PICKED;
+	const shown = dollarsAndCents(yearly ? yearlyPerMonthUsd(plan) : plan.monthlyUsd);
+	return (
+		<article
+			className={`flex min-w-0 flex-col rounded-xl px-7 pt-[30px] pb-7 text-left lg:row-span-5 lg:grid lg:grid-rows-subgrid lg:gap-y-0 ${
+				picked ? "bg-blue-100/60" : "bg-zinc-50"
+			}`}
+		>
+			<div>
+				<h2 className="font-heading text-[1.75rem] leading-[1.5] font-semibold text-ink">{plan.name}</h2>
+				<div className="mt-3 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+					<p className="flex items-baseline gap-1.5">
+						<span className={FIGURE}>{shown}</span>
+						<span className={PER}>/month</span>
+					</p>
+					<YearlySwitch plan={plan.name} on={yearly} onChange={onYearly} />
+				</div>
+				<p className={`${BLOCK_LABEL} mt-1.5 tabular-nums`}>
+					<PriceNote plan={plan} yearly={yearly} />
+				</p>
+			</div>
+			<p className="mt-5 text-[0.9375rem] leading-[1.5] text-pretty text-ink">{plan.sentence}</p>
+			<dl className="mt-6">
+				{planRows(plan).map(([label, value]) => (
+					<div
+						key={label}
+						className="flex items-baseline justify-between gap-4 border-t border-zinc-200 py-[11px] text-[0.875rem] leading-[1.35]"
+					>
+						<dt className="text-zinc-600">{label}</dt>
+						<dd className="text-right font-medium text-ink tabular-nums">{value}</dd>
+					</div>
+				))}
+			</dl>
+			<div className="mt-5">
+				<a
+					href={cloudSignupUrl(SIGN_UP_FROM[plan.key])}
+					onClick={() => trackEvent("plan_click", { plan: plan.key, from })}
+					className={`w-full tabular-nums ${picked ? ACTION : ACTION_WHITE}`}
+				>
+					{planButton(plan, yearly)}
+					<ArrowRight className="size-4" aria-hidden="true" />
+				</a>
+			</div>
+			<div className={plan.addOns ? "mt-6" : ""}>{plan.addOns ? <PlanExtras /> : null}</div>
+		</article>
+	);
+}
+
+/* The custom plan under the three: what it holds, the tools it tracks and one way to ask for it. */
+function CustomCard() {
+	return (
+		<article className="grid min-w-0 gap-x-10 gap-y-6 rounded-xl bg-zinc-50 px-7 pt-[30px] pb-7 text-left lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+			<div className="min-w-0">
+				<h2 className="font-heading text-[1.75rem] leading-[1.5] font-semibold text-ink">{CUSTOM_PLAN.name}</h2>
+				<p className="text-[0.875rem] leading-[1.5] text-zinc-600">
+					For large companies and agencies that manage AI visibility at scale.
+				</p>
+				<p className={`${FIGURE} mt-6`}>Custom</p>
+				<p className={`${BLOCK_LABEL} mt-1.5 tabular-nums`}>
+					From {usd(CUSTOM_PLAN.fromMonthlyUsd)} a month, billed yearly
+				</p>
+				<div className="mt-5">
+					<p className={BLOCK_LABEL}>Included</p>
+					<div className="mt-3">
+						<ToolMarks tools={toolsOnSale()} />
+					</div>
+				</div>
+				<a href="mailto:team@citerank.com?subject=Custom%20plan" className={`mt-6 w-full ${ACTION_WHITE}`}>
+					Contact us
+					<ArrowRight className="size-4" aria-hidden="true" />
+				</a>
+			</div>
+			<div className="min-w-0">
+				<p className={BLOCK_LABEL}>Everything in {TOP_PLAN.name}, plus:</p>
+				<ul className="mt-3 sm:columns-2 sm:gap-x-8">
+					{CUSTOM_LINES.map((item) => (
+						<li
+							key={item}
+							className="flex break-inside-avoid items-center gap-2.5 border-t border-zinc-200 py-[13px] text-[0.875rem] leading-[1.35] text-ink"
+						>
+							<span
+								aria-hidden="true"
+								className="grid size-4 shrink-0 place-items-center rounded-full text-zinc-600 ring-1 ring-inset ring-zinc-300"
+							>
+								<Check className="size-2.5" strokeWidth={2.5} />
+							</span>
+							<span>{item}</span>
+						</li>
+					))}
+				</ul>
+			</div>
+		</article>
+	);
+}
+
 /*
- * The three plans as the first thing on the pricing page. Each box holds its
- * price with the yearly switch beside it, the AI tools it tracks, the ones it
- * can add, one button, then what the plan holds.
+ * The plans as the first thing on the pricing page: three boxes in one row from
+ * a laptop up, stacked on a phone, the line on how they are paid, then the
+ * custom plan under them.
  */
 export function PricingPlans({ from = "pricing" }: { from?: string }) {
 	const [billing, setBilling] = useState<Billing>("monthly");
@@ -329,57 +343,16 @@ export function PricingPlans({ from = "pricing" }: { from?: string }) {
 	}
 
 	return (
-		<div className="grid grid-cols-[minmax(0,1fr)] gap-y-2.5 lg:grid-cols-3 lg:gap-x-2.5 lg:gap-y-0">
-			{PRODUCT_PLANS.map((plan, index) => {
-				const top = plan.key === TOP_PLAN.key;
-				const before = PRODUCT_PLANS[index - 1];
-				const shown = dollarsAndCents(yearly ? yearlyPerMonthUsd(plan) : plan.monthlyUsd);
-				return (
-					<Card
-						key={plan.key}
-						name={plan.name}
-						about={FOR[plan.key]}
-						price={
-							<>
-								<span className={FIGURE}>{shown}</span>
-								<span className={PER}>/month</span>
-							</>
-						}
-						billing={<YearlySwitch plan={plan.name} on={yearly} onChange={turn} />}
-						note={<PriceNote plan={plan} yearly={yearly} />}
-						tools={planTools(plan)}
-						extras={<PlanExtras plan={plan} />}
-						action={
-							<a
-								href={cloudSignupUrl(SIGN_UP_FROM[plan.key])}
-								onClick={() => trackEvent("plan_click", { plan: plan.key, from })}
-								className={`w-full ${top ? ACTION : ACTION_WHITE}`}
-							>
-								{PLAN_BUTTON}
-								<ArrowRight className="size-4" aria-hidden="true" />
-							</a>
-						}
-						listLabel={before ? `Everything in ${before.name}, plus:` : "This includes:"}
-						items={lines(plan)}
-						picked={top}
-					/>
-				);
-			})}
-			<Card
-				name={CUSTOM_PLAN.name}
-				about="For large companies and agencies that manage AI visibility at scale."
-				price={<span className={FIGURE}>Custom</span>}
-				note={`From ${usd(CUSTOM_PLAN.fromMonthlyUsd)} a month, billed yearly`}
-				tools={toolsOnSale()}
-				action={
-					<a href="mailto:team@citerank.com?subject=Custom%20plan" className={`w-full ${ACTION_WHITE}`}>
-						Contact us
-						<ArrowRight className="size-4" aria-hidden="true" />
-					</a>
-				}
-				listLabel={`Everything in ${TOP_PLAN.name}, plus:`}
-				items={CUSTOM_LINES}
-			/>
+		<div>
+			<div className="grid grid-cols-[minmax(0,1fr)] gap-y-2.5 lg:grid-cols-3 lg:gap-x-2.5 lg:gap-y-0">
+				{PRODUCT_PLANS.map((plan) => (
+					<PlanCard key={plan.key} plan={plan} yearly={yearly} onYearly={turn} from={from} />
+				))}
+			</div>
+			<p className={`${BLOCK_LABEL} mt-4 text-center`}>{PAY_LINE}</p>
+			<div className="mt-2.5">
+				<CustomCard />
+			</div>
 		</div>
 	);
 }

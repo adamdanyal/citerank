@@ -1,9 +1,9 @@
-import { ENTRY_PLAN, planTools, TOOL_COUNT, TOP_PLAN, toolNames } from "@/data/product";
+import { planTools, STARTER_PLAN, TOOL_COUNT, TOP_PLAN, toolNames } from "@/data/product";
 import { CARD, SectionHeading } from "./ui";
 
 const count = (value: number) => value.toLocaleString("en-US");
 
-const STARTER = ENTRY_PLAN.name;
+const STARTER = STARTER_PLAN.name;
 const GROWTH = TOP_PLAN.name;
 const GROWTH_TOOLS = planTools(TOP_PLAN).length;
 const EXTRA_TOOLS = TOOL_COUNT - GROWTH_TOOLS;
@@ -12,22 +12,22 @@ const FIGURES = [
 	{
 		value: count(TOP_PLAN.prompts),
 		label: "questions tracked",
-		note: `On ${GROWTH}, each asked once a day. ${STARTER} tracks ${count(ENTRY_PLAN.prompts)}.`,
+		note: `On ${GROWTH}, each asked once a day. ${STARTER} tracks ${count(STARTER_PLAN.prompts)}.`,
 	},
 	{
 		value: count(GROWTH_TOOLS),
 		label: "AI tools",
-		note: `On ${GROWTH}${EXTRA_TOOLS > 0 ? `, with ${EXTRA_TOOLS} more as add-ons` : ""}. ${STARTER} follows ${toolNames(planTools(ENTRY_PLAN))}.`,
+		note: `On ${GROWTH}${EXTRA_TOOLS > 0 ? `, with ${EXTRA_TOOLS} more as add-ons` : ""}. ${STARTER} follows ${toolNames(planTools(STARTER_PLAN))}.`,
 	},
 	{
 		value: count(TOP_PLAN.siteAuditsPerMonth),
 		label: "site audits a month",
-		note: `On ${GROWTH}. ${STARTER} includes ${count(ENTRY_PLAN.siteAuditsPerMonth)}.`,
+		note: `On ${GROWTH}. ${STARTER} includes ${count(STARTER_PLAN.siteAuditsPerMonth)}.`,
 	},
 	{
 		value: count(TOP_PLAN.contentBriefsPerMonth),
 		label: "content briefs a month",
-		note: `On ${GROWTH}. ${STARTER} includes ${count(ENTRY_PLAN.contentBriefsPerMonth)}.`,
+		note: `On ${GROWTH}. ${STARTER} includes ${count(STARTER_PLAN.contentBriefsPerMonth)}.`,
 	},
 ];
 

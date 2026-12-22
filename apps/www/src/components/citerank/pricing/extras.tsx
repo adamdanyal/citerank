@@ -10,7 +10,7 @@ import {
 	MousePointerClick,
 	ShieldCheck,
 } from "lucide-react";
-import { CUSTOM_PLAN, ENTRY_PLAN } from "@/data/product";
+import { CUSTOM_PLAN, STARTER_PLAN } from "@/data/product";
 import { BODY, CARD, SUBHEAD } from "../v2/kit";
 import { SectionHead } from "./parts";
 
@@ -73,8 +73,8 @@ function IconTile({ icon: Icon }: { icon: LucideIcon }) {
 export function PlanExtras() {
 	return (
 		<div>
-			<SectionHead title="What every plan includes">
-				From {ENTRY_PLAN.name} to {CUSTOM_PLAN.name}, these come with the price.
+			<SectionHead title="What Starter, Growth and Custom include">
+				From {STARTER_PLAN.name} to {CUSTOM_PLAN.name}, these come with the price.
 			</SectionHead>
 
 			<ul className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-5 sm:grid-cols-2 lg:mt-12 lg:gap-8 xl:grid-cols-3">

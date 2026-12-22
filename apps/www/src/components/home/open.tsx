@@ -3,7 +3,7 @@ import { ArrowRight, Check, Minus, Plug } from "lucide-react";
 import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
 import { toolsOnSale } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
-import { TRIAL_BUTTON } from "@/lib/sign-up";
+import { START_BUTTON } from "@/lib/sign-up";
 import { usePhase } from "./moving";
 import { SectionHeading } from "./ui";
 
@@ -78,7 +78,7 @@ export function Open() {
 								onClick={() => trackEvent("signup_click", { from: FROM })}
 								className={`${BUTTON} bg-blue-600 text-white hover:bg-blue-700`}
 							>
-								{TRIAL_BUTTON}
+								{START_BUTTON}
 								<ArrowRight className="size-4" aria-hidden="true" />
 							</a>
 						</div>

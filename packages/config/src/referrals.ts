@@ -38,6 +38,7 @@ export type ReferralSource =
 	| "demo-header"
 	| "demo-read-only"
 	| "demo-opportunities"
+	| "marketing-plan-lite"
 	| "marketing-plan-starter"
 	| "marketing-plan-basic"
 	| "marketing-plan-pro"

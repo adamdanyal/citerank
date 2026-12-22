@@ -2,7 +2,7 @@ import { cloudSignupUrl } from "@workspace/config/referrals";
 import { ChevronDown, Minus } from "lucide-react";
 import { useId, useState } from "react";
 import { type Cell, type CompareGroup, PLAN_COMPARISON } from "@/data/plan-comparison";
-import { CUSTOM_PLAN, ENTRY_PLAN, TOP_PLAN, usd } from "@/data/product";
+import { CUSTOM_PLAN, STARTER_PLAN, TOP_PLAN, usd } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
 import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 import { ACTION_SM, BODY, FOCUS, HEADING, LEAD, SMALL, Tick } from "../v2/kit";
@@ -11,8 +11,8 @@ const COLUMNS = "grid grid-cols-3 gap-x-3 sm:grid-cols-[minmax(0,1.7fr)_repeat(3
 
 const PLANS = [
 	{
-		name: ENTRY_PLAN.name,
-		price: `${usd(ENTRY_PLAN.monthlyUsd)} a month`,
+		name: STARTER_PLAN.name,
+		price: `${usd(STARTER_PLAN.monthlyUsd)} a month`,
 		href: cloudSignupUrl("marketing-plan-starter"),
 	},
 	{ name: TOP_PLAN.name, price: `${usd(TOP_PLAN.monthlyUsd)} a month`, href: cloudSignupUrl("marketing-page-cta") },
@@ -104,7 +104,7 @@ export function Compare() {
 			<div className="mx-auto max-w-[46rem] text-center">
 				<h2 className={`${HEADING} text-ink`}>Compare plans and features</h2>
 				<p className={`${LEAD} mt-4 text-zinc-600`}>
-					Every plan has the core features. The limits and the AI tools differ.
+					Every limit and feature of Starter, Growth and Custom. Lite is on its card above.
 				</p>
 				<button
 					type="button"

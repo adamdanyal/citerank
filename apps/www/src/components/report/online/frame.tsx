@@ -3,7 +3,7 @@ import { createContext, type ReactNode, type RefObject, useContext, useEffect, u
 import { ACTION_QUIET, ACTION_SM, FOCUS, LINK, SMALL, WRAP } from "@/components/citerank/v2/kit";
 import { SKIP_LINK } from "@/components/citerank/v2/shell";
 import { Logo } from "@/components/logo";
-import { START_BUTTON } from "@/components/report/quick-form";
+import { BOX_BUTTON } from "@/components/report/quick-form";
 
 export interface ReportPart {
 	id: string;
@@ -204,7 +204,7 @@ export function ReportFrame({
 					<p>A free AI visibility report by CiteRank.com.</p>
 					<p className="flex flex-wrap gap-x-6 gap-y-2">
 						<a href="/" className={`${LINK} text-ink`}>
-							{START_BUTTON}
+							{BOX_BUTTON}
 						</a>
 						<a href="/legal/privacy" className={`${LINK} text-ink`}>
 							Privacy policy

@@ -333,7 +333,7 @@ export const VALUE = {
 	],
 	ctaTitle: "Measure your own questions",
 	ctaBody: (prompts: number, engines: string, questions: number) =>
-		`Start the free trial: Starter tracks ${prompts} prompts every day in ${engines}, so this report’s ${questions} questions and ${Math.max(prompts - questions, 0)} of your own fit in.`,
+		`Starter tracks ${prompts} prompts every day in ${engines}, so this report’s ${questions} questions and ${Math.max(prompts - questions, 0)} of your own fit in.`,
 	steps: (domain: string, questions: number, country: string) => [
 		`Add ${domain} as your brand: the setup wizard usually takes a few minutes.`,
 		`Track this report’s ${questions} questions as prompts in ${country}, and add your own.`,

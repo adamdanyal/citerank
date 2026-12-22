@@ -118,7 +118,12 @@ export const PRODUCT_PLANS: ProductPlan[] = [
 		addOns: false,
 		checked: "daily",
 		agentsAndContent: true,
-		adds: ["Unlimited users", "Questions asked every day", "Chat, AI agents and the action list", "Connect Claude or ChatGPT to your data"],
+		adds: [
+			"Unlimited users",
+			"Questions asked every day",
+			"Chat, AI agents and the action list",
+			"Connect Claude or ChatGPT to your data",
+		],
 	},
 	{
 		key: "growth",

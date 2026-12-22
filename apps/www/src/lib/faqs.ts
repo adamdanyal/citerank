@@ -4,8 +4,8 @@ import {
 	ENTRY_PLAN,
 	planTools,
 	SLOTS_PER_PACK,
+	STARTER_PLAN,
 	TOP_PLAN,
-	TRIAL,
 	toolNames,
 	toolsOnSale,
 	usd,
@@ -37,7 +37,7 @@ const EXTRA_BRAND = addOnsOnSale("brand")[0];
 export const HOME_FAQS: FaqItem[] = [
 	{
 		question: "What is CiteRank.com?",
-		answer: `CiteRank.com is an AI visibility platform. It shows how ChatGPT, Gemini and Google’s AI mention your brand, lists what to fix, and our AI agents write and update pages for your site. Plans start at $${ENTRY_PLAN.monthlyUsd} a month, with no sales call.`,
+		answer: `CiteRank.com is an AI visibility platform. It shows how ChatGPT, Gemini and Google’s AI mention your brand, lists what to fix, and our AI agents write and update pages for your site. Plans start at $${STARTER_PLAN.monthlyUsd} a month, with no sales call.`,
 	},
 	{
 		question: "How does CiteRank.com improve AI search rankings?",
@@ -50,11 +50,11 @@ export const HOME_FAQS: FaqItem[] = [
 	},
 	{
 		question: "How much does CiteRank.com cost?",
-		answer: `${ENTRY_PLAN.name} is $${ENTRY_PLAN.monthlyUsd} a month for ${ENTRY_PLAN.brands} brand and ${ENTRY_PLAN.prompts} questions on ${toolNames(planTools(ENTRY_PLAN))}. ${TOP_PLAN.name} is $${TOP_PLAN.monthlyUsd} a month for ${TOP_PLAN.brands} brands and ${TOP_PLAN.prompts} questions on ${planTools(TOP_PLAN).length} AI tools. A year paid at once costs ${usd(ENTRY_PLAN.yearlyUsd)} or ${usd(TOP_PLAN.yearlyUsd)}, and custom plans start at ${usd(CUSTOM_PLAN.fromMonthlyUsd)} a month.`,
+		answer: `${STARTER_PLAN.name} is $${STARTER_PLAN.monthlyUsd} a month for ${STARTER_PLAN.brands} brand and ${STARTER_PLAN.prompts} questions on ${toolNames(planTools(STARTER_PLAN))}. ${TOP_PLAN.name} is $${TOP_PLAN.monthlyUsd} a month for ${TOP_PLAN.brands} brands and ${TOP_PLAN.prompts} questions on ${planTools(TOP_PLAN).length} AI tools. A year paid at once costs ${usd(STARTER_PLAN.yearlyUsd)} or ${usd(TOP_PLAN.yearlyUsd)}, and custom plans start at ${usd(CUSTOM_PLAN.fromMonthlyUsd)} a month.`,
 	},
 	{
 		question: "Can I try CiteRank.com for free?",
-		answer: `Yes. Every plan starts with a ${TRIAL.days}-day free trial, and you need a card to start it. Your plan begins when the trial ends, unless you cancel first.`,
+		answer: `Yes. Every new account gets a free first check with no card: its questions are asked once on ChatGPT and Gemini. You pick a plan when you want it kept up to date.`,
 	},
 	{
 		question: "How quickly can I see results?",
@@ -83,7 +83,7 @@ export const HOME_FAQS: FaqItem[] = [
 	},
 	{
 		question: "Can I track more than one brand?",
-		answer: `Yes. ${ENTRY_PLAN.name} covers ${ENTRY_PLAN.brands} brand and ${TOP_PLAN.name} covers ${TOP_PLAN.brands}. Each extra brand on ${TOP_PLAN.name} costs ${usd(EXTRA_BRAND?.monthlyUsd ?? 0)} a month.`,
+		answer: `Yes. ${STARTER_PLAN.name} covers ${STARTER_PLAN.brands} brand and ${TOP_PLAN.name} covers ${TOP_PLAN.brands}. Each extra brand on ${TOP_PLAN.name} costs ${usd(EXTRA_BRAND?.monthlyUsd ?? 0)} a month.`,
 	},
 	{
 		question: "Can I use CiteRank.com from ChatGPT or Claude?",
@@ -107,11 +107,11 @@ export const HOME_FAQS: FaqItem[] = [
 	},
 	{
 		question: "How often does it run?",
-		answer: `Every question is asked once a day on each AI tool in your plan. You can also start a run yourself, up to ${ENTRY_PLAN.onDemandRunsPerDay} times a day on ${ENTRY_PLAN.name} and ${TOP_PLAN.onDemandRunsPerDay} on ${TOP_PLAN.name}. Each answer is kept in full, so you can read what the AI said.`,
+		answer: `Every question is asked once a day on each AI tool in your plan. You can also start a run yourself, up to ${STARTER_PLAN.onDemandRunsPerDay} times a day on ${STARTER_PLAN.name} and ${TOP_PLAN.onDemandRunsPerDay} on ${TOP_PLAN.name}. Each answer is kept in full, so you can read what the AI said.`,
 	},
 	{
 		question: "Will CiteRank.com write new articles for me?",
-		answer: `Yes, as drafts you approve. An AI agent writes or fixes a page from your questions and the pages AI already quotes, and checks it against the brand facts you approved. ${ENTRY_PLAN.name} includes ${ENTRY_PLAN.contentBriefsPerMonth} content briefs a month and ${TOP_PLAN.name} ${TOP_PLAN.contentBriefsPerMonth}.`,
+		answer: `Yes, as drafts you approve. An AI agent writes or fixes a page from your questions and the pages AI already quotes, and checks it against the brand facts you approved. ${STARTER_PLAN.name} includes ${STARTER_PLAN.contentBriefsPerMonth} content briefs a month and ${TOP_PLAN.name} ${TOP_PLAN.contentBriefsPerMonth}.`,
 	},
 ];
 
@@ -128,11 +128,11 @@ export const PRICING_FAQS: FaqItem[] = [
 	},
 	{
 		question: "Is CiteRank.com free?",
-		answer: `No, but every plan starts with a ${TRIAL.days}-day free trial. You need a card to start it, and your plan begins when the trial ends. Plans start at ${usd(ENTRY_PLAN.monthlyUsd)} a month, or ${usd(ENTRY_PLAN.yearlyUsd)} a year, with unlimited team members and no sales call.`,
+		answer: `No, but your first check is free and needs no card. After it you pick a plan, paid from its first day. Plans start at ${usd(ENTRY_PLAN.monthlyUsd)} a month, or ${usd(ENTRY_PLAN.yearlyUsd)} a year, with no sales call.`,
 	},
 	{
-		question: "Do I need a credit card to start the free trial?",
-		answer: `Yes. The ${TRIAL.days}-day free trial needs a card, and your plan starts by itself when the trial ends. You can cancel at any time before then from your billing settings. There is no free plan and no trial without a card.`,
+		question: "Do I need a card to start?",
+		answer: `No. Your first check is free and needs no card. You add a card when you pick a plan, which is paid by the month or the year from its first day. You can cancel any time from your billing settings.`,
 	},
 	{
 		question: "Can I cancel my CiteRank.com plan any time?",
@@ -140,7 +140,7 @@ export const PRICING_FAQS: FaqItem[] = [
 	},
 	{
 		question: "Which plan is right for me?",
-		answer: `Pick ${ENTRY_PLAN.name} for ${ENTRY_PLAN.brands} brand and ${ENTRY_PLAN.prompts} questions on ${toolNames(planTools(ENTRY_PLAN))}. Pick ${TOP_PLAN.name} for up to ${TOP_PLAN.brands} brands, ${TOP_PLAN.prompts} questions on ${planTools(TOP_PLAN).length} AI tools and reports under your own name. Past that, a custom plan starts at ${CUSTOM_PLAN.prompts.toLocaleString("en-US")} questions.`,
+		answer: `Pick ${STARTER_PLAN.name} for ${STARTER_PLAN.brands} brand and ${STARTER_PLAN.prompts} questions on ${toolNames(planTools(STARTER_PLAN))}. Pick ${TOP_PLAN.name} for up to ${TOP_PLAN.brands} brands, ${TOP_PLAN.prompts} questions on ${planTools(TOP_PLAN).length} AI tools and reports under your own name. Past that, a custom plan starts at ${CUSTOM_PLAN.prompts.toLocaleString("en-US")} questions.`,
 	},
 	{
 		question: `Do you offer custom plans beyond ${TOP_PLAN.name}?`,
@@ -161,11 +161,11 @@ export const PRICING_FAQS: FaqItem[] = [
 	},
 	{
 		question: "Do I need to talk to sales to sign up?",
-		answer: `No. ${ENTRY_PLAN.name} and ${TOP_PLAN.name} are self-serve: you sign up, start the trial and begin tracking without a demo or a sales call. Both include unlimited team members, the API and the MCP server. Only a custom plan needs a conversation.`,
+		answer: `No. ${STARTER_PLAN.name} and ${TOP_PLAN.name} are self-serve: you sign up, start the trial and begin tracking without a demo or a sales call. Both include unlimited team members, the API and the MCP server. Only a custom plan needs a conversation.`,
 	},
 	{
 		question: "How often does CiteRank.com run my prompts?",
-		answer: `Every question is asked once a day on each AI tool in your plan. You can also start a run yourself, up to ${ENTRY_PLAN.onDemandRunsPerDay} times a day on ${ENTRY_PLAN.name} and ${TOP_PLAN.onDemandRunsPerDay} on ${TOP_PLAN.name}. Each answer is kept in full, so you can read what the AI said.`,
+		answer: `Every question is asked once a day on each AI tool in your plan. You can also start a run yourself, up to ${STARTER_PLAN.onDemandRunsPerDay} times a day on ${STARTER_PLAN.name} and ${TOP_PLAN.onDemandRunsPerDay} on ${TOP_PLAN.name}. Each answer is kept in full, so you can read what the AI said.`,
 	},
 	{
 		question: "Does CiteRank.com have an API or MCP server?",
@@ -255,7 +255,7 @@ export const DIRECTORY_FAQS: FaqItem[] = [
 	},
 	{
 		question: "How do I choose the best AI visibility tool?",
-		answer: `The right tool depends on which AI tools you need to track, your budget, and whether you need extras such as an API or white-label reports. This directory compares 100+ tools feature by feature. CiteRank.com starts at ${usd(ENTRY_PLAN.monthlyUsd)}/mo.`,
+		answer: `The right tool depends on which AI tools you need to track, your budget, and whether you need extras such as an API or white-label reports. This directory compares 100+ tools feature by feature. CiteRank.com starts at ${usd(STARTER_PLAN.monthlyUsd)}/mo.`,
 	},
 	{
 		question: "How does AI visibility tracking work?",

@@ -41,7 +41,7 @@ const BILLING: { value: Billing; label: string }[] = [
 ];
 
 const SIGN_UP_FROM: Record<PlanKey, ReferralSource> = {
-	lite: "marketing-plan-basic",
+	lite: "marketing-plan-lite",
 	starter: "marketing-plan-starter",
 	growth: "marketing-page-cta",
 };

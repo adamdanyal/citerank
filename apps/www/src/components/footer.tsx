@@ -4,7 +4,7 @@ import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { useMenuLinks, useTrackerLinks } from "@/components/citerank/navbar";
 import { SoonTag, WRAP } from "@/components/citerank/v2/kit";
 import { Logo } from "@/components/logo";
-import { ENTRY_PLAN, usd } from "@/data/product";
+import { STARTER_PLAN, usd } from "@/data/product";
 import { externalRel } from "@/lib/external-link";
 import { GLOSSARY_PATH } from "@/lib/glossary-paths";
 import { type MenuLink, useSiteMenu } from "@/lib/site-menu";
@@ -151,7 +151,7 @@ export function Footer({ wide = false }: { wide?: boolean } = {}) {
 							className={`mt-[18px] inline-flex h-8 items-center gap-2 rounded-full bg-white px-3 text-[0.8125rem] font-medium whitespace-nowrap text-ink ring-1 ring-zinc-200 transition-shadow hover:ring-zinc-400 ${RING}`}
 						>
 							<i aria-hidden="true" className="size-[7px] rounded-full bg-rust" />
-							Plans from {usd(ENTRY_PLAN.monthlyUsd)} a month
+							Plans from {usd(STARTER_PLAN.monthlyUsd)} a month
 						</a>
 						<ul className="mt-[22px] flex flex-wrap gap-2">
 							{SOCIALS.map((social) => (
