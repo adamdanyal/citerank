@@ -29,11 +29,12 @@ const SPOTS: { side: "left" | "right"; inset: number; y: number }[] = [
 const LOOP_SECONDS = 16;
 const SIGNAL_SECONDS = 4.8;
 
-/* Only the tools that run today circle the mark: the first three close in, the rest on the outer ring, turning the other way. */
+/* Only the tools that run today circle the mark: three close in, the rest on the outer ring, turning the other way. Google's two tools share one mark, so only one of them is among the three. */
 const TOOLS = toolsOnSale();
+const CLOSE_IN = ["chatgpt", "gemini", "google-ai-overviews"].flatMap((id) => TOOLS.filter((tool) => tool.id === id));
 const ORBITS = [
-	{ tools: TOOLS.slice(0, 3), radius: 78, seconds: 36, back: false, turn: -90 },
-	{ tools: TOOLS.slice(3), radius: 118, seconds: 54, back: true, turn: -54 },
+	{ tools: CLOSE_IN, radius: 78, seconds: 36, back: false, turn: -90 },
+	{ tools: TOOLS.filter((tool) => !CLOSE_IN.includes(tool)), radius: 118, seconds: 54, back: true, turn: -54 },
 ].map((orbit, ring) => ({
 	...orbit,
 	nodes: orbit.tools.map((tool, index) => {
