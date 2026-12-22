@@ -7,6 +7,7 @@ import { ANSWER_COST_USD, summarizeFreeReports } from "../assets/web/src/lib/bil
 const NOW = new Date("2026-12-22T18:00:00Z");
 const run = (over) => ({
 	brand: "Brewline Coffee",
+	domain: "brewline.com",
 	at: "2026-12-22T10:00:00Z",
 	answers: 60,
 	named: 6,
@@ -60,4 +61,9 @@ test("lists the newest report first and counts today and this month apart", () =
 
 test("is empty, not broken, with no report", () => {
 	assert.deepEqual(summarizeFreeReports([], NOW), { today: 0, month: { reports: 0, costUsd: 0, bought: 0 }, rows: [] });
+});
+
+test("carries each report's website to its row", () => {
+	const { rows } = summarizeFreeReports([run({}), run({ brand: "No site", domain: null, at: "2026-12-22T09:00:00Z" })], NOW);
+	assert.deepEqual(rows.map((row) => row.domain), ["brewline.com", null]);
 });

@@ -73,6 +73,7 @@ export function FreeReportAdmin({ stats }: { stats: FreeReportStats }) {
                 <TableRow>
                   <TableHead>{t('columns.date')}</TableHead>
                   <TableHead>{t('columns.brand')}</TableHead>
+                  <TableHead>{t('columns.domain')}</TableHead>
                   <TableHead className="text-end">{t('columns.answers')}</TableHead>
                   <TableHead className="text-end">{t('columns.named')}</TableHead>
                   <TableHead className="text-end">{t('columns.cost')}</TableHead>
@@ -84,6 +85,7 @@ export function FreeReportAdmin({ stats }: { stats: FreeReportStats }) {
                   <TableRow key={`${row.brand}-${row.at}`}>
                     <TableCell className="tabular-nums">{formatDateTime(row.at)}</TableCell>
                     <TableCell className="font-medium">{row.brand}</TableCell>
+                    <TableCell className="text-muted-foreground">{row.domain ?? '—'}</TableCell>
                     <TableCell className="text-end tabular-nums">
                       {formatNumber(row.answers)}
                     </TableCell>

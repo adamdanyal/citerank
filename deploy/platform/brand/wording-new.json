@@ -382,5 +382,8 @@
 	},
 	"freeReportAdmin.state.ended": {
 		"all": "No plan"
+	},
+	"freeReportAdmin.columns.domain": {
+		"all": "Domain"
 	}
 }

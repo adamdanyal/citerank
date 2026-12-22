@@ -21,6 +21,8 @@ const AI_WINDOW_MS = 10 * 60 * 1000;
 
 export interface FreeReportRun {
   brand: string;
+  /** The brand's main website, when it has one. */
+  domain: string | null;
   /** When the report's run finished. */
   at: string;
   answers: number;
@@ -33,6 +35,7 @@ export interface FreeReportRun {
 
 export interface FreeReportRow {
   brand: string;
+  domain: string | null;
   at: string;
   answers: number;
   named: number;
@@ -64,6 +67,7 @@ export function summarizeFreeReports(runs: FreeReportRun[], now: Date): FreeRepo
       const state = stateOf(run);
       return {
         brand: run.brand,
+        domain: run.domain,
         at: run.at,
         answers: run.answers,
         named: run.named,
@@ -133,6 +137,19 @@ export async function loadFreeReportStats(
       'id',
       reports.map(([org]) => org),
     );
+  const { data: domains } = await db
+    .from('brand_domains')
+    .select('brand_id, domain, is_primary')
+    .in(
+      'brand_id',
+      reports.map(([, found]) => found.brand.id),
+    )
+    .order('created_at', { ascending: true });
+  const domainOf = new Map<string, string>();
+  for (const row of (domains ?? []) as { brand_id: string; domain: string; is_primary: boolean | null }[]) {
+    if (row.is_primary || !domainOf.has(row.brand_id)) domainOf.set(row.brand_id, row.domain);
+  }
+
   const orgOf = new Map(
     ((orgs ?? []) as { id: string; plan: string | null; subscription_status: string | null }[]).map(
       (org) => [org.id, org],
@@ -162,6 +179,7 @@ export async function loadFreeReportStats(
       ]);
       return {
         brand: brand.name,
+        domain: domainOf.get(brand.id) ?? null,
         at: run.completed_at,
         answers: run.result_count ?? 0,
         named: named.count ?? 0,
