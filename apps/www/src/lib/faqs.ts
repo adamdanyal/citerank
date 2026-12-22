@@ -32,6 +32,12 @@ const CHEAPEST_PACK_USD = Math.min(
 );
 const EXTRA_BRAND = addOnsOnSale("brand")[0];
 
+// Every price in one sentence that search and AI tools can quote. It lives in the questions, since the plan cards already show each price to a reader.
+const COST_FAQ: FaqItem = {
+	question: "How much does CiteRank.com cost?",
+	answer: `${ENTRY_PLAN.name} is $${ENTRY_PLAN.monthlyUsd} a month for ${ENTRY_PLAN.brands} brand on ${toolNames(planTools(ENTRY_PLAN))}, and ${STARTER_PLAN.name} $${STARTER_PLAN.monthlyUsd} for ${STARTER_PLAN.brands} brand on ${toolNames(planTools(STARTER_PLAN))}. ${TOP_PLAN.name} is $${TOP_PLAN.monthlyUsd} a month for ${TOP_PLAN.brands} brands and ${TOP_PLAN.prompts} questions on ${planTools(TOP_PLAN).length} AI tools. A year paid at once costs ${usd(ENTRY_PLAN.yearlyUsd)}, ${usd(STARTER_PLAN.yearlyUsd)} or ${usd(TOP_PLAN.yearlyUsd)}, and custom plans start at ${usd(CUSTOM_PLAN.fromMonthlyUsd)} a month.`,
+};
+
 // Homepage FAQ. Rendered visibly on "/" and emitted as FAQPage JSON-LD from the
 // same route, so the structured data always matches what a reader (or an AI
 // crawler) sees on the page.
@@ -49,10 +55,7 @@ export const HOME_FAQS: FaqItem[] = [
 		question: "Which AI engines does CiteRank.com support?",
 		answer: `CiteRank.com tracks ${toolNames(planTools(TOP_PLAN))} in its plans. ${toolNames(EXTRA_TOOLS)} can be added on ${TOP_PLAN.name} as paid add-ons. Each is asked in the tool itself, as buyers see it.`,
 	},
-	{
-		question: "How much does CiteRank.com cost?",
-		answer: `${ENTRY_PLAN.name} is $${ENTRY_PLAN.monthlyUsd} a month for ${ENTRY_PLAN.brands} brand on ${toolNames(planTools(ENTRY_PLAN))}, and ${STARTER_PLAN.name} $${STARTER_PLAN.monthlyUsd} for ${STARTER_PLAN.brands} brand on ${toolNames(planTools(STARTER_PLAN))}. ${TOP_PLAN.name} is $${TOP_PLAN.monthlyUsd} a month for ${TOP_PLAN.brands} brands and ${TOP_PLAN.prompts} questions on ${planTools(TOP_PLAN).length} AI tools. A year paid at once costs ${usd(ENTRY_PLAN.yearlyUsd)}, ${usd(STARTER_PLAN.yearlyUsd)} or ${usd(TOP_PLAN.yearlyUsd)}, and custom plans start at ${usd(CUSTOM_PLAN.fromMonthlyUsd)} a month.`,
-	},
+	COST_FAQ,
 	{
 		question: "Can I try CiteRank.com for free?",
 		answer: `Yes. Every new account gets a free first check with no card: its questions are asked once on ${toolNames(firstCheckTools())}. You pick a plan when you want it kept up to date.`,
@@ -127,6 +130,7 @@ export const PRICING_FAQS: FaqItem[] = [
 		question: "What makes CiteRank.com different?",
 		answer: `CiteRank.com shows the real answers behind every figure, asked once a day in each AI tool itself. It then ranks what to fix, and our AI agents write and update pages for your site.`,
 	},
+	COST_FAQ,
 	{
 		question: "Is CiteRank.com free?",
 		answer: `No, but your first check is free and needs no card. After it you pick a plan, paid from its first day. Plans start at ${usd(ENTRY_PLAN.monthlyUsd)} a month, or ${usd(ENTRY_PLAN.yearlyUsd)} a year, with no sales call.`,

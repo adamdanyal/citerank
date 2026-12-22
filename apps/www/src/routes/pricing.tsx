@@ -44,9 +44,7 @@ function PricingPage() {
 				<Page>
 					<h1 className={`${DISPLAY} mx-auto max-w-[18ch] text-ink`}>Pricing for brands and agencies</h1>
 					<p data-speakable className={`${LEAD} mx-auto mt-6 max-w-[58ch] text-zinc-600`}>
-						{ENTRY_PLAN.name} is {usd(ENTRY_PLAN.monthlyUsd)} a month, {STARTER_PLAN.name}{" "}
-						{usd(STARTER_PLAN.monthlyUsd)} and {TOP_PLAN.name} {usd(TOP_PLAN.monthlyUsd)}. Your first check is free with
-						no card, and paying yearly saves {YEARLY_PERCENT_OFF}%.
+						Your first check is free, with no card. Paying yearly saves {YEARLY_PERCENT_OFF}%.
 					</p>
 					<div className="mt-9">
 						<PricingPlans />

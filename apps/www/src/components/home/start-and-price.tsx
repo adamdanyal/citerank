@@ -1,15 +1,11 @@
 import { ArrowRight } from "lucide-react";
 import { PricingPlans } from "@/components/citerank/pricing/plans";
-import { ENTRY_PLAN, STARTER_PLAN, TOP_PLAN, usd } from "@/data/product";
 import { SectionHeading } from "./ui";
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
 const LINK = `inline-flex items-center gap-1 rounded-sm font-medium text-zinc-950 underline decoration-zinc-300 decoration-dotted underline-offset-4 hover:text-blue-700 ${FOCUS}`;
 
-/*
- * What it costs, said in one paragraph before the plans, so a visitor has the
- * whole offer without reading a card. The cards are the pricing page's own.
- */
+/* What it costs: the pricing page's own cards, which carry every price, so the line over them says only what they do not. */
 export function HomePricing({ centered = false }: { centered?: boolean }) {
 	return (
 		<section id="price" className="scroll-mt-20 border-t border-zinc-200/80 bg-white">
@@ -21,7 +17,7 @@ export function HomePricing({ centered = false }: { centered?: boolean }) {
 							What it costs, <span className="text-blue-600">in plain words</span>
 						</>
 					}
-					lede={`${ENTRY_PLAN.name} is ${usd(ENTRY_PLAN.monthlyUsd)} a month for ${ENTRY_PLAN.prompts} questions, asked every 7 days. ${STARTER_PLAN.name} is ${usd(STARTER_PLAN.monthlyUsd)} a month for ${STARTER_PLAN.prompts} questions, asked every day. ${TOP_PLAN.name} is ${usd(TOP_PLAN.monthlyUsd)} a month for ${TOP_PLAN.brands} brands and ${TOP_PLAN.prompts} questions. Your first check is free, with no card, and you can cancel any time.`}
+					lede="Your first check is free, with no card."
 				/>
 				<div className="mt-10">
 					<PricingPlans from="home" />
