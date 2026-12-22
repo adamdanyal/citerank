@@ -2,7 +2,6 @@ import { cloudSignupUrlFor, type ReferralSource } from "@workspace/config/referr
 import { ArrowRight, Globe } from "lucide-react";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { FOCUS, SMALL } from "@/components/citerank/v2/kit";
-import { firstCheckTools, toolNames } from "@/data/product";
 import { trackGoal } from "@/lib/google-analytics";
 import { trackEvent } from "@/lib/posthog";
 import { websiteHost, websiteProblem } from "@/lib/report-request";
@@ -43,13 +42,10 @@ export const BOX_BUTTON = "Get my free AI report";
 
 /*
  * The small line with every box: what the visitor gets for the website. It
- * is always one line. A wide box holds the whole sentence. A phone's box says
- * it in fewer words, in type that follows the box's width down to 11px. A box
- * too narrow even for that keeps to the two facts that fit.
+ * is always one line: its type follows the box's width down to 11px, and a
+ * box too narrow even for that keeps to the two facts that fit.
  */
-const CHECKED = toolNames(firstCheckTools());
-const BOX_NOTE = `Free report. Checks ${CHECKED}. No card needed.`;
-const BOX_NOTE_PHONE = `See what ${CHECKED} say. Free.`;
+const BOX_NOTE = "See what ChatGPT and Google AI say. No card needed.";
 const BOX_NOTE_NARROW = "Free. No card needed.";
 
 /**
@@ -59,17 +55,16 @@ const BOX_NOTE_NARROW = "Free. No card needed.";
 function BoxNote({ padded = false, className }: { padded?: boolean; className: string }) {
 	return (
 		<p className={`text-[0.8125rem] leading-snug text-zinc-600 ${className}`}>
-			<span className={padded ? "@[19.5rem]:hidden" : "@[18rem]:hidden"}>{BOX_NOTE_NARROW}</span>
+			<span className={padded ? "@[20rem]:hidden" : "@[18.5rem]:hidden"}>{BOX_NOTE_NARROW}</span>
 			<span
 				className={
 					padded
-						? "hidden whitespace-nowrap text-[length:clamp(0.6875rem,calc((100cqw_-_1.5rem)_/_26.2),0.8125rem)] @[19.5rem]:inline @[31rem]:hidden"
-						: "hidden whitespace-nowrap text-[length:clamp(0.6875rem,calc(100cqw_/_26.2),0.8125rem)] @[18rem]:inline @[31rem]:hidden"
+						? "hidden whitespace-nowrap text-[length:clamp(0.6875rem,calc((100cqw_-_1.5rem)_/_26.6),0.8125rem)] @[20rem]:inline"
+						: "hidden whitespace-nowrap text-[length:clamp(0.6875rem,calc(100cqw_/_26.6),0.8125rem)] @[18.5rem]:inline"
 				}
 			>
-				{BOX_NOTE_PHONE}
+				{BOX_NOTE}
 			</span>
-			<span className="hidden @[31rem]:inline">{BOX_NOTE}</span>
 		</p>
 	);
 }
