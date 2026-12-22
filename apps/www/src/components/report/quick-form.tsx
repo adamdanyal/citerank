@@ -16,7 +16,7 @@ import { takePendingStart } from "@/lib/start-from-box";
  */
 const FRAME = "@container rounded-[12px] bg-paper-2 text-left";
 const ROW =
-	"flex flex-col gap-2 rounded-[12px] bg-white p-1.5 ring-1 ring-rust ring-inset focus-within:ring-2 @[33rem]:flex-row @[33rem]:items-center";
+	"flex flex-col gap-2 rounded-[12px] bg-white p-1.5 ring-1 ring-rust ring-inset focus-within:ring-2 @[27rem]:flex-row @[27rem]:items-center";
 const FIELD_WRAP = "flex h-11 min-w-0 flex-1 items-center gap-2.5 px-2.5 text-zinc-500";
 const FIELD =
 	"h-11 min-w-0 flex-1 bg-transparent text-[1rem] text-ink outline-none placeholder:text-zinc-500 aria-invalid:placeholder:text-blue-800";
@@ -29,7 +29,7 @@ const LOOK = {
 	strong: {
 		label: "mb-3 text-[1.0625rem]",
 		frame: "@container rounded-[14px] bg-white text-left shadow-lift",
-		row: "flex flex-col gap-2 rounded-[14px] bg-white p-2 ring-2 ring-rust ring-inset @[35rem]:flex-row @[35rem]:items-center",
+		row: "flex flex-col gap-2 rounded-[14px] bg-white p-2 ring-2 ring-rust ring-inset @[29rem]:flex-row @[29rem]:items-center",
 		wrap: "flex h-12 min-w-0 flex-1 items-center gap-2.5 px-3 text-zinc-500",
 		field:
 			"h-12 min-w-0 flex-1 bg-transparent text-[1.0625rem] text-ink outline-none placeholder:text-zinc-500 aria-invalid:placeholder:text-blue-800",
@@ -38,7 +38,7 @@ const LOOK = {
 } as const;
 
 /** The button of every box. */
-export const BOX_BUTTON = "Get my free AI visibility report";
+export const BOX_BUTTON = "Get my free report";
 
 /* The small line with every box: what the visitor gets for the website. */
 const BOX_NOTE = "Free. No card needed.";
