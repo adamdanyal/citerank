@@ -2,10 +2,10 @@ import type Stripe from 'stripe';
 import type { supabaseAdmin } from '@/lib/supabase/admin';
 
 /*
- * The free first check: a new account's own questions, asked once on four AI
- * tools (ChatGPT, Gemini, Google AI Overviews and Google AI Mode: what the
- * free report has always covered), before any plan is chosen and with no
- * card. It is a one-day Stripe subscription that ends by itself, so every
+ * The free first check: a new account's own questions, asked once on the two
+ * AI tools Starter checks (ChatGPT and Google AI Overviews), so the report
+ * shows what that plan keeps up to date, before any plan is chosen and with
+ * no card. It is a one-day Stripe subscription that ends by itself, so every
  * part of the app that reads the workspace's plan meets a plan it knows, and
  * the workspace is read-only afterwards as after any plan that ended.
  */

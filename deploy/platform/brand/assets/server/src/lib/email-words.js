@@ -15,7 +15,7 @@ export const EMAIL_WORDS = {
       "subjectNoSite": "Your free AI report",
       "lead": "Your free AI report for {site} takes about three minutes.",
       "leadNoSite": "Your free AI report takes about three minutes.",
-      "what": "We ask ChatGPT, Gemini and Google's AI the questions your buyers ask, and show how often they name you.",
+      "what": "We ask ChatGPT and Google AI Overviews the questions your buyers ask, and show how often they name you.",
       "button": "Get my free AI report",
       "free": "Free. No card needed."
     },
@@ -55,7 +55,7 @@ export const EMAIL_WORDS = {
       "subjectNoSite": "تقرير الذكاء الاصطناعي المجاني الخاص بك",
       "lead": "يستغرق تقرير الذكاء الاصطناعي المجاني لـ {site} نحو ثلاث دقائق.",
       "leadNoSite": "يستغرق تقرير الذكاء الاصطناعي المجاني الخاص بك نحو ثلاث دقائق.",
-      "what": "نطرح على ChatGPT وGemini والذكاء الاصطناعي من Google الأسئلة التي يطرحها عملاؤك، ونعرض لك كم مرة تذكرك.",
+      "what": "نطرح على ChatGPT وGoogle AI Overviews الأسئلة التي يطرحها عملاؤك، ونعرض لك كم مرة يذكرانك.",
       "button": "احصل على تقريري المجاني للذكاء الاصطناعي",
       "free": "مجاني. لا حاجة إلى بطاقة."
     },
@@ -95,7 +95,7 @@ export const EMAIL_WORDS = {
       "subjectNoSite": "Ihr kostenloser KI-Bericht",
       "lead": "Ihr kostenloser KI-Bericht für {site} dauert etwa drei Minuten.",
       "leadNoSite": "Ihr kostenloser KI-Bericht dauert etwa drei Minuten.",
-      "what": "Wir stellen ChatGPT, Gemini und der KI von Google die Fragen Ihrer Käufer und zeigen, wie oft Sie genannt werden.",
+      "what": "Wir stellen ChatGPT und Google AI Overviews die Fragen Ihrer Käufer und zeigen, wie oft Sie genannt werden.",
       "button": "Meinen kostenlosen KI-Bericht holen",
       "free": "Kostenlos. Keine Karte nötig."
     },
@@ -135,7 +135,7 @@ export const EMAIL_WORDS = {
       "subjectNoSite": "Su informe de IA gratis",
       "lead": "Su informe de IA gratis para {site} tarda unos tres minutos.",
       "leadNoSite": "Su informe de IA gratis tarda unos tres minutos.",
-      "what": "Hacemos a ChatGPT, a Gemini y a la IA de Google las preguntas que hacen sus compradores, y le mostramos cuántas veces le nombran.",
+      "what": "Hacemos a ChatGPT y a Google AI Overviews las preguntas que hacen sus compradores, y le mostramos cuántas veces le nombran.",
       "button": "Obtener mi informe de IA gratis",
       "free": "Gratis. No hace falta tarjeta."
     },
@@ -175,7 +175,7 @@ export const EMAIL_WORDS = {
       "subjectNoSite": "Votre rapport IA gratuit",
       "lead": "Votre rapport IA gratuit pour {site} prend environ trois minutes.",
       "leadNoSite": "Votre rapport IA gratuit prend environ trois minutes.",
-      "what": "Nous posons à ChatGPT, à Gemini et à l’IA de Google les questions que posent vos acheteurs, et nous vous montrons combien de fois ils vous nomment.",
+      "what": "Nous posons à ChatGPT et à Google AI Overviews les questions que posent vos acheteurs, et nous vous montrons combien de fois ils vous nomment.",
       "button": "Obtenir mon rapport IA gratuit",
       "free": "Gratuit. Sans carte bancaire."
     },
@@ -215,7 +215,7 @@ export const EMAIL_WORDS = {
       "subjectNoSite": "Il tuo report IA gratuito",
       "lead": "Il tuo report IA gratuito per {site} richiede circa tre minuti.",
       "leadNoSite": "Il tuo report IA gratuito richiede circa tre minuti.",
-      "what": "Facciamo a ChatGPT, a Gemini e all’IA di Google le domande che fanno i tuoi clienti, e ti mostriamo quante volte ti nominano.",
+      "what": "Facciamo a ChatGPT e a Google AI Overviews le domande che fanno i tuoi clienti, e ti mostriamo quante volte ti nominano.",
       "button": "Ottieni il mio report IA gratuito",
       "free": "Gratis. Non serve la carta."
     },
@@ -255,7 +255,7 @@ export const EMAIL_WORDS = {
       "subjectNoSite": "あなたの無料AIレポート",
       "lead": "{site}の無料AIレポートは、約3分でできあがります。",
       "leadNoSite": "あなたの無料AIレポートは、約3分でできあがります。",
-      "what": "購入者がする質問をChatGPT、Gemini、GoogleのAIに尋ね、あなたの名前が挙がる回数をお見せします。",
+      "what": "購入者がする質問をChatGPTとGoogle AI Overviewsに尋ね、あなたの名前が挙がる回数をお見せします。",
       "button": "無料AIレポートを受け取る",
       "free": "無料です。カードは不要です。"
     },
@@ -295,7 +295,7 @@ export const EMAIL_WORDS = {
       "subjectNoSite": "귀사의 무료 AI 보고서",
       "lead": "{site}의 무료 AI 보고서는 약 3분이 걸립니다.",
       "leadNoSite": "귀사의 무료 AI 보고서는 약 3분이 걸립니다.",
-      "what": "구매자가 묻는 질문을 ChatGPT, Gemini, Google의 AI에 묻고, 귀사를 얼마나 자주 언급하는지 보여 드립니다.",
+      "what": "구매자가 묻는 질문을 ChatGPT와 Google AI Overviews에 묻고, 귀사를 얼마나 자주 언급하는지 보여 드립니다.",
       "button": "내 무료 AI 보고서 받기",
       "free": "무료입니다. 카드는 필요 없습니다."
     },
@@ -335,7 +335,7 @@ export const EMAIL_WORDS = {
       "subjectNoSite": "Uw gratis AI-rapport",
       "lead": "Uw gratis AI-rapport voor {site} duurt ongeveer drie minuten.",
       "leadNoSite": "Uw gratis AI-rapport duurt ongeveer drie minuten.",
-      "what": "We stellen de vragen van uw kopers aan ChatGPT, Gemini en de AI van Google en laten zien hoe vaak ze u noemen.",
+      "what": "We stellen de vragen van uw kopers aan ChatGPT en Google AI Overviews en laten zien hoe vaak ze u noemen.",
       "button": "Mijn gratis AI-rapport ophalen",
       "free": "Gratis. Geen kaart nodig."
     },
@@ -375,7 +375,7 @@ export const EMAIL_WORDS = {
       "subjectNoSite": "Twój bezpłatny raport AI",
       "lead": "Twój bezpłatny raport AI dla {site} zajmuje około trzech minut.",
       "leadNoSite": "Twój bezpłatny raport AI zajmuje około trzech minut.",
-      "what": "Pytamy ChatGPT, Gemini i AI od Google o to, o co pytają Twoi klienci, i pokazujemy, jak często Cię wymieniają.",
+      "what": "Pytamy ChatGPT i Google AI Overviews o to, o co pytają Twoi klienci, i pokazujemy, jak często Cię wymieniają.",
       "button": "Odbierz mój bezpłatny raport AI",
       "free": "Bezpłatnie. Bez karty."
     },
@@ -415,7 +415,7 @@ export const EMAIL_WORDS = {
       "subjectNoSite": "Seu relatório de IA grátis",
       "lead": "Seu relatório de IA grátis para {site} leva cerca de três minutos.",
       "leadNoSite": "Seu relatório de IA grátis leva cerca de três minutos.",
-      "what": "Fazemos ao ChatGPT, ao Gemini e à IA do Google as perguntas que seus compradores fazem, e mostramos quantas vezes eles mencionam você.",
+      "what": "Fazemos ao ChatGPT e ao Google AI Overviews as perguntas que seus compradores fazem, e mostramos quantas vezes eles mencionam você.",
       "button": "Obter meu relatório de IA grátis",
       "free": "Grátis. Não precisa de cartão."
     },
@@ -455,7 +455,7 @@ export const EMAIL_WORDS = {
       "subjectNoSite": "Ücretsiz yapay zekâ raporunuz",
       "lead": "{site} için ücretsiz yapay zekâ raporunuz yaklaşık üç dakika sürer.",
       "leadNoSite": "Ücretsiz yapay zekâ raporunuz yaklaşık üç dakika sürer.",
-      "what": "ChatGPT, Gemini ve Google’ın yapay zekâsına alıcılarınızın sorduğu soruları sorar, adınızı ne kadar sık andıklarını gösteririz.",
+      "what": "ChatGPT ve Google AI Overviews’a alıcılarınızın sorduğu soruları sorar, adınızı ne kadar sık andıklarını gösteririz.",
       "button": "Ücretsiz yapay zekâ raporumu al",
       "free": "Ücretsiz. Kart gerekmez."
     },
@@ -495,7 +495,7 @@ export const EMAIL_WORDS = {
       "subjectNoSite": "您的免费 AI 报告",
       "lead": "{site} 的免费 AI 报告大约需要三分钟。",
       "leadNoSite": "您的免费 AI 报告大约需要三分钟。",
-      "what": "我们会向 ChatGPT、Gemini 和 Google 的 AI 询问您的买家会问的问题，并显示它们提到您的次数。",
+      "what": "我们会向 ChatGPT 和 Google AI Overviews 询问您的买家会问的问题，并显示它们提到您的次数。",
       "button": "获取我的免费 AI 报告",
       "free": "免费。无需银行卡。"
     },

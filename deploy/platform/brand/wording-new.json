@@ -702,22 +702,22 @@
 		"zh-CN": "询问一次，查看 AI 如何介绍您的企业。"
 	},
 	"settings.planCards.check.engines": {
-		"en": "4 AI tools",
-		"ar": "4 أدوات للذكاء الاصطناعي",
-		"de": "4 KI-Tools",
-		"es": "4 herramientas de IA",
-		"fr": "4 outils d’IA",
-		"it": "4 strumenti di IA",
-		"ja": "AIツール4つ",
-		"ko": "AI 도구 4개",
-		"nl": "4 AI-tools",
-		"pl": "4 narzędzia AI",
-		"pt-BR": "4 ferramentas de IA",
-		"tr": "4 yapay zekâ aracı",
-		"zh-CN": "4 个 AI 工具"
+		"en": "2 AI tools",
+		"ar": "أداتان للذكاء الاصطناعي",
+		"de": "2 KI-Tools",
+		"es": "2 herramientas de IA",
+		"fr": "2 outils d’IA",
+		"it": "2 strumenti di IA",
+		"ja": "AIツール2つ",
+		"ko": "AI 도구 2개",
+		"nl": "2 AI-tools",
+		"pl": "2 narzędzia AI",
+		"pt-BR": "2 ferramentas de IA",
+		"tr": "2 yapay zekâ aracı",
+		"zh-CN": "2 个 AI 工具"
 	},
 	"settings.planCards.check.enginesHint": {
-		"all": "ChatGPT, Gemini, Google AI Overviews, Google AI Mode"
+		"copyOf": "settings.planCards.starter.enginesHint"
 	},
 	"prompts.positionsSheet.locked.starter": {
 		"ar": "متاح في خطة Starter",
