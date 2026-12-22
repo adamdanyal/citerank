@@ -3,8 +3,8 @@ import {
 	addOnsOnSale,
 	ENTRY_PLAN,
 	planTools,
+	STARTER_PLAN,
 	TOP_PLAN,
-	TRIAL,
 	toolNames,
 	toolsOnSale,
 	usd,
@@ -147,13 +147,15 @@ export interface UseCaseSolution extends SolutionBase {
 
 export type Solution = TeamSolution | UseCaseSolution;
 
-const STARTER_TOOLS = toolNames(planTools(ENTRY_PLAN));
+const STARTER_TOOLS = toolNames(planTools(STARTER_PLAN));
 const GROWTH_ONLY_TOOLS = toolNames(planTools(TOP_PLAN).filter((tool) => tool.tier === "growth"));
 const GROWTH_TOOL_COUNT = planTools(TOP_PLAN).length;
 const ADD_ON_TOOLS = toolNames(toolsOnSale().filter((tool) => tool.tier === "extra"));
 const EXTRA_BRAND_USD = addOnsOnSale("brand")[0]?.monthlyUsd;
 const EXTRA_BRAND_LINE = EXTRA_BRAND_USD ? `, and each extra brand is ${usd(EXTRA_BRAND_USD)} a month` : "";
-const STARTER = ENTRY_PLAN.name;
+const LITE = ENTRY_PLAN.name;
+const LITE_PRICE = usd(ENTRY_PLAN.monthlyUsd);
+const STARTER = STARTER_PLAN.name;
 const GROWTH = TOP_PLAN.name;
 
 export const USE_CASE_EXPLAINER = {
@@ -336,15 +338,16 @@ const tools = (...keys: ToolKey[]): Tool[] => keys.map((key) => ({ key, ...TOOLS
 const SHARED_FAQS: FaqItem[] = [
 	{
 		question: "Which AI tools does CiteRank.com track?",
-		answer: `${STARTER} tracks ${STARTER_TOOLS}, each question asked once a day. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. ${ADD_ON_TOOLS} can be added on ${GROWTH} as paid add-ons.`,
+		answer: `${LITE} and ${STARTER} track ${STARTER_TOOLS}, every 7 days on ${LITE} and once a day on ${STARTER}. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. ${ADD_ON_TOOLS} can be added on ${GROWTH} as paid add-ons.`,
 	},
 	{
 		question: "How much does CiteRank.com cost?",
-		answer: `${STARTER} is ${usd(ENTRY_PLAN.monthlyUsd)} a month for ${ENTRY_PLAN.brands} brand and ${ENTRY_PLAN.prompts} questions on ${STARTER_TOOLS}. ${GROWTH} is ${usd(TOP_PLAN.monthlyUsd)} a month for ${TOP_PLAN.brands} brands, ${TOP_PLAN.prompts} questions and ${GROWTH_TOOL_COUNT} AI tools. A year paid at once costs ${usd(ENTRY_PLAN.yearlyUsd)} on ${STARTER} or ${usd(TOP_PLAN.yearlyUsd)} on ${GROWTH}, ${YEARLY_PERCENT_OFF}% less than monthly.`,
+		answer: `${LITE} is ${LITE_PRICE} a month for ${ENTRY_PLAN.prompts} questions, asked every 7 days. ${STARTER} is ${usd(STARTER_PLAN.monthlyUsd)} for ${STARTER_PLAN.prompts} questions, asked daily, and ${GROWTH} is ${usd(TOP_PLAN.monthlyUsd)} for ${TOP_PLAN.brands} brands, ${TOP_PLAN.prompts} questions and ${GROWTH_TOOL_COUNT} AI tools. A year paid at once costs ${YEARLY_PERCENT_OFF}% less than monthly.`,
 	},
 	{
-		question: "Is there a free trial?",
-		answer: `Yes. Every plan starts with a ${TRIAL.days}-day free trial, and you need a card to start it. Your plan begins when the trial ends, unless you cancel first.`,
+		question: "Can I try it for free?",
+		answer:
+			"Yes. Every new account gets one free check on ChatGPT and Gemini, and no card is needed. After it, you pick a plan, paid from its first day by the month or the year, and you can cancel any time.",
 	},
 ];
 
@@ -399,7 +402,7 @@ const teamSolutions: TeamSolution[] = [
 			steps: [
 				{
 					title: "Track the questions",
-					text: "Questions are suggested from your Search Console data and your market, then asked once a day.",
+					text: "Questions are suggested from your Search Console data and your market, then asked once a day, or every 7 days on Lite.",
 					screen: "suggestions",
 					link: PAGE.generator,
 				},
@@ -439,7 +442,7 @@ const teamSolutions: TeamSolution[] = [
 				{
 					question: "Does it connect to Search Console and Google Analytics?",
 					answer:
-						"Yes. Both connect on every plan, and each brand picks its own property. Search Console puts your Google clicks beside what AI tools say. Google Analytics shows what visitors from AI tools do once they reach your site.",
+						"Yes. Both connect on Starter and Growth, and each brand picks its own property. Search Console puts your Google clicks beside what AI tools say. Google Analytics shows what visitors from AI tools do once they reach your site.",
 				},
 				{
 					question: "How do the numbers turn into tasks?",
@@ -453,7 +456,7 @@ const teamSolutions: TeamSolution[] = [
 				},
 				{
 					question: "Can I run a technical audit for AI search?",
-					answer: `Yes. Site audit fetches any page, runs 49 checks in five categories and scores it out of 100. It then writes out the fixes for each check that failed. ${STARTER} includes ${ENTRY_PLAN.siteAuditsPerMonth} audits a month and ${GROWTH} includes ${TOP_PLAN.siteAuditsPerMonth}.`,
+					answer: `Yes. Site audit fetches any page, runs 49 checks in five categories and scores it out of 100. It then writes out the fixes for each check that failed. ${STARTER} includes ${STARTER_PLAN.siteAuditsPerMonth} audits a month and ${GROWTH} includes ${TOP_PLAN.siteAuditsPerMonth}.`,
 				},
 			),
 		},
@@ -895,7 +898,7 @@ const teamSolutions: TeamSolution[] = [
 				{
 					question: "Can we get the data into our own dashboards?",
 					answer:
-						"Yes. Every plan has an API and an MCP server, so your own tools and AI assistants can read the numbers. Tables export as CSV files. Webhooks send a brand's events to n8n, Make, Zapier or any tool that takes one.",
+						"Yes. Starter and Growth have an API and an MCP server, so your own tools and AI assistants can read the numbers. Tables export as CSV files. Webhooks send a brand's events to n8n, Make, Zapier or any tool that takes one.",
 				},
 				{
 					question: "How do we find questions with growing demand?",
@@ -1012,7 +1015,7 @@ const teamSolutions: TeamSolution[] = [
 				{
 					question: "Can engineers pull this data into our tools?",
 					answer:
-						"Yes. Every plan includes an API and an MCP server. Claude, ChatGPT and other AI apps connect by signing in and read your brands, questions and answers. You can also create an API key in settings for your own code.",
+						"Yes. Starter and Growth include an API and an MCP server. Claude, ChatGPT and other AI apps connect by signing in and read your brands, questions and answers. You can also create an API key in settings for your own code.",
 				},
 			),
 		},
@@ -1251,11 +1254,11 @@ const teamSolutions: TeamSolution[] = [
 		metaDescription:
 			"Read every number through an API, connect Claude or ChatGPT with the MCP server, and send finished drafts to your own systems.",
 		lede: "Read every number through an API, connect Claude or ChatGPT with the MCP server, and send finished drafts to your own systems.",
-		summary: "An API and an MCP server on every plan, and webhooks for finished drafts.",
+		summary: "An API and an MCP server on Starter and Growth, and webhooks for finished drafts.",
 		hero: {
 			screen: "mcp",
 			notes: [
-				{ title: "API and MCP server", text: "On every plan" },
+				{ title: "API and MCP server", text: `On ${STARTER} and ${GROWTH}` },
 				{ title: "Webhooks", text: "For finished drafts" },
 			],
 		},
@@ -1315,7 +1318,7 @@ const teamSolutions: TeamSolution[] = [
 		},
 		needs: {
 			title: "Built for the way developers work",
-			lede: "An API, an MCP server and webhooks on every plan.",
+			lede: "An API, an MCP server and webhooks on Starter and Growth.",
 			tools: tools("api", "mcp", "snippet", "agents", "skills", "audit", "webhooks", "keys"),
 		},
 		faq: {
@@ -1324,12 +1327,12 @@ const teamSolutions: TeamSolution[] = [
 				{
 					question: "Does CiteRank.com have an API?",
 					answer:
-						"Yes. Every plan includes an API: create a key in settings and read your brands, questions, answers and numbers. Each key has a limit on requests a minute. The API reference in the docs lists every call you can make.",
+						"Yes. Starter and Growth include an API: create a key in settings and read your brands, questions, answers and numbers. Each key has a limit on requests a minute. The API reference in the docs lists every call you can make.",
 				},
 				{
 					question: "How does the MCP server work?",
 					answer:
-						"Connect Claude, ChatGPT or another MCP app once, by signing in, with no key to paste. The assistant can then read your brands, questions and site audits and answer in plain words. Every plan includes the MCP server.",
+						"Connect Claude, ChatGPT or another MCP app once, by signing in, with no key to paste. The assistant can then read your brands, questions and site audits and answer in plain words. Starter and Growth include the MCP server.",
 				},
 				{
 					question: "Is there anything to host?",
@@ -1339,11 +1342,11 @@ const teamSolutions: TeamSolution[] = [
 				{
 					question: "Can we use webhooks?",
 					answer:
-						"Yes. Each brand can send its events to a workflow tool by webhook: new content opportunities, daily updates, tasks and finished pages. It works with n8n, Make, Zapier or any tool that takes one. Every plan includes webhooks.",
+						"Yes. Each brand can send its events to a workflow tool by webhook: new content opportunities, daily updates, tasks and finished pages. It works with n8n, Make, Zapier or any tool that takes one. Starter and Growth include webhooks.",
 				},
 				{
 					question: "Which integrations are available?",
-					answer: `Search Console, Google Analytics, WordPress, Webflow, Wix, Framer, Slack and webhooks connect on every plan. Shops connect through WooCommerce, BigCommerce or a product feed. HubSpot is part of the ${GROWTH} plan.`,
+					answer: `Search Console, Google Analytics, WordPress, Webflow, Wix, Framer, Slack and webhooks connect on ${STARTER} and ${GROWTH}. Shops connect through WooCommerce, BigCommerce or a product feed. HubSpot is part of the ${GROWTH} plan.`,
 				},
 			),
 		},
@@ -1367,7 +1370,7 @@ const teamSolutions: TeamSolution[] = [
 			screen: "reports",
 			notes: [
 				{ title: "Reports under your name", text: `With your logo, on ${GROWTH}` },
-				{ title: "Unlimited team members", text: "On every plan" },
+				{ title: "Unlimited team members", text: `On ${STARTER} and ${GROWTH}` },
 			],
 		},
 		outcomes: {
@@ -1443,7 +1446,7 @@ const teamSolutions: TeamSolution[] = [
 				{
 					question: "Can clients log in themselves?",
 					answer:
-						"Yes. Every plan has unlimited team members, so a client can have a seat of their own at no extra cost. Each person gets a role that sets what they can change. You also choose which brands each person can open.",
+						"Yes. Starter and Growth have unlimited team members, so a client can have a seat of their own at no extra cost. Each person gets a role that sets what they can change. You also choose which brands each person can open.",
 				},
 				{
 					question: "How can we use it to win new clients?",
@@ -1453,7 +1456,7 @@ const teamSolutions: TeamSolution[] = [
 				{
 					question: "How many team members can we add?",
 					answer:
-						"As many as your agency needs. Every plan has unlimited team members at no extra cost, and each one gets a role. Agents take on the routine work, such as writing a report for each client at the start of the month.",
+						"As many as your agency needs. Starter and Growth have unlimited team members at no extra cost, and each one gets a role. Agents take on the routine work, such as writing a report for each client at the start of the month.",
 				},
 			),
 		},
@@ -1472,8 +1475,8 @@ const useCaseSolutions: UseCaseSolution[] = [
 		title: "AI brand monitoring: know what AI says about you",
 		metaTitle: "AI Brand Monitoring: Track What AI Says About Your Brand · CiteRank.com",
 		metaDescription:
-			"Track every mention of your brand in ChatGPT, Gemini and Google's AI: what is said, in what tone and from which sources, checked once a day.",
-		lede: "Track every mention of your brand in AI answers: what is said, in what tone and from which source, checked once a day.",
+			"Track every mention of your brand in ChatGPT, Gemini and Google's AI: what is said, in what tone and from which sources, checked daily or weekly.",
+		lede: "Track every mention of your brand in AI answers: what is said, in what tone and from which source, checked daily or weekly.",
 		note: "Buyers now ask AI tools about vendors before they visit a site. Gartner's survey of B2B buyers, run from [August through September 2025](https://www.gartner.com/en/newsroom/press-releases/2026-05-20-gartner-survey-finds-sixty-nine-percent-of-b-two-b-buyers-turn-to-sales-reps-to-validate-ai-generated-insights), shows that 45% turned to GenAI chiefly for vendor and product details.",
 		summary: "Every mention of your brand in AI answers, with its tone and its source.",
 		prompts: [
@@ -1503,7 +1506,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			cards: [
 				{
 					title: "Daily mentions",
-					text: "Each tracked question is asked once a day on every AI tool in your plan.",
+					text: "Each tracked question is asked once a day on every AI tool in your plan, or every 7 days on Lite.",
 				},
 				{
 					title: "Tone",
@@ -1545,11 +1548,11 @@ const useCaseSolutions: UseCaseSolution[] = [
 			},
 			{
 				question: "How often are the answers checked?",
-				answer: `Every tracked question is asked once a day on each AI tool in your plan. You can also start a run yourself, ${ENTRY_PLAN.onDemandRunsPerDay} times a day on ${ENTRY_PLAN.name} and ${TOP_PLAN.onDemandRunsPerDay} on ${TOP_PLAN.name}. Each run is kept with its answers, so any two days can be compared.`,
+				answer: `Every tracked question is asked once a day on each AI tool in your plan, or every 7 days on ${LITE}. You can also start a run yourself, ${STARTER_PLAN.onDemandRunsPerDay} times a day on ${STARTER_PLAN.name} and ${TOP_PLAN.onDemandRunsPerDay} on ${TOP_PLAN.name}. Each run is kept with its answers, so any two days can be compared.`,
 			},
 			{
 				question: "Which AI tools does it cover?",
-				answer: `The ${ENTRY_PLAN.name} plan covers ${STARTER_TOOLS}. ${TOP_PLAN.name} adds ${GROWTH_ONLY_TOOLS}. Every tool is asked the same questions once a day, so their answers can be compared side by side.`,
+				answer: `The ${LITE} and ${STARTER} plans cover ${STARTER_TOOLS}. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. Every tool is asked the same questions once a day, or every 7 days on ${LITE}, so their answers can be compared side by side.`,
 			},
 			{
 				question: "Can I change what AI says about my brand?",
@@ -1558,13 +1561,13 @@ const useCaseSolutions: UseCaseSolution[] = [
 			},
 			{
 				question: "How much does AI brand monitoring cost?",
-				answer: `CiteRank.com starts with a ${TRIAL.days}-day free trial, then plans begin at ${usd(ENTRY_PLAN.monthlyUsd)} a month. Card required.`,
+				answer: `CiteRank.com plans begin at ${LITE_PRICE} a month, and every new account gets a free first check. No card is needed to start.`,
 			},
 		],
 		more: [
 			{
 				title: "What to look for in a platform for managing AI answer reputation in 2027",
-				text: "A good platform shows what AI tools such as Gemini say about your brand, and where each answer came from, so you can correct what is wrong. CiteRank.com asks the questions buyers ask once a day on ChatGPT and Gemini on Starter, and on Google AI Overviews, Google AI Mode and Bing AI Mode as well with Growth. It keeps every answer with its tone and the pages it quoted. AI answers can't be edited directly, so inaccurate ones are fixed by correcting or clarifying the pages they were built from.",
+				text: "A good platform shows what AI tools such as Gemini say about your brand, and where each answer came from, so you can correct what is wrong. CiteRank.com asks the questions buyers ask on ChatGPT and Gemini, every 7 days on Lite and once a day on Starter, and on Google AI Overviews, Google AI Mode and Bing AI Mode as well with Growth. It keeps every answer with its tone and the pages it quoted. AI answers can't be edited directly, so inaccurate ones are fixed by correcting or clarifying the pages they were built from.",
 				points: [
 					{ title: "Coverage", text: "The AI tools your buyers actually use, all asked the same questions." },
 					{ title: "Daily checks with history", text: "Answers kept for every run, so you can compare any two days." },
@@ -1684,7 +1687,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			},
 			{
 				question: "Does it work for every AI tool?",
-				answer: `It works for each tool in your plan. ${ENTRY_PLAN.name} covers ${STARTER_TOOLS}, and ${TOP_PLAN.name} adds ${GROWTH_ONLY_TOOLS}. Shares are shown for each tool and for all of them together, over any period.`,
+				answer: `It works for each tool in your plan. ${LITE} and ${STARTER} cover ${STARTER_TOOLS}, and ${TOP_PLAN.name} adds ${GROWTH_ONLY_TOOLS}. Shares are shown for each tool and for all of them together, over any period.`,
 			},
 			{
 				question: "Which AI share of voice tools can I compare in 2027?",
@@ -1810,7 +1813,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			{
 				question: "How many team members can we add?",
 				answer:
-					"As many as you need, on every plan, at no extra cost per person. Each person gets a role that sets what they may change. You can also limit a person to the brands they work on, which suits a team that is split by client.",
+					"As many as you need, on Starter and Growth, at no extra cost per person. Each person gets a role that sets what they may change. You can also limit a person to the brands they work on, which suits a team that is split by client.",
 			},
 		],
 		closing: {
@@ -1905,7 +1908,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			},
 			{
 				question: "What does it cost to start?",
-				answer: `${ENTRY_PLAN.name} is ${usd(ENTRY_PLAN.monthlyUsd)} a month for one brand and ${ENTRY_PLAN.prompts} questions on ${STARTER_TOOLS}, asked once a day. It starts with a 7-day free trial, and a card is required to begin it. ${TOP_PLAN.name} adds more AI tools, more questions and more brands.`,
+				answer: `${LITE} is ${LITE_PRICE} a month for ${ENTRY_PLAN.prompts} questions on ${STARTER_TOOLS}, asked every 7 days. ${STARTER} is ${usd(STARTER_PLAN.monthlyUsd)} for ${STARTER_PLAN.prompts} questions, asked once a day, and the first check is free with no card. ${GROWTH} adds more AI tools, more questions and more brands.`,
 			},
 		],
 		closing: {
@@ -1999,7 +2002,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			{
 				question: "Does the sales team need training to use it?",
 				answer:
-					"No, Chat answers questions in plain words, with the figures behind each one. A daily summary can go to email or to a Slack channel. Every plan has unlimited team members, so the whole team can have its own login.",
+					"No, Chat answers questions in plain words, with the figures behind each one. A daily summary can go to email or to a Slack channel. Starter and Growth have unlimited team members, so the whole team can have its own login.",
 			},
 		],
 		closing: {
@@ -2041,7 +2044,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			cards: [
 				{
 					title: "AI visibility tracking",
-					text: "Your questions, asked once a day, with who was named and which pages were quoted.",
+					text: "Your questions, asked daily or weekly, with who was named and which pages were quoted.",
 				},
 				{
 					title: "A site audit for AI search",
@@ -2142,7 +2145,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 				},
 				{
 					title: "Track the answers",
-					text: "Each question is asked once a day, and every answer is kept.",
+					text: "Each question is asked once a day, or every 7 days on Lite, and every answer is kept.",
 				},
 				{
 					title: "Close the gaps",
@@ -2186,7 +2189,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			},
 			{
 				question: "Which answer engines can I track?",
-				answer: `${ENTRY_PLAN.name} tracks ${STARTER_TOOLS}. ${TOP_PLAN.name} adds ${GROWTH_ONLY_TOOLS}. Each question is asked once a day on every tool in the plan, and each answer is kept so one day can be compared with another.`,
+				answer: `${LITE} and ${STARTER} track ${STARTER_TOOLS}. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. Each question is asked once a day on every tool in the plan, or every 7 days on ${LITE}, and each answer is kept so one day can be compared with another.`,
 			},
 			{
 				question: "How long before I see results?",
@@ -2233,7 +2236,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			cards: [
 				{
 					title: "Daily ChatGPT tracking",
-					text: `On every plan, from ${usd(ENTRY_PLAN.monthlyUsd)} a month, each question is asked in ChatGPT once a day.`,
+					text: `From ${STARTER}, at ${usd(STARTER_PLAN.monthlyUsd)} a month, each question is asked in ChatGPT once a day. ${LITE} asks every 7 days.`,
 				},
 				{
 					title: "The searches behind the answer",
@@ -2277,7 +2280,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			{
 				question: "How does CiteRank.com track ChatGPT?",
 				answer:
-					"It asks ChatGPT each of your questions once a day, as a visitor would, and stores the full answer. You see the brands named, the wording about you and the pages cited. Every day's answer is kept, so you can go back to any date.",
+					"It asks ChatGPT each of your questions once a day, or every 7 days on Lite, as a visitor would, and stores the full answer. You see the brands named, the wording about you and the pages cited. Every answer is kept, so you can go back to any date.",
 			},
 			{
 				question: "Can I see what ChatGPT searched for?",
@@ -2286,7 +2289,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			},
 			{
 				question: "Is ChatGPT in every plan?",
-				answer: `Yes, ChatGPT is in every plan. ${ENTRY_PLAN.name}, at ${usd(ENTRY_PLAN.monthlyUsd)} a month, tracks ${STARTER_TOOLS} for one brand and ${ENTRY_PLAN.prompts} questions, each asked once a day. ${TOP_PLAN.name} adds ${GROWTH_ONLY_TOOLS} for ${TOP_PLAN.brands} brands.`,
+				answer: `Yes, ChatGPT is in every plan. ${LITE}, at ${LITE_PRICE} a month, asks every 7 days. ${STARTER}, at ${usd(STARTER_PLAN.monthlyUsd)}, tracks ${STARTER_TOOLS} for one brand and ${STARTER_PLAN.prompts} questions, each asked once a day. ${TOP_PLAN.name} adds ${GROWTH_ONLY_TOOLS} for ${TOP_PLAN.brands} brands.`,
 			},
 		],
 		closing: {
@@ -2332,7 +2335,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 				},
 				{
 					title: "Briefs",
-					text: `An outline with the points to cover and the sources to use: ${ENTRY_PLAN.contentBriefsPerMonth} a month on ${ENTRY_PLAN.name}, ${TOP_PLAN.contentBriefsPerMonth} on ${TOP_PLAN.name}.`,
+					text: `An outline with the points to cover and the sources to use: ${STARTER_PLAN.contentBriefsPerMonth} a month on ${STARTER_PLAN.name}, ${TOP_PLAN.contentBriefsPerMonth} on ${TOP_PLAN.name}.`,
 				},
 				{
 					title: "Editor and quality score",
@@ -2524,7 +2527,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			cards: [
 				{
 					title: "Several AI tools at once",
-					text: `${ENTRY_PLAN.name} follows ${STARTER_TOOLS}, and ${TOP_PLAN.name} follows ${GROWTH_TOOL_COUNT} AI tools.`,
+					text: `${LITE} and ${STARTER} follow ${STARTER_TOOLS}, and ${GROWTH} follows ${GROWTH_TOOL_COUNT} AI tools.`,
 				},
 				{
 					title: "Mentions and citations",
@@ -2580,7 +2583,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			},
 			{
 				question: "Which AI tools does brand visibility monitoring cover, from ChatGPT to Gemini?",
-				answer: `${ENTRY_PLAN.name} covers ${STARTER_TOOLS}. ${TOP_PLAN.name} adds ${GROWTH_ONLY_TOOLS}. Each question is asked on every tool in the plan once a day, so you can compare how each of them answers the same question.`,
+				answer: `${LITE} and ${STARTER} cover ${STARTER_TOOLS}. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. Each question is asked on every tool in the plan once a day, or every 7 days on ${LITE}, so you can compare how each of them answers the same question.`,
 			},
 			{
 				question: "What can I do with the results?",
@@ -2599,7 +2602,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			},
 			{
 				question: "Which GEO analysis tools should you compare in 2027, by features and pricing?",
-				answer: `Compare how many AI tools each covers, how often it asks, whether it keeps answers, and what it costs. CiteRank.com costs from ${usd(ENTRY_PLAN.monthlyUsd)} a month after the ${TRIAL.days}-day free trial.`,
+				answer: `Compare how many AI tools each covers, how often it asks, whether it keeps answers, and what it costs. CiteRank.com costs from ${LITE_PRICE} a month, and the first check is free.`,
 			},
 		],
 		more: [
@@ -2712,7 +2715,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			},
 			{
 				question: "Which plan tracks Google's AI answers?",
-				answer: `${TOP_PLAN.name}, at ${usd(TOP_PLAN.monthlyUsd)} a month, tracks Google AI Overviews and Google AI Mode for ${TOP_PLAN.prompts} questions and ${TOP_PLAN.brands} brands. It also covers Bing AI Mode, with ${STARTER_TOOLS}, each asked once a day. ${ENTRY_PLAN.name} covers ${STARTER_TOOLS} only.`,
+				answer: `${TOP_PLAN.name}, at ${usd(TOP_PLAN.monthlyUsd)} a month, tracks Google AI Overviews and Google AI Mode for ${TOP_PLAN.prompts} questions and ${TOP_PLAN.brands} brands. It also covers Bing AI Mode, with ${STARTER_TOOLS}, each asked once a day. ${STARTER_PLAN.name} covers ${STARTER_TOOLS} only.`,
 			},
 			{
 				question: "Can I track Google's AI answers by location?",

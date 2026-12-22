@@ -1,6 +1,6 @@
 /*
- * What the product sells, as its own settings state it: the plans and the
- * trial from platform/web/src/config/plans.ts, the AI tools
+ * What the product sells, as its own settings state it: the plans
+ * from platform/web/src/config/plans.ts, the AI tools
  * and the price of their tracking slots from
  * platform/web/src/config/tracking-slots.ts, the volume discount on those slots
  * from platform/web/src/lib/billing/slot-discount.ts, and the other add-ons
@@ -55,8 +55,10 @@ export function toolsOnSale(): AiTool[] {
 }
 
 export interface ProductPlan {
-	key: "starter" | "growth";
+	key: "lite" | "starter" | "growth";
 	name: string;
+	/** The one sentence a plan's card opens on. */
+	sentence: string;
 	monthlyUsd: number;
 	/** One payment for the year. */
 	yearlyUsd: number;
@@ -66,19 +68,43 @@ export interface ProductPlan {
 	siteAuditsPerMonth: number;
 	contentBriefsPerMonth: number;
 	onDemandRunsPerDay: number;
-	/** AI usage a month, as a multiple of the entry plan's allowance. */
+	/** AI usage a month, as a multiple of Starter's allowance. */
 	aiUsageMultiple: number;
 	storageGb: number;
 	/** Whether the plan's workspaces can buy add-ons. */
 	addOns: boolean;
+	/** How often each tracked question is asked. */
+	checked: "weekly" | "daily";
+	/** Whether our AI agents write and update pages for the customer's site. */
+	agentsAndContent: boolean;
 	/** What this plan adds over the one before it. */
 	adds: string[];
 }
 
 export const PRODUCT_PLANS: ProductPlan[] = [
 	{
+		key: "lite",
+		name: "Lite",
+		sentence: "See what AI says about your business, once a week.",
+		monthlyUsd: 9,
+		yearlyUsd: 86,
+		brands: 1,
+		prompts: 25,
+		domainsPerBrand: 3,
+		siteAuditsPerMonth: 0,
+		contentBriefsPerMonth: 0,
+		onDemandRunsPerDay: 0,
+		aiUsageMultiple: 0,
+		storageGb: 1,
+		addOns: false,
+		checked: "weekly",
+		agentsAndContent: false,
+		adds: ["ChatGPT and Gemini, checked every 7 days"],
+	},
+	{
 		key: "starter",
 		name: "Starter",
+		sentence: "See it every day, and our AI agents write and update pages for your site.",
 		monthlyUsd: 49,
 		yearlyUsd: 470,
 		brands: 1,
@@ -90,11 +116,14 @@ export const PRODUCT_PLANS: ProductPlan[] = [
 		aiUsageMultiple: 1,
 		storageGb: 5,
 		addOns: false,
-		adds: ["Unlimited users", "Chat, AI agents and the action list", "Connect Claude or ChatGPT to your data"],
+		checked: "daily",
+		agentsAndContent: true,
+		adds: ["Unlimited users", "Questions asked every day", "Chat, AI agents and the action list", "Connect Claude or ChatGPT to your data"],
 	},
 	{
 		key: "growth",
 		name: "Growth",
+		sentence: "The same for four brands on five AI tools.",
 		monthlyUsd: 249,
 		yearlyUsd: 2390,
 		brands: 4,
@@ -106,6 +135,8 @@ export const PRODUCT_PLANS: ProductPlan[] = [
 		aiUsageMultiple: 5,
 		storageGb: 25,
 		addOns: true,
+		checked: "daily",
+		agentsAndContent: true,
 		adds: [
 			"Tracking in more than one country",
 			"Reports under your own name",
@@ -116,11 +147,14 @@ export const PRODUCT_PLANS: ProductPlan[] = [
 	},
 ];
 
+/** The lowest price: read it where a sentence says what a plan starts from. */
 export const ENTRY_PLAN = PRODUCT_PLANS[0] as ProductPlan;
+/** The first plan with daily checks, AI agents and content: read it where a sentence says what those include. */
+export const STARTER_PLAN = PRODUCT_PLANS.find((plan) => plan.key === "starter") as ProductPlan;
 export const TOP_PLAN = PRODUCT_PLANS[PRODUCT_PLANS.length - 1] as ProductPlan;
 
-/** A card is taken when the trial starts, and the plan begins when it ends. */
-export const TRIAL = { days: 7, cardRequired: true } as const;
+/** Every new account's questions are asked once on ChatGPT and Gemini, free and with no card. A plan is paid from its first day. */
+export const FIRST_CHECK = { free: true, cardRequired: false } as const;
 
 /** A year paid at once is twelve months less this, rounded to the dollar. */
 export const YEARLY_PERCENT_OFF = 20;
@@ -214,15 +248,16 @@ export const SLOT_DISCOUNT_STEPS = [
 
 export const TOOL_COUNT = toolsOnSale().length;
 
-/** The AI tools a plan checks without add-ons: its own tier's and every tier's below it. */
+/** The AI tools a plan checks without add-ons: its own tier's and every tier's below it. Lite checks Starter's. */
 export function planTools(plan: ProductPlan): AiTool[] {
-	const reach = TIER_ORDER.indexOf(plan.key);
+	const reach = TIER_ORDER.indexOf(plan.key === "lite" ? "starter" : plan.key);
 	return RUNNING_TOOLS.filter((tool) => TIER_ORDER.indexOf(tool.tier) <= reach);
 }
 
-/** Every question is asked once a day on each of the plan's AI tools. */
+/** Every question is asked on each of the plan's AI tools once a day, or once every 7 days. */
 export function answersPerMonth(plan: ProductPlan): number {
-	return plan.prompts * planTools(plan).length * 30;
+	const runs = plan.checked === "daily" ? 30 : Math.round(30 / 7);
+	return plan.prompts * planTools(plan).length * runs;
 }
 
 export function usdPerThousandAnswers(plan: ProductPlan): number {

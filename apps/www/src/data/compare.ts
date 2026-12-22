@@ -7,9 +7,9 @@ import {
 	CUSTOM_PLAN,
 	ENTRY_PLAN,
 	planTools,
+	STARTER_PLAN,
 	TOOL_COUNT,
 	TOP_PLAN,
-	TRIAL,
 	toolsOnSale,
 	usd,
 	usdPerThousandAnswers,
@@ -248,7 +248,7 @@ export const rivals: Rival[] = [
 			dataStudio: "Looker Studio, Scale plan and up",
 		},
 		strengths: [
-			"Its free trial runs 14 days, twice the length of ours.",
+			"Its free trial runs 14 days.",
 			"Perplexity is in its plans, and Claude, Copilot and Grok are sold as add-ons.",
 			"It has a Looker Studio connector on its Scale plan and up.",
 		],
@@ -361,7 +361,7 @@ export const rivals: Rival[] = [
 			dataStudio: "Looker Studio, Standard and Premium plans",
 		},
 		strengths: [
-			"Its 7-day free trial needs no credit card, where ours asks for one.",
+			"It has a 7-day free trial that needs no credit card.",
 			"Its Lite plan is shown at €29 a month.",
 			"It has a Looker Studio connector on its Standard and Premium plans.",
 		],
@@ -578,7 +578,7 @@ export const rivals: Rival[] = [
 			dataStudio: "as “Data Studio”, Scale plan and up",
 		},
 		strengths: [
-			"Its free trial runs 14 days, twice the length of ours.",
+			"Its free trial runs 14 days.",
 			"Every plan lists five AI tools, Perplexity among them.",
 			"Claude, Copilot and Grok are sold as add-ons.",
 		],
@@ -874,11 +874,16 @@ const named = (tools: AiTool[]) => LIST.format(tools.map((tool) => tool.label));
 
 const AUDIT_CHECKS = 49;
 const APP_LANGUAGES = 13;
-const STARTER_TOOLS = named(planTools(ENTRY_PLAN));
+const STARTER_TOOLS = named(planTools(STARTER_PLAN));
 const GROWTH_ONLY_TOOLS = named(planTools(TOP_PLAN).filter((tool) => tool.tier === "growth"));
 const GROWTH_TOOL_COUNT = planTools(TOP_PLAN).length;
 const ADD_ON_TOOLS = named(toolsOnSale().filter((tool) => tool.tier === "extra"));
 const ENTRY_PRICE = `${usd(ENTRY_PLAN.monthlyUsd)} a month`;
+const LITE = ENTRY_PLAN.name;
+const STARTER = STARTER_PLAN.name;
+const GROWTH = TOP_PLAN.name;
+const AGENT_PLANS = `${STARTER} and ${GROWTH}`;
+const FIRST_CHECK_CELL = "Free first check, no card";
 
 export interface CompareRow {
 	label: string;
@@ -898,8 +903,8 @@ const CAPABILITIES: Record<Capability, { label: string; ours: string; phrase: st
 	botAnalytics: { label: "AI bot analytics", ours: `Yes, on ${TOP_PLAN.name}`, phrase: "AI bot analytics" },
 	siteAudit: { label: "Site audit", ours: `Yes, ${AUDIT_CHECKS} checks a page`, phrase: "a site audit" },
 	content: { label: "Content writing", ours: "Yes, an editor with an agent that drafts", phrase: "content writing" },
-	mcp: { label: "MCP server", ours: "Yes, on every plan", phrase: "an MCP server" },
-	api: { label: "API", ours: "Yes, on every plan", phrase: "an API" },
+	mcp: { label: "MCP server", ours: `Yes, on ${AGENT_PLANS}`, phrase: "an MCP server" },
+	api: { label: "API", ours: `Yes, on ${AGENT_PLANS}`, phrase: "an API" },
 	whiteLabel: { label: "White-label reports", ours: `Yes, on ${TOP_PLAN.name}`, phrase: "white-label reports" },
 	dataStudio: { label: "Looker Studio or Data Studio connector", ours: "No", phrase: "a Looker Studio connector" },
 };
@@ -918,7 +923,7 @@ const WORK_FEATURES: Record<WorkFeature, { label: string; ours: string }> = {
 	actions: { label: "Actions from what changed", ours: "Yes, a ranked list each day" },
 	suggestions: { label: "Question suggestions", ours: "Yes" },
 	publishing: { label: "Publishing to your CMS", ours: "Yes, to WordPress, Webflow, Framer and Wix" },
-	agents: { label: "Chat and AI agents", ours: "Yes, on every plan" },
+	agents: { label: "Chat and AI agents", ours: `Yes, on ${AGENT_PLANS}` },
 	integrations: {
 		label: "Integrations",
 		ours: "Google Analytics, Search Console, Slack, HubSpot and four CMSs",
@@ -988,7 +993,7 @@ function compareGroups(rival: Rival): CompareGroup[] {
 			rows: [
 				{
 					label: "AI tools tracked",
-					ours: `${STARTER_TOOLS} on ${ENTRY_PLAN.name}; ${GROWTH_ONLY_TOOLS} added on ${TOP_PLAN.name}; ${ADD_ON_TOOLS} as add-ons on ${TOP_PLAN.name}`,
+					ours: `${STARTER_TOOLS} on ${LITE} and ${STARTER}; ${GROWTH_ONLY_TOOLS} added on ${TOP_PLAN.name}; ${ADD_ON_TOOLS} as add-ons on ${TOP_PLAN.name}`,
 					theirs: rival.tools.cell,
 				},
 				...plan.tracking,
@@ -1003,7 +1008,7 @@ function compareGroups(rival: Rival): CompareGroup[] {
 				...rows("siteAudit", "content"),
 				{
 					label: "Content included a month",
-					ours: `${ENTRY_PLAN.contentBriefsPerMonth} to ${TOP_PLAN.contentBriefsPerMonth} content briefs`,
+					ours: `${STARTER_PLAN.contentBriefsPerMonth} to ${TOP_PLAN.contentBriefsPerMonth} content briefs`,
 					theirs: more?.pages ?? NOT_STATED,
 				},
 				workRow(rival, "publishing"),
@@ -1016,17 +1021,17 @@ function compareGroups(rival: Rival): CompareGroup[] {
 				{ label: "Languages of the app", ours: String(APP_LANGUAGES), theirs: NOT_STATED },
 				workRow(rival, "integrations"),
 				...rows("mcp", "api", "whiteLabel", "dataStudio"),
-				{ label: "Team members", ours: "Unlimited on every plan", theirs: more?.seats ?? NOT_STATED },
+				{ label: "Team members", ours: `Unlimited on ${AGENT_PLANS}`, theirs: more?.seats ?? NOT_STATED },
 			],
 		},
 		{
 			label: "Price",
 			rows: [
-				{ label: "Entry plan", ours: `${ENTRY_PRICE} (${ENTRY_PLAN.name})`, theirs: rival.price.cell },
+				{ label: "Entry plan", ours: `${ENTRY_PRICE} (${LITE})`, theirs: rival.price.cell },
 				plan.middle,
 				{
 					label: "Free plan or trial",
-					ours: `${TRIAL.days}-day free trial, card required`,
+					ours: FIRST_CHECK_CELL,
 					theirs: rival.trial.cell,
 				},
 			],
@@ -1049,15 +1054,15 @@ function differences(rival: Rival): Point[] {
 		{ title: "Entry price", text: `CiteRank.com starts at ${ENTRY_PRICE}. ${rival.price.sentence}` },
 		{
 			title: "AI tools",
-			text: `${ENTRY_PLAN.name} follows ${STARTER_TOOLS}, and ${TOP_PLAN.name} follows ${GROWTH_TOOL_COUNT} AI tools. ${rival.tools.sentence}`,
+			text: `${LITE} and ${STARTER} follow ${STARTER_TOOLS}, and ${GROWTH} follows ${GROWTH_TOOL_COUNT} AI tools. ${rival.tools.sentence}`,
 		},
 		{
-			title: "Trial",
-			text: `CiteRank.com has a ${TRIAL.days}-day free trial that needs a card. ${rival.trial.sentence}`,
+			title: "Starting free",
+			text: `Every new CiteRank.com account gets one free check, with no card. ${rival.trial.sentence}`,
 		},
 		{
 			title: "What is built in",
-			text: `Every CiteRank.com plan has a site audit, a content editor, Chat and AI agents. ${builtIn(rival)}`,
+			text: `CiteRank.com ${AGENT_PLANS} include a site audit, a content editor, Chat and AI agents. ${builtIn(rival)}`,
 		},
 	];
 }
@@ -1087,7 +1092,7 @@ function compareFaqs(rival: Rival): FaqItem[] {
 		{
 			question: `What is the main difference between CiteRank.com and ${name}?`,
 			answer: closedWith(
-				`${rival.about} CiteRank.com asks your questions once a day and adds a site audit, a content editor and AI agents on every plan.`,
+				`${rival.about} CiteRank.com ${AGENT_PLANS} ask your questions once a day and add a site audit, a content editor and AI agents.`,
 				[
 					"The table shows both.",
 					"The table sets them side by side.",
@@ -1100,7 +1105,7 @@ function compareFaqs(rival: Rival): FaqItem[] {
 		{
 			question: `How do the prices of CiteRank.com and ${name} compare?`,
 			answer: closedWith(
-				`CiteRank.com starts at ${ENTRY_PRICE} for ${ENTRY_PLAN.name}, and ${TOP_PLAN.name} is ${usd(TOP_PLAN.monthlyUsd)}. ${rival.price.sentence}`,
+				`CiteRank.com starts at ${ENTRY_PRICE} for ${LITE}, ${STARTER} is ${usd(STARTER_PLAN.monthlyUsd)} and ${GROWTH} is ${usd(TOP_PLAN.monthlyUsd)}. ${rival.price.sentence}`,
 				rival.price.byQuote
 					? [
 							`That was so on ${date}.`,
@@ -1123,7 +1128,7 @@ function compareFaqs(rival: Rival): FaqItem[] {
 		{
 			question: `Which AI tools do CiteRank.com and ${name} track?`,
 			answer: closedWith(
-				`CiteRank.com follows ${STARTER_TOOLS} on ${ENTRY_PLAN.name}, and ${GROWTH_TOOL_COUNT} AI tools on ${TOP_PLAN.name}. ${rival.tools.sentence}`,
+				`CiteRank.com follows ${STARTER_TOOLS} on ${LITE} and ${STARTER}, and ${GROWTH_TOOL_COUNT} AI tools on ${GROWTH}. ${rival.tools.sentence}`,
 				[
 					"Lists change often.",
 					"Both lists change often.",
@@ -1135,8 +1140,8 @@ function compareFaqs(rival: Rival): FaqItem[] {
 			),
 		},
 		{
-			question: `Do CiteRank.com and ${name} have a free trial?`,
-			answer: `CiteRank.com has a ${TRIAL.days}-day free trial, and a card is needed to start it. Our plan starts when the trial ends, unless you cancel first. ${rival.trial.sentence}`,
+			question: `Can I try CiteRank.com and ${name} for free?`,
+			answer: `Every new CiteRank.com account gets one free check, and no card is needed. A plan is paid from its first day, and you can cancel any time. ${rival.trial.sentence}`,
 		},
 		{
 			question: `When does ${name} fit better than CiteRank.com?`,
@@ -1152,13 +1157,13 @@ function compareFaqs(rival: Rival): FaqItem[] {
 		},
 		{
 			question: "Is CiteRank.com only for small teams?",
-			answer: `No. Every CiteRank.com plan has unlimited team members, so a large team pays no more than a small one. ${TOP_PLAN.name} covers ${TOP_PLAN.brands} brands and ${TOP_PLAN.prompts} questions. A ${CUSTOM_PLAN.name} plan is sold by contract, from ${CUSTOM_PLAN.prompts.toLocaleString("en-US")} questions and ${usd(CUSTOM_PLAN.fromMonthlyUsd)} a month.`,
+			answer: `No. CiteRank.com has no price for a seat, so a large team pays no more than a small one. ${TOP_PLAN.name} covers ${TOP_PLAN.brands} brands and ${TOP_PLAN.prompts} questions. A ${CUSTOM_PLAN.name} plan is sold by contract, from ${CUSTOM_PLAN.prompts.toLocaleString("en-US")} questions and ${usd(CUSTOM_PLAN.fromMonthlyUsd)} a month.`,
 		},
 		{
 			question: `Can I use CiteRank.com and ${name} at the same time?`,
 			answer: fit([
-				`Yes. CiteRank.com reads AI answers and your own website, so it needs nothing from ${name}. You can run both on the same brand and compare what each one reports. Our ${TRIAL.days}-day trial covers a first week of daily answers.`,
-				`Yes. CiteRank.com reads AI answers and your own website, so it needs nothing from ${name}. You can run both on the same brand and compare the reports. Our ${TRIAL.days}-day trial covers a first week of answers.`,
+				`Yes. CiteRank.com reads AI answers and your own website, so it needs nothing from ${name}. You can run both on the same brand and compare what each one reports. Your first check is free and needs no card.`,
+				`Yes. CiteRank.com reads AI answers and your own website, so it needs nothing from ${name}. You can run both on the same brand and compare the reports. The first check is free, with no card.`,
 			]),
 		},
 		{
@@ -1218,8 +1223,8 @@ export function comparePage(pageSlug: string): ComparePageData | undefined {
 		path: comparePath(rival),
 		checked: checkedOn(rival),
 		plansChecked: PLANS_CHECKED_ON,
-		lede: `${rival.about} Here is how it sits beside CiteRank.com on price, trial, AI tools and features.`,
-		shortAnswer: `CiteRank.com asks your questions on each AI tool once a day, keeps every answer, and adds a site audit, a content editor and AI agents on every plan. ${rival.price.sentence} ${rival.trial.sentence}`,
+		lede: `${rival.about} Here is how it sits beside CiteRank.com on price, free options, AI tools and features.`,
+		shortAnswer: `CiteRank.com keeps every AI answer in full, and its ${AGENT_PLANS} plans ask each question once a day and add a site audit, a content editor and AI agents. ${rival.price.sentence} ${rival.trial.sentence}`,
 		differences: differences(rival),
 		groups: compareGroups(rival),
 		faqs: compareFaqs(rival),
@@ -1259,7 +1264,7 @@ const COST_PER_THOUSAND = `$${usdPerThousandAnswers(TOP_PLAN).toFixed(2)}`;
 /** Our own figures, shown as tiles under the answer in short. */
 export const OUR_FIGURES: { value: string; label: string }[] = [
 	{ value: String(TOOL_COUNT), label: "AI tools you can track" },
-	{ value: "API + MCP", label: "on every plan" },
+	{ value: "API + MCP", label: `on ${AGENT_PLANS}` },
 	{ value: String(AUDIT_CHECKS), label: "checks in the site audit" },
 	{ value: COST_PER_THOUSAND, label: `for 1,000 AI answers on ${TOP_PLAN.name}` },
 ];
@@ -1267,7 +1272,7 @@ export const OUR_FIGURES: { value: string; label: string }[] = [
 export const WHY_US: Point[] = [
 	{
 		title: "Every answer kept",
-		text: "Each question is asked once a day on every AI tool in your plan, and the full answer is stored.",
+		text: `Each question is asked once a day on ${AGENT_PLANS}, or every 7 days on ${LITE}, and the full answer is stored.`,
 	},
 	{
 		title: `A site audit with ${AUDIT_CHECKS} checks`,
@@ -1279,7 +1284,7 @@ export const WHY_US: Point[] = [
 	},
 	{
 		title: "No seat limits",
-		text: "Every plan has unlimited team members, an API and an MCP server.",
+		text: `${AGENT_PLANS} have unlimited team members, an API and an MCP server.`,
 	},
 ];
 
@@ -1288,45 +1293,45 @@ export const WHY_SWITCH: (Point & { sign: string })[] = [
 	{
 		sign: "◎",
 		title: "Every answer kept",
-		text: "Each question is asked once a day, and the full answer is stored.",
+		text: `Each question is asked daily, or weekly on ${LITE}, and the full answer is stored.`,
 	},
 	{
 		sign: "∞",
 		title: "Unlimited team members",
-		text: "Add your whole team on any plan, with no price for a seat.",
+		text: `Add your whole team on ${AGENT_PLANS}, with no price for a seat.`,
 	},
 	{
 		sign: "$",
 		title: `From ${ENTRY_PRICE}`,
-		text: `Start with a ${TRIAL.days}-day free trial, card required, and move up when you need more.`,
+		text: "Start with a free first check, no card, and move up when you need more.",
 	},
 ];
 
 /** What every plan has, each as a few words and the sentence behind them. */
 export const EVERY_PLAN: Point[] = [
 	{
-		title: "Answers checked every day",
-		text: `Each question is asked once a day on every AI tool in your plan, with ${ENTRY_PLAN.onDemandRunsPerDay} extra runs a day when you ask.`,
+		title: "Answers checked daily or weekly",
+		text: `Each question is asked once a day on ${AGENT_PLANS}, with ${STARTER_PLAN.onDemandRunsPerDay} extra runs a day when you ask, and every 7 days on ${LITE}.`,
 	},
 	{
 		title: `A site audit with ${AUDIT_CHECKS} checks`,
-		text: `From ${ENTRY_PLAN.siteAuditsPerMonth} site audits a month, each with a fix for every failed check.`,
+		text: `From ${STARTER_PLAN.siteAuditsPerMonth} site audits a month on ${STARTER}, each with a fix for every failed check.`,
 	},
 	{
 		title: "Content, from brief to draft",
-		text: `From ${ENTRY_PLAN.contentBriefsPerMonth} content briefs a month, and an editor with an agent that drafts.`,
+		text: `From ${STARTER_PLAN.contentBriefsPerMonth} content briefs a month on ${STARTER}, and an editor with an agent that drafts.`,
 	},
 	{
 		title: "Chat, AI agents and ranked actions",
-		text: "Ask about your own data, and work through a short list of what to do next.",
+		text: `On ${AGENT_PLANS}, ask about your own data, and work through a short list of what to do next.`,
 	},
 	{
 		title: "Your whole team, and your own tools",
-		text: "Unlimited team members, an API and an MCP server.",
+		text: `Unlimited team members, an API and an MCP server, on ${AGENT_PLANS}.`,
 	},
 ];
 
-export const EVERY_PLAN_LEDE = `${ENTRY_PLAN.name} is ${ENTRY_PRICE} for ${ENTRY_PLAN.brands} brand and ${ENTRY_PLAN.prompts} questions. ${TOP_PLAN.name} is ${usd(TOP_PLAN.monthlyUsd)} for ${TOP_PLAN.brands} brands, ${TOP_PLAN.prompts} questions and ${GROWTH_TOOL_COUNT} AI tools.`;
+export const EVERY_PLAN_LEDE = `${LITE} is ${ENTRY_PRICE} for ${ENTRY_PLAN.brands} brand and ${ENTRY_PLAN.prompts} questions, asked every 7 days. ${STARTER} is ${usd(STARTER_PLAN.monthlyUsd)} for ${STARTER_PLAN.brands} brand and ${STARTER_PLAN.prompts} questions, asked daily. ${GROWTH} is ${usd(TOP_PLAN.monthlyUsd)} for ${TOP_PLAN.brands} brands, ${TOP_PLAN.prompts} questions and ${GROWTH_TOOL_COUNT} AI tools.`;
 
 /** The AI tools the site lists and cannot track yet, as one phrase. */
 export const SOON_TOOLS = named(allTools().filter((tool) => tool.soon));
@@ -1449,8 +1454,8 @@ export const COST_MATRIX: CostMatrix = {
 				COST_PER_THOUSAND,
 			],
 		},
-		matrixRow("Entry plan", `${ENTRY_PRICE} (${ENTRY_PLAN.name})`, (rival) => rival.price.cell),
-		matrixRow("Free plan or trial", `${TRIAL.days}-day free trial`, (rival) => rival.trial.cell),
+		matrixRow("Entry plan", `${ENTRY_PRICE} (${LITE})`, (rival) => rival.price.cell),
+		matrixRow("Free plan or trial", FIRST_CHECK_CELL, (rival) => rival.trial.cell),
 		matrixRow("Team members", "Unlimited", (rival) => RIVAL_MORE[rival.slug]?.seats ?? NOT_STATED),
 		featureRow("actions"),
 		featureRow("suggestions"),
@@ -1508,15 +1513,16 @@ export const COMPARE_INDEX_FAQS: FaqItem[] = [
 	},
 	{
 		question: "Which AI tools does CiteRank.com track?",
-		answer: `${ENTRY_PLAN.name} tracks ${STARTER_TOOLS}, and ${TOP_PLAN.name} adds ${GROWTH_ONLY_TOOLS}. ${ADD_ON_TOOLS} are sold as add-ons on ${TOP_PLAN.name}. Each question is asked once a day on each of them.`,
+		answer: `${LITE} and ${STARTER} track ${STARTER_TOOLS}, and ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. ${ADD_ON_TOOLS} are sold as add-ons on ${GROWTH}. Each question is asked once a day on each, or every 7 days on ${LITE}.`,
 	},
 	{
 		question: "What does CiteRank.com cost?",
-		answer: `${ENTRY_PLAN.name} is ${ENTRY_PRICE} for ${ENTRY_PLAN.brands} brand and ${ENTRY_PLAN.prompts} questions, and ${TOP_PLAN.name} is ${usd(TOP_PLAN.monthlyUsd)} a month. Every plan starts with a ${TRIAL.days}-day free trial, and a card is needed to start it.`,
+		answer: `${LITE} is ${ENTRY_PRICE} for ${ENTRY_PLAN.prompts} questions, ${STARTER} is ${usd(STARTER_PLAN.monthlyUsd)} for ${STARTER_PLAN.prompts} questions, and ${GROWTH} is ${usd(TOP_PLAN.monthlyUsd)} a month. Every account starts with a free first check, and no card is needed.`,
 	},
 	{
 		question: "Can I try CiteRank.com before I decide?",
-		answer: `Yes. Every plan starts with a ${TRIAL.days}-day free trial, and a card is needed to start it. Add your website, pick your questions and read the first answers the same day. You can cancel at any time before the trial ends.`,
+		answer:
+			"Yes. Every account starts with a free first check, and no card is needed. Add your website, pick your questions and read the first answers the same day. You pick a plan after that, and can cancel any time.",
 	},
 	{
 		question: "How current are these comparisons?",

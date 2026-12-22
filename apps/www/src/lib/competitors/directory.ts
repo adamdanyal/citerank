@@ -557,7 +557,7 @@ const CATEGORY_CITERANK_PITCH: Record<CompetitorCategory, string> = {
 	content:
 		"Most tools in this category lead with content generation. CiteRank.com takes a narrower path and focuses on transparent tracking, so you can measure how AI tools mention and cite your brand before you decide what to publish. It is hosted, with no per-seat fees and no scores you cannot check.",
 	"api-developer":
-		"The tools here are API-first. CiteRank.com gives you the data and the answers: a REST API and an MCP server on every plan, every answer kept in full, and mentions and citations pulled into your own dashboards without paying per call or per seat.",
+		"The tools here are API-first. CiteRank.com gives you the data and the answers: a REST API and an MCP server on Starter and Growth, every answer kept in full, and mentions and citations pulled into your own dashboards without paying per call or per seat.",
 	ecommerce: `CiteRank.com tracks how ${PLAN_TOOLS} describe your brand. It keeps every answer in full, so you can verify every number against the words an AI wrote.`,
 	"seo-traditional":
 		"The platforms in this category bolted AI search tracking onto an existing SEO suite. CiteRank.com was built for AI search from the start, and it keeps every answer in full, so you can check what each visibility metric is based on instead of taking a bundled feature on faith.",

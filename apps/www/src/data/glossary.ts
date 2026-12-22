@@ -8,7 +8,7 @@ import { platformTerms } from "@/data/glossary-terms/platforms";
 import { promptTerms } from "@/data/glossary-terms/prompts";
 import { systemTerms } from "@/data/glossary-terms/systems";
 import { toolTerms } from "@/data/glossary-terms/tools";
-import { ENTRY_PLAN, planTools, TOP_PLAN, toolNames } from "@/data/product";
+import { ENTRY_PLAN, planTools, STARTER_PLAN, TOP_PLAN, toolNames } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
 
 export type GlossaryGroup =
@@ -32,9 +32,9 @@ export interface ProductPointer {
 	label: string;
 }
 
-const ENTRY_TOOLS = planTools(ENTRY_PLAN);
+const ENTRY_TOOLS = planTools(STARTER_PLAN);
 const TOP_PLAN_ADDS = planTools(TOP_PLAN).filter((tool) => !ENTRY_TOOLS.includes(tool));
-const PLAN_TOOLS = `CiteRank.com tracks ${toolNames(ENTRY_TOOLS)} on the ${ENTRY_PLAN.name} plan, and adds ${toolNames(TOP_PLAN_ADDS)} on ${TOP_PLAN.name}.`;
+const PLAN_TOOLS = `CiteRank.com tracks ${toolNames(ENTRY_TOOLS)} on the ${ENTRY_PLAN.name} and ${STARTER_PLAN.name} plans, and adds ${toolNames(TOP_PLAN_ADDS)} on ${TOP_PLAN.name}.`;
 
 export const PRODUCT_POINTERS = {
 	overview: {

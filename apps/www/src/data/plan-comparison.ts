@@ -1,4 +1,4 @@
-import { answersPerMonth, ENTRY_PLAN, type ProductPlan, planTools, TOP_PLAN, toolsOnSale } from "@/data/product";
+import { answersPerMonth, type ProductPlan, planTools, STARTER_PLAN, TOP_PLAN, toolsOnSale } from "@/data/product";
 
 /** What a plan gets on one row: a figure or a few words, true where it is included, false where it is not. */
 export type Cell = string | boolean;
@@ -22,7 +22,7 @@ const EVERY_PLAN = all(true);
 
 /* A figure both plans have, and what the custom plan gets in its place. */
 function scaled(value: (plan: ProductPlan) => string, custom = "Custom"): [Cell, Cell, Cell] {
-	return [value(ENTRY_PLAN), value(TOP_PLAN), custom];
+	return [value(STARTER_PLAN), value(TOP_PLAN), custom];
 }
 
 /*
@@ -37,7 +37,7 @@ export const PLAN_COMPARISON: CompareGroup[] = [
 			{
 				label: "AI tools",
 				cells: [
-					`${planTools(ENTRY_PLAN).length} tools`,
+					`${planTools(STARTER_PLAN).length} tools`,
 					`${planTools(TOP_PLAN).length} tools`,
 					`All ${toolsOnSale().length}`,
 				],
@@ -51,7 +51,7 @@ export const PLAN_COMPARISON: CompareGroup[] = [
 			{ label: "AI answers read a month", cells: scaled((plan) => count(answersPerMonth(plan))) },
 			{
 				label: "Countries",
-				cells: [`Within your ${ENTRY_PLAN.prompts} questions`, "More than one country", "Custom"],
+				cells: [`Within your ${STARTER_PLAN.prompts} questions`, "More than one country", "Custom"],
 			},
 			{ label: "Languages you can track in", cells: all("Unlimited") },
 			{ label: "Brands", cells: scaled((plan) => String(plan.brands)) },
@@ -154,7 +154,7 @@ export const PLAN_COMPARISON: CompareGroup[] = [
 		title: "Team and support",
 		rows: [
 			{ label: "Seats", cells: all("Unlimited") },
-			{ label: "AI usage", cells: [`${ENTRY_PLAN.aiUsageMultiple}x`, `${TOP_PLAN.aiUsageMultiple}x`, "10x or more"] },
+			{ label: "AI usage", cells: [`${STARTER_PLAN.aiUsageMultiple}x`, `${TOP_PLAN.aiUsageMultiple}x`, "10x or more"] },
 			{ label: "Add-ons for more tracking, brands and AI usage", cells: FROM_GROWTH },
 			{ label: "Support", cells: ["Email", "Email", "Email, priority and an SLA"] },
 			{ label: "Onboarding calls", cells: CUSTOM_ONLY },

@@ -12,8 +12,8 @@ import {
 	PRODUCT_PLANS,
 	planTools,
 	SLOTS_PER_PACK,
+	STARTER_PLAN,
 	TOP_PLAN,
-	TRIAL,
 	toolNames,
 	toolsOnSale,
 	usd,
@@ -21,7 +21,7 @@ import {
 } from "@/data/product";
 import type { FaqItem } from "@/lib/faqs";
 import { glossaryPath } from "@/lib/glossary-paths";
-import { NOTIFY_BUTTON, TRIAL_NOTE } from "@/lib/sign-up";
+import { NOTIFY_BUTTON, START_NOTE } from "@/lib/sign-up";
 
 /** Which product screen is drawn for a feature; each is built in components/feature-graphics.tsx. */
 export type FeatureGraphicKey =
@@ -280,9 +280,9 @@ export type FeatureSection = SectionFrame &
 				links?: { href: string; label: string }[];
 				note?: string;
 		  }
-		/** What the page's AI tool costs beside what other tools charge, then the trial on a card of its own. */
+		/** What the page's AI tool costs beside what other tools charge, then how to start on a card of its own. */
 		| { kind: "cost"; title: string; intro?: string; check?: { title: string; text: string } }
-		/** For an AI tool that is not running yet: the trial on the tools that run today, a way to hear when it opens, and three figures. */
+		/** For an AI tool that is not running yet: the free first check on the tools that run today, a way to hear when it opens, and three figures. */
 		| { kind: "early"; title: string; text: string; counts: FeatureCount[] }
 		/** A drawn sample with a card of points beside it. */
 		| { kind: "pair"; title: string; intro?: string; figure: FeatureFigure; aside: FeatureAside }
@@ -351,25 +351,28 @@ export interface ProductFeature {
 	source?: FeatureSource;
 	/** The AI tool a tracker page is about. */
 	tool?: { id: string; label: string };
-	/** What the page's AI tool cannot run yet, by name. The page then offers to say when it is ready, where the others offer the trial. */
+	/** What the page's AI tool cannot run yet, by name. The page then offers to say when it is ready, where the others offer the free first check. */
 	soon?: string;
 	sections: FeatureSection[];
 	faqs: FaqItem[];
 }
 
-const STARTER = ENTRY_PLAN.name;
+const LITE = ENTRY_PLAN.name;
+const LITE_PRICE = usd(ENTRY_PLAN.monthlyUsd);
+const STARTER = STARTER_PLAN.name;
 const GROWTH = TOP_PLAN.name;
-const STARTER_PRICE = usd(ENTRY_PLAN.monthlyUsd);
+const STARTER_PRICE = usd(STARTER_PLAN.monthlyUsd);
 const GROWTH_PRICE = usd(TOP_PLAN.monthlyUsd);
 const CUSTOM = CUSTOM_PLAN.name;
 const CUSTOM_PRICE = usd(CUSTOM_PLAN.fromMonthlyUsd);
-const STARTER_TOOLS = toolNames(planTools(ENTRY_PLAN));
+const STARTER_TOOLS = toolNames(planTools(STARTER_PLAN));
 const GROWTH_TOOL_COUNT = planTools(TOP_PLAN).length;
 const GROWTH_ONLY_TOOLS = toolNames(planTools(TOP_PLAN).filter((tool) => tool.tier === "growth"));
 const ADD_ON_TOOL_COUNT = toolsOnSale().length - GROWTH_TOOL_COUNT;
 const ANSWER_RATE = cents(OUR_RATE.monthly);
 const RATE_NOTE = LOWEST_RATE ? ", the lowest of the tools we compared" : ", from the public plan prices";
-const RUNS = `${ENTRY_PLAN.onDemandRunsPerDay} times a day on ${STARTER} and ${TOP_PLAN.onDemandRunsPerDay} on ${GROWTH}`;
+const PAID_PLANS = `${STARTER} and ${GROWTH}`;
+const RUNS = `${STARTER_PLAN.onDemandRunsPerDay} times a day on ${STARTER} and ${TOP_PLAN.onDemandRunsPerDay} on ${GROWTH}`;
 
 const term = (slug: string, title: string): FeatureLink => ({ kind: "Glossary", title, href: glossaryPath(slug) });
 
@@ -490,8 +493,7 @@ const FEATURES: ProductFeature[] = [
 			{
 				kind: "figure",
 				title: "Know where you stand in one line",
-				intro:
-					"Every tracked question is asked once a day, and each answer is read for your brand. The top of the overview then says it in one line you can read in five seconds: your score, your place, the gap to the next brand and what moved most.",
+				intro: `Every tracked question is asked once a day, or every 7 days on ${LITE}, and each answer is read for your brand. The top of the overview then says it in one line you can read in five seconds: your score, your place, the gap to the next brand and what moved most.`,
 				figure: "status-line",
 			},
 			{
@@ -576,7 +578,10 @@ const FEATURES: ProductFeature[] = [
 				title: "How CiteRank.com measures your visibility",
 				items: [
 					{ name: "Choose questions", text: "The questions your buyers ask, by topic and country." },
-					{ name: "Ask", text: "Each one is asked once a day on every AI tool in your plan." },
+					{
+						name: "Ask",
+						text: `Each one is asked once a day on every AI tool in your plan, or every 7 days on ${LITE}.`,
+					},
 					{ name: "Read", text: "Each answer is checked for brands, links and position." },
 					{ name: "Score", text: "Figures add up by AI tool, topic and brand." },
 					{ name: "Explain", text: "Every change is traced to what caused it." },
@@ -664,7 +669,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				question: "When do the figures refresh?",
-				answer: `Every tracked question is asked once a day, and the figures follow that run. You can also start a run yourself, ${RUNS}. A rate built on fewer than 20 answers is marked as a low sample.`,
+				answer: `Every tracked question is asked once a day, or every 7 days on ${LITE}, and the figures follow that run. You can also start a run yourself, ${RUNS}. A rate built on fewer than 20 answers is marked as a low sample.`,
 			},
 		],
 	},
@@ -831,7 +836,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				question: "Do suggestions count toward my plan?",
-				answer: `Only the questions you add to your list are counted, never the suggestions themselves. ${STARTER} tracks ${ENTRY_PLAN.prompts} questions and ${GROWTH} tracks ${TOP_PLAN.prompts}. When your plan is full, the page tells you so before anything is added to it.`,
+				answer: `Only the questions you add to your list are counted, never the suggestions themselves. ${LITE} tracks ${ENTRY_PLAN.prompts} questions, ${STARTER} ${STARTER_PLAN.prompts} and ${GROWTH} ${TOP_PLAN.prompts}. When your plan is full, the page tells you so before anything is added to it.`,
 			},
 		],
 	},
@@ -860,8 +865,7 @@ const FEATURES: ProductFeature[] = [
 			{
 				kind: "pair",
 				title: "How visible are you for the questions buyers ask AI?",
-				intro:
-					"CiteRank.com asks each tracked question on every AI tool in your plan once a day and keeps the answer. For each question you see whether you were **named**, whether your pages were **cited**, where you appeared and how many people ask it.",
+				intro: `CiteRank.com asks each tracked question on every AI tool in your plan once a day, or every 7 days on ${LITE}, and keeps the answer. For each question you see whether you were **named**, whether your pages were **cited**, where you appeared and how many people ask it.`,
 				figure: "tracked",
 				aside: {
 					kind: "points",
@@ -951,7 +955,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				question: "How many tracked questions does a plan include?",
-				answer: `${STARTER} tracks ${ENTRY_PLAN.prompts} questions once a day on ${STARTER_TOOLS}. ${GROWTH} tracks ${TOP_PLAN.prompts} questions on ${GROWTH_TOOL_COUNT} AI tools and can buy more tracking in packs of ${SLOTS_PER_PACK}. A question tracked in two countries counts as two toward your plan.`,
+				answer: `${STARTER} tracks ${STARTER_PLAN.prompts} questions once a day on ${STARTER_TOOLS}, and ${LITE} ${ENTRY_PLAN.prompts} every 7 days. ${GROWTH} tracks ${TOP_PLAN.prompts} questions on ${GROWTH_TOOL_COUNT} AI tools and can buy more tracking in packs of ${SLOTS_PER_PACK}. A question tracked in two countries counts as two toward your plan.`,
 			},
 			{
 				question: "What are topics?",
@@ -965,7 +969,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				question: "How often are questions asked?",
-				answer: `Each tracked question is asked once a day on every AI tool in your plan, and every run is kept. You can also start a run yourself, ${RUNS}. Past answers stay, so you can compare any two periods.`,
+				answer: `Each tracked question is asked once a day on every AI tool in your plan, or every 7 days on ${LITE}, and every run is kept. You can also start a run yourself, ${RUNS}. Past answers stay, so you can compare any two periods.`,
 			},
 			{
 				question: "Is the AI volume a measured count?",
@@ -1287,7 +1291,10 @@ const FEATURES: ProductFeature[] = [
 				title: "From question to action",
 				items: [
 					{ name: "Add questions", text: "Start with what your buyers type into AI." },
-					{ name: "Ask", text: "Each one is asked once a day on every AI tool in your plan." },
+					{
+						name: "Ask",
+						text: `Each one is asked once a day on every AI tool in your plan, or every 7 days on ${LITE}.`,
+					},
 					{ name: "Find", text: "Each answer is checked for your brand name and your domain." },
 					{ name: "Tag", text: "An answer that names you gets a tone." },
 					{ name: "Look back", text: "Figures are set against the period before." },
@@ -1303,8 +1310,7 @@ const FEATURES: ProductFeature[] = [
 		faqs: [
 			{
 				question: "How do I find out whether ChatGPT names my brand?",
-				answer:
-					"Add the questions your buyers ask and CiteRank.com asks ChatGPT each of them once a day. Every answer is checked for your brand name and your domain. The Mentions tab then lists each answer that names you.",
+				answer: `Add the questions your buyers ask and CiteRank.com asks ChatGPT each of them once a day, or every 7 days on ${LITE}. Every answer is checked for your brand name and your domain. The Mentions tab then lists each answer that names you.`,
 			},
 			{
 				question: "Is a mention the same as a citation?",
@@ -1446,7 +1452,7 @@ const FEATURES: ProductFeature[] = [
 				title: "How do I find out which AI tools cite my website?",
 				lead: "Track citations on every AI tool in your plan, and tie each one to the question, the answer and the page that earned it.",
 				answer:
-					"Track the questions your buyers ask on each AI tool, then read which pages every answer cites. CiteRank.com does this once a day and lists your own pages, your competitors' pages and the other sites that shape the answers.",
+					"Track the questions your buyers ask on each AI tool, then read which pages every answer cites. CiteRank.com does this once a day, or every 7 days on Lite, and lists your own pages, your competitors' pages and the other sites that shape the answers.",
 				items: [
 					{
 						name: "Citations on every AI tool",
@@ -2231,7 +2237,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				question: "How many audits are included?",
-				answer: `${STARTER} includes ${ENTRY_PLAN.siteAuditsPerMonth} site audits a month and ${GROWTH} includes ${TOP_PLAN.siteAuditsPerMonth}. One audit is one page checked once. The count starts again at the start of each month, and the Overview tab shows how many audits you have left.`,
+				answer: `${STARTER} includes ${STARTER_PLAN.siteAuditsPerMonth} site audits a month and ${GROWTH} includes ${TOP_PLAN.siteAuditsPerMonth}. One audit is one page checked once. The count starts again at the start of each month, and the Overview tab shows how many audits you have left.`,
 			},
 			{
 				question: "Can the audit check my whole site?",
@@ -2356,7 +2362,7 @@ const FEATURES: ProductFeature[] = [
 				kind: "cards",
 				title: "Compare AI visibility platforms",
 				intro:
-					"See CiteRank.com side by side with the tools people often weigh it against, on price, trial and the AI tools each one tracks.",
+					"See CiteRank.com side by side with the tools people often weigh it against, on price, free options and the AI tools each one tracks.",
 				more: { href: "/compare", label: "See all comparisons" },
 				items: [
 					{
@@ -2671,7 +2677,7 @@ const FEATURES: ProductFeature[] = [
 				title: "Who should use content intelligence, and when?",
 				text: [
 					"It fits SEO leads, content marketers and product marketers at B2B SaaS companies. It is most useful when your brand is missing from AI answers for key prompts and you need to know which page to write first.",
-					"It is not the right first step if you do not yet track any prompts. Begin with [how answers are collected](/ai-visibility-methodology), then come back. When you are ready, view a sample opportunity in the trial, or check [AI visibility results](/ai-visibility-results) first.",
+					"It is not the right first step if you do not yet track any prompts. Begin with [how answers are collected](/ai-visibility-methodology), then come back. When you are ready, view a sample opportunity in the app, or check [AI visibility results](/ai-visibility-results) first.",
 				],
 			},
 			{
@@ -2724,7 +2730,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				question: "How many briefs can I generate?",
-				answer: `${STARTER} includes ${ENTRY_PLAN.contentBriefsPerMonth} content briefs a month and ${GROWTH} includes ${TOP_PLAN.contentBriefsPerMonth}. A brief is counted at the moment it is generated, not when you open it. Opening an opportunity, reading it or dismissing it does not use one of them.`,
+				answer: `${STARTER} includes ${STARTER_PLAN.contentBriefsPerMonth} content briefs a month and ${GROWTH} includes ${TOP_PLAN.contentBriefsPerMonth}. A brief is counted at the moment it is generated, not when you open it. Opening an opportunity, reading it or dismissing it does not use one of them.`,
 			},
 			{
 				question: "Can I send opportunities to my own tools?",
@@ -2960,7 +2966,7 @@ const FEATURES: ProductFeature[] = [
 			{
 				question: "Who is the content editor for?",
 				answer:
-					"It is for marketing and content teams who want their pages named and cited in AI answers. One person can write with the agent, or a whole team can share the work. Every plan includes unlimited users, so nobody is left out.",
+					"It is for marketing and content teams who want their pages named and cited in AI answers. One person can write with the agent, or a whole team can share the work. Starter and Growth include unlimited users, so nobody is left out.",
 			},
 		],
 	},
@@ -3284,7 +3290,7 @@ const FEATURES: ProductFeature[] = [
 				title: "Use the same data in Claude or ChatGPT",
 				text: "An MCP server lets the AI apps you already use read your CiteRank.com data. You sign in from the app, so there is no key to paste. API keys are there for your own tools.",
 				code: "MCP server address\nhttps://app.citerank.com/api/mcp",
-				note: `Chat inside CiteRank.com needs no AI key of your own. It runs on a monthly AI allowance that is part of every plan. On ${CUSTOM}, it can run on your own AI provider keys.`,
+				note: `Chat inside CiteRank.com needs no AI key of your own. It runs on a monthly AI allowance that is part of ${PAID_PLANS}. On ${CUSTOM}, it can run on your own AI provider keys.`,
 			},
 			{
 				kind: "cta",
@@ -3301,7 +3307,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				question: "Do I need my own AI key?",
-				answer: `Chat runs on a monthly AI allowance that is part of every plan, so there is no key to set up. ${GROWTH} includes ${TOP_PLAN.aiUsageMultiple} times the allowance of ${STARTER}. One-time top-ups are sold on ${GROWTH} if you need more in a busy month.`,
+				answer: `Chat runs on a monthly AI allowance that is part of ${PAID_PLANS}, so there is no key to set up. ${GROWTH} includes ${TOP_PLAN.aiUsageMultiple} times the allowance of ${STARTER}. One-time top-ups are sold on ${GROWTH} if you need more in a busy month.`,
 			},
 			{
 				question: "Can Chat change things by itself?",
@@ -3311,7 +3317,7 @@ const FEATURES: ProductFeature[] = [
 			{
 				question: "Can I use my data in Claude or ChatGPT?",
 				answer:
-					"An MCP server lets those apps read your CiteRank.com data once you sign in from the app. API keys are also available, for your own tools and scripts. Both the MCP server and the API are included in every plan.",
+					"An MCP server lets those apps read your CiteRank.com data once you sign in from the app. API keys are also available, for your own tools and scripts. Both the MCP server and the API are included in Starter and Growth.",
 			},
 			{
 				question: "Can Chat write a report?",
@@ -3331,7 +3337,7 @@ const FEATURES: ProductFeature[] = [
 			{
 				question: "Who on my team can use Chat?",
 				answer:
-					"Chat is in every plan, for everyone on your team. People in read-only roles can ask but not change anything. Admins and managers can also have Chat track new questions, add competitors and send work to the Action Center.",
+					"Chat is in Starter and Growth, for everyone on your team. People in read-only roles can ask but not change anything. Admins and managers can also have Chat track new questions, add competitors and send work to the Action Center.",
 			},
 		],
 	},
@@ -3462,7 +3468,7 @@ const FEATURES: ProductFeature[] = [
 			},
 			{
 				question: "What do agents cost to run?",
-				answer: `Agents use the same monthly AI allowance as Chat, which is part of every plan. Each agent's own page shows how much of the allowance that agent has used. On ${GROWTH}, a one-time top-up adds more for the rest of the month.`,
+				answer: `Agents use the same monthly AI allowance as Chat, which is part of ${PAID_PLANS}. Each agent's own page shows how much of the allowance that agent has used. On ${GROWTH}, a one-time top-up adds more for the rest of the month.`,
 			},
 		],
 	},
@@ -3491,7 +3497,7 @@ const FEATURES: ProductFeature[] = [
 		counts: [
 			{ value: "700+", label: "skills" },
 			{ value: "10", label: "kinds of marketing work" },
-			{ label: "On every plan" },
+			{ label: `On ${PAID_PLANS}` },
 		],
 		sections: [
 			{
@@ -3559,7 +3565,7 @@ const FEATURES: ProductFeature[] = [
 			{
 				question: "Which plans include skills?",
 				answer:
-					"The built-in skills are part of every plan, in Chat and in agents. Adding skills from the library, or bringing in your own, needs a paid plan. Your plan also sets how many of your own skills your workspace can keep.",
+					"The built-in skills are part of Starter and Growth, in Chat and in agents. Adding skills from the library, or bringing in your own, needs a paid plan. Your plan also sets how many of your own skills your workspace can keep.",
 			},
 		],
 	},
@@ -3578,11 +3584,11 @@ const TRACKER_NOTES: Record<
 	}
 > = {
 	chatgpt: {
-		asks: "CiteRank.com asks ChatGPT, with web search on, your buyers' questions once a day.",
+		asks: `CiteRank.com asks ChatGPT, with web search on, your buyers' questions once a day, or every 7 days on ${LITE}.`,
 		note: "ChatGPT also shares a sample of the web searches it ran, so you can see what was behind an answer.",
 	},
 	gemini: {
-		asks: "CiteRank.com asks Gemini, Google's assistant, your buyers' questions once a day.",
+		asks: `CiteRank.com asks Gemini, Google's assistant, your buyers' questions once a day, or every 7 days on ${LITE}.`,
 		note: "Gemini is in every plan, so it is tracked from your first day.",
 		dated: `As of ${MARKET_READ_IN}, 1,000 AI answers on the ${GROWTH} plan cost ${ANSWER_RATE} on CiteRank.com${RATE_NOTE}. We used public prices read that month.`,
 		sections: [
@@ -3610,7 +3616,7 @@ const TRACKER_NOTES: Record<
 					[
 						"CiteRank.com",
 						"Mentions, citations, competitors named and the pages cited in Gemini",
-						"Every question asked once a day",
+						`Every question asked once a day, or every 7 days on ${LITE}`,
 						"Yes, every figure opens the full answer with its date",
 						"Gaps become ranked tasks, and agents draft the work for your approval",
 					],
@@ -3777,7 +3783,7 @@ export function trackerSlug(toolId: string): string {
 
 function trackerPlanAnswer(tool: AiTool): string {
 	if (tool.tier === "starter") {
-		return `${tool.label} is included in every plan, starting with ${STARTER} at ${STARTER_PRICE} a month. ${STARTER} tracks ${ENTRY_PLAN.prompts} questions on it, each asked once a day. ${GROWTH}, at ${GROWTH_PRICE} a month, tracks ${TOP_PLAN.prompts} questions and adds ${GROWTH_TOOL_COUNT - planTools(ENTRY_PLAN).length} more AI tools to it.`;
+		return `${tool.label} is included in every plan, starting with ${LITE} at ${LITE_PRICE} a month, which asks each question every 7 days. ${STARTER}, at ${STARTER_PRICE}, tracks ${STARTER_PLAN.prompts} questions on it, each asked once a day. ${GROWTH}, at ${GROWTH_PRICE} a month, tracks ${TOP_PLAN.prompts} questions and adds ${GROWTH_TOOL_COUNT - planTools(STARTER_PLAN).length} more AI tools to it.`;
 	}
 	if (tool.tier === "growth") {
 		return `${tool.label} is part of the ${GROWTH} plan, which costs ${GROWTH_PRICE} a month. ${GROWTH} tracks ${TOP_PLAN.prompts} questions on ${GROWTH_TOOL_COUNT} AI tools, each asked once a day. ${STARTER}, at ${STARTER_PRICE} a month, is limited to ${STARTER_TOOLS}, so it does not include this one.`;
@@ -3804,7 +3810,7 @@ function trackerPackPrice(toolId: string): string {
 
 function trackerCostAnswer(tool: AiTool, label: string): string {
 	if (tool.tier === "starter") {
-		return `${label} is in every plan: ${STARTER} at ${STARTER_PRICE} a month, ${GROWTH} at ${GROWTH_PRICE} a month and ${CUSTOM}. On ${GROWTH}, 1,000 AI answers cost ${ANSWER_RATE}${RATE_NOTE}. Extra ${label} questions cost ${trackerPackPrice(tool.id)} a month for every ${SLOTS_PER_PACK}.`;
+		return `${label} is in every plan: ${LITE} at ${LITE_PRICE} a month, ${STARTER} at ${STARTER_PRICE}, ${GROWTH} at ${GROWTH_PRICE} and ${CUSTOM}. On ${GROWTH}, 1,000 AI answers cost ${ANSWER_RATE}${RATE_NOTE}. Extra ${label} questions cost ${trackerPackPrice(tool.id)} a month for every ${SLOTS_PER_PACK}.`;
 	}
 	if (tool.tier === "growth") {
 		return `${label} is in ${GROWTH}, at ${GROWTH_PRICE} a month, and in every ${CUSTOM} plan. On ${GROWTH}, 1,000 AI answers cost ${ANSWER_RATE}${RATE_NOTE}. ${STARTER}, at ${STARTER_PRICE} a month, covers ${STARTER_TOOLS} and not this AI tool.`;
@@ -3819,11 +3825,12 @@ function trackerCostTitle(tool: AiTool): string {
 }
 
 function trackerCheckText(tool: AiTool, label: string): string {
-	const start = `Try CiteRank.com free for ${TRIAL.days} days. Add your brand and the questions your buyers ask, and read the answers before you decide.`;
+	const start =
+		"Start CiteRank.com with a free first check. Add your brand and the questions your buyers ask, and read the answers before you decide.";
 	if (tool.tier === "extra") {
 		return `${start} ${label} is then added on ${GROWTH}, in packs of ${SLOTS_PER_PACK} tracked questions.`;
 	}
-	return `${start} A card is needed to start, and you can cancel any time.`;
+	return `${start} No card is needed to start, and a plan can be cancelled any time.`;
 }
 
 function trackerShots(label: string): FeatureShot[] {
@@ -3894,8 +3901,7 @@ function trackerFaqs(tool: AiTool, label: string): FaqItem[] {
 		},
 		{
 			question: `How can I track my brand in ${label}?`,
-			answer:
-				"Pick the questions your buyers ask, and each one is asked once a day. Every answer is checked for your brand, your website and the competitors it names. The results add up to a visibility score you can follow.",
+			answer: `Pick the questions your buyers ask, and each one is asked ${tool.tier === "starter" ? `once a day, or every 7 days on ${LITE}` : "once a day"}. Every answer is checked for your brand, your website and the competitors it names. The results add up to a visibility score you can follow.`,
 		},
 		{
 			question: `Does it track mentions and citations in ${label}?`,
@@ -3920,7 +3926,8 @@ function trackerFaqs(tool: AiTool, label: string): FaqItem[] {
 		},
 		{
 			question: `Is there a free ${label} visibility check?`,
-			answer: `Yes, with a ${TRIAL.days}-day free trial. Add your brand and the questions your buyers ask, and read the first answers on the same day. A card is needed to start the trial, and you can cancel it at any time before the trial ends.`,
+			answer:
+				"Yes, every new account gets one free check. Add your brand and the questions your buyers ask, and read the first answers on the same day. No card is needed for it, and a plan is paid from its first day.",
 		},
 		{ question: `How much does ${label} tracking cost?`, answer: trackerCostAnswer(tool, label) },
 		{
@@ -3978,7 +3985,7 @@ function tracker(tool: AiTool): ProductFeature {
 		hero: {
 			kind: "tool",
 			button: `Track my ${tool.label} visibility`,
-			note: `${TRIAL_NOTE} ${trackerAvailability(tool, label)}`,
+			note: `${START_NOTE} ${trackerAvailability(tool, label)}`,
 			promises: trackerPromises(`Every figure opens the full ${label} answer`),
 		},
 		sections: [
@@ -4113,7 +4120,7 @@ function soonTracker(tool: AiTool): ProductFeature {
 		hero: {
 			kind: "tool",
 			button: "Start with today's AI tools",
-			note: `${TRIAL_NOTE} ${label} tracking is coming soon.`,
+			note: `${START_NOTE} ${label} tracking is coming soon.`,
 			promises: trackerPromises(`Every figure will open the full ${label} answer`),
 		},
 		sections: [
@@ -4137,11 +4144,11 @@ function soonTracker(tool: AiTool): ProductFeature {
 			{
 				kind: "early",
 				title: `Be ready when ${label} opens`,
-				text: `${label} tracking is coming soon. Start a ${TRIAL.days}-day free trial on the AI tools that work today, such as ${STARTER_TOOLS}. Press “${NOTIFY_BUTTON}”, and we will write to you when ${label} works.`,
+				text: `${label} tracking is coming soon. Start with a free first check on the AI tools that work today, such as ${STARTER_TOOLS}. Press “${NOTIFY_BUTTON}”, and we will write to you when ${label} works.`,
 				counts: [
 					{ value: String(running), label: "AI tools work today" },
 					{ value: "Soon", label: `${label} tracking` },
-					{ value: `${TRIAL.days} days`, label: "free trial on the others" },
+					{ value: "Free", label: "first check on the others, no card" },
 				],
 			},
 			{
@@ -4178,7 +4185,7 @@ function soonTracker(tool: AiTool): ProductFeature {
 			},
 			{
 				question: "Which AI tools can I track today?",
-				answer: `${STARTER} tracks ${STARTER_TOOLS}, each asked once a day. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. On ${GROWTH} you can add ${ADD_ON_TOOL_COUNT} more AI tools as paid add-ons, in packs of ${SLOTS_PER_PACK} tracked questions each.`,
+				answer: `${LITE} and ${STARTER} track ${STARTER_TOOLS}, every 7 days on ${LITE} and once a day on ${STARTER}. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. On ${GROWTH} you can add ${ADD_ON_TOOL_COUNT} more AI tools as paid add-ons, in packs of ${SLOTS_PER_PACK} tracked questions each.`,
 			},
 			{
 				question: `How will I know when ${label} tracking is ready?`,
@@ -4468,7 +4475,7 @@ export const platformPage: ProductFeature = {
 			intro:
 				"Follow the same questions on every AI tool in your plan, and compare where you appear, who is cited and which tool moves first.",
 			items: PLATFORM_TOOLS,
-			note: `${STARTER} tracks ${planTools(ENTRY_PLAN).length} AI tools and ${GROWTH} tracks ${GROWTH_TOOL_COUNT}. More can be added on ${GROWTH}, in packs of ${SLOTS_PER_PACK} tracked questions. [Compare plans](/pricing)`,
+			note: `${LITE} and ${STARTER} track ${planTools(STARTER_PLAN).length} AI tools and ${GROWTH} tracks ${GROWTH_TOOL_COUNT}. More can be added on ${GROWTH}, in packs of ${SLOTS_PER_PACK} tracked questions. [Compare plans](/pricing)`,
 		},
 		{
 			kind: "cards",
@@ -4512,7 +4519,7 @@ export const platformPage: ProductFeature = {
 		},
 		{
 			question: "Which AI tools does CiteRank.com track?",
-			answer: `${STARTER} tracks ${STARTER_TOOLS}, each asked once a day. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. More AI tools can be added on ${GROWTH} as paid add-ons, in packs of ${SLOTS_PER_PACK} tracked questions each.`,
+			answer: `${LITE} and ${STARTER} track ${STARTER_TOOLS}, every 7 days on ${LITE} and once a day on ${STARTER}. ${GROWTH} adds ${GROWTH_ONLY_TOOLS}. More AI tools can be added on ${GROWTH} as paid add-ons, in packs of ${SLOTS_PER_PACK} tracked questions each.`,
 		},
 		{
 			question: "Does it track mentions and citations separately?",
@@ -4537,11 +4544,11 @@ export const platformPage: ProductFeature = {
 		{
 			question: "How long does set-up take?",
 			answer:
-				"Set-up takes a few minutes. You add your website, pick topics and questions from the suggestions, and choose competitors. The first answers arrive the same day, and each question is asked again every day after that.",
+				"Set-up takes a few minutes. You add your website, pick topics and questions from the suggestions, and choose competitors. The first check arrives the same day. With a plan, each question is asked again every day, or every 7 days on Lite.",
 		},
 		{
 			question: "What does it cost?",
-			answer: `${STARTER} is ${STARTER_PRICE} a month and ${GROWTH} is ${GROWTH_PRICE} a month, or ${YEARLY_PERCENT_OFF}% less when you pay for a year. Both plans start with a ${TRIAL.days}-day free trial, and a card is required to begin it. Custom plans start at ${usd(CUSTOM_PLAN.fromMonthlyUsd)} a month and are sold by contract.`,
+			answer: `${LITE} is ${LITE_PRICE} a month, ${STARTER} is ${STARTER_PRICE} and ${GROWTH} is ${GROWTH_PRICE}, or ${YEARLY_PERCENT_OFF}% less when you pay for a year. Your first check is free and needs no card. Custom plans start at ${usd(CUSTOM_PLAN.fromMonthlyUsd)} a month and are sold by contract.`,
 		},
 	],
 };

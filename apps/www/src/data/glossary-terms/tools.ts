@@ -6,7 +6,7 @@ const CHECKED = "December 2026";
 function compared(slug: string, name: string): ProductPointer {
 	return {
 		title: "How CiteRank.com compares",
-		text: `The comparison page sets CiteRank.com beside ${name}: price, trial, AI tools tracked and features, with ${name}'s side taken from its own website.`,
+		text: `The comparison page sets CiteRank.com beside ${name}: price, free options, AI tools tracked and features, with ${name}'s side taken from its own website.`,
 		href: `/compare/citerank-vs-${slug}`,
 		label: `CiteRank.com vs ${name}`,
 	};
@@ -628,7 +628,7 @@ export const toolTerms: GlossaryTerm[] = [
 			"foundation-models",
 		],
 		product: {
-			text: "CiteRank.com asks ChatGPT your questions once a day on every plan, and keeps each answer with the pages it cited.",
+			text: "CiteRank.com asks ChatGPT your questions once a day on Starter and Growth, and once every 7 days on Lite, and keeps each answer with the pages it cited.",
 			href: "/features/chatgpt-visibility-tracker",
 			label: "ChatGPT tracker",
 		},

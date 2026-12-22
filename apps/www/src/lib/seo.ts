@@ -1,4 +1,4 @@
-import { PRODUCT_PLANS, TRIAL, usd } from "@/data/product";
+import { PRODUCT_PLANS, usd } from "@/data/product";
 import { getMarketingOgImage } from "./og";
 import { SOCIAL_URLS } from "./socials";
 
@@ -138,11 +138,11 @@ export function softwareApplicationJsonLd() {
 		image: SITE_LOGO_URL,
 		featureList: [
 			"Tracks brand mentions in ChatGPT, Gemini, Google AI Overviews, Google AI Mode and Bing AI Mode, with more AI tools as add-ons",
-			"Asks every question once a day and keeps every answer in full",
+			"Asks every question once a day, or once a week on Lite, and keeps every answer in full",
 			"Visibility score, share of voice, tone and position against competitors",
 			"Citation analysis: which sites and pages each AI tool quotes",
 			"A daily list of ranked actions, and AI agents that write and update pages for your site, for you to approve",
-			"Unlimited users, an API and an MCP server on every plan",
+			"Unlimited users, an API and an MCP server on Starter and Growth",
 		],
 		offers: {
 			"@type": "AggregateOffer",
@@ -155,7 +155,7 @@ export function softwareApplicationJsonLd() {
 					`${plan.name} plan`,
 					plan.monthlyUsd,
 					"/pricing",
-					`${TRIAL.days}-day free trial with a card, or ${usd(plan.yearlyUsd)} for a year paid at once.`,
+					`Billed monthly from the first day, or ${usd(plan.yearlyUsd)} for a year paid at once. Cancel any time.`,
 				),
 			),
 		},

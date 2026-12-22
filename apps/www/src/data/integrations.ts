@@ -1,6 +1,6 @@
 import type { AppScreen } from "@/components/app-shot";
 import type { IndexCard } from "@/data/compare";
-import { TOP_PLAN } from "@/data/product";
+import { STARTER_PLAN, TOP_PLAN } from "@/data/product";
 import type { Point } from "@/data/solutions";
 import type { FaqItem } from "@/lib/faqs";
 
@@ -62,7 +62,7 @@ export interface Integration {
 }
 
 const GROWTH = TOP_PLAN.name;
-const EVERY_PLAN = "Every plan";
+const PAID_PLANS = `${STARTER_PLAN.name} and ${GROWTH}`;
 const WHO_CONNECTS: GlanceRow = { label: "Who can connect", value: "Admins and managers" };
 
 const SHOPPING_CARD: Point = {
@@ -132,7 +132,7 @@ export const integrations: Integration[] = [
 			{ label: "What is left out", value: "The featured image, categories, meta title and structured data" },
 			{ label: "Set-up", value: "An Application Password, and a site on https" },
 			WHO_CONNECTS,
-			{ label: "Plans", value: EVERY_PLAN },
+			{ label: "Plans", value: PAID_PLANS },
 		],
 		faqs: [
 			{
@@ -203,7 +203,7 @@ export const integrations: Integration[] = [
 			{ label: "What is left out", value: "Images are not sent, and tables become lists" },
 			{ label: "Set-up", value: "A Webflow site token" },
 			WHO_CONNECTS,
-			{ label: "Plans", value: EVERY_PLAN },
+			{ label: "Plans", value: PAID_PLANS },
 		],
 		faqs: [
 			{
@@ -278,7 +278,7 @@ export const integrations: Integration[] = [
 			{ label: "What is left out", value: "Images are not sent" },
 			{ label: "Set-up", value: "A key from the project's site settings" },
 			WHO_CONNECTS,
-			{ label: "Plans", value: EVERY_PLAN },
+			{ label: "Plans", value: PAID_PLANS },
 		],
 		faqs: [
 			{
@@ -350,7 +350,7 @@ export const integrations: Integration[] = [
 			{ label: "What is left out", value: "Images, cover images and categories" },
 			{ label: "Set-up", value: "An API key made by the site's owner" },
 			WHO_CONNECTS,
-			{ label: "Plans", value: EVERY_PLAN },
+			{ label: "Plans", value: PAID_PLANS },
 		],
 		faqs: [
 			{
@@ -455,7 +455,7 @@ export const integrations: Integration[] = [
 			},
 			{ label: "First numbers", value: "Up to 48 hours" },
 			WHO_CONNECTS,
-			{ label: "Plans", value: EVERY_PLAN },
+			{ label: "Plans", value: PAID_PLANS },
 		],
 		faqs: [
 			{
@@ -572,7 +572,7 @@ export const integrations: Integration[] = [
 			},
 			{ label: "First numbers", value: "About 15 minutes, and up to 24 hours for 14 months of history" },
 			WHO_CONNECTS,
-			{ label: "Plans", value: EVERY_PLAN },
+			{ label: "Plans", value: PAID_PLANS },
 		],
 		faqs: [
 			{
@@ -642,7 +642,7 @@ export const integrations: Integration[] = [
 			{ label: "What it does", value: "Asks AI tools your questions and brings back each answer with its sources" },
 			{ label: "What it receives", value: "Your tracked questions, never your name, email or billing details" },
 			{ label: "Set-up", value: "None" },
-			{ label: "Plans", value: EVERY_PLAN },
+			{ label: "Plans", value: "Every plan" },
 		],
 		faqs: [
 			{
@@ -716,7 +716,7 @@ export const integrations: Integration[] = [
 			{ label: "What you see", value: "An estimated range of AI searches a month, with its confidence" },
 			{ label: "What it receives", value: "Short keywords for your questions, never your name or email" },
 			{ label: "Set-up", value: "None" },
-			{ label: "Plans", value: EVERY_PLAN },
+			{ label: "Plans", value: PAID_PLANS },
 		],
 		faqs: [
 			{
@@ -791,7 +791,7 @@ export const integrations: Integration[] = [
 			{ label: "Cookies", value: "None" },
 			{ label: "Conversions", value: "Off until you turn them on" },
 			{ label: "Set-up", value: "One snippet in the head of every page" },
-			{ label: "Plans", value: `${EVERY_PLAN}; the AI bots report needs ${GROWTH}` },
+			{ label: "Plans", value: `${PAID_PLANS}; the AI bots report needs ${GROWTH}` },
 		],
 		faqs: [
 			{
@@ -862,7 +862,7 @@ export const integrations: Integration[] = [
 			{ label: "What you see", value: "Revenue from AI visits, and your products in AI shopping answers" },
 			{ label: "Set-up", value: "A custom pixel in Shopify admin, and a feed address or a CSV file" },
 			{ label: "Not available yet", value: "A connection that signs in to your Shopify store" },
-			{ label: "Plans", value: `Orders on every plan; product reports on ${GROWTH}` },
+			{ label: "Plans", value: `Orders on ${PAID_PLANS}; product reports on ${GROWTH}` },
 		],
 		faqs: [
 			{
@@ -877,7 +877,7 @@ export const integrations: Integration[] = [
 			},
 			{
 				question: "Which plan shows my products in AI shopping answers?",
-				answer: `${GROWTH} does. Its product reports show which of your products AI shopping answers display, and why some are missing. Orders from AI visits are counted on every plan, once the snippet and the pixel are in place.`,
+				answer: `${GROWTH} does. Its product reports show which of your products AI shopping answers display, and why some are missing. Orders from AI visits are counted on ${STARTER_PLAN.name} and ${GROWTH}, once the snippet and the pixel are in place.`,
 			},
 		],
 		closing: {
@@ -1294,7 +1294,7 @@ export const integrations: Integration[] = [
 			{ label: "Security", value: "A secret key for each brand" },
 			{ label: "Delivery", value: "Each event once, with no retry" },
 			{ label: "Set-up", value: "A webhook address from your workflow tool" },
-			{ label: "Plans", value: EVERY_PLAN },
+			{ label: "Plans", value: PAID_PLANS },
 		],
 		faqs: [
 			{
@@ -1350,7 +1350,7 @@ export const integrations: Integration[] = [
 			],
 			after: {
 				title: "For developers and data teams",
-				text: "The Metrics API reads the same figures over HTTPS, for your own dashboards and scripts. It is on every plan.",
+				text: `The Metrics API reads the same figures over HTTPS, for your own dashboards and scripts. It is on ${PAID_PLANS}.`,
 			},
 		},
 		flow: {
@@ -1373,10 +1373,9 @@ export const integrations: Integration[] = [
 					"Visibility, mentions, citations, questions, AI traffic, reports, content, site audits and the Action Center",
 			},
 			{ label: "Changes", value: `On ${GROWTH} and above, and only when you ask` },
-			{ label: "During the trial", value: "Apps connect with an API key; signing in starts with a paid plan" },
 			{ label: "Limit", value: "120 requests a minute for each key or app" },
 			{ label: "Never", value: "Sends a page to your CMS through MCP" },
-			{ label: "Plans", value: `Reading on every plan; changes on ${GROWTH}` },
+			{ label: "Plans", value: `Reading on ${PAID_PLANS}; changes on ${GROWTH}` },
 		],
 		faqs: [
 			{

@@ -197,7 +197,7 @@ export function getComparisonFaqs(competitor: Competitor): FaqItem[] {
 
 	faqs.push({
 		question: `How much does CiteRank.com cost compared with ${name}?`,
-		answer: `CiteRank.com plans run from ${PLAN_RANGE}, and yearly billing costs ${YEARLY_PERCENT_OFF}% less. ${price ? `The starting price listed for ${name} is ${price}.` : `No public starting price is listed for ${name}.`} Every CiteRank.com plan has unlimited seats, with no sales call.`,
+		answer: `CiteRank.com plans run from ${PLAN_RANGE}, and yearly billing costs ${YEARLY_PERCENT_OFF}% less. ${price ? `The starting price listed for ${name} is ${price}.` : `No public starting price is listed for ${name}.`} CiteRank.com has no per-seat pricing and no sales call.`,
 	});
 
 	faqs.push({
@@ -209,7 +209,7 @@ export function getComparisonFaqs(competitor: Competitor): FaqItem[] {
 
 	faqs.push({
 		question: `How do CiteRank.com and ${name} compare on sentiment analysis, API access, and MCP?`,
-		answer: `CiteRank.com includes all three, with a REST API on every plan. ${integrationSummary(competitor)} CiteRank.com scores the sentiment of each mention from 0 to 100.`,
+		answer: `CiteRank.com includes all three, with a REST API on Starter and Growth. ${integrationSummary(competitor)} CiteRank.com scores the sentiment of each mention from 0 to 100.`,
 	});
 
 	faqs.push({

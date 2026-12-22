@@ -90,7 +90,7 @@ export const platformTerms: GlossaryTerm[] = [
 			"openai",
 		],
 		product: {
-			text: "CiteRank.com asks ChatGPT your questions once a day on every plan, and keeps each answer with the pages it cited.",
+			text: "CiteRank.com asks ChatGPT your questions once a day on Starter and Growth, and once every 7 days on Lite, and keeps each answer with the pages it cited.",
 			href: "/features/chatgpt-visibility-tracker",
 			label: "ChatGPT tracker",
 		},
@@ -125,7 +125,7 @@ export const platformTerms: GlossaryTerm[] = [
 		],
 		related: ["google-ai-mode", "google-ai-overviews", "ai-search-platforms", "googlebot-google-extended", "grounding"],
 		product: {
-			text: "CiteRank.com asks Gemini your questions once a day on every plan, and keeps each answer with the pages it cited.",
+			text: "CiteRank.com asks Gemini your questions once a day on Starter and Growth, and once every 7 days on Lite, and keeps each answer with the pages it cited.",
 			href: "/features/gemini-visibility-tracker",
 			label: "Gemini tracker",
 		},
