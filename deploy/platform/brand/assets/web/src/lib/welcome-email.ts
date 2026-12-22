@@ -13,9 +13,10 @@ export async function sendWelcomeEmail(
   email: string,
   firstName: string,
   fullName: string,
+  website = '',
 ): Promise<SendOutcome> {
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000').replace(/\/+$/, '');
-  const outcome = await sendEmail(email, renderWelcome(firstName, `${appUrl}/dashboard`));
+  const outcome = await sendEmail(email, renderWelcome(firstName, `${appUrl}/dashboard`, website));
   if (outcome.result === 'accepted') {
     await alertOwner(`New sign-up: ${email}`, [
       'A new account confirmed its address and was sent the welcome email.',

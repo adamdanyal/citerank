@@ -1,7 +1,8 @@
 /*
- * The words of the e-mail sent when a free first check has ended by itself:
- * what the check found, that the report is saved, and the plans with what
- * each costs. One e-mail, once.
+ * The words of the e-mail sent the day after a free report, when no plan was
+ * bought: what the service does, what the report found, and the plans with
+ * what each costs. It offers the service and never announces an ending. One
+ * e-mail, once.
  */
 
 const RUST = '#b84d25';
@@ -46,18 +47,21 @@ export function renderCheckEnded(details: CheckEndedDetails): CheckEndedMail {
   const name = details.firstName?.trim();
 
   const hello = name ? `Hi ${name},` : 'Hi,';
-  const found = [
-    `Your free check of ${brand} is done.`,
-    answers > 0 ? `${named} of ${answers} AI answers named ${brand}.` : '',
-    answers > 0 && rival ? `${rival} was the competitor AI named most.` : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
-  const saved =
-    'Your report is saved in your account. AI answers change from day to day, so it shows one day.';
-  const pick = 'A plan keeps it up to date:';
+  const offer = `Get ${brand} named in more AI answers.`;
+  const how =
+    "CiteRank.com asks AI your buyers' questions every day, and our AI agents write and update pages for your site.";
+  const found =
+    answers > 0
+      ? [
+          `Your free report found ${brand} in ${named} of ${answers} AI answers.`,
+          rival ? `${rival} was named most.` : '',
+        ]
+          .filter(Boolean)
+          .join(' ')
+      : '';
+  const pick = 'Pick a plan:';
   const lines = plans.map((plan) => `${plan.name}, $${plan.monthlyUsd} a month: ${plan.does}`);
-  const button = 'See my report and the plans';
+  const button = 'Choose a plan';
   const reply = 'Questions? Reply to this email.';
   const sign = 'The CiteRank.com team';
 
@@ -65,23 +69,27 @@ export function renderCheckEnded(details: CheckEndedDetails): CheckEndedMail {
     `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:${INK};">${esc(words)}</p>`;
 
   return {
-    subject: `Your AI report for ${brand} is saved`,
+    subject: `Get ${brand} named in more AI answers`,
     text: [
       hello,
+      offer,
+      how,
       found,
-      saved,
       [pick, ...lines.map((line) => `- ${line}`)].join('\n'),
       `${button}:\n${reportUrl}`,
       reply,
       sign,
-    ].join('\n\n'),
+    ]
+      .filter(Boolean)
+      .join('\n\n'),
     html: [
       '<!doctype html>',
       '<html lang="en"><body style="margin:0;padding:0;background:#ffffff;">',
       `<div style="max-width:520px;margin:0 auto;padding:32px 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">`,
       paragraph(hello),
-      paragraph(found),
-      paragraph(saved),
+      `<p style="margin:0 0 12px;font-size:21px;line-height:1.35;font-weight:700;color:${INK};">${esc(offer)}</p>`,
+      paragraph(how),
+      ...(found ? [paragraph(found)] : []),
       `<p style="margin:0 0 8px;font-size:16px;line-height:1.6;color:${INK};">${esc(pick)}</p>`,
       `<ul style="margin:0 0 20px;padding:0 0 0 20px;font-size:16px;line-height:1.6;color:${INK};">`,
       ...lines.map((line) => `<li style="margin:0 0 6px;">${esc(line)}</li>`),

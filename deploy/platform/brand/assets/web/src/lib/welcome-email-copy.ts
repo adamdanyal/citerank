@@ -1,8 +1,9 @@
 import type { Mail } from '@/lib/resend-email';
 
 /*
- * The welcome e-mail's words: one e-mail to a new account once its address is
- * confirmed. The three steps are the ones the app's own set-up walks through.
+ * The first e-mail's words: one e-mail to a new account once its address is
+ * confirmed. It has one job, the free report the person signed up for, and
+ * names the website they entered when there is one.
  */
 
 const RUST = '#b84d25';
@@ -16,42 +17,42 @@ const esc = (value: string) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
-export function renderWelcome(firstName: string, accountUrl: string): Mail {
+/** A website as a person reads it: no scheme, no www, no path. */
+const siteOf = (website: string) =>
+  website
+    .trim()
+    .replace(/^https?:\/\//i, '')
+    .replace(/^www\./i, '')
+    .replace(/[/?#].*$/, '');
+
+export function renderWelcome(firstName: string, accountUrl: string, website = ''): Mail {
+  const site = siteOf(website);
   const hello = firstName ? `Hi ${firstName},` : 'Hi,';
-  const ready = 'Your CiteRank.com account is ready.';
-  const lead = 'Three steps take you to your first results:';
-  const steps = [
-    'Add your brand and its website.',
-    'Choose the questions your buyers ask AI tools.',
-    'See which AI tools name your brand, and what to fix first.',
-  ];
+  const lead = site
+    ? `Your free AI report for ${site} takes about three minutes.`
+    : 'Your free AI report takes about three minutes.';
+  const what =
+    "We ask ChatGPT, Gemini and Google's AI the questions your buyers ask, and show how often they name you.";
+  const button = 'Get my free AI report';
+  const free = 'Free. No card needed.';
   const reply = 'Questions? Reply to this email.';
   const sign = 'The CiteRank.com team';
 
-  const paragraph = (words: string) =>
-    `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:${INK};">${esc(words)}</p>`;
+  const paragraph = (words: string, colour = INK) =>
+    `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:${colour};">${esc(words)}</p>`;
 
   return {
-    subject: 'Welcome to CiteRank.com',
-    text: [
-      hello,
-      ready,
-      [lead, ...steps.map((step, i) => `${i + 1}. ${step}`)].join('\n'),
-      `Open your account:\n${accountUrl}`,
-      reply,
-      sign,
-    ].join('\n\n'),
+    subject: site ? `Your free AI report for ${site}` : 'Your free AI report',
+    text: [hello, lead, what, `${button}:\n${accountUrl}`, free, reply, sign].join('\n\n'),
     html: [
       '<!doctype html>',
       '<html lang="en"><body style="margin:0;padding:0;background:#ffffff;">',
       `<div style="max-width:520px;margin:0 auto;padding:32px 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">`,
       paragraph(hello),
-      paragraph(ready),
       paragraph(lead),
-      `<ol style="margin:0 0 16px;padding:0 0 0 22px;font-size:16px;line-height:1.6;color:${INK};">${steps
-        .map((step) => `<li style="margin:0 0 6px;">${esc(step)}</li>`)
-        .join('')}</ol>`,
-      `<p style="margin:8px 0 28px;"><a href="${esc(accountUrl)}" style="display:inline-block;background:${RUST};color:#ffffff;text-decoration:none;font-size:15px;line-height:1;font-weight:600;padding:14px 22px;border-radius:10px;">Open my account</a></p>`,
+      paragraph(what),
+      `<p style="margin:8px 0 12px;"><a href="${esc(accountUrl)}" style="display:inline-block;background:${RUST};color:#ffffff;text-decoration:none;font-size:15px;line-height:1;font-weight:600;padding:14px 22px;border-radius:10px;">${esc(button)}</a></p>`,
+      `<p style="margin:0 0 28px;font-size:14px;line-height:1.5;color:${MUTED};">${esc(free)}</p>`,
       paragraph(reply),
       `<p style="margin:0;font-size:16px;line-height:1.6;color:${MUTED};">${esc(sign)}</p>`,
       '</div>',

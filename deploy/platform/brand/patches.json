@@ -181,10 +181,10 @@
 			"replace": "import { firstNameOf } from '@/lib/action-center/first-day';\nimport { sendWelcomeEmail } from '@/lib/welcome-email';\n"
 		},
 		{
-			"why": "welcome e-mail: send the e-mail itself, and tell the team of the new account",
+			"why": "welcome e-mail: send the e-mail itself with the website the person entered, and tell the team of the new account",
 			"file": "src/lib/resend-event.ts",
 			"find": "  return sendResendEvent('user.signed_up', user.email, { first_name: firstNameOf(name) ?? '' });\n",
-			"replace": "  return sendWelcomeEmail(user.email, firstNameOf(name) ?? '', name ?? '');\n"
+			"replace": "  const website = typeof meta.setup_website === 'string' ? meta.setup_website : '';\n  return sendWelcomeEmail(user.email, firstNameOf(name) ?? '', name ?? '', website);\n"
 		},
 		{
 			"why": "team alert: nothing told the team when a trial or a plan started",
@@ -767,6 +767,12 @@
 			"file": "src/components/prompts/prompt-positions-sheet.tsx",
 			"find": "  const growth = platform.access.requiredPlan === 'growth';\n  const note = growth\n    ? t('locked.growth')\n    : planId === 'enterprise'\n      ? t('locked.notEnabled')\n      : t('locked.enterprise');\n",
 			"replace": "  const required = platform.access.requiredPlan;\n  const growth = required === 'starter' || required === 'growth';\n  const note =\n    required === 'starter'\n      ? t('locked.starter')\n      : growth\n        ? t('locked.growth')\n        : planId === 'enterprise'\n          ? t('locked.notEnabled')\n          : t('locked.enterprise');\n"
+		},
+		{
+			"why": "plan cards: the price keeps only the room its yearly lines need, so no blank band sits between the plan's name and its price now that no first-month offer is shown",
+			"file": "src/components/billing/plan-start.tsx",
+			"find": "      className=\"flex flex-wrap content-end items-baseline gap-x-1.5 lg:min-h-[5.625rem]\"\n",
+			"replace": "      className=\"flex flex-wrap content-end items-baseline gap-x-1.5 lg:min-h-[3.5rem]\"\n"
 		}
 	],
 	"server": [
@@ -1241,6 +1247,18 @@
 			"file": "src/config/plans.js",
 			"find": "      allowedScrapers: ['chatgpt-web', 'gemini-web'],\n",
 			"replace": "      allowedScrapers: ['chatgpt-web', 'google-aio'],\n"
+		},
+		{
+			"why": "first-report e-mail: in English it carries the report's own numbers, built by a file of ours",
+			"file": "src/lib/first-results-email.js",
+			"find": "import logger from './logger.js';\n",
+			"replace": "import logger from './logger.js';\nimport { firstReportEmail } from './first-report-email.js';\n"
+		},
+		{
+			"why": "first-report e-mail: the numbers e-mail goes out where it can be built, and the platform's own e-mail otherwise (another language, or no answers to count)",
+			"file": "src/lib/first-results-email.js",
+			"find": "    const { subject, html } = renderFirstResultsEmail({ brandName: brand.name, locale });\n",
+			"replace": "    const own =\n      locale === DEFAULT_LOCALE\n        ? await firstReportEmail(supabaseAdmin, {\n            brandId,\n            brandName: brand.name,\n            reportUrl: `${appOrigin()}/dashboard`,\n            readerIds: group.map((person) => person.id),\n          }).catch(() => null)\n        : null;\n    const { subject, html } = own ?? renderFirstResultsEmail({ brandName: brand.name, locale });\n"
 		}
 	]
 }
