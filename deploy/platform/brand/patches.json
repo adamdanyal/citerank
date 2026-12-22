@@ -845,6 +845,18 @@
 			"file": "src/lib/report-card/run.js",
 			"find": "  const { named, others, siteKinds } = await sortCard(read, readOthers, asked.answers, {\n    sort,\n    meter,\n    company: { companyName, site, about, audience: written.audience ?? 'buyers' },\n  });\n",
 			"replace": "  const sorted = await sortCard(read, readOthers, asked.answers, {\n    sort,\n    meter,\n    company: { companyName, site, about, audience: written.audience ?? 'buyers' },\n  });\n  const { others, siteKinds } = sorted;\n  const named = oneSpelling(sorted.named, country, countryName(country));\n"
+		},
+		{
+			"why": "weekly check: the nightly run can ask whether a brand on a plan without daily checks is due",
+			"file": "src/server.js",
+			"find": "import { listDailyTrackingBrands } from './lib/tracking-brands.js';\n",
+			"replace": "import { listDailyTrackingBrands } from './lib/tracking-brands.js';\nimport { weeklyCheckIsDue } from './lib/weekly-tracking.js';\n"
+		},
+		{
+			"why": "weekly check: a plan without daily checks is no longer skipped every night; its brands are checked when their last check is a week old",
+			"file": "src/server.js",
+			"find": "    if (!hasFeature(plan, 'daily_monitoring')) continue;\n",
+			"replace": "    // A plan without daily checks is checked weekly (lib/weekly-tracking.js).\n    if (\n      !hasFeature(plan, 'daily_monitoring') &&\n      !(await weeklyCheckIsDue(supabaseAdmin, brand.id, logger))\n    ) {\n      continue;\n    }\n"
 		}
 	]
 }
