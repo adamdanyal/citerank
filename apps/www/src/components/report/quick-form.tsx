@@ -10,11 +10,13 @@ import { takePendingStart } from "@/lib/start-from-box";
 /*
  * The box: the field's name above a tinted frame holding one white row, with
  * the field and its button inside the row's own edge, and a line of small
- * text under the row.
+ * text under the row. The button stands beside the field only where the box
+ * is wide enough to leave a website room to be typed; in a narrower box it
+ * goes under the field.
  */
-const FRAME = "rounded-[12px] bg-paper-2 text-left";
+const FRAME = "@container rounded-[12px] bg-paper-2 text-left";
 const ROW =
-	"flex flex-col gap-2 rounded-[12px] bg-white p-1.5 ring-1 ring-rust ring-inset focus-within:ring-2 sm:flex-row sm:items-center";
+	"flex flex-col gap-2 rounded-[12px] bg-white p-1.5 ring-1 ring-rust ring-inset focus-within:ring-2 @[33rem]:flex-row @[33rem]:items-center";
 const FIELD_WRAP = "flex h-11 min-w-0 flex-1 items-center gap-2.5 px-2.5 text-zinc-500";
 const FIELD =
 	"h-11 min-w-0 flex-1 bg-transparent text-[1rem] text-ink outline-none placeholder:text-zinc-500 aria-invalid:placeholder:text-blue-800";
@@ -26,8 +28,8 @@ const LOOK = {
 	plain: { label: "mb-2 text-[0.875rem]", frame: FRAME, row: ROW, wrap: FIELD_WRAP, field: FIELD, button: BUTTON },
 	strong: {
 		label: "mb-3 text-[1.0625rem]",
-		frame: "rounded-[14px] bg-white text-left shadow-lift",
-		row: "flex flex-col gap-2 rounded-[14px] bg-white p-2 ring-2 ring-rust ring-inset sm:flex-row sm:items-center",
+		frame: "@container rounded-[14px] bg-white text-left shadow-lift",
+		row: "flex flex-col gap-2 rounded-[14px] bg-white p-2 ring-2 ring-rust ring-inset @[35rem]:flex-row @[35rem]:items-center",
 		wrap: "flex h-12 min-w-0 flex-1 items-center gap-2.5 px-3 text-zinc-500",
 		field:
 			"h-12 min-w-0 flex-1 bg-transparent text-[1.0625rem] text-ink outline-none placeholder:text-zinc-500 aria-invalid:placeholder:text-blue-800",
