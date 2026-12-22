@@ -43,19 +43,32 @@ export const BOX_BUTTON = "Get my free AI report";
 
 /*
  * The small line with every box: what the visitor gets for the website. It
- * stays on one line: a box too narrow for the sentence says it in fewer
- * words, and in smaller type where even those would not fit.
+ * is always one line. A wide box holds the whole sentence. A phone's box says
+ * it in fewer words, in type that follows the box's width down to 11px. A box
+ * too narrow even for that keeps to the two facts that fit.
  */
-const BOX_NOTE = `Free report. Checks ${toolNames(firstCheckTools())}. No card needed.`;
-const BOX_NOTE_SHORT = `Free. ${firstCheckTools()
-	.map((tool) => tool.label)
-	.join(" + ")}. No card.`;
+const CHECKED = toolNames(firstCheckTools());
+const BOX_NOTE = `Free report. Checks ${CHECKED}. No card needed.`;
+const BOX_NOTE_PHONE = `See what ${CHECKED} say. Free.`;
+const BOX_NOTE_NARROW = "Free. No card needed.";
 
-/** Inside a box that is a container: `className` sets the type's size from the box's width. */
-function BoxNote({ className }: { className: string }) {
+/**
+ * Inside a box that is a container. `padded` says the line has the box's
+ * 0.75rem on each side, which is room the words do not get.
+ */
+function BoxNote({ padded = false, className }: { padded?: boolean; className: string }) {
 	return (
-		<p className={`leading-snug text-balance text-zinc-600 ${className}`}>
-			<span className="@[31rem]:hidden">{BOX_NOTE_SHORT}</span>
+		<p className={`text-[0.8125rem] leading-snug text-zinc-600 ${className}`}>
+			<span className={padded ? "@[19.5rem]:hidden" : "@[18rem]:hidden"}>{BOX_NOTE_NARROW}</span>
+			<span
+				className={
+					padded
+						? "hidden whitespace-nowrap text-[length:clamp(0.6875rem,calc((100cqw_-_1.5rem)_/_26.2),0.8125rem)] @[19.5rem]:inline @[31rem]:hidden"
+						: "hidden whitespace-nowrap text-[length:clamp(0.6875rem,calc(100cqw_/_26.2),0.8125rem)] @[18rem]:inline @[31rem]:hidden"
+				}
+			>
+				{BOX_NOTE_PHONE}
+			</span>
 			<span className="hidden @[31rem]:inline">{BOX_NOTE}</span>
 		</p>
 	);
@@ -179,7 +192,7 @@ export function QuickReportForm({
 						{problem}
 					</p>
 				) : (
-					<BoxNote className="px-3 py-2.5 text-[length:clamp(0.6875rem,3.9cqw,0.8125rem)]" />
+					<BoxNote padded className="px-3 py-2.5" />
 				)}
 			</div>
 			<noscript>
@@ -232,7 +245,7 @@ export function StackedReportForm({ place, onStart }: { place: string; onStart?:
 					{problem}
 				</p>
 			) : (
-				<BoxNote className="mt-3 text-[length:clamp(0.6875rem,4.35cqw,0.8125rem)]" />
+				<BoxNote className="mt-3" />
 			)}
 		</form>
 	);
