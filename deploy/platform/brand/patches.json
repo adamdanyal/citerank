@@ -503,6 +503,42 @@
 			"file": "src/lib/billing/trial-ending.ts",
 			"find": "  const meta = sub.metadata ?? {};\n  if (meta[SENT_AT_KEY] &&",
 			"replace": "  const meta = sub.metadata ?? {};\n  if (meta.free_check === '1') return 'free_check';\n  if (meta[SENT_AT_KEY] &&"
+		},
+		{
+			"why": "plan cards: the plans a workspace can buy each show the same four points (AI platforms, how often checked, AI agents or view only, brands), so they compare line by line and Lite shows no rows of zeros",
+			"file": "src/components/settings/plan-features.ts",
+			"find": "  return (planId) => {\n    const { limits } = PLANS[planId];\n    const aiUsage = aiUsageMultiple(planId);\n",
+			"replace": "  const planRows = usePlanRows();\n  return (planId) => {\n    // The plans we sell: the same four points each (our components/billing/plan-rows.ts).\n    if (SUBSCRIBABLE_PLANS.includes(planId)) return planRows(planId);\n    const { limits } = PLANS[planId];\n    const aiUsage = aiUsageMultiple(planId);\n"
+		},
+		{
+			"why": "plan cards: the four points come from a file of our own",
+			"file": "src/components/settings/plan-features.ts",
+			"find": "import { PLANS, type PlanId } from '@/config/plans';\n",
+			"replace": "import { PLANS, SUBSCRIBABLE_PLANS, type PlanId } from '@/config/plans';\nimport { usePlanRows } from '@/components/billing/plan-rows';\n"
+		},
+		{
+			"why": "plan cards: a plan's button says what it does and what is paid today (Keep watching for $9, Start fixing for $49, Start for $249) in place of Choose <plan>",
+			"file": "src/components/billing/plan-start.tsx",
+			"find": "        ) : (\n          tSettings('choosePlanFor', { plan: plan.name })\n        )}\n",
+			"replace": "        ) : (\n          tSettings(`planCards.${planId}.start`, { price: money(due ?? monthly ?? 0) })\n        )}\n"
+		},
+		{
+			"why": "plan cards: three plans stand in one row at the plan step where there is room",
+			"file": "src/app/[locale]/(onboarding)/dashboard/onboarding/page.tsx",
+			"find": "          <div className=\"grid gap-4 sm:grid-cols-2\">\n            {SUBSCRIBABLE_PLANS.map((planId) => (",
+			"replace": "          <div className=\"grid gap-4 sm:grid-cols-2 lg:grid-cols-3\">\n            {SUBSCRIBABLE_PLANS.map((planId) => ("
+		},
+		{
+			"why": "plan cards: with three plans in the row, the custom plan takes the row under them in the plan window instead of standing alone in one corner",
+			"file": "src/components/billing/choose-plan-dialog.tsx",
+			"find": "            data-plan=\"custom\"\n            aria-labelledby=\"upgrade-plan-custom\"\n            className=\"flex flex-col gap-3 rounded-xl border bg-muted/30 p-4\"\n",
+			"replace": "            data-plan=\"custom\"\n            aria-labelledby=\"upgrade-plan-custom\"\n            className=\"flex flex-col gap-3 rounded-xl border bg-muted/30 p-4 lg:col-span-3\"\n"
+		},
+		{
+			"why": "plan cards: with three plans in the row, the custom plan takes the row under them in Billing",
+			"file": "src/components/settings/plan-switcher.tsx",
+			"find": "          className={cn('gap-4', currentPlanId === 'enterprise' && 'ring-2 ring-primary')}\n",
+			"replace": "          className={cn(\n            'gap-4 xl:col-span-3',\n            currentPlanId === 'enterprise' && 'ring-2 ring-primary',\n          )}\n"
 		}
 	],
 	"server": [
