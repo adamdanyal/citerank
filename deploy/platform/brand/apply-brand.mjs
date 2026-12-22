@@ -74,6 +74,41 @@ if (target && !check) {
 		console.log(`set ${Object.keys(wording).length} texts of our own in ${languages.length} languages`);
 	}
 
+	// Texts for what we add (wording-new.json): a key the release does not
+	// have, in every language: written out per language, one text for all of
+	// them ("all", for a name), or copied from a key the release has ("copyOf").
+	// A key the release starts to ship stops the build, so its own text is
+	// never overwritten unseen.
+	const addedFile = join(here, "wording-new.json");
+	if (target === "web" && existsSync(addedFile)) {
+		const added = JSON.parse(readFileSync(addedFile, "utf8"));
+		const languages = readdirSync("messages")
+			.filter((name) => name.endsWith(".json") && name !== "glossary.json")
+			.map((name) => name.slice(0, -5));
+		const textAt = (messages, key) => key.split(".").reduce((node, part) => node?.[part], messages);
+		for (const language of languages) {
+			const file = join("messages", `${language}.json`);
+			const messages = JSON.parse(readFileSync(file, "utf8"));
+			for (const [key, entry] of Object.entries(added)) {
+				const path = key.split(".");
+				const last = path.pop();
+				let holder = messages;
+				for (const part of path) {
+					holder[part] ??= {};
+					holder = holder[part];
+				}
+				const text = typeof entry.copyOf === "string" ? textAt(messages, entry.copyOf) : (entry[language] ?? entry.all);
+				if (typeof holder !== "object" || holder[last] !== undefined || typeof text !== "string") {
+					console.error(`new wording "${key}" is already in ${file}, or has no text for it`);
+					process.exit(1);
+				}
+				holder[last] = text;
+			}
+			writeFileSync(file, `${JSON.stringify(messages, null, 2)}\n`);
+		}
+		console.log(`added ${Object.keys(added).length} texts of our own in ${languages.length} languages`);
+	}
+
 	const assets = join(here, "assets", target);
 	if (existsSync(assets)) {
 		// Our pictures replace the publisher's. Our code only adds files: one that

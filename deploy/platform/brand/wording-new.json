@@ -1,0 +1,20 @@
+{
+	"settings.planCards.lite.tagline": {
+		"en": "See what AI says about your business, once a week.",
+		"ar": "اطّلع على ما يقوله الذكاء الاصطناعي عن نشاطك التجاري، مرة كل أسبوع.",
+		"de": "Sehen Sie einmal pro Woche, was KI über Ihr Unternehmen sagt.",
+		"es": "Vea lo que la IA dice de su empresa, una vez por semana.",
+		"fr": "Voyez ce que l'IA dit de votre entreprise, une fois par semaine.",
+		"it": "Scopri cosa dice l'IA della tua azienda, una volta alla settimana.",
+		"ja": "AIがあなたのビジネスについて何を伝えているかを、週に1回確認できます。",
+		"ko": "AI가 귀사에 대해 무엇이라고 말하는지 주 1회 확인합니다.",
+		"nl": "Zie één keer per week wat AI over uw bedrijf zegt.",
+		"pl": "Sprawdzaj raz w tygodniu, co AI mówi o Twojej firmie.",
+		"pt-BR": "Veja o que a IA diz sobre a sua empresa, uma vez por semana.",
+		"tr": "AI'ın işletmeniz hakkında ne söylediğini haftada bir görün.",
+		"zh-CN": "每周查看一次 AI 如何介绍您的企业。"
+	},
+	"settings.planCards.lite.engines": { "copyOf": "settings.planCards.starter.engines" },
+	"settings.planCards.lite.enginesHint": { "copyOf": "settings.planCards.starter.enginesHint" },
+	"prompts.usage.planLabel.lite": { "all": "Lite" }
+}

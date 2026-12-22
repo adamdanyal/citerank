@@ -42,10 +42,13 @@ price() {
 	printf '%s' "$found"
 }
 
+product citerank_lite "CiteRank.com Lite"
 product citerank_starter "CiteRank.com Starter"
 product citerank_growth "CiteRank.com Growth"
 
 # The amounts are the ones in platform/web/src/config/plans.ts, in cents.
+LITE_MONTH=$(price citerank_lite_month citerank_lite 900 month)
+LITE_YEAR=$(price citerank_lite_year citerank_lite 8600 year)
 STARTER_MONTH=$(price citerank_starter_month citerank_starter 4900 month)
 STARTER_YEAR=$(price citerank_starter_year citerank_starter 47000 year)
 GROWTH_MONTH=$(price citerank_growth_month citerank_growth 24900 month)
@@ -100,6 +103,8 @@ if [ -z "$SECRET" ]; then
 fi
 
 cat >.env.stripe <<EOF
+STRIPE_LITE_MONTHLY_PRICE_ID=$LITE_MONTH
+STRIPE_LITE_ANNUAL_PRICE_ID=$LITE_YEAR
 STRIPE_STARTER_MONTHLY_PRICE_ID=$STARTER_MONTH
 STRIPE_STARTER_ANNUAL_PRICE_ID=$STARTER_YEAR
 STRIPE_GROWTH_MONTHLY_PRICE_ID=$GROWTH_MONTH
@@ -114,4 +119,4 @@ sk_test_* | rk_test_*) MODE="test mode" ;;
 *) MODE="LIVE mode" ;;
 esac
 if [ -n "$OFFER_CODE" ]; then OFFER_NOTE=", the $OFFER_CODE code"; else OFFER_NOTE=""; fi
-echo "Stripe is set up in $MODE: four prices$OFFER_NOTE and the webhook for $WEBHOOK_URL."
+echo "Stripe is set up in $MODE: six prices$OFFER_NOTE and the webhook for $WEBHOOK_URL."

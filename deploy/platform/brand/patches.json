@@ -407,6 +407,102 @@
 			"file": "src/components/settings/plan-switcher.tsx",
 			"find": "                  )}\n                </div>\n\n                {action && canAdmin && (\n",
 			"replace": "                  )}\n                </div>\n                  <YearlySwitch\n                    on={period === 'year'}\n                    onChange={(on) => setPeriod(on ? 'year' : 'month')}\n                    className=\"mt-1.5\"\n                  />\n                </div>\n\n                {action && canAdmin && (\n"
+		},
+		{
+			"why": "Lite plan: the app knows a plan id under Starter",
+			"file": "src/config/plans.ts",
+			"find": "export type PlanId = 'self_hosted' | 'starter' | 'growth' | 'enterprise';\n",
+			"replace": "export type PlanId = 'self_hosted' | 'lite' | 'starter' | 'growth' | 'enterprise';\n"
+		},
+		{
+			"why": "Lite plan: $9 a month for ChatGPT and Gemini, checked once a week, to look at only (no AI budget, no content, agents, audits, volumes, reports or runs on demand)",
+			"file": "src/config/plans.ts",
+			"find": "  starter: {\n    id: 'starter',\n    name: 'Starter',\n    tagline: 'Track your brand across AI platforms',\n",
+			"replace": "  lite: {\n    id: 'lite',\n    name: 'Lite',\n    tagline: 'See what AI says about your business, once a week',\n    pricing: { monthly: 9, annual: 86 },\n    limits: {\n      // Our own plan under Starter: ChatGPT and Gemini, checked once a week\n      // (no daily_monitoring: the server's lib/weekly-tracking.js), to look\n      // at only. No AI budget, so nothing that writes runs. A new account's\n      // free first check runs on it too (lib/billing/free-check.ts).\n      maxBrands: 1,\n      maxPrompts: 25,\n      maxPlatforms: 2,\n      maxTeamMembers: -1,\n      maxDomainsPerBrand: 3,\n      maxVolumeAnalyses: 0,\n      maxBriefGenerations: 0,\n      improveMonthlyBudgetUsd: 0,\n      // 0.1% of the $9 price, as the other plans have it.\n      relevanceMonthlyBudgetUsd: 0.009,\n      maxOpportunitiesPerMonth: 0,\n      maxOpportunitiesPerRequest: 0,\n      maxSiteAudits: 0,\n      maxBotEventsPerMonth: 0,\n      maxBotRawRecordsPerMonth: 0,\n      maxCatalogProducts: 0,\n      maxStorageGb: 1,\n      maxDailyOnDemand: 0,\n      onDemandCooldownMinutes: 15,\n      allowedScrapers: ['chatgpt-web', 'gemini-web'],\n      allowedModels: [],\n      features: ['basic_insights', 'competitor_tracking'],\n    },\n  },\n  starter: {\n    id: 'starter',\n    name: 'Starter',\n    tagline: 'Track your brand across AI platforms',\n"
+		},
+		{
+			"why": "Lite plan: it is the lowest plan, and one a workspace can buy by itself",
+			"file": "src/config/plans.ts",
+			"find": "export const PLAN_ORDER: PlanId[] = ['starter', 'growth', 'enterprise'];\n\nexport const SUBSCRIBABLE_PLANS: PlanId[] = ['starter', 'growth'];\n",
+			"replace": "export const PLAN_ORDER: PlanId[] = ['lite', 'starter', 'growth', 'enterprise'];\n\nexport const SUBSCRIBABLE_PLANS: PlanId[] = ['lite', 'starter', 'growth'];\n"
+		},
+		{
+			"why": "Lite plan: its two Stripe prices, read from the server's settings like the others",
+			"file": "src/lib/stripe.ts",
+			"find": "export const PRICE_IDS = {\n  starter: {\n",
+			"replace": "export const PRICE_IDS = {\n  lite: {\n    monthly: process.env.STRIPE_LITE_MONTHLY_PRICE_ID!,\n    annual: process.env.STRIPE_LITE_ANNUAL_PRICE_ID,\n  },\n  starter: {\n"
+		},
+		{
+			"why": "Lite plan: checkout accepts it",
+			"file": "src/app/api/stripe/checkout/route.ts",
+			"find": "  planId: z.enum(['starter', 'growth']),\n",
+			"replace": "  planId: z.enum(['lite', 'starter', 'growth']),\n"
+		},
+		{
+			"why": "Lite plan: Billing can move a workspace to it",
+			"file": "src/lib/billing/plan-purchase.ts",
+			"find": "  newPlanId: z.enum(['starter', 'growth']).optional(),\n",
+			"replace": "  newPlanId: z.enum(['lite', 'starter', 'growth']).optional(),\n"
+		},
+		{
+			"why": "Lite plan: at its prompt limit the usage card sends the person to the plans",
+			"file": "src/lib/prompt-usage-summary.ts",
+			"find": "  self_hosted: null,\n  starter: 'upgrade_growth',\n",
+			"replace": "  self_hosted: null,\n  lite: 'upgrade',\n  starter: 'upgrade_growth',\n"
+		},
+		{
+			"why": "Lite plan: it ranks under Starter for what an extension shows",
+			"file": "src/lib/extensions/access.ts",
+			"find": "> = {\n  starter: 1,\n  growth: 2,\n",
+			"replace": "> = {\n  lite: 0,\n  starter: 1,\n  growth: 2,\n"
+		},
+		{
+			"why": "no trial: no plan starts with a free trial any more (a new account gets one free first check instead), so the app never offers or grants one; FREE_TRIAL=on in the server's settings brings it back",
+			"file": "src/lib/billing/trial.ts",
+			"find": "  if (!customerId) return false;\n  const { data } = await client.subscriptions.list({\n",
+			"replace": "  if (process.env.FREE_TRIAL !== 'on') return true;\n  if (!customerId) return false;\n  const { data } = await client.subscriptions.list({\n"
+		},
+		{
+			"why": "free first check: the end of setup starts it (our lib/actions/free-check.ts)",
+			"file": "src/app/[locale]/(onboarding)/dashboard/onboarding/page.tsx",
+			"find": "import { finishSetupAfterPurchase } from '@/lib/actions/setup-after-purchase';\n",
+			"replace": "import { finishSetupAfterPurchase } from '@/lib/actions/setup-after-purchase';\nimport { startFreeCheck } from '@/lib/actions/free-check';\n"
+		},
+		{
+			"why": "free first check: a new account that finishes setup gets its first check at once, with no card and no plan chosen, and lands on its dashboard as after a purchase; the plan step stays for a workspace that has had its check",
+			"file": "src/app/[locale]/(onboarding)/dashboard/onboarding/page.tsx",
+			"find": "      // Cloud mode → subscription step (tracking triggered after payment)\n      if (isCloud()) {\n        setSavingCompetitors(false);\n        toast.success(tSetup('saved', { trial: trialDays != null ? 'yes' : 'no' }));\n        setStep(PLAN_STEP);\n        return;\n      }\n",
+			"replace": "      // Cloud mode: the free first check starts now, with no card (our\n      // lib/actions/free-check.ts), and the dashboard shows the run as after\n      // a purchase. A workspace that has had its check, or one Stripe did not\n      // answer for, meets the plan step as before.\n      if (isCloud()) {\n        const check = await startFreeCheck(createdBrand.id).catch(() => null);\n        if (check?.ok) {\n          track('onboarding_finished', { paid: false, free_check: true });\n          // A full page navigation, as after a purchase: the layout reads the fresh plan.\n          window.location.href = setupLanding(check.jobId);\n          return;\n        }\n        setSavingCompetitors(false);\n        toast.success(tSetup('saved', { trial: trialDays != null ? 'yes' : 'no' }));\n        setStep(PLAN_STEP);\n        return;\n      }\n"
+		},
+		{
+			"why": "free first check: buying a plan while the check runs ends the check first, so the plan takes its place and two subscriptions never share one customer",
+			"file": "src/app/api/stripe/checkout/route.ts",
+			"find": "    // A subscription still there (billing, trialing, or a payment being\n    // retried) is changed or fixed in Billing: a second Checkout would start\n    // a second subscription on the same card.\n    if (\n      org?.stripe_subscription_id &&\n      !subscriptionEnded(org.subscription_status as string | null)\n    ) {\n      return NextResponse.json(\n        { error: 'This organization already has a subscription', code: 'subscription_exists' },\n        { status: 409 },\n      );\n    }\n",
+			"replace": "    // A free first check still running ends here: the plan being bought\n    // takes its place (our lib/billing/free-check.ts). Any other subscription\n    // still there (billing, or a payment being retried) is changed or fixed\n    // in Billing: a second Checkout would start a second subscription on the\n    // same card.\n    let liveStatus = (org?.subscription_status as string | null) ?? null;\n    if (\n      org?.stripe_subscription_id &&\n      liveStatus === 'trialing' &&\n      (await endFreeCheck(\n        stripe,\n        supabaseAdmin,\n        organizationId,\n        org.stripe_subscription_id as string,\n      ))\n    ) {\n      liveStatus = 'canceled';\n    }\n    if (org?.stripe_subscription_id && !subscriptionEnded(liveStatus)) {\n      return NextResponse.json(\n        { error: 'This organization already has a subscription', code: 'subscription_exists' },\n        { status: 409 },\n      );\n    }\n"
+		},
+		{
+			"why": "free first check: the checkout route can end one",
+			"file": "src/app/api/stripe/checkout/route.ts",
+			"find": "import { TRIAL_DAYS, hasUsedTrial } from '@/lib/billing/trial';\n",
+			"replace": "import { TRIAL_DAYS, hasUsedTrial } from '@/lib/billing/trial';\nimport { endFreeCheck } from '@/lib/billing/free-check';\n"
+		},
+		{
+			"why": "free first check: a subscription that ended after the workspace moved to another (its free check, ended when a plan was bought) no longer resets the workspace to a cancelled Starter",
+			"file": "src/app/api/stripe/webhook/route.ts",
+			"find": "            .select('id, plan')\n            .eq('stripe_customer_id', customerId)\n            .maybeSingle();\n\n          await supabaseAdmin\n            .from('organizations')\n            .update({\n              subscription_status: 'canceled',\n",
+			"replace": "            .select('id, plan, stripe_subscription_id')\n            .eq('stripe_customer_id', customerId)\n            .maybeSingle();\n\n          // Not the workspace's subscription any more: it moved to another one.\n          if (\n            orgBefore?.stripe_subscription_id &&\n            orgBefore.stripe_subscription_id !== subscription.id\n          ) {\n            break;\n          }\n\n          await supabaseAdmin\n            .from('organizations')\n            .update({\n              subscription_status: 'canceled',\n"
+		},
+		{
+			"why": "free first check: an invoice that charged nothing (a free check's first) no longer marks the workspace as on a paid plan",
+			"file": "src/app/api/stripe/webhook/route.ts",
+			"find": "        if (customerId) {\n          await supabaseAdmin\n            .from('organizations')\n            .update({ subscription_status: 'active' })\n",
+			"replace": "        // An invoice that charged nothing pays for no plan.\n        if (customerId && (invoice.amount_paid ?? 0) > 0) {\n          await supabaseAdmin\n            .from('organizations')\n            .update({ subscription_status: 'active' })\n"
+		},
+		{
+			"why": "free first check: it has no card and charges nothing, so the reminder that a card is about to be charged is never sent for it",
+			"file": "src/lib/billing/trial-ending.ts",
+			"find": "  const meta = sub.metadata ?? {};\n  if (meta[SENT_AT_KEY] &&",
+			"replace": "  const meta = sub.metadata ?? {};\n  if (meta.free_check === '1') return 'free_check';\n  if (meta[SENT_AT_KEY] &&"
 		}
 	],
 	"server": [
@@ -857,6 +953,12 @@
 			"file": "src/server.js",
 			"find": "    if (!hasFeature(plan, 'daily_monitoring')) continue;\n",
 			"replace": "    // A plan without daily checks is checked weekly (lib/weekly-tracking.js).\n    if (\n      !hasFeature(plan, 'daily_monitoring') &&\n      !(await weeklyCheckIsDue(supabaseAdmin, brand.id, logger))\n    ) {\n      continue;\n    }\n"
+		},
+		{
+			"why": "Lite plan: the server knows its limits (the same as the app's entry), so a Lite workspace is not given Starter's",
+			"file": "src/config/plans.js",
+			"find": "  starter: {\n    id: 'starter',\n    name: 'Starter',\n    limits: {\n",
+			"replace": "  lite: {\n    id: 'lite',\n    name: 'Lite',\n    limits: {\n      // Our own plan under Starter: ChatGPT and Gemini, checked once a week\n      // (no daily_monitoring: lib/weekly-tracking.js), to look at only. No AI\n      // budget, so nothing that writes runs. Must match the web's entry.\n      maxBrands: 1,\n      maxPrompts: 25,\n      maxPlatforms: 2,\n      maxTeamMembers: -1,\n      maxDomainsPerBrand: 3,\n      maxVolumeAnalyses: 0,\n      maxBriefGenerations: 0,\n      improveMonthlyBudgetUsd: 0,\n      relevanceMonthlyBudgetUsd: 0.009,\n      maxOpportunitiesPerMonth: 0,\n      maxOpportunitiesPerRequest: 0,\n      maxSiteAudits: 0,\n      maxBotEventsPerMonth: 0,\n      maxBotRawRecordsPerMonth: 0,\n      maxCatalogProducts: 0,\n      maxDailyOnDemand: 0,\n      onDemandCooldownMinutes: 15,\n      allowedScrapers: ['chatgpt-web', 'gemini-web'],\n      allowedModels: [],\n      features: ['basic_insights', 'competitor_tracking'],\n    },\n  },\n  starter: {\n    id: 'starter',\n    name: 'Starter',\n    limits: {\n"
 		}
 	]
 }
