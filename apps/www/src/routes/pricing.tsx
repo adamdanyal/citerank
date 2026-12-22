@@ -15,7 +15,7 @@ import { HOME_REPORT_ID } from "@/lib/report";
 import { breadcrumbJsonLd, canonicalUrl, faqJsonLd, ogMeta } from "@/lib/seo";
 
 const title = "Pricing: AI Visibility Platform Plans · CiteRank.com";
-const description = `CiteRank.com plans: ${ENTRY_PLAN.name} at ${usd(ENTRY_PLAN.monthlyUsd)} a month, ${STARTER_PLAN.name} at ${usd(STARTER_PLAN.monthlyUsd)}, ${TOP_PLAN.name} at ${usd(TOP_PLAN.monthlyUsd)}, and custom plans from ${usd(CUSTOM_PLAN.fromMonthlyUsd)}. Your first check is free, with no card.`;
+const description = `CiteRank.com plans: ${ENTRY_PLAN.name} at ${usd(ENTRY_PLAN.monthlyUsd)} a month, ${STARTER_PLAN.name} at ${usd(STARTER_PLAN.monthlyUsd)}, ${TOP_PLAN.name} at ${usd(TOP_PLAN.monthlyUsd)}, and custom plans from ${usd(CUSTOM_PLAN.fromMonthlyUsd)}. Your AI report is free, with no card.`;
 
 export const Route = createFileRoute("/pricing")({
 	head: () => ({
@@ -44,7 +44,7 @@ function PricingPage() {
 				<Page>
 					<h1 className={`${DISPLAY} mx-auto max-w-[18ch] text-ink`}>Pricing for brands and agencies</h1>
 					<p data-speakable className={`${LEAD} mx-auto mt-6 max-w-[58ch] text-zinc-600`}>
-						Your first check is free, with no card. Paying yearly saves {YEARLY_PERCENT_OFF}%.
+						Your AI report is free, with no card. Paying yearly saves {YEARLY_PERCENT_OFF}%.
 					</p>
 					<div className="mt-9">
 						<PricingPlans />

@@ -56,7 +56,7 @@ describe("the plans on sale", () => {
 		}
 	});
 
-	it("begin with a free first check that needs no card, on the tools Starter checks", () => {
+	it("begin with a free AI report that needs no card, on the tools Starter checks", () => {
 		expect(FIRST_CHECK).toEqual({ free: true, cardRequired: false });
 		expect(firstCheckTools().map((tool) => tool.label)).toEqual(planTools(STARTER_PLAN).map((tool) => tool.label));
 	});
@@ -71,10 +71,10 @@ describe("the start buttons and the lines beside them", () => {
 		}
 	});
 
-	it("say the first check is free and plans start at $9", () => {
+	it("say the AI report is free and plans start at $9", () => {
 		expect(START_BUTTON).toBe("Start for free");
 		expect(START_NOTE).toBe("No card needed. Plans from $9 a month.");
-		expect(PRICE_LINE).toBe("First check free, no card. Then from $9 a month.");
+		expect(PRICE_LINE).toBe("Free AI report, no card. Then from $9 a month.");
 	});
 });
 

@@ -391,7 +391,7 @@ export function ResultsView({ title, lede, faqs }: { title: string; lede: string
 				<IconCards items={REPORTS} />
 				<OfferPanel
 					title="Start measuring what AI search brings in"
-					text="Connect Google Analytics on day one. First check free, no card."
+					text="Connect Google Analytics on day one. Free AI report, no card."
 					quiet={{ href: "/features/ai-traffic-analytics", label: "See AI traffic analytics" }}
 				/>
 			</Section>

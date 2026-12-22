@@ -112,16 +112,18 @@ export function IconTile({ children, className = "" }: { children: ReactNode; cl
 /** The start button. `arrow` adds the arrow the hubs' buttons carry. */
 export function StartLink({
 	from,
+	label = START_BUTTON,
 	arrow = false,
 	className = ACTION,
 }: {
 	from: ReferralSource;
+	label?: string;
 	arrow?: boolean;
 	className?: string;
 }) {
 	return (
 		<a href={cloudSignupUrl(from)} onClick={() => trackEvent("signup_click", { from })} className={className}>
-			{START_BUTTON}
+			{label}
 			{arrow ? <ArrowRight aria-hidden="true" className="size-4" /> : null}
 		</a>
 	);

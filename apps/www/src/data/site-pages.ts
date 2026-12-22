@@ -86,7 +86,7 @@ export const whyPage: SitePage = {
 			},
 			{
 				question: "What does CiteRank.com cost?",
-				answer: `${LITE} is ${LITE_PRICE} a month, ${STARTER} is ${STARTER_PRICE} and ${GROWTH} is ${GROWTH_PRICE}, or ${YEARLY_PERCENT_OFF}% less when you pay for a year. Your first check is free and needs no card. ${CUSTOM} plans are sold by contract, from ${CUSTOM_PRICE} a month.`,
+				answer: `${LITE} is ${LITE_PRICE} a month, ${STARTER} is ${STARTER_PRICE} and ${GROWTH} is ${GROWTH_PRICE}, or ${YEARLY_PERCENT_OFF}% less when you pay for a year. Your AI report is free and needs no card. ${CUSTOM} plans are sold by contract, from ${CUSTOM_PRICE} a month.`,
 			},
 		],
 	},
@@ -212,7 +212,7 @@ export const costPage: SitePage = {
 			},
 			{
 				question: "Is there a free start or a discount?",
-				answer: `Yes, every account starts with a free first check, and no card is needed for it. Paying for a whole year at once costs ${YEARLY_PERCENT_OFF}% less than paying by the month.`,
+				answer: `Yes, every account starts with a free AI report, and no card is needed for it. Paying for a whole year at once costs ${YEARLY_PERCENT_OFF}% less than paying by the month.`,
 			},
 			{
 				question: "Does the calculator include add-on AI tools?",

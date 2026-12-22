@@ -71,7 +71,7 @@ const FACTS = [
 	{ figure: cents(OUR_RATE.monthly), text: `for 1,000 AI answers on ${GROWTH}` },
 	{ figure: cents(OUR_RATE.yearly), text: "paid yearly" },
 	{ figure: count(PLAN_ANSWERS), text: `AI answers a month for ${usd(TOP_PLAN.monthlyUsd)}` },
-	{ figure: "Free", text: "first check, no card" },
+	{ figure: "Free", text: "AI report, no card" },
 ];
 
 /* The small label over the list of other pages: a rust dot, then a few words in the body face. */
@@ -525,7 +525,7 @@ function Beyond() {
 				<div className="min-w-0">
 					<h3 className={`${SUBHEAD} text-ink`}>Try it on your own questions</h3>
 					<p className="mt-1 text-[0.9375rem] leading-[1.55] text-zinc-600">
-						Your first check is free, with no card. Pay yearly and save {YEARLY_PERCENT_OFF}%.
+						Your AI report is free, with no card. Pay yearly and save {YEARLY_PERCENT_OFF}%.
 					</p>
 				</div>
 				<div className="flex shrink-0 flex-col gap-3 sm:flex-row">

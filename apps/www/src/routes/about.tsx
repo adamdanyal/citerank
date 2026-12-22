@@ -209,7 +209,7 @@ function AboutPage() {
 		},
 		{
 			term: "Pricing",
-			detail: `${ENTRY_PLAN.name} ${usd(ENTRY_PLAN.monthlyUsd)}/mo, ${STARTER_PLAN.name} ${usd(STARTER_PLAN.monthlyUsd)}/mo and ${TOP_PLAN.name} ${usd(TOP_PLAN.monthlyUsd)}/mo, with a free first check that needs no card. Custom plans from ${usd(CUSTOM_PLAN.fromMonthlyUsd)}/mo.`,
+			detail: `${ENTRY_PLAN.name} ${usd(ENTRY_PLAN.monthlyUsd)}/mo, ${STARTER_PLAN.name} ${usd(STARTER_PLAN.monthlyUsd)}/mo and ${TOP_PLAN.name} ${usd(TOP_PLAN.monthlyUsd)}/mo, with a free AI report that needs no card. Custom plans from ${usd(CUSTOM_PLAN.fromMonthlyUsd)}/mo.`,
 		},
 		{
 			term: "Contract terms",

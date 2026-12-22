@@ -16,4 +16,4 @@ export const START_NOTE = `No card needed. Plans from ${usd(ENTRY_PLAN.monthlyUs
 /** On the page of an AI tool that is not running yet, this stands in place of the start button and opens an email to the team. */
 export const NOTIFY_BUTTON = "Tell me when it is ready";
 
-export const PRICE_LINE = `First check free, no card. Then from ${usd(ENTRY_PLAN.monthlyUsd)} a month.`;
+export const PRICE_LINE = `Free AI report, no card. Then from ${usd(ENTRY_PLAN.monthlyUsd)} a month.`;

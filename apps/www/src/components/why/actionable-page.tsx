@@ -212,7 +212,7 @@ export function ActionableView({ title, lede, faqs }: { title: string; lede: str
 				/>
 				<OfferPanel
 					title="Start the week with a ranked list"
-					text="First check free, no card."
+					text="Free AI report, no card."
 					quiet={{ href: "/features/ai-search-actions-kpis-action-center", label: "See the Action Center" }}
 				/>
 			</Section>

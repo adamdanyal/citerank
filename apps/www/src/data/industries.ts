@@ -176,7 +176,7 @@ function agencyFaq(field: string): FaqItem {
 function planFaq(who: string): FaqItem {
 	return {
 		question: `Which plan fits ${who}?`,
-		answer: `${ENTRY_PLAN.name}, at ${usd(ENTRY_PLAN.monthlyUsd)} a month, covers ${ENTRY_PLAN.prompts} questions on ${LITE_TOOLS} every 7 days, and ${STARTER_PLAN.name}, at ${usd(STARTER_PLAN.monthlyUsd)}, ${STARTER_PLAN.prompts} on ${STARTER_TOOLS} every day. ${TOP_PLAN.name} adds ${MORE_TOOLS} more AI tools, ${TOP_PLAN.brands} brands and tracking in more than one country. The first check is free, with no card.`,
+		answer: `${ENTRY_PLAN.name}, at ${usd(ENTRY_PLAN.monthlyUsd)} a month, covers ${ENTRY_PLAN.prompts} questions on ${LITE_TOOLS} every 7 days, and ${STARTER_PLAN.name}, at ${usd(STARTER_PLAN.monthlyUsd)}, ${STARTER_PLAN.prompts} on ${STARTER_TOOLS} every day. ${TOP_PLAN.name} adds ${MORE_TOOLS} more AI tools, ${TOP_PLAN.brands} brands and tracking in more than one country. Your AI report is free, with no card.`,
 	};
 }
 

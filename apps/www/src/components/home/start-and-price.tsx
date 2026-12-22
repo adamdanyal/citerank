@@ -17,7 +17,7 @@ export function HomePricing({ centered = false }: { centered?: boolean }) {
 							What it costs, <span className="text-blue-600">in plain words</span>
 						</>
 					}
-					lede="Your first check is free, with no card."
+					lede="Your AI report is free, with no card."
 				/>
 				<div className="mt-10">
 					<PricingPlans from="home" />
@@ -35,7 +35,7 @@ export function HomePricing({ centered = false }: { centered?: boolean }) {
 
 const STEPS: [string, string][] = [
 	[
-		"See your free first check",
+		"See your free AI report",
 		"Enter your website and create your account. Your questions are asked once, free and with no card.",
 	],
 	[
@@ -48,7 +48,7 @@ const STEPS: [string, string][] = [
 	],
 ];
 
-/* A customer's path as three cards: the free first check, their brand, then the work the product does. */
+/* A customer's path as three cards: the free AI report, their brand, then the work the product does. */
 export function HowStartingWorks() {
 	return (
 		<section className="border-t border-zinc-200/80 bg-white">

@@ -58,12 +58,12 @@ export const HOME_FAQS: FaqItem[] = [
 	COST_FAQ,
 	{
 		question: "Can I try CiteRank.com for free?",
-		answer: `Yes. Every new account gets a free first check with no card: its questions are asked once on ${toolNames(firstCheckTools())}. You pick a plan when you want it kept up to date.`,
+		answer: `Yes. Every new account gets a free AI report with no card: its questions are asked once on ${toolNames(firstCheckTools())}. You pick a plan when you want it kept up to date.`,
 	},
 	{
 		question: "How quickly can I see results?",
 		answer:
-			"Your free first check asks your questions the day you sign up, so you read your first AI answers that day. On a plan new answers follow, with a ranked list of what to fix. How soon AI names you more often depends on the fixes you make.",
+			"Your free AI report is ready the day you sign up, with your first AI answers in it. On a plan new answers follow, with a ranked list of what to fix. How soon AI names you more often depends on the fixes you make.",
 	},
 	{
 		question: "Does CiteRank.com publish to my site automatically?",
@@ -73,7 +73,7 @@ export const HOME_FAQS: FaqItem[] = [
 	{
 		question: "Is CiteRank.com an agency?",
 		answer:
-			"No. CiteRank.com is software you use yourself. You sign up, set up your brand and see your free first check with no demo or sales call. Our AI agents write the pages, and you approve each one.",
+			"No. CiteRank.com is software you use yourself. You sign up, set up your brand and see your free AI report with no demo or sales call. Our AI agents write the pages, and you approve each one.",
 	},
 	{
 		question: "Is the content any good, or does it read like AI?",
@@ -133,11 +133,11 @@ export const PRICING_FAQS: FaqItem[] = [
 	COST_FAQ,
 	{
 		question: "Is CiteRank.com free?",
-		answer: `No, but your first check is free and needs no card. After it you pick a plan, paid from its first day. Plans start at ${usd(ENTRY_PLAN.monthlyUsd)} a month, or ${usd(ENTRY_PLAN.yearlyUsd)} a year, with no sales call.`,
+		answer: `No, but your AI report is free and needs no card. After it you pick a plan, paid from its first day. Plans start at ${usd(ENTRY_PLAN.monthlyUsd)} a month, or ${usd(ENTRY_PLAN.yearlyUsd)} a year, with no sales call.`,
 	},
 	{
 		question: "Do I need a card to start?",
-		answer: `No. Your first check is free and needs no card. You add a card when you pick a plan, which is paid by the month or the year from its first day. You can cancel any time from your billing settings.`,
+		answer: `No. Your AI report is free and needs no card. You add a card when you pick a plan, which is paid by the month or the year from its first day. You can cancel any time from your billing settings.`,
 	},
 	{
 		question: "Can I cancel my CiteRank.com plan any time?",
@@ -166,7 +166,7 @@ export const PRICING_FAQS: FaqItem[] = [
 	},
 	{
 		question: "Do I need to talk to sales to sign up?",
-		answer: `No. ${ENTRY_PLAN.name}, ${STARTER_PLAN.name} and ${TOP_PLAN.name} are self-serve: you sign up, see your free first check and pick a plan without a demo or a sales call. ${STARTER_PLAN.name} and ${TOP_PLAN.name} include unlimited team members, the API and the MCP server. Only a custom plan needs a conversation.`,
+		answer: `No. ${ENTRY_PLAN.name}, ${STARTER_PLAN.name} and ${TOP_PLAN.name} are self-serve: you sign up, see your free AI report and pick a plan without a demo or a sales call. ${STARTER_PLAN.name} and ${TOP_PLAN.name} include unlimited team members, the API and the MCP server. Only a custom plan needs a conversation.`,
 	},
 	{
 		question: "How often does CiteRank.com run my prompts?",

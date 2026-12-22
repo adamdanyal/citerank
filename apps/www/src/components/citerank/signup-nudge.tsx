@@ -145,7 +145,7 @@ export function SignUpNudge() {
 			</button>
 			<p className="flex items-center gap-2 text-[0.75rem] font-semibold text-blue-800">
 				<span aria-hidden="true" className="size-1.5 rounded-full bg-blue-600" />
-				First check free, no card
+				Free AI report, no card
 			</p>
 			<p className="mt-2 mr-8 text-[1.25rem] leading-[1.3] font-semibold tracking-[-0.02em] text-ink">
 				See what AI says about you. Then change it.

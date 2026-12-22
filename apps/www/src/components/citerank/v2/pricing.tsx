@@ -237,7 +237,7 @@ export function PlanTable({
 									>
 										{START_BUTTON}
 									</a>
-									<p className={`${SMALL} mt-3 text-center text-zinc-600`}>First check free, no card</p>
+									<p className={`${SMALL} mt-3 text-center text-zinc-600`}>Free AI report, no card</p>
 								</>
 							}
 						>
@@ -285,7 +285,7 @@ export function PlanTable({
 }
 
 export function Pricing({
-	lede = `Your first check is free, with no card. Then from ${usd(ENTRY_PLAN.monthlyUsd)} a month. Cancel any time.`,
+	lede = `Your AI report is free, with no card. Then from ${usd(ENTRY_PLAN.monthlyUsd)} a month. Cancel any time.`,
 	recommended,
 }: {
 	lede?: ReactNode;

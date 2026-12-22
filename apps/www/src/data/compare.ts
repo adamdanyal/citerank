@@ -884,7 +884,7 @@ const LITE = ENTRY_PLAN.name;
 const STARTER = STARTER_PLAN.name;
 const GROWTH = TOP_PLAN.name;
 const AGENT_PLANS = `${STARTER} and ${GROWTH}`;
-const FIRST_CHECK_CELL = "Free first check, no card";
+const FIRST_CHECK_CELL = "Free AI report, no card";
 
 export interface CompareRow {
 	label: string;
@@ -1059,7 +1059,7 @@ function differences(rival: Rival): Point[] {
 		},
 		{
 			title: "Starting free",
-			text: `Every new CiteRank.com account gets one free check, with no card. ${rival.trial.sentence}`,
+			text: `Every new CiteRank.com account gets one free AI report, with no card. ${rival.trial.sentence}`,
 		},
 		{
 			title: "What is built in",
@@ -1142,7 +1142,7 @@ function compareFaqs(rival: Rival): FaqItem[] {
 		},
 		{
 			question: `Can I try CiteRank.com and ${name} for free?`,
-			answer: `Every new CiteRank.com account gets one free check, and no card is needed. A plan is paid from its first day, and you can cancel any time. ${rival.trial.sentence}`,
+			answer: `Every new CiteRank.com account gets one free AI report, and no card is needed. A plan is paid from its first day, and you can cancel any time. ${rival.trial.sentence}`,
 		},
 		{
 			question: `When does ${name} fit better than CiteRank.com?`,
@@ -1163,8 +1163,8 @@ function compareFaqs(rival: Rival): FaqItem[] {
 		{
 			question: `Can I use CiteRank.com and ${name} at the same time?`,
 			answer: fit([
-				`Yes. CiteRank.com reads AI answers and your own website, so it needs nothing from ${name}. You can run both on the same brand and compare what each one reports. Your first check is free and needs no card.`,
-				`Yes. CiteRank.com reads AI answers and your own website, so it needs nothing from ${name}. You can run both on the same brand and compare the reports. The first check is free, with no card.`,
+				`Yes. CiteRank.com reads AI answers and your own website, so it needs nothing from ${name}. You can run both on the same brand and compare what each one reports. Your AI report is free and needs no card.`,
+				`Yes. CiteRank.com reads AI answers and your own website, so it needs nothing from ${name}. You can run both on the same brand and compare the reports. Your AI report is free, with no card.`,
 			]),
 		},
 		{
@@ -1304,7 +1304,7 @@ export const WHY_SWITCH: (Point & { sign: string })[] = [
 	{
 		sign: "$",
 		title: `From ${ENTRY_PRICE}`,
-		text: "Start with a free first check, no card, and move up when you need more.",
+		text: "Start with a free AI report, no card, and move up when you need more.",
 	},
 ];
 
@@ -1518,12 +1518,12 @@ export const COMPARE_INDEX_FAQS: FaqItem[] = [
 	},
 	{
 		question: "What does CiteRank.com cost?",
-		answer: `${LITE} is ${ENTRY_PRICE} for ${ENTRY_PLAN.prompts} questions, ${STARTER} is ${usd(STARTER_PLAN.monthlyUsd)} for ${STARTER_PLAN.prompts} questions, and ${GROWTH} is ${usd(TOP_PLAN.monthlyUsd)} a month. Every account starts with a free first check, and no card is needed.`,
+		answer: `${LITE} is ${ENTRY_PRICE} for ${ENTRY_PLAN.prompts} questions, ${STARTER} is ${usd(STARTER_PLAN.monthlyUsd)} for ${STARTER_PLAN.prompts} questions, and ${GROWTH} is ${usd(TOP_PLAN.monthlyUsd)} a month. Every account starts with a free AI report, and no card is needed.`,
 	},
 	{
 		question: "Can I try CiteRank.com before I decide?",
 		answer:
-			"Yes. Every account starts with a free first check, and no card is needed. Add your website, pick your questions and read the first answers the same day. You pick a plan after that, and can cancel any time.",
+			"Yes. Every account starts with a free AI report, and no card is needed. Add your website, pick your questions and read the first answers the same day. You pick a plan after that, and can cancel any time.",
 	},
 	{
 		question: "How current are these comparisons?",

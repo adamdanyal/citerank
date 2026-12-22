@@ -28,7 +28,7 @@ import { SIGN_UP_BUTTON } from "@/lib/sign-up";
 const PATH = "/aeo-for/profound-users";
 const TITLE = "The simpler Profound alternative";
 const META_TITLE = "Profound Alternative: Simpler, Self-Serve AI Visibility · CiteRank.com";
-const META_DESCRIPTION = `Switching from Profound? CiteRank.com tracks your brand in ChatGPT, Gemini and Google’s AI every day, with no sales call and API access on ${STARTER_PLAN.name} and ${TOP_PLAN.name}. From ${usd(ENTRY_PLAN.monthlyUsd)}/mo, with a free first check and no card.`;
+const META_DESCRIPTION = `Switching from Profound? CiteRank.com tracks your brand in ChatGPT, Gemini and Google’s AI every day, with no sales call and API access on ${STARTER_PLAN.name} and ${TOP_PLAN.name}. From ${usd(ENTRY_PLAN.monthlyUsd)}/mo, with a free AI report and no card.`;
 const FROM = "marketing-profound-users-hero";
 
 const RECOMMENDED = TOP_PLAN;
@@ -45,7 +45,7 @@ const REASONS = [
 	},
 	{
 		name: "Fully self-serve",
-		text: `Run your free first check with no card, pick a plan, and keep tracking. There is no demo to book, no procurement cycle, and no sales rep between you and your data.`,
+		text: `Get your free AI report with no card, pick a plan, and keep tracking. There is no demo to book, no procurement cycle, and no sales rep between you and your data.`,
 	},
 	{
 		name: "No paywall maze",
@@ -57,7 +57,7 @@ const REASONS = [
 const COMPARISON: { label: string; ours: string; profound: string; profoundHas?: boolean }[] = [
 	{
 		label: "Getting started",
-		ours: `Free first check, no card, then from ${usd(ENTRY_PLAN.monthlyUsd)}/mo`,
+		ours: `Free AI report, no card, then from ${usd(ENTRY_PLAN.monthlyUsd)}/mo`,
 		profound: "7-day trial, then a call with sales",
 	},
 	{ label: "Published pricing", ours: "Every plan, on the pricing page", profound: "Enterprise is custom-quoted" },
@@ -83,7 +83,7 @@ const COMPARISON: { label: string; ours: string; profound: string; profoundHas?:
 const STEPS = [
 	{
 		name: "Create an account",
-		text: "Sign up, run your free first check, then choose a plan. No call, no contract, cancel any time.",
+		text: "Sign up, get your free AI report, then choose a plan. No call, no contract, cancel any time.",
 	},
 	{
 		name: "Paste your prompt list",
@@ -98,7 +98,7 @@ const STEPS = [
 const FAQS = [
 	{
 		question: "Do I need to talk to sales to use CiteRank.com?",
-		answer: `No. ${ENTRY_PLAN.name}, ${STARTER_PLAN.name} and ${TOP_PLAN.name} are self-serve: sign up, run your free first check with no card, and pick a plan. Plans start at ${usd(ENTRY_PLAN.monthlyUsd)}/mo, and you can change or cancel from the billing page. Only a custom plan needs a conversation with us.`,
+		answer: `No. ${ENTRY_PLAN.name}, ${STARTER_PLAN.name} and ${TOP_PLAN.name} are self-serve: sign up, get your free AI report with no card, and pick a plan. Plans start at ${usd(ENTRY_PLAN.monthlyUsd)}/mo, and you can change or cancel from the billing page. Only a custom plan needs a conversation with us.`,
 	},
 	{
 		question: "Can I bring my prompts over from Profound?",
@@ -255,7 +255,7 @@ function ProfoundUsersPage() {
 		<PageShell>
 			<Hero
 				title={TITLE}
-				lede="Everything you check in Profound, at a price you can see, with a free first check and no card."
+				lede="Everything you check in Profound, at a price you can see, with a free AI report and no card."
 				from={FROM}
 				start="button"
 			/>

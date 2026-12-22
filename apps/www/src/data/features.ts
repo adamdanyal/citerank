@@ -284,7 +284,7 @@ export type FeatureSection = SectionFrame &
 		  }
 		/** What the page's AI tool costs beside what other tools charge, then how to start on a card of its own. */
 		| { kind: "cost"; title: string; intro?: string; check?: { title: string; text: string } }
-		/** For an AI tool that is not running yet: the free first check on the tools that run today, a way to hear when it opens, and three figures. */
+		/** For an AI tool that is not running yet: the free AI report on the tools it asks today, a way to hear when it opens, and three figures. */
 		| { kind: "early"; title: string; text: string; counts: FeatureCount[] }
 		/** A drawn sample with a card of points beside it. */
 		| { kind: "pair"; title: string; intro?: string; figure: FeatureFigure; aside: FeatureAside }
@@ -353,7 +353,7 @@ export interface ProductFeature {
 	source?: FeatureSource;
 	/** The AI tool a tracker page is about. */
 	tool?: { id: string; label: string };
-	/** What the page's AI tool cannot run yet, by name. The page then offers to say when it is ready, where the others offer the free first check. */
+	/** What the page's AI tool cannot run yet, by name. The page then offers to say when it is ready, where the others offer the free AI report. */
 	soon?: string;
 	sections: FeatureSection[];
 	faqs: FaqItem[];
@@ -3837,7 +3837,7 @@ function trackerCostTitle(tool: AiTool): string {
 
 function trackerCheckText(tool: AiTool, label: string): string {
 	const start =
-		"Start CiteRank.com with a free first check. Add your brand and the questions your buyers ask, and read the answers before you decide.";
+		"Start CiteRank.com with a free AI report. Add your brand and the questions your buyers ask, and read the answers before you decide.";
 	if (tool.tier === "extra") {
 		return `${start} ${label} is then added on ${GROWTH}, in packs of ${SLOTS_PER_PACK} tracked questions.`;
 	}
@@ -3847,10 +3847,10 @@ function trackerCheckText(tool: AiTool, label: string): string {
 function trackerFreeCheckAnswer(tool: AiTool, label: string): string {
 	const asked = firstCheckTools();
 	if (asked.some((entry) => entry.id === tool.id)) {
-		return `Yes. Every new account gets one free check, and ${label} is one of the ${asked.length} AI tools it asks. Add your brand and the questions your buyers ask, and read the first answers on the same day. No card is needed for it, and a plan is paid from its first day.`;
+		return `Yes. Every new account gets one free AI report, and ${label} is one of the ${asked.length} AI tools it asks. Add your brand and the questions your buyers ask, and read the first answers on the same day. No card is needed for it, and a plan is paid from its first day.`;
 	}
 	const where = tool.tier === "extra" ? `added on ${GROWTH} as a paid add-on` : `tracked on ${GROWTH}`;
-	return `Not for ${label}. Every new account gets one free check, with no card, on ${toolNames(asked)}. ${label} is ${where}.`;
+	return `Not for ${label}. Every new account gets one free AI report, with no card, on ${toolNames(asked)}. ${label} is ${where}.`;
 }
 
 function trackerShots(label: string): FeatureShot[] {
@@ -4163,11 +4163,11 @@ function soonTracker(tool: AiTool): ProductFeature {
 			{
 				kind: "early",
 				title: `Be ready when ${label} opens`,
-				text: `${label} tracking is coming soon. Start with a free first check on the AI tools that work today, such as ${STARTER_TOOLS}. Press “${NOTIFY_BUTTON}”, and we will write to you when ${label} works.`,
+				text: `${label} tracking is coming soon. Start with a free AI report on ${STARTER_TOOLS}. Press “${NOTIFY_BUTTON}”, and we will write to you when ${label} works.`,
 				counts: [
 					{ value: String(running), label: "AI tools work today" },
 					{ value: "Soon", label: `${label} tracking` },
-					{ value: "Free", label: "first check on the others, no card" },
+					{ value: "Free", label: "AI report, no card" },
 				],
 			},
 			{
@@ -4563,11 +4563,11 @@ export const platformPage: ProductFeature = {
 		{
 			question: "How long does set-up take?",
 			answer:
-				"Set-up takes a few minutes. You add your website, pick topics and questions from the suggestions, and choose competitors. The first check arrives the same day. With a plan, each question is asked again every day, or every 7 days on Lite.",
+				"Set-up takes a few minutes. You add your website, pick topics and questions from the suggestions, and choose competitors. Your free AI report arrives the same day. With a plan, each question is asked again every day, or every 7 days on Lite.",
 		},
 		{
 			question: "What does it cost?",
-			answer: `${LITE} is ${LITE_PRICE} a month, ${STARTER} is ${STARTER_PRICE} and ${GROWTH} is ${GROWTH_PRICE}, or ${YEARLY_PERCENT_OFF}% less when you pay for a year. Your first check is free and needs no card. Custom plans start at ${usd(CUSTOM_PLAN.fromMonthlyUsd)} a month and are sold by contract.`,
+			answer: `${LITE} is ${LITE_PRICE} a month, ${STARTER} is ${STARTER_PRICE} and ${GROWTH} is ${GROWTH_PRICE}, or ${YEARLY_PERCENT_OFF}% less when you pay for a year. Your AI report is free and needs no card. Custom plans start at ${usd(CUSTOM_PLAN.fromMonthlyUsd)} a month and are sold by contract.`,
 		},
 	],
 };

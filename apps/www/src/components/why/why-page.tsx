@@ -255,7 +255,7 @@ export function WhyPage({ title, lede, faqs }: { title: string; lede: string; fa
 				after={
 					<OfferPanel
 						title="See it on your own brand"
-						text={`First check free, no card. Pay yearly and save ${YEARLY_PERCENT_OFF}%.`}
+						text={`Free AI report, no card. Pay yearly and save ${YEARLY_PERCENT_OFF}%.`}
 						quiet={{ href: "/compare", label: "Compare tools" }}
 					/>
 				}

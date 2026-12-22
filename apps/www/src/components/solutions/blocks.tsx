@@ -246,7 +246,7 @@ const FACTS: { value: string; label: string }[] = [
 		value: `$${usdPerThousandAnswers(TOP_PLAN).toFixed(2)}`,
 		label: `for every 1,000 AI answers on ${TOP_PLAN.name}`,
 	},
-	{ value: "Free", label: "first check, no card" },
+	{ value: "Free", label: "AI report, no card" },
 	{ value: "Unlimited", label: `team members on ${STARTER_PLAN.name} and ${TOP_PLAN.name}` },
 ];
 

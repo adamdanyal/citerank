@@ -45,7 +45,7 @@ export const BOX_BUTTON = "Get my free AI report";
  * is always one line: its type follows the box's width down to 11px, and a
  * box too narrow even for that keeps to the two facts that fit.
  */
-const BOX_NOTE = "See what ChatGPT and Google AI say. No card needed.";
+export const BOX_NOTE = "See what ChatGPT and Google AI say. No card needed.";
 const BOX_NOTE_NARROW = "Free. No card needed.";
 
 /**

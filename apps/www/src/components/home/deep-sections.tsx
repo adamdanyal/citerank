@@ -86,7 +86,7 @@ const DEEP: Deep[] = [
  * Each part of the product at length, numbered in the order a customer meets
  * them: what it does in three short points, a way to read more, and the app's
  * screen, the text and the picture changing sides from one to the next. The
- * free first check closes the run.
+ * free AI report closes the run.
  */
 export function DeepSections({ from = "marketing-page-cta" }: { from?: ReferralSource }) {
 	return (
@@ -134,10 +134,10 @@ export function DeepSections({ from = "marketing-page-cta" }: { from?: ReferralS
 				<div className="mb-10 flex flex-col items-start justify-between gap-5 rounded-2xl bg-zinc-50 px-6 py-6 ring-1 ring-zinc-200/80 sm:flex-row sm:items-center sm:px-8 lg:mb-14">
 					<p className="min-w-0">
 						<span className="block text-lg font-semibold tracking-[-0.01em] text-zinc-950">
-							See all five on {TOP_PLAN.name}. Your first check is free.
+							See all five on {TOP_PLAN.name}. Your AI report is free.
 						</span>
 						<span className="mt-1 block text-[15px]/6 text-zinc-600">
-							No card for the first check. Pay by the month or the year, and cancel any time.
+							No card for the report. Pay by the month or the year, and cancel any time.
 						</span>
 					</p>
 					<a

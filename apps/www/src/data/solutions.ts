@@ -350,7 +350,7 @@ const SHARED_FAQS: FaqItem[] = [
 	{
 		question: "Can I try it for free?",
 		answer:
-			"Yes. Every new account gets one free check on ChatGPT and Google AI Overviews, and no card is needed. After it, you pick a plan, paid from its first day by the month or the year, and you can cancel any time.",
+			"Yes. Every new account gets one free AI report on ChatGPT and Google AI Overviews, and no card is needed. After it, you pick a plan, paid from its first day by the month or the year, and you can cancel any time.",
 	},
 ];
 
@@ -1564,7 +1564,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			},
 			{
 				question: "How much does AI brand monitoring cost?",
-				answer: `CiteRank.com plans begin at ${LITE_PRICE} a month, and every new account gets a free first check. No card is needed to start.`,
+				answer: `CiteRank.com plans begin at ${LITE_PRICE} a month, and every new account gets a free AI report. No card is needed to start.`,
 			},
 		],
 		more: [
@@ -1911,7 +1911,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			},
 			{
 				question: "What does it cost to start?",
-				answer: `${LITE} is ${LITE_PRICE} a month for ${ENTRY_PLAN.prompts} questions on ${LITE_TOOLS}, asked every 7 days. ${STARTER} is ${usd(STARTER_PLAN.monthlyUsd)} for ${STARTER_PLAN.prompts} questions, asked once a day, and the first check is free with no card. ${GROWTH} adds more AI tools, more questions and more brands.`,
+				answer: `${LITE} is ${LITE_PRICE} a month for ${ENTRY_PLAN.prompts} questions on ${LITE_TOOLS}, asked every 7 days. ${STARTER} is ${usd(STARTER_PLAN.monthlyUsd)} for ${STARTER_PLAN.prompts} questions, asked once a day, and your AI report is free with no card. ${GROWTH} adds more AI tools, more questions and more brands.`,
 			},
 		],
 		closing: {
@@ -2605,7 +2605,7 @@ const useCaseSolutions: UseCaseSolution[] = [
 			},
 			{
 				question: "Which GEO analysis tools should you compare in 2027, by features and pricing?",
-				answer: `Compare how many AI tools each covers, how often it asks, whether it keeps answers, and what it costs. CiteRank.com costs from ${LITE_PRICE} a month, and the first check is free.`,
+				answer: `Compare how many AI tools each covers, how often it asks, whether it keeps answers, and what it costs. CiteRank.com costs from ${LITE_PRICE} a month, and your AI report is free.`,
 			},
 		],
 		more: [

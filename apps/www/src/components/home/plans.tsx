@@ -76,7 +76,7 @@ export function Plans() {
 				<SectionHeading
 					align="center"
 					title="Three plans, and a custom one"
-					lede="Start with a free first check. No card."
+					lede="Start with a free AI report. No card."
 				/>
 
 				<div className="mx-auto mt-12 grid max-w-4xl gap-4 md:grid-cols-2">

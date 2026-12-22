@@ -13,6 +13,7 @@ import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
 import { CARD_LIFT, FOCUS, LINK, SMALL } from "@/components/citerank/v2/kit";
 import { Closing } from "@/components/home/closing";
 import { DOC_H2, DOC_H3, DOC_TEXT, getDocumentComponents } from "@/components/mdx";
+import { BOX_BUTTON, BOX_NOTE } from "@/components/report/quick-form";
 import {
 	CARD_HEAD_HOVER,
 	META,
@@ -231,14 +232,12 @@ const EXTRA_TOOLS = toolNames(
 		.slice(0, 3),
 );
 
-/** The free first check, set out on a card in the side column. */
-function FirstCheckCard() {
+/** The free AI report, set out on a card in the side column. */
+function ReportCard() {
 	return (
 		<div className={`${CARD_LIFT} p-4`}>
-			<p className="text-[0.9375rem] leading-[1.4] font-semibold text-ink">Check your brand on CiteRank.com for free</p>
-			<p className="mt-1 text-[0.8125rem] leading-[1.5] text-zinc-600">
-				Tracking, chat, AI agents and the action list in one app.
-			</p>
+			<p className="text-[0.9375rem] leading-[1.4] font-semibold text-ink">Get your free AI report</p>
+			<p className="mt-1 text-[0.8125rem] leading-[1.5] text-zinc-600">{BOX_NOTE}</p>
 			<div className="mt-3.5 rounded-[10px] bg-paper-2 px-3 py-2.5 ring-1 ring-zinc-200">
 				<p className="text-[0.6875rem] leading-4 font-semibold tracking-[0.06em] text-blue-800 uppercase">
 					Price per AI answer
@@ -251,6 +250,7 @@ function FirstCheckCard() {
 			<p className="mt-2 text-[0.8125rem] leading-[1.5] text-zinc-600">{EXTRA_TOOLS} and more as extra tracking.</p>
 			<StartLink
 				from="marketing-cta"
+				label={BOX_BUTTON}
 				className={`mt-3.5 flex h-10 w-full items-center justify-center rounded-[10px] bg-rust text-[0.875rem] font-medium text-paper transition-colors duration-150 hover:bg-blue-700 ${FOCUS}`}
 			/>
 			<p className="mt-2.5 text-center">
@@ -285,7 +285,7 @@ function TocLinks({ toc, faq }: { toc: TocEntry[]; faq: boolean }) {
 	);
 }
 
-/* The column beside the text: ways to read it with AI, the free first check, and the post's contents. It stays in view as the text scrolls. */
+/* The column beside the text: ways to read it with AI, the free AI report, and the post's contents. It stays in view as the text scrolls. */
 function SideColumn({ toc, faq, path }: { toc: TocEntry[]; faq: boolean; path: string }) {
 	return (
 		<aside className="min-w-0">
@@ -293,7 +293,7 @@ function SideColumn({ toc, faq, path }: { toc: TocEntry[]; faq: boolean; path: s
 				<ExploreWithAi path={path} />
 				<div className="h-px bg-zinc-200 max-lg:hidden" />
 				<div className="max-lg:hidden">
-					<FirstCheckCard />
+					<ReportCard />
 				</div>
 				{toc.length > 0 ? (
 					<>

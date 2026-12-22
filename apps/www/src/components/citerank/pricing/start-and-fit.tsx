@@ -3,7 +3,7 @@ import { ENTRY_PLAN, firstCheckTools, toolNames, usd } from "@/data/product";
 import { BODY, SMALL } from "../v2/kit";
 import { SectionHead } from "./parts";
 
-/* The way from the website box to a plan: the first check comes before any card. */
+/* The way from the website box to a plan: the free AI report comes before any card. */
 const STEPS: [string, string][] = [
 	["Enter your website", "Sign up with Google or your email, then enter your website. The app reads it."],
 	[
@@ -11,7 +11,7 @@ const STEPS: [string, string][] = [
 		"Check the topics, questions and competitors the app suggests for your brand.",
 	],
 	[
-		"See your free first check",
+		"See your free AI report",
 		`Your questions are asked once on ${toolNames(firstCheckTools())}. No card. The results stay in your account.`,
 	],
 	[
@@ -20,7 +20,7 @@ const STEPS: [string, string][] = [
 	],
 ];
 
-/** How an account starts, as four numbered steps: the free first check, then a plan. */
+/** How an account starts, as four numbered steps: the free AI report, then a plan. */
 export function StartSteps() {
 	return (
 		<div>

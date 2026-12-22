@@ -60,7 +60,7 @@ function PriceLine() {
 	return (
 		<p className="text-[0.8125rem] leading-5 text-zinc-600">
 			<strong className="font-semibold text-ink">{PER_THOUSAND} per 1,000 AI answers</strong> on {TOP_PLAN.name} ·{" "}
-			{TOOL_COUNT} AI tools · first check free, no card
+			{TOOL_COUNT} AI tools · free AI report, no card
 		</p>
 	);
 }
@@ -159,7 +159,7 @@ const PRODUCT_TILES = [
 	},
 ];
 
-/** What the product does, on one card: four parts, the AI tools it tracks, the price and the free first check. */
+/** What the product does, on one card: four parts, the AI tools it tracks, the price and the free AI report. */
 function ProductCard() {
 	return (
 		<section className={`${PANEL} pb-6`}>
@@ -207,7 +207,7 @@ function ProductCard() {
 						<p className="text-[0.9375rem] leading-[1.6] text-zinc-700">
 							<strong className="font-semibold text-ink">{PER_THOUSAND} per 1,000 AI answers</strong> on {TOP_PLAN.name}
 							, {usd(TOP_PLAN.monthlyUsd)} a month.{" "}
-							<strong className="font-semibold text-ink">Your first check is free, with no card</strong>.{" "}
+							<strong className="font-semibold text-ink">Your AI report is free, with no card</strong>.{" "}
 							<a href="/ai-visibility-cost-calculator" className={`${LINK} font-semibold text-ink`}>
 								Work out your cost
 							</a>

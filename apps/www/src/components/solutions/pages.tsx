@@ -65,7 +65,7 @@ function TeamHero({ solution }: { solution: TeamSolution }) {
 					</div>
 					<p className={`${SMALL} mt-4 text-zinc-600`}>
 						<strong className="font-semibold text-ink">{TOOL_COUNT} AI tools</strong> · Search Console and Google
-						Analytics built in · first check free, no card, then from {usd(ENTRY_PLAN.monthlyUsd)} a month
+						Analytics built in · free AI report, no card, then from {usd(ENTRY_PLAN.monthlyUsd)} a month
 					</p>
 				</div>
 				<div className="relative min-w-0 max-lg:hidden">
