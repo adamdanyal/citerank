@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Check, Loader2, Minus } from 'lucide-react';
+import { Check, Loader2, X } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { FreeCheckButton } from '@/components/billing/free-check-button';
@@ -21,20 +21,39 @@ import { useUserRole } from '@/hooks/use-user-role';
 import { getFreeReport } from '@/lib/actions/free-report';
 import type { FreeReport } from '@/lib/billing/free-report';
 import { checkoutCode, choicePeriod, periodPrice } from '@/lib/billing/plan-purchase';
+import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 
 /*
  * The report (ours): what AI said about the brand, in the order a person
- * asks it. How many answers named them, who was named instead, each
- * question, then the plans. It is the first screen after "Run my free
- * check" and the home of a workspace with no plan (lib/billing/report-home.ts),
- * so the plans are met beside the result and not in Settings.
+ * asks it. How many answers named them and where that puts them, one
+ * sentence on it, who AI names for their questions, the questions to win
+ * first, every question, then the plans. It is the first screen after "Run
+ * my free check" and the home of a workspace with no plan
+ * (lib/billing/report-home.ts), so the plans are met beside the result.
  */
 
 /** How often the answers are read again while a check is running. */
 const READ_EVERY_MS = 6_000;
-/** The questions shown before "Show all". */
+/** The questions listed before "Show all", and the ones to start with. */
 const QUESTIONS_SHOWN = 6;
+const START_WITH = 5;
+
+/** A colour for each AI tool's tile, in the order the tools are listed. */
+const TOOL_LOOK = [
+  { tile: 'bg-emerald-50 dark:bg-emerald-950/30', mark: 'bg-emerald-500' },
+  { tile: 'bg-sky-50 dark:bg-sky-950/30', mark: 'bg-sky-500' },
+  { tile: 'bg-amber-50 dark:bg-amber-950/30', mark: 'bg-amber-500' },
+  { tile: 'bg-violet-50 dark:bg-violet-950/30', mark: 'bg-violet-500' },
+  { tile: 'bg-rose-50 dark:bg-rose-950/30', mark: 'bg-rose-500' },
+];
+
+const CHIP =
+  'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[13px] font-medium whitespace-nowrap';
+const CHIP_NAMED = `${CHIP} bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300`;
+const CHIP_NOT = `${CHIP} bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300`;
+const CHIP_RIVAL = `${CHIP} bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300`;
+const CHIP_FACT = `${CHIP} border border-primary/30 bg-card text-primary`;
 
 const toolName = (platform: string) => PLATFORM_LABELS[platform] ?? platform;
 
@@ -44,13 +63,9 @@ const toolRank = (platform: string) => {
   return at === -1 ? STANDARD_SLOT_PLATFORMS.length : at;
 };
 
-/** A share of a row's width, for the thin bars. */
+/** A share of a row's width, for the bars. */
 const share = (part: number, whole: number) =>
   `${whole > 0 ? Math.max(2, Math.round((part / whole) * 100)) : 0}%`;
-
-function SectionTitle({ children }: { children: string }) {
-  return <h2 className="text-base font-semibold">{children}</h2>;
-}
 
 /** The plans under the report: the app's own plan cards, each starting its own purchase. */
 function ReportPlans({ organizationId }: { organizationId: string | null }) {
@@ -67,7 +82,7 @@ function ReportPlans({ organizationId }: { organizationId: string | null }) {
   return (
     <section aria-labelledby="report-plans" className="space-y-4">
       <div className="space-y-1">
-        <h2 id="report-plans" className="text-base font-semibold">
+        <h2 id="report-plans" className="text-lg font-semibold">
           {t('plans.title')}
         </h2>
         <p className="max-w-prose text-sm text-muted-foreground">{t('plans.body')}</p>
@@ -141,27 +156,36 @@ export default function FreeReportPage() {
   }, [brandId, running, load]);
 
   const shown = report && report.brandId === brandId ? report : null;
+  const list = new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' });
   const tools = [...(shown?.tools ?? [])].sort(
     (a, b) => toolRank(a.platform) - toolRank(b.platform),
-  );
-  const toolNames = new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(
-    tools.map((tool) => toolName(tool.platform)),
   );
   const subtitle =
     brand && shown?.checkedAt && tools.length > 0
       ? t('subtitle', {
           brand: brand.name,
           date: format.dateTime(new Date(shown.checkedAt), { dateStyle: 'medium' }),
-          tools: toolNames,
+          tools: list.format(tools.map((tool) => toolName(tool.platform))),
         })
       : (brand?.name ?? '');
 
   const questions = shown?.questions ?? [];
-  const notNamedIn = questions.filter(
-    (question) => !Object.values(question.named).some(Boolean),
-  ).length;
+  const leftOut = questions.filter((question) => !Object.values(question.named).some(Boolean));
   const listed = allQuestions ? questions : questions.slice(0, QUESTIONS_SHOWN);
-  const mostRivalAnswers = Math.max(1, ...(shown?.rivals ?? []).map((rival) => rival.answers));
+
+  // The leaderboard: the competitors named most, and the brand itself in its own place.
+  const named = shown?.named ?? 0;
+  const board = [
+    ...(shown?.rivals ?? []).map((rival, index) => ({
+      name: rival.name,
+      answers: rival.answers,
+      place: index + 1 + (named >= rival.answers ? 1 : 0),
+      you: false,
+    })),
+    { name: brand?.name ?? '', answers: named, place: shown?.rank ?? 1, you: true },
+  ].sort((a, b) => a.place - b.place);
+  const most = Math.max(1, ...board.map((row) => row.answers));
+  const ahead = (shown?.rivals ?? []).filter((rival) => rival.answers > named).slice(0, 3);
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-8 pb-12">
@@ -175,15 +199,15 @@ export default function FreeReportPage() {
       {running && brand && (
         <section
           aria-live="polite"
-          className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border bg-card p-5"
+          className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-primary/25 bg-primary/5 p-5"
         >
           <Loader2 className="size-5 shrink-0 animate-spin text-primary" aria-hidden />
           <div className="min-w-0 flex-1">
-            <p className="font-medium">{t('running.title', { brand: brand.name })}</p>
+            <p className="font-semibold">{t('running.title', { brand: brand.name })}</p>
             <p className="text-sm text-muted-foreground">{t('running.note')}</p>
           </div>
           {run?.progress && (
-            <p className="text-sm font-medium tabular-nums">
+            <p className="text-sm font-semibold text-primary tabular-nums">
               {t('running.count', { done: run.progress.current, total: run.progress.total })}
             </p>
           )}
@@ -192,7 +216,7 @@ export default function FreeReportPage() {
 
       {!shown && !failed && (
         <div className="space-y-4" aria-busy="true">
-          <Skeleton className="h-40 w-full rounded-xl" />
+          <Skeleton className="h-44 w-full rounded-xl" />
           <Skeleton className="h-28 w-full rounded-xl" />
         </div>
       )}
@@ -218,71 +242,144 @@ export default function FreeReportPage() {
 
       {shown && shown.answers > 0 && brand && (
         <>
-          <section className="rounded-xl border bg-card p-6 sm:p-8">
-            <div className="grid gap-8 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:items-end">
+          <section className="rounded-xl border border-primary/25 bg-gradient-to-b from-primary/10 to-card p-6 sm:p-8">
+            <div className="grid gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:items-center">
               <div>
-                <p className="flex items-baseline gap-3">
-                  <span className="text-7xl leading-none font-semibold tracking-tight tabular-nums">
-                    {shown.named}
-                  </span>
-                  <span className="text-2xl font-medium text-muted-foreground tabular-nums">
-                    {t('headline.of', { answers: shown.answers })}
-                  </span>
+                <p className="text-7xl leading-none font-bold tracking-tight text-primary tabular-nums sm:text-[5.5rem]">
+                  {Math.round((shown.named / shown.answers) * 100)}
+                  <span className="text-4xl font-semibold">%</span>
                 </p>
                 <p className="mt-3 text-xl font-semibold text-balance">
-                  {t('headline.line', { brand: brand.name })}
+                  {t('hero.line', { brand: brand.name })}
+                </p>
+                <p className="mt-4 flex flex-wrap gap-2">
+                  <span className={CHIP_FACT}>
+                    {t('hero.answers', { named: shown.named, answers: shown.answers })}
+                  </span>
+                  <span className={CHIP_FACT}>
+                    {t('hero.rank', { rank: shown.rank, brands: shown.brandsNamed })}
+                  </span>
                 </p>
               </div>
-              <ul className="space-y-4">
-                {tools.map((tool) => (
-                  <li key={tool.platform}>
-                    <div className="flex items-baseline justify-between gap-3 text-sm">
-                      <span className="font-medium">{toolName(tool.platform)}</span>
-                      <span className="text-muted-foreground tabular-nums">
-                        {t('tool', { named: tool.named, answers: tool.answers })}
-                      </span>
-                    </div>
-                    <div className="mt-1.5 h-1.5 rounded-full bg-muted">
-                      <div
-                        className="h-full rounded-full bg-foreground"
-                        style={{ width: share(tool.named, tool.answers) }}
-                      />
-                    </div>
-                  </li>
-                ))}
+              <ul className={cn('grid gap-3', tools.length > 1 ? 'grid-cols-2' : 'grid-cols-1')}>
+                {tools.map((tool, index) => {
+                  const look = TOOL_LOOK[index % TOOL_LOOK.length];
+                  return (
+                    <li key={tool.platform} className={cn('rounded-xl p-4', look.tile)}>
+                      <p className="flex items-center gap-2 text-sm font-semibold">
+                        <span className={cn('size-2 rounded-full', look.mark)} aria-hidden />
+                        {toolName(tool.platform)}
+                      </p>
+                      <p className="mt-1.5 text-3xl font-bold tracking-tight tabular-nums">
+                        {tool.named}{' '}
+                        <span className="text-base font-medium text-muted-foreground">
+                          / {tool.answers}
+                        </span>
+                      </p>
+                      <div className="mt-2.5 h-1.5 rounded-full bg-foreground/10">
+                        <div
+                          className={cn('h-full rounded-full', look.mark)}
+                          style={{ width: share(tool.named, tool.answers) }}
+                        />
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </section>
 
+          <p className="border-s-4 border-primary ps-4 text-lg leading-snug font-semibold text-pretty">
+            {t('summary', {
+              lead: ahead.length > 0 ? 'behind' : 'ahead',
+              names: list.format(ahead.map((rival) => rival.name)),
+              brand: brand.name,
+              count: leftOut.length,
+              total: questions.length,
+            })}
+          </p>
+
           <section className="space-y-3">
-            <SectionTitle>{t('rivals.title')}</SectionTitle>
-            {shown.rivals.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t('rivals.none')}</p>
-            ) : (
-              <ul className="divide-y border-y">
-                {shown.rivals.map((rival) => (
-                  <li
-                    key={rival.name}
-                    className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto] items-center gap-4 py-2.5 text-sm"
-                  >
-                    <span className="truncate font-medium">{rival.name}</span>
-                    <span className="h-1.5 rounded-full bg-muted">
+            <h2 className="text-lg font-semibold">{t('board.title')}</h2>
+            <ol>
+              {board.map((row) => (
+                <li
+                  key={`${row.you ? 'you' : 'rival'}:${row.name}`}
+                  className={cn(
+                    'grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 text-sm sm:grid-cols-[1.5rem_minmax(0,11rem)_minmax(0,1fr)_auto]',
+                    row.you
+                      ? 'rounded-lg bg-primary/10 font-semibold text-primary'
+                      : 'border-t first:border-t-0',
+                  )}
+                >
+                  <span className="tabular-nums opacity-70">{row.place}</span>
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className="truncate">{row.name}</span>
+                    {row.you && (
+                      <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">
+                        {t('board.you')}
+                      </span>
+                    )}
+                  </span>
+                  <span className="hidden h-2 rounded-full bg-foreground/10 sm:block">
+                    <span
+                      className={cn(
+                        'block h-full rounded-full',
+                        row.you ? 'bg-primary' : 'bg-foreground/40',
+                      )}
+                      style={{ width: share(row.answers, most) }}
+                    />
+                  </span>
+                  <span className={cn('tabular-nums', !row.you && 'text-muted-foreground')}>
+                    {t('rivals.count', { count: row.answers })}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section className="space-y-3">
+            <div className="space-y-1">
+              <h2 className="text-lg font-semibold">{t('start.title')}</h2>
+              <p className="text-sm text-muted-foreground">
+                {leftOut.length > 0 ? t('start.lead', { count: leftOut.length }) : t('start.none')}
+              </p>
+            </div>
+            {leftOut.length > 0 && (
+              <>
+                <ol className="space-y-2.5">
+                  {leftOut.slice(0, START_WITH).map((question, index) => (
+                    <li
+                      key={question.id}
+                      className={cn(
+                        'grid grid-cols-[1.75rem_minmax(0,1fr)] items-center gap-x-3.5 gap-y-2 rounded-xl border bg-card px-4 py-3.5 sm:grid-cols-[1.75rem_minmax(0,1fr)_auto]',
+                        index === 0 && 'border-primary/30 bg-gradient-to-r from-primary/10 to-card',
+                      )}
+                    >
                       <span
-                        className="block h-full rounded-full bg-foreground/70"
-                        style={{ width: share(rival.answers, mostRivalAnswers) }}
-                      />
-                    </span>
-                    <span className="text-muted-foreground tabular-nums">
-                      {t('rivals.count', { count: rival.answers })}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+                        className={cn(
+                          'grid size-7 place-items-center rounded-lg text-sm font-semibold tabular-nums',
+                          index === 0 ? 'bg-primary text-primary-foreground' : 'bg-muted',
+                        )}
+                      >
+                        {index + 1}
+                      </span>
+                      <span className="font-semibold">{question.text}</span>
+                      {question.instead && (
+                        <span className={cn(CHIP_RIVAL, 'col-start-2 w-fit sm:col-start-3')}>
+                          {t('start.named', { name: question.instead })}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+                <p className="text-sm text-muted-foreground">{t('start.agents')}</p>
+              </>
             )}
           </section>
 
           <section className="space-y-3">
-            <SectionTitle>{t('questions.title')}</SectionTitle>
+            <h2 className="text-lg font-semibold">{t('questions.title')}</h2>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
@@ -305,29 +402,24 @@ export default function FreeReportPage() {
                   {listed.map((question) => (
                     <tr key={question.id}>
                       <th scope="row" className="py-3 pe-4 text-left font-normal">
-                        <span className="block">{question.text}</span>
-                        {question.instead && (
-                          <span className="mt-0.5 block text-xs text-muted-foreground">
-                            {t('questions.instead', { name: question.instead })}
-                          </span>
-                        )}
+                        {question.text}
                       </th>
                       {tools.map((tool) => {
-                        const named = question.named[tool.platform];
+                        const wasNamed = question.named[tool.platform];
                         return (
-                          <td key={tool.platform} className="py-3 ps-4 align-top whitespace-nowrap">
-                            {named === undefined ? (
+                          <td key={tool.platform} className="py-3 ps-4 whitespace-nowrap">
+                            {wasNamed === undefined ? (
                               <span className="text-muted-foreground">
                                 {t('questions.noAnswer')}
                               </span>
-                            ) : named ? (
-                              <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-400">
+                            ) : wasNamed ? (
+                              <span className={CHIP_NAMED}>
                                 <Check className="size-3.5" aria-hidden />
                                 {t('questions.named')}
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                                <Minus className="size-3.5" aria-hidden />
+                              <span className={CHIP_NOT}>
+                                <X className="size-3.5" aria-hidden />
                                 {t('questions.notNamed')}
                               </span>
                             )}
@@ -352,13 +444,6 @@ export default function FreeReportPage() {
                   : t('questions.showAll', { count: questions.length })}
               </Button>
             )}
-          </section>
-
-          <section className="space-y-2">
-            <SectionTitle>{t('fix.title')}</SectionTitle>
-            <p className="max-w-prose text-sm text-muted-foreground">
-              {t('fix.body', { count: notNamedIn, total: questions.length })}
-            </p>
           </section>
         </>
       )}

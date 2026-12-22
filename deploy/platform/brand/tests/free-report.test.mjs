@@ -66,6 +66,21 @@ test("lists competitors by how many answers name them, and not those an answer l
 	]);
 });
 
+test("places the brand among the brands the answers named", () => {
+	const behind = buildFreeReport(
+		"b1",
+		[
+			answer("q2", "gemini-web", 1, "2027-01-02T10:00:03Z", [["Northbean", 1], ["Roastwell", 1]]),
+			answer("q1", "gemini-web", 0, "2027-01-02T10:00:02Z", [["Northbean", 2]]),
+			answer("q1", "chatgpt-web", 0, "2027-01-02T10:00:01Z", [["Northbean", 1]]),
+		],
+		texts,
+	);
+	assert.deepEqual([behind.rank, behind.brandsNamed], [2, 3]);
+	const first = buildFreeReport("b1", [answer("q1", "chatgpt-web", 2, "2027-01-02T10:00:01Z")], texts);
+	assert.deepEqual([first.rank, first.brandsNamed], [1, 1]);
+});
+
 test("puts the questions no tool named the brand in first, and says who was named most there", () => {
 	const report = buildFreeReport(
 		"b1",

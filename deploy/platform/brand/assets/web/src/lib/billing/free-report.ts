@@ -23,6 +23,10 @@ export interface FreeReport {
   tools: { platform: string; answers: number; named: number }[];
   /** Competitors by how many of the answers name them, most first. */
   rivals: { name: string; answers: number }[];
+  /** The brand's place among the brands these answers named: 1 when no competitor was named in more. */
+  rank: number;
+  /** How many brands the answers named: the competitors named at least once, and the brand itself. */
+  brandsNamed: number;
   /** The questions: those no tool named the brand in come first. */
   questions: FreeReportQuestion[];
   /** When the newest of the answers was stored. */
@@ -113,15 +117,18 @@ export function buildFreeReport(
     Object.values(question.named).filter(Boolean).length;
   questions.sort((a, b) => timesNamed(a) - timesNamed(b) || a.text.localeCompare(b.text));
 
+  const rivals = [...rivalAnswers.entries()]
+    .map(([name, count]) => ({ name, answers: count }))
+    .sort((a, b) => b.answers - a.answers || a.name.localeCompare(b.name));
+
   return {
     brandId,
     answers: latest.size,
     named,
     tools: [...tools.values()],
-    rivals: [...rivalAnswers.entries()]
-      .map(([name, count]) => ({ name, answers: count }))
-      .sort((a, b) => b.answers - a.answers || a.name.localeCompare(b.name))
-      .slice(0, TOP_RIVALS),
+    rivals: rivals.slice(0, TOP_RIVALS),
+    rank: 1 + rivals.filter((rival) => rival.answers > named).length,
+    brandsNamed: rivals.length + 1,
     questions,
     checkedAt: answers[0]?.created_at ?? null,
   };
