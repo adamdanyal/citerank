@@ -122,7 +122,7 @@ function TileTick() {
 }
 
 /* The AI tools a plan tracks, each on a small tile that names it when pointed at. */
-function ToolMarks({ tools, ticks = true }: { tools: AiTool[]; ticks?: boolean }) {
+function ToolMarks({ tools }: { tools: AiTool[] }) {
 	return (
 		<ul aria-label="AI tools in this plan" className="flex flex-wrap items-center gap-2">
 			{tools.map((tool) => (
@@ -134,7 +134,7 @@ function ToolMarks({ tools, ticks = true }: { tools: AiTool[]; ticks?: boolean }
 							className={`relative grid size-[26px] cursor-default place-items-center rounded-md bg-white text-[0.6875rem] font-medium text-zinc-600 ring-1 ring-inset ring-zinc-200 ${FOCUS}`}
 						>
 							{tool.icon ? <AppLogo id={appIconId(tool.icon)} className="size-3.5" /> : tool.label.charAt(0)}
-							{ticks ? <TileTick /> : null}
+							<TileTick />
 						</TooltipTrigger>
 						<TooltipContent sideOffset={6} className={TIP}>
 							{tool.label}
@@ -253,7 +253,7 @@ function PlanCard({
 					>
 						<dt className="text-zinc-600">{label}</dt>
 						<dd className="text-right font-medium text-ink tabular-nums">
-							{label === TOOLS_ROW ? <ToolMarks tools={planTools(plan)} ticks={false} /> : value}
+							{label === TOOLS_ROW ? <ToolMarks tools={planTools(plan)} /> : value}
 						</dd>
 					</div>
 				))}

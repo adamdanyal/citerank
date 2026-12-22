@@ -35,7 +35,7 @@ describe("the start buttons and the lines beside them", () => {
 
 	it("say the first check is free and plans start at $9", () => {
 		expect(START_BUTTON).toBe("Start for free");
-		expect(START_NOTE).toBe("No card. Plans from $9 a month.");
+		expect(START_NOTE).toBe("No card needed. Plans from $9 a month.");
 		expect(PRICE_LINE).toBe("First check free, no card. Then from $9 a month.");
 	});
 });

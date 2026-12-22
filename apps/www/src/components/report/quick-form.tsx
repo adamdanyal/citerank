@@ -39,7 +39,7 @@ const LOOK = {
 export const BOX_BUTTON = "Get your free AI report";
 
 /* The small line with every box: what the visitor gets for the website. */
-const BOX_NOTE = "Free. No card.";
+const BOX_NOTE = "Free. No card needed.";
 
 /*
  * What every box does with a website: checks it, then opens sign-up in the
