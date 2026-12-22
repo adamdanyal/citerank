@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Check, Loader2, X } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { FreeCheckButton } from '@/components/billing/free-check-button';
 import {
@@ -54,6 +55,8 @@ const CHIP_NAMED = `${CHIP} bg-emerald-50 text-emerald-700 dark:bg-emerald-950/4
 const CHIP_NOT = `${CHIP} bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300`;
 const CHIP_RIVAL = `${CHIP} bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300`;
 const CHIP_FACT = `${CHIP} border border-primary/30 bg-card text-primary`;
+/** Four tools side by side leave no room for the word on a narrow screen: the mark and its colour say it. */
+const CHIP_WORD = 'sr-only lg:not-sr-only';
 
 const toolName = (platform: string) => PLATFORM_LABELS[platform] ?? platform;
 
@@ -265,22 +268,31 @@ export default function FreeReportPage() {
                 {tools.map((tool, index) => {
                   const look = TOOL_LOOK[index % TOOL_LOOK.length];
                   return (
-                    <li key={tool.platform} className={cn('rounded-xl p-4', look.tile)}>
-                      <p className="flex items-center gap-2 text-sm font-semibold">
-                        <span className={cn('size-2 rounded-full', look.mark)} aria-hidden />
+                    <li
+                      key={tool.platform}
+                      className={cn('flex flex-col rounded-xl p-4', look.tile)}
+                    >
+                      <p className="flex items-start gap-2 text-sm leading-snug font-semibold">
+                        <span
+                          className={cn('mt-1.5 size-2 shrink-0 rounded-full', look.mark)}
+                          aria-hidden
+                        />
                         {toolName(tool.platform)}
                       </p>
-                      <p className="mt-1.5 text-3xl font-bold tracking-tight tabular-nums">
-                        {tool.named}{' '}
-                        <span className="text-base font-medium text-muted-foreground">
-                          / {tool.answers}
-                        </span>
-                      </p>
-                      <div className="mt-2.5 h-1.5 rounded-full bg-foreground/10">
-                        <div
-                          className={cn('h-full rounded-full', look.mark)}
-                          style={{ width: share(tool.named, tool.answers) }}
-                        />
+                      {/* A long name wraps: the counts still line up across the row. */}
+                      <div className="mt-auto pt-1.5">
+                        <p className="text-3xl font-bold tracking-tight tabular-nums">
+                          {tool.named}{' '}
+                          <span className="text-base font-medium text-muted-foreground">
+                            / {tool.answers}
+                          </span>
+                        </p>
+                        <div className="mt-2.5 h-1.5 rounded-full bg-foreground/10">
+                          <div
+                            className={cn('h-full rounded-full', look.mark)}
+                            style={{ width: share(tool.named, tool.answers) }}
+                          />
+                        </div>
                       </div>
                     </li>
                   );
@@ -391,9 +403,19 @@ export default function FreeReportPage() {
                       <th
                         key={tool.platform}
                         scope="col"
-                        className="py-2 ps-4 font-normal whitespace-nowrap"
+                        title={toolName(tool.platform)}
+                        className="py-2 ps-3 align-bottom font-normal lg:ps-4"
                       >
-                        {toolName(tool.platform)}
+                        <span className="flex items-center gap-1.5">
+                          <AIProviderAvatar
+                            plain
+                            provider={resolveAIProvider(tool.platform, tool.platform)}
+                            className="size-4 shrink-0"
+                          />
+                          <span className="sr-only lg:not-sr-only">
+                            {toolName(tool.platform)}
+                          </span>
+                        </span>
                       </th>
                     ))}
                   </tr>
@@ -407,7 +429,7 @@ export default function FreeReportPage() {
                       {tools.map((tool) => {
                         const wasNamed = question.named[tool.platform];
                         return (
-                          <td key={tool.platform} className="py-3 ps-4 whitespace-nowrap">
+                          <td key={tool.platform} className="py-3 ps-3 whitespace-nowrap lg:ps-4">
                             {wasNamed === undefined ? (
                               <span className="text-muted-foreground">
                                 {t('questions.noAnswer')}
@@ -415,12 +437,12 @@ export default function FreeReportPage() {
                             ) : wasNamed ? (
                               <span className={CHIP_NAMED}>
                                 <Check className="size-3.5" aria-hidden />
-                                {t('questions.named')}
+                                <span className={CHIP_WORD}>{t('questions.named')}</span>
                               </span>
                             ) : (
                               <span className={CHIP_NOT}>
                                 <X className="size-3.5" aria-hidden />
-                                {t('questions.notNamed')}
+                                <span className={CHIP_WORD}>{t('questions.notNamed')}</span>
                               </span>
                             )}
                           </td>
