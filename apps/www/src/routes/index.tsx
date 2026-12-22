@@ -18,7 +18,7 @@ import { Tools } from "@/components/home/tools";
 import { Navbar } from "@/components/navbar";
 import { PlatformUsersStrip } from "@/components/site-page-kit";
 import { getHeroVariant } from "@/data/hero-variants";
-import { STARTER_PLAN, toolsOnSale } from "@/data/product";
+import { ENTRY_PLAN, toolsOnSale } from "@/data/product";
 import { useAiReferral } from "@/lib/ai-referral";
 import { HOME_FAQS } from "@/lib/faqs";
 import {
@@ -37,7 +37,7 @@ const title = `${SITE_NAME} · AI Visibility Platform`;
 // The shared SITE_DESCRIPTION is a terse fallback for pages without their own
 // copy. The homepage takes the largest share of search clicks and is the page
 // answer engines cite most, so it gets a full-width description of its own.
-const description = `CiteRank.com is an AEO platform: track your brand in ChatGPT, Gemini and Google’s AI, see what to fix, and let our AI agents write your pages. From $${STARTER_PLAN.monthlyUsd}/mo.`;
+const description = `CiteRank.com is an AEO platform: track your brand in ChatGPT, Gemini and Google’s AI, see what to fix, and let our AI agents write your pages. From $${ENTRY_PLAN.monthlyUsd}/mo.`;
 
 const ENGINES = toolsOnSale().map((tool) => ({ model: tool.icon ?? tool.id, label: tool.label }));
 

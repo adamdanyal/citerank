@@ -86,7 +86,7 @@ const DEEP: Deep[] = [
  * Each part of the product at length, numbered in the order a customer meets
  * them: what it does in three short points, a way to read more, and the app's
  * screen, the text and the picture changing sides from one to the next. The
- * trial closes the run.
+ * free first check closes the run.
  */
 export function DeepSections({ from = "marketing-page-cta" }: { from?: ReferralSource }) {
 	return (

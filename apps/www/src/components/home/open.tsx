@@ -64,7 +64,7 @@ export function Open() {
 						<SectionHeading
 							label="Open data · API and MCP"
 							title="CiteRank.com is the AI visibility platform that shows its working"
-							lede="Every score opens the answers and the formula behind it. Read your data in the app, or pull it into your own tools through the API and the MCP server, on every plan."
+							lede="Every score opens the answers and the formula behind it. Read your data in the app, or pull it into your own tools through the API and the MCP server, on Starter and Growth."
 						/>
 						<div className="mt-7 flex flex-wrap gap-3">
 							<a
@@ -91,7 +91,7 @@ export function Open() {
 								<span className="text-zinc-600">app.citerank.com /</span>
 								<span className="font-semibold">api</span>
 								<span className="rounded-full px-2 py-0.5 text-[11.5px] text-zinc-700 ring-1 ring-zinc-200">
-									Every plan
+									Starter and Growth
 								</span>
 								<span className="rounded-full bg-blue-100 px-2 py-0.5 text-[11.5px] font-medium text-blue-900">
 									API and MCP

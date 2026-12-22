@@ -185,7 +185,7 @@ const HERO_ROWS: [string, string][] = [
  * The top of the home page: the promise in the headline, one sentence on how,
  * the one box that starts sign-up, and the product beside it. Title,
  * lede and source are overridden when a visitor arrives from an AI assistant,
- * or on a tested variant. A page that borrows this top shows the trial button
+ * or on a tested variant. A page that borrows this top shows the start button
  * in place of the box.
  */
 export function Hero({

@@ -3,7 +3,7 @@ import { cloudSignupUrl } from "@workspace/config/referrals";
 import { ArrowRight, Check } from "lucide-react";
 import type { CSSProperties } from "react";
 import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
-import { STARTER_PLAN, toolsOnSale } from "@/data/product";
+import { ENTRY_PLAN, toolsOnSale } from "@/data/product";
 import { trackEvent } from "@/lib/posthog";
 import { START_BUTTON } from "@/lib/sign-up";
 import { usePhase } from "./moving";
@@ -223,7 +223,7 @@ export function Solution() {
 								to="/pricing"
 								className={`${BUTTON} bg-white text-zinc-950 ring-1 ring-inset ring-zinc-200 hover:bg-zinc-50 hover:ring-zinc-300`}
 							>
-								See plans from ${STARTER_PLAN.monthlyUsd} a month
+								See plans from ${ENTRY_PLAN.monthlyUsd} a month
 							</Link>
 						</div>
 					</div>

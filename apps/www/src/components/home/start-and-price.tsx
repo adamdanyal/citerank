@@ -37,7 +37,7 @@ function lines(plan: ProductPlan): string[] {
 }
 
 /*
- * What it costs, said in one paragraph before the two plans, so a visitor has
+ * What it costs, said in one paragraph before the three plans, so a visitor has
  * the whole offer without reading a card. Each plan then says who it is for.
  */
 export function HomePricing({ centered = false }: { centered?: boolean }) {
@@ -120,7 +120,7 @@ const STEPS: [string, string][] = [
 	],
 ];
 
-/* A customer's path as three cards: the trial, their brand, then the work the product does. The first says a card is needed. */
+/* A customer's path as three cards: the free first check, their brand, then the work the product does. */
 export function HowStartingWorks() {
 	return (
 		<section className="border-t border-zinc-200/80 bg-white">

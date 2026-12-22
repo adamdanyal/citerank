@@ -37,7 +37,7 @@ const EXTRA_BRAND = addOnsOnSale("brand")[0];
 export const HOME_FAQS: FaqItem[] = [
 	{
 		question: "What is CiteRank.com?",
-		answer: `CiteRank.com is an AI visibility platform. It shows how ChatGPT, Gemini and Google’s AI mention your brand, lists what to fix, and our AI agents write and update pages for your site. Plans start at $${STARTER_PLAN.monthlyUsd} a month, with no sales call.`,
+		answer: `CiteRank.com is an AI visibility platform. It shows how ChatGPT, Gemini and Google’s AI mention your brand, lists what to fix, and our AI agents write and update pages for your site. Plans start at $${ENTRY_PLAN.monthlyUsd} a month, with no sales call.`,
 	},
 	{
 		question: "How does CiteRank.com improve AI search rankings?",
@@ -50,7 +50,7 @@ export const HOME_FAQS: FaqItem[] = [
 	},
 	{
 		question: "How much does CiteRank.com cost?",
-		answer: `${STARTER_PLAN.name} is $${STARTER_PLAN.monthlyUsd} a month for ${STARTER_PLAN.brands} brand and ${STARTER_PLAN.prompts} questions on ${toolNames(planTools(STARTER_PLAN))}. ${TOP_PLAN.name} is $${TOP_PLAN.monthlyUsd} a month for ${TOP_PLAN.brands} brands and ${TOP_PLAN.prompts} questions on ${planTools(TOP_PLAN).length} AI tools. A year paid at once costs ${usd(STARTER_PLAN.yearlyUsd)} or ${usd(TOP_PLAN.yearlyUsd)}, and custom plans start at ${usd(CUSTOM_PLAN.fromMonthlyUsd)} a month.`,
+		answer: `${ENTRY_PLAN.name} is $${ENTRY_PLAN.monthlyUsd} a month and ${STARTER_PLAN.name} $${STARTER_PLAN.monthlyUsd}, each for ${STARTER_PLAN.brands} brand on ${toolNames(planTools(STARTER_PLAN))}. ${TOP_PLAN.name} is $${TOP_PLAN.monthlyUsd} a month for ${TOP_PLAN.brands} brands and ${TOP_PLAN.prompts} questions on ${planTools(TOP_PLAN).length} AI tools. A year paid at once costs ${usd(ENTRY_PLAN.yearlyUsd)}, ${usd(STARTER_PLAN.yearlyUsd)} or ${usd(TOP_PLAN.yearlyUsd)}, and custom plans start at ${usd(CUSTOM_PLAN.fromMonthlyUsd)} a month.`,
 	},
 	{
 		question: "Can I try CiteRank.com for free?",
@@ -59,7 +59,7 @@ export const HOME_FAQS: FaqItem[] = [
 	{
 		question: "How quickly can I see results?",
 		answer:
-			"Your questions are asked the day your trial starts, so you read your first AI answers that day. New answers follow every day, with a ranked list of what to fix. How soon AI names you more often depends on the fixes you make.",
+			"Your free first check asks your questions the day you sign up, so you read your first AI answers that day. On a plan new answers follow, with a ranked list of what to fix. How soon AI names you more often depends on the fixes you make.",
 	},
 	{
 		question: "Does CiteRank.com publish to my site automatically?",
@@ -69,7 +69,7 @@ export const HOME_FAQS: FaqItem[] = [
 	{
 		question: "Is CiteRank.com an agency?",
 		answer:
-			"No. CiteRank.com is software you use yourself. You sign up, set up your brand and start the trial with no demo or sales call. Our AI agents write the pages, and you approve each one.",
+			"No. CiteRank.com is software you use yourself. You sign up, set up your brand and see your free first check with no demo or sales call. Our AI agents write the pages, and you approve each one.",
 	},
 	{
 		question: "Is the content any good, or does it read like AI?",
@@ -88,7 +88,7 @@ export const HOME_FAQS: FaqItem[] = [
 	{
 		question: "Can I use CiteRank.com from ChatGPT or Claude?",
 		answer:
-			"Yes. Every plan includes an MCP server, so Claude, ChatGPT and other AI apps connect by signing in. They then read your brands, questions and site audits. You can also connect with an API key from your settings.",
+			"Yes. Starter and Growth include an MCP server, so Claude, ChatGPT and other AI apps connect by signing in. They then read your brands, questions and site audits. You can also connect with an API key from your settings.",
 	},
 	{
 		question: "What if my site is on WordPress, Webflow or Framer?",
@@ -98,7 +98,7 @@ export const HOME_FAQS: FaqItem[] = [
 	{
 		question: "Do I need my own AI subscriptions?",
 		answer:
-			"No. The daily answers from the AI tools on your plan are included. Chat and the agents run on a monthly AI allowance that is part of every plan, so there is no key to set up.",
+			"No. The daily answers from the AI tools on your plan are included. Chat and the agents run on a monthly AI allowance that is part of Starter and Growth, so there is no key to set up.",
 	},
 	{
 		question: "Is connecting Google Search Console safe?",
@@ -107,7 +107,7 @@ export const HOME_FAQS: FaqItem[] = [
 	},
 	{
 		question: "How often does it run?",
-		answer: `Every question is asked once a day on each AI tool in your plan. You can also start a run yourself, up to ${STARTER_PLAN.onDemandRunsPerDay} times a day on ${STARTER_PLAN.name} and ${TOP_PLAN.onDemandRunsPerDay} on ${TOP_PLAN.name}. Each answer is kept in full, so you can read what the AI said.`,
+		answer: `Every question is asked once a day on each AI tool in your plan, or once every 7 days on ${ENTRY_PLAN.name}. You can also start a run yourself, up to ${STARTER_PLAN.onDemandRunsPerDay} times a day on ${STARTER_PLAN.name} and ${TOP_PLAN.onDemandRunsPerDay} on ${TOP_PLAN.name}. Each answer is kept in full, so you can read what the AI said.`,
 	},
 	{
 		question: "Will CiteRank.com write new articles for me?",
@@ -161,16 +161,16 @@ export const PRICING_FAQS: FaqItem[] = [
 	},
 	{
 		question: "Do I need to talk to sales to sign up?",
-		answer: `No. ${STARTER_PLAN.name} and ${TOP_PLAN.name} are self-serve: you sign up, start the trial and begin tracking without a demo or a sales call. Both include unlimited team members, the API and the MCP server. Only a custom plan needs a conversation.`,
+		answer: `No. ${ENTRY_PLAN.name}, ${STARTER_PLAN.name} and ${TOP_PLAN.name} are self-serve: you sign up, see your free first check and pick a plan without a demo or a sales call. ${STARTER_PLAN.name} and ${TOP_PLAN.name} include unlimited team members, the API and the MCP server. Only a custom plan needs a conversation.`,
 	},
 	{
 		question: "How often does CiteRank.com run my prompts?",
-		answer: `Every question is asked once a day on each AI tool in your plan. You can also start a run yourself, up to ${STARTER_PLAN.onDemandRunsPerDay} times a day on ${STARTER_PLAN.name} and ${TOP_PLAN.onDemandRunsPerDay} on ${TOP_PLAN.name}. Each answer is kept in full, so you can read what the AI said.`,
+		answer: `Every question is asked once a day on each AI tool in your plan, or once every 7 days on ${ENTRY_PLAN.name}. You can also start a run yourself, up to ${STARTER_PLAN.onDemandRunsPerDay} times a day on ${STARTER_PLAN.name} and ${TOP_PLAN.onDemandRunsPerDay} on ${TOP_PLAN.name}. Each answer is kept in full, so you can read what the AI said.`,
 	},
 	{
 		question: "Does CiteRank.com have an API or MCP server?",
 		answer:
-			"Yes. Every plan includes an API and an MCP server. Claude, ChatGPT and other AI apps connect by signing in, then read your brands, questions and site audits. You can also connect with an API key from your settings.",
+			"Yes. Starter and Growth include an API and an MCP server. Claude, ChatGPT and other AI apps connect by signing in, then read your brands, questions and site audits. You can also connect with an API key from your settings.",
 	},
 ];
 

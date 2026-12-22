@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { STARTER_PLAN, usd } from "@/data/product";
+import { ENTRY_PLAN, usd } from "@/data/product";
 import { ACTION, ACTION_QUIET, BODY, LIST_CARD, PanelHead, SUBHEAD } from "./citerank/v2/kit";
 import { PageHead, PageShell, PanelSection } from "./citerank/v2/shell";
 
@@ -9,7 +9,7 @@ const suggestedLinks = [
 	{
 		label: "Pricing",
 		href: "/pricing",
-		description: `Two plans and a custom one, from ${usd(STARTER_PLAN.monthlyUsd)} a month`,
+		description: `Three plans and a custom one, from ${usd(ENTRY_PLAN.monthlyUsd)} a month`,
 	},
 ];
 
