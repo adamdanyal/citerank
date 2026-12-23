@@ -5,6 +5,7 @@ import { API_URL } from "@/lib/api";
 import { CAL_EMBED_CSP } from "@/lib/cal-embed";
 import { GLOSSARY_PATH, glossaryPath } from "@/lib/glossary-paths";
 import { MOVED_PAGES } from "@/lib/moved-pages";
+import { BRAND_SHARE_IMAGE } from "@/lib/seo";
 import { TURNSTILE_CSP } from "@/lib/turnstile";
 
 const SECURITY_HEADERS: Record<string, string> = {
@@ -206,6 +207,7 @@ const PERMANENT_REDIRECTS: Record<string, string> = {
 	"/off-site-aeo": "/",
 	"/off-site-aeo/book": "/",
 	...MOVED_PAGES,
+	"/og-cover.jpg": BRAND_SHARE_IMAGE,
 	// The URLs people (and ad platforms, and app stores) guess for these.
 	"/terms": "/legal/terms",
 	"/privacy": "/legal/privacy",
