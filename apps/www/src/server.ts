@@ -208,6 +208,7 @@ const PERMANENT_REDIRECTS: Record<string, string> = {
 	"/off-site-aeo/book": "/",
 	...MOVED_PAGES,
 	"/og-cover.jpg": BRAND_SHARE_IMAGE,
+	"/og-free-ai-report.jpg": BRAND_SHARE_IMAGE,
 	// The URLs people (and ad platforms, and app stores) guess for these.
 	"/terms": "/legal/terms",
 	"/privacy": "/legal/privacy",
