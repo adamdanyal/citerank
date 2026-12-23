@@ -8,12 +8,12 @@ import browserCollections from "collections/browser";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
 import { ArrowLeft, CalendarDays, ChevronDown, Clock } from "lucide-react";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { AppLogo, appIconId } from "@/components/citerank/v2/app-logo";
 import { CARD_LIFT, FOCUS, LINK, SMALL } from "@/components/citerank/v2/kit";
 import { Closing } from "@/components/home/closing";
 import { DOC_H2, DOC_H3, DOC_TEXT, getDocumentComponents } from "@/components/mdx";
-import { BOX_BUTTON, BOX_NOTE } from "@/components/report/quick-form";
+import { StackedReportForm } from "@/components/report/quick-form";
 import {
 	CARD_HEAD_HOVER,
 	META,
@@ -24,10 +24,10 @@ import {
 	TAG,
 } from "@/components/resources/parts";
 import { ResourceShell } from "@/components/resources/shell";
-import { ClosingBand, StartLink, WRAP_WIDE } from "@/components/site-page-kit";
+import { ClosingBand, WRAP_WIDE } from "@/components/site-page-kit";
 import { resolveAuthor } from "@/data/authors";
-import { TOP_PLAN, toolNames, toolsOnSale, usdPerThousandAnswers } from "@/data/product";
 import { formatPostDate } from "@/lib/format";
+import { websiteHost } from "@/lib/report-request";
 import { canonicalUrl } from "@/lib/seo";
 import type { BlogPostFaqItem, BlogPostLoaderData } from "@/routes/blog/$";
 
@@ -84,7 +84,7 @@ interface TocEntry {
 const POST_TEXT = `${DOC_TEXT} [&>*]:max-w-[47.5rem]! [&>figure]:max-w-[47.5rem]!`;
 
 const clientLoader = browserCollections.blog.createClientLoader({
-	component({ toc, default: MDX }, props: { side: (toc: TocEntry[]) => ReactNode; foot: ReactNode }) {
+	component({ toc, default: MDX }, props: { side: (toc: TocEntry[]) => ReactNode; foot: ReactNode; end: ReactNode }) {
 		return (
 			<div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[17.5rem_minmax(0,1fr)] lg:gap-16 xl:grid-cols-[21.875rem_minmax(0,1fr)] xl:gap-[8.125rem]">
 				{props.side(toc as TocEntry[])}
@@ -92,6 +92,7 @@ const clientLoader = browserCollections.blog.createClientLoader({
 					<MDX components={mdxComponents} />
 					{props.foot}
 				</div>
+				{props.end}
 			</div>
 		);
 	},
@@ -225,39 +226,44 @@ function ExploreWithAi({ path }: { path: string }) {
 	);
 }
 
-const PER_THOUSAND = `$${usdPerThousandAnswers(TOP_PLAN).toFixed(2)}`;
-const EXTRA_TOOLS = toolNames(
-	toolsOnSale()
-		.filter((tool) => tool.tier === "extra")
-		.slice(0, 3),
-);
-
-/** The free AI report, set out on a card in the side column. */
-function ReportCard() {
+/* An AI answer in small: a buyer's question, two competitors named, and the third place still open. The website typed under it takes that place. */
+function AnswerPicture({ website }: { website: string }) {
+	const you = websiteHost(website) ?? website.trim();
 	return (
-		<div className={`${CARD_LIFT} p-4`}>
-			<p className="text-[0.9375rem] leading-[1.4] font-semibold text-ink">Get your free AI report</p>
-			<p className="mt-1 text-[0.8125rem] leading-[1.5] text-zinc-600">{BOX_NOTE}</p>
-			<div className="mt-3.5 rounded-[10px] bg-paper-2 px-3 py-2.5 ring-1 ring-zinc-200">
-				<p className="text-[0.6875rem] leading-4 font-semibold tracking-[0.06em] text-blue-800 uppercase">
-					Price per AI answer
-				</p>
-				<p className="mt-1 text-[0.8125rem] leading-5 text-zinc-700">
-					<strong className="text-[1rem] font-semibold text-ink">{PER_THOUSAND}</strong> per 1,000 AI answers on{" "}
-					{TOP_PLAN.name}
-				</p>
-			</div>
-			<p className="mt-2 text-[0.8125rem] leading-[1.5] text-zinc-600">{EXTRA_TOOLS} and more as extra tracking.</p>
-			<StartLink
-				from="marketing-cta"
-				label={BOX_BUTTON}
-				className={`mt-3.5 flex h-10 w-full items-center justify-center rounded-[10px] bg-rust text-[0.875rem] font-medium text-paper transition-colors duration-150 hover:bg-blue-700 ${FOCUS}`}
-			/>
-			<p className="mt-2.5 text-center">
-				<a href="/pricing" className={`${LINK} text-[0.8125rem] text-zinc-600`}>
-					or see all plans
-				</a>
+		<div aria-hidden="true" className="rounded-t-card bg-blue-50 px-4 pt-4 pb-4 text-[0.8125rem] leading-5">
+			<p className="ml-auto w-fit rounded-[14px] rounded-br-[4px] bg-rust px-3 py-1.5 text-paper">
+				Which one should I buy?
 			</p>
+			<div className="mt-2.5 flex items-start gap-2">
+				<span className="grid size-7 shrink-0 place-items-center rounded-full bg-white ring-1 ring-zinc-200">
+					<AppLogo id={appIconId("chatgpt")} className="size-4" />
+				</span>
+				<div className="min-w-0 flex-1 rounded-[14px] rounded-tl-[4px] bg-white p-1.5 text-zinc-700 ring-1 ring-zinc-200">
+					<p className="px-2 py-0.5">1. Your competitor</p>
+					<p className="px-2 py-0.5">2. Another competitor</p>
+					<p className="truncate rounded-[8px] bg-blue-50 px-2 py-0.5 font-semibold text-blue-800 outline-1 -outline-offset-1 outline-blue-400 outline-dashed">
+						3. {you || "You"}?
+					</p>
+				</div>
+			</div>
+		</div>
+	);
+}
+
+/** The free AI report, sold by what the reader does not know yet: whether an AI answer names them. */
+function ReportCard({ place }: { place: string }) {
+	const [website, setWebsite] = useState("");
+	return (
+		<div className={CARD_LIFT}>
+			<AnswerPicture website={website} />
+			<div className="p-4">
+				<p className="font-heading text-[1.25rem] leading-[1.2] font-semibold tracking-[-0.02em] text-balance text-ink">
+					When buyers ask AI, does it name you?
+				</p>
+				<div className="mt-3">
+					<StackedReportForm place={place} size="card" onType={setWebsite} />
+				</div>
+			</div>
 		</div>
 	);
 }
@@ -266,7 +272,7 @@ function TocLinks({ toc, faq }: { toc: TocEntry[]; faq: boolean }) {
 	const entries = [...toc.filter((entry) => entry.depth <= 3)];
 	if (faq) entries.push({ title: "Frequently asked questions", url: "#faq", depth: 2 });
 	return (
-		<ol className="mt-5 space-y-1">
+		<ol className="mt-4 space-y-1">
 			{entries.map((entry) => (
 				<li key={entry.url}>
 					<a
@@ -285,24 +291,24 @@ function TocLinks({ toc, faq }: { toc: TocEntry[]; faq: boolean }) {
 	);
 }
 
-/* The column beside the text: ways to read it with AI, the free AI report, and the post's contents. It stays in view as the text scrolls. */
+/* The column beside the text: ways to read it with AI, the free AI report, and the post's contents. The last two stay in view as the text scrolls. */
 function SideColumn({ toc, faq, path }: { toc: TocEntry[]; faq: boolean; path: string }) {
 	return (
-		<aside className="min-w-0">
+		<aside className="flex min-w-0 flex-col gap-4">
+			<ExploreWithAi path={path} />
+			<div className="h-px bg-zinc-200 max-lg:hidden" />
 			<div className="flex flex-col gap-4 lg:sticky lg:top-[5.25rem]">
-				<ExploreWithAi path={path} />
-				<div className="h-px bg-zinc-200 max-lg:hidden" />
 				<div className="max-lg:hidden">
-					<ReportCard />
+					<ReportCard place="blog-card" />
 				</div>
 				{toc.length > 0 ? (
 					<>
 						<nav
 							aria-label="In this post"
-							className={`${CARD_LIFT} max-h-[calc(100vh-27rem)] min-h-48 overflow-y-auto px-8 py-8 [scrollbar-width:thin] max-lg:hidden`}
+							className={`${CARD_LIFT} max-h-[calc(100vh-32.5rem)] min-h-44 overflow-y-auto px-8 py-6 [scrollbar-width:thin] max-lg:hidden`}
 						>
 							<h2 className="text-[1.25rem] leading-[1.3] font-medium text-ink">In this post</h2>
-							<div className="mt-5 h-px bg-zinc-300" />
+							<div className="mt-4 h-px bg-zinc-300" />
 							<TocLinks toc={toc} faq={faq} />
 						</nav>
 						<details className={`${CARD_LIFT} group px-5 py-1 lg:hidden`}>
@@ -414,6 +420,12 @@ export function BlogPostLayout({ data }: { data: BlogPostLoaderData }) {
 								{clientLoader.useContent(data.path, {
 									side: (toc) => <SideColumn toc={toc} faq={faq} path={path} />,
 									foot: data.faq && data.faq.length > 0 ? <PostFaq items={data.faq} /> : null,
+									// The side column's card has no room beside the text on a small screen, so there it follows the text.
+									end: (
+										<div className="mx-auto w-full max-w-[27.5rem] lg:hidden">
+											<ReportCard place="blog-end" />
+										</div>
+									),
 								})}
 							</Suspense>
 						</div>

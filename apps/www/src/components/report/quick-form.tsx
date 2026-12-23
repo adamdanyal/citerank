@@ -199,18 +199,41 @@ export function QuickReportForm({
 	);
 }
 
+/* The stacked box in a window, and on a card that shares its column with other things. */
+const STACKED = {
+	window: {
+		label: "text-[0.9375rem]",
+		field: "mt-2 h-[3.125rem] px-4",
+		button: "mt-3 h-[3.125rem] px-5",
+		under: "mt-3",
+	},
+	card: { label: "text-[0.875rem]", field: "mt-1.5 h-11 px-3.5", button: "mt-2 h-11 px-4", under: "mt-2.5" },
+} as const;
+
 /**
  * The same start in a narrow column: the field under its name, the button
  * under the field at its full width, and the small line under the button.
- * `onStart` is told when a website is on its way to sign-up.
+ * `onStart` is told when a website is on its way to sign-up, and `onType`
+ * what stands in the field.
  */
-export function StackedReportForm({ place, onStart }: { place: string; onStart?: () => void }) {
+export function StackedReportForm({
+	place,
+	size = "window",
+	onStart,
+	onType,
+}: {
+	place: string;
+	size?: keyof typeof STACKED;
+	onStart?: () => void;
+	onType?: (website: string) => void;
+}) {
 	const scope = useId();
 	const { input, ready, problem, clear, take } = useSiteStart(place, onStart);
+	const look = STACKED[size];
 
 	return (
 		<form method="post" noValidate onSubmit={take} className="@container">
-			<label htmlFor={`${scope}-website`} className="block text-[0.9375rem] font-semibold text-ink">
+			<label htmlFor={`${scope}-website`} className={`${look.label} block font-semibold text-ink`}>
 				Enter your website
 			</label>
 			<input
@@ -218,15 +241,18 @@ export function StackedReportForm({ place, onStart }: { place: string; onStart?:
 				id={`${scope}-website`}
 				{...WEBSITE_FIELD}
 				placeholder="yourcompany.com"
-				onChange={clear}
+				onChange={(event) => {
+					clear();
+					onType?.(event.target.value);
+				}}
 				aria-invalid={problem ? true : undefined}
 				aria-describedby={problem ? `${scope}-problem` : undefined}
-				className={`mt-2 h-[3.125rem] w-full rounded-[10px] bg-white px-4 text-[1rem] text-ink ring-1 ring-rust ring-inset placeholder:text-zinc-500 aria-invalid:ring-2 ${FOCUS}`}
+				className={`${look.field} w-full rounded-[10px] bg-white text-[1rem] text-ink ring-1 ring-rust ring-inset placeholder:text-zinc-500 aria-invalid:ring-2 ${FOCUS}`}
 			/>
 			<button
 				type="submit"
 				disabled={!ready}
-				className={`mt-3 inline-flex h-[3.125rem] w-full items-center justify-center gap-2 rounded-[10px] bg-rust px-5 text-[1rem] font-semibold text-paper transition-colors duration-150 hover:bg-blue-700 active:bg-blue-800 disabled:cursor-default! disabled:opacity-100! ${FOCUS}`}
+				className={`${look.button} inline-flex w-full items-center justify-center gap-2 rounded-[10px] bg-rust text-[1rem] font-semibold text-paper transition-colors duration-150 hover:bg-blue-700 active:bg-blue-800 disabled:cursor-default! disabled:opacity-100! ${FOCUS}`}
 			>
 				{BOX_BUTTON}
 				<ArrowRight aria-hidden="true" className="size-4" />
@@ -235,12 +261,12 @@ export function StackedReportForm({ place, onStart }: { place: string; onStart?:
 				<p
 					id={`${scope}-problem`}
 					role="alert"
-					className="mt-3 text-[0.8125rem] leading-snug font-medium text-blue-800"
+					className={`${look.under} text-[0.8125rem] leading-snug font-medium text-blue-800`}
 				>
 					{problem}
 				</p>
 			) : (
-				<BoxNote className="mt-3" />
+				<BoxNote className={look.under} />
 			)}
 		</form>
 	);
