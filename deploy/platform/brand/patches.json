@@ -945,6 +945,12 @@
 			"replace": "  const domain = websiteAddress(website) ?? '';\n"
 		},
 		{
+			"why": "no plan is started as a trial, so the note under the plans has one form",
+			"file": "src/app/[locale]/(onboarding)/dashboard/onboarding/page.tsx",
+			"find": "              {noCard && choice === 'trial'\n                ? tOffer('noCardNote')\n                : tOffer('cardNote', { both: trialOffered ? 'yes' : 'no' })}\n",
+			"replace": "              {tOffer('cardNote', { both: trialOffered ? 'yes' : 'no' })}\n"
+		},
+		{
 			"why": "a brand's website is only ever a website address: Add a brand keeps its bare address",
 			"file": "src/app/[locale]/(dashboard)/dashboard/brands/new/page.tsx",
 			"find": "  const domain = website\n    .replace(/^https?:\\/\\//, '')\n    .replace(/\\/.*$/, '')\n    .trim();\n",

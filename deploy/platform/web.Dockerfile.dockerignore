@@ -4,3 +4,7 @@ node_modules
 .env.*
 !.env.example
 coverage
+# The platform's own tests: nothing in the app uses them, and some read files outside this folder.
+**/*.test.ts
+**/*.test.tsx
+**/*.test.mjs
