@@ -1,11 +1,11 @@
 ---
 title: Signals in the Action Center
 route: /dashboard/action-center/signals
-keywords: [signals, what changed, visibility drop, lost citation, signal status, signal code, find signal by number]
+keywords: [signals, filters stay in view, scroll the list, what changed, visibility drop, lost citation, signal status, signal code, find signal by number]
 synonyms: [alerts, changes, detections, findings]
 plan: all
-updated: 2026-12-04
-last_checked: 2026-12-04
+updated: 2026-12-22
+last_checked: 2026-12-22
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -17,7 +17,7 @@ The **Signals** tab lists what changed: a visibility drop, a lost citation, a co
 
 Pick the range (7d, 30d or 90d) at the right of the Action Center's tabs. The cards show Total, Important (high impact), New and Resolved signals, and the average signal impact, for that range against the range before. **Resolved** can be higher than **New**: it also counts signals opened before the range and resolved in it.
 
-Filter by category (Visibility, Citation, Mention, Traffic, Technical, Competitor), **Impact**, **Status**, **Source** (AI Results, Google Analytics, Google Search Console, Site Audit) and **Platform**, or search. Each signal has a code beside its title, such as S-12: each brand numbers its own signals from S-01, and searching for S-12 or 12 finds it.
+The list's white card holds its filters: the categories (Visibility, Citation, Mention, Traffic, Technical, Competitor), **Impact**, **Status**, **Source** (AI Results, Google Analytics, Google Search Console, Site Audit), **Platform** and search. The rows scroll inside it, so the filters stay in view. Each signal has a code beside its title, such as S-12: each brand numbers its own signals from S-01, and searching for S-12 or 12 finds it.
 
 **Export CSV**, the download icon beside the range (point at it to see its name), downloads the signals in the current view.
 
@@ -39,10 +39,10 @@ Copies of one finding, such as the same prompt text tracked as several prompts, 
 
 ## AI traffic signals
 
-The nightly pass also watches AI Referral Traffic and raises these signals:
+The nightly pass also watches AI Traffic & Revenue and raises these signals:
 
 - **AI visits fell from … to … week over week**: AI visits over the last 7 whole days fell 40% or more from the 7 before, which had at least 30. It feeds **Recover AI traffic**.
-- **Broken AI links on …**: in the last 7 days, AI visitors landed on a missing page that AI answers cite, or three or more landed on another missing page. It feeds **Fix broken citation targets**.
+- **Broken AI links on …**: in the last 7 days, AI visitors landed on a missing page that AI answers cite, or three or more landed on another missing page. Also, without the snippet: a cited page that was gone (404 or 410) at our last read. It feeds **Fix broken citation targets**.
 - **AI search bots haven't read … that AI answers cite**: needs 30 days of AI-bot data. It feeds **Fix AI crawler accessibility**.
 - **… started sending visitors**: an AI platform sent visits for the first time.
 

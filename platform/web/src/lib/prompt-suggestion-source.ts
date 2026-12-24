@@ -51,6 +51,8 @@ export interface CatalogSuggestionSourceData {
   /** The round price most of its products sell under. */
   priceUnder: number | null;
   currency: string | null;
+  /** A focus category's, or one whose turn it was (scale PR 24); absent before. */
+  slot?: 'focus' | 'rotation';
 }
 
 /**
@@ -67,6 +69,13 @@ export interface CatalogProductSuggestionSourceData {
   /** Tracked prompts whose AI shopping cards showed it, in the last 30 days. */
   cardPrompts: number;
   orders: number;
+  /**
+   * A comparison (scale PR 23): the other product of the same category it is
+   * asked against, both selling or both shown on AI shopping cards (`basis`).
+   * Absent on a question about one product.
+   */
+  pairWith?: { product: string; productId: string; cardPrompts: number; orders: number };
+  basis?: 'orders' | 'cards';
 }
 
 /**
@@ -81,12 +90,23 @@ export interface BusinessHubSuggestionSourceData {
   enteredAt: string;
 }
 
+/**
+ * A follow-up question ChatGPT suggested after the brand's tracked answers
+ * (#3530; 00652): the question as ChatGPT put it, and how many answers in the
+ * last 30 days suggested it.
+ */
+export interface ChatGptFollowUpSuggestionSourceData {
+  question: string;
+  answers: number;
+}
+
 export type SuggestionSourceData =
   | GscSuggestionSourceData
   | GaSuggestionSourceData
   | CatalogSuggestionSourceData
   | CatalogProductSuggestionSourceData
-  | BusinessHubSuggestionSourceData;
+  | BusinessHubSuggestionSourceData
+  | ChatGptFollowUpSuggestionSourceData;
 
 export type PromptSuggestionSource =
   | 'llm'
@@ -94,7 +114,8 @@ export type PromptSuggestionSource =
   | 'gsc'
   | 'ga'
   | 'catalog'
-  | 'business_hub';
+  | 'business_hub'
+  | 'chatgpt';
 
 interface SourceCarrier {
   source: PromptSuggestionSource;
@@ -157,6 +178,27 @@ export function businessHubSourceData(s: SourceCarrier): BusinessHubSuggestionSo
  */
 export function fromBusinessHub(s: SourceCarrier): boolean {
   return s.source === 'business_hub';
+}
+
+/** A prompt written from a follow-up question ChatGPT suggested (#3530). */
+export function chatGptFollowUpSourceData(
+  s: SourceCarrier,
+): ChatGptFollowUpSuggestionSourceData | null {
+  return s.source === 'chatgpt' &&
+    s.sourceData &&
+    'question' in s.sourceData &&
+    typeof s.sourceData.question === 'string' &&
+    'answers' in s.sourceData
+    ? s.sourceData
+    : null;
+}
+
+/**
+ * From ChatGPT's follow-up questions: Prompt Suggestions' "ChatGPT follow-ups"
+ * filter. By its source alone, like Business Hub's.
+ */
+export function fromChatGptFollowUps(s: SourceCarrier): boolean {
+  return s.source === 'chatgpt';
 }
 
 /** Drawn from the brand's catalog, a category or a product: Prompt Suggestions' "Shopping" filter. */
@@ -223,7 +265,12 @@ export function promptSourceData(
   if (product) {
     return {
       kind: 'catalog_product',
-      product_ids: [product.productId],
+      // A comparison keeps both products.
+      product_ids:
+        typeof product.pairWith?.productId === 'string' &&
+        product.pairWith.productId !== product.productId
+          ? [product.productId, product.pairWith.productId]
+          : [product.productId],
       category_id: product.categoryId ?? null,
       category: product.category ? product.category.slice(0, CATEGORY_CHARS) : null,
       suggested_at: s.generatedAt,
@@ -242,6 +289,21 @@ export function promptSourceData(
 }
 
 /**
+ * Whether a write was refused for naming `column` on a database without it
+ * yet (an unknown column) or against its check: the caller writes again
+ * without it, so the prompt is still added.
+ */
+export function columnRefused(
+  error: { code?: string; message?: string } | null | undefined,
+  column: string,
+): boolean {
+  return (
+    ['42703', 'PGRST204', '23514'].includes(error?.code ?? '') &&
+    (error?.message ?? '').includes(column)
+  );
+}
+
+/**
  * A prompt's source the database turned down: one without 00525 has no
  * prompts.source_data (PGRST204 on a write, the web deployed ahead of its
  * migration), or its check refused it (23514). The prompt is then added
@@ -250,10 +312,7 @@ export function promptSourceData(
 export function sourceDataRefused(
   error: { code?: string; message?: string } | null | undefined,
 ): boolean {
-  return (
-    ['42703', 'PGRST204', '23514'].includes(error?.code ?? '') &&
-    (error?.message ?? '').includes('source_data')
-  );
+  return columnRefused(error, 'source_data');
 }
 
 /**

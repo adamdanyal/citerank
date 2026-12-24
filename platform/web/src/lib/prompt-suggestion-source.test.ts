@@ -4,7 +4,10 @@ import {
   businessHubSourceData,
   catalogProductSourceData,
   catalogSourceData,
+  chatGptFollowUpSourceData,
   fromBusinessHub,
+  fromChatGptFollowUps,
+  columnRefused,
   fromCatalog,
   fromYourData,
   gaSourceData,
@@ -174,6 +177,27 @@ describe('promptSourceData', () => {
     });
   });
 
+  it('keeps both products for a prompt accepted from a comparison (scale PR 23)', () => {
+    const OTHER_ID = '7a1c2b9e-3333-4c3d-8e9f-000000000003';
+    const pair: CatalogProductSuggestionSourceData = {
+      ...productData,
+      pairWith: { product: 'Exos 48', productId: OTHER_ID, cardPrompts: 0, orders: 8 },
+      basis: 'orders',
+    };
+    const s = { source: 'catalog' as const, sourceData: pair };
+    expect(catalogProductSourceData(s)).toBe(pair);
+    expect(fromCatalog(s)).toBe(true);
+    const kept = promptSourceData({ ...s, generatedAt: SUGGESTED_AT });
+    expect(kept).toEqual({
+      kind: 'catalog_product',
+      product_ids: [PRODUCT_ID, OTHER_ID],
+      category_id: CATEGORY_ID,
+      category: 'Bags > Hiking backpacks',
+      suggested_at: SUGGESTED_AT,
+    });
+    expect(validPromptSourceData(kept)).toEqual(kept);
+  });
+
   it('keeps the category, by name too, for one accepted from a category', () => {
     expect(
       promptSourceData({ source: 'catalog', sourceData: categoryData, generatedAt: SUGGESTED_AT }),
@@ -251,5 +275,38 @@ describe('sourceDataRefused', () => {
     ).toBe(true);
     expect(sourceDataRefused({ code: '23505', message: 'duplicate key' })).toBe(false);
     expect(sourceDataRefused(null)).toBe(false);
+  });
+});
+
+describe('columnRefused', () => {
+  it('reads only the column named as refused', () => {
+    const missing = {
+      code: 'PGRST204',
+      message: "Could not find the 'funnel_stage' column of 'prompts' in the schema cache",
+    };
+    expect(columnRefused(missing, 'funnel_stage')).toBe(true);
+    expect(columnRefused(missing, 'source_data')).toBe(false);
+    expect(columnRefused({ code: '23505', message: 'funnel_stage' }, 'funnel_stage')).toBe(false);
+  });
+});
+
+describe('ChatGPT follow-up suggestions (#3530)', () => {
+  const followUp = { question: 'Would you like me to compare these tools?', answers: 9 };
+
+  it('reads the question when the source and shape agree', () => {
+    expect(chatGptFollowUpSourceData({ source: 'chatgpt', sourceData: followUp })).toBe(followUp);
+    expect(chatGptFollowUpSourceData({ source: 'llm', sourceData: followUp })).toBeNull();
+    expect(chatGptFollowUpSourceData({ source: 'chatgpt', sourceData: gscData })).toBeNull();
+    expect(chatGptFollowUpSourceData({ source: 'chatgpt', sourceData: null })).toBeNull();
+  });
+
+  it('takes every follow-up row for its filter, and is neither Shopping nor your data', () => {
+    const s = { source: 'chatgpt' as const, sourceData: followUp };
+    expect(fromChatGptFollowUps(s)).toBe(true);
+    expect(fromChatGptFollowUps({ source: 'chatgpt', sourceData: null })).toBe(true);
+    expect(fromChatGptFollowUps({ source: 'gsc', sourceData: gscData })).toBe(false);
+    expect(fromCatalog(s)).toBe(false);
+    expect(fromYourData(s)).toBe(false);
+    expect(promptSourceData({ ...s, generatedAt: '2026-12-22T00:00:00.000Z' })).toBeNull();
   });
 });

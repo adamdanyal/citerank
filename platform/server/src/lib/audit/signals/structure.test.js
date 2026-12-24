@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import * as cheerio from 'cheerio';
-import { altText, faqSchema, jsonLdRelevance, jsonLdValidity } from './structure.js';
+import {
+  altText,
+  breadcrumbStructuredData,
+  faqSchema,
+  jsonLdRelevance,
+  jsonLdValidity,
+  productStructuredData,
+} from './structure.js';
 
 /** Structured data as the audit reads it: a @graph's nodes in its wrapper's context. */
 
@@ -118,5 +125,243 @@ describe('alt-text', () => {
   it('has nothing to judge when every image is decorative, or there are none', () => {
     expect(altText.evaluate(imgs(many(4, 'alt=""'))).status).toBe('na');
     expect(altText.evaluate(imgs('<p>No images</p>')).status).toBe('na');
+  });
+});
+
+describe('product-structured-data', () => {
+  it('returns na when a page has no Product or ProductGroup markup', () => {
+    expect(productStructuredData.evaluate(page(GRAPH))).toMatchObject({
+      status: 'na',
+      score: null,
+      evidence: { productCount: 0 },
+    });
+  });
+
+  it('passes a complete Product with valid AggregateRating and review', () => {
+    const result = productStructuredData.evaluate(
+      page({
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: 'Trail Boot',
+        image: ['https://acme.example/boot.jpg'],
+        description: 'Waterproof hiking boot.',
+        brand: { '@type': 'Brand', name: 'Acme' },
+        sku: 'TB-001',
+        offers: {
+          '@type': 'Offer',
+          price: '129.00',
+          priceCurrency: 'USD',
+          availability: 'https://schema.org/InStock',
+        },
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: 4.7,
+          reviewCount: 42,
+        },
+        review: [
+          {
+            '@type': 'Review',
+            reviewRating: { '@type': 'Rating', ratingValue: 5 },
+            reviewBody: 'Great traction.',
+          },
+        ],
+      }),
+    );
+    expect(result).toMatchObject({
+      status: 'pass',
+      score: 1,
+      evidence: { productCount: 1, missing: [], invalidFields: [] },
+    });
+  });
+
+  it('handles @graph Product with missing fields and reports them in recommendation', () => {
+    const result = productStructuredData.evaluate(
+      page({
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'Product',
+            name: 'Trail Boot',
+            image: 'https://acme.example/boot.jpg',
+            description: 'Waterproof hiking boot.',
+            brand: 'Acme',
+            offers: { '@type': 'Offer', price: 129 },
+          },
+        ],
+      }),
+    );
+    expect(result.status).toBe('warn');
+    expect(result.evidence.missing).toEqual([
+      'identifier',
+      'offers.priceCurrency',
+      'offers.availability',
+    ]);
+    expect(result.evidence.recommendation).toContain('identifier');
+  });
+
+  it('handles AggregateOffer and multiple offers', () => {
+    const agg = productStructuredData.evaluate(
+      page({
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: 'Jacket',
+        image: 'https://acme.example/jacket.jpg',
+        description: 'Warm shell.',
+        brand: { '@type': 'Brand', name: 'Acme' },
+        gtin13: '0012345678905',
+        offers: {
+          '@type': 'AggregateOffer',
+          lowPrice: '99.00',
+          highPrice: '149.00',
+          priceCurrency: 'USD',
+          availability: 'https://schema.org/InStock',
+        },
+      }),
+    );
+    expect(agg.status).toBe('pass');
+
+    const multi = productStructuredData.evaluate(
+      page({
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: 'Jacket',
+        image: 'https://acme.example/jacket.jpg',
+        description: 'Warm shell.',
+        brand: 'Acme',
+        mpn: 'JK-99',
+        offers: [
+          { '@type': 'Offer', price: 99, priceCurrency: 'USD' },
+          {
+            '@type': 'Offer',
+            price: 109,
+            priceCurrency: 'USD',
+            availability: 'https://schema.org/InStock',
+          },
+        ],
+      }),
+    );
+    expect(multi.status).toBe('pass');
+  });
+
+  it('handles ProductGroup with variants and flags invalid rating/review', () => {
+    const group = productStructuredData.evaluate(
+      page({
+        '@context': 'https://schema.org',
+        '@type': 'ProductGroup',
+        name: 'Merino Tee',
+        description: 'Soft tee.',
+        brand: { '@type': 'Brand', name: 'Acme' },
+        hasVariant: [
+          {
+            '@type': 'Product',
+            sku: 'TEE-S',
+            image: 'https://acme.example/tee-s.jpg',
+            offers: {
+              '@type': 'Offer',
+              price: '45.00',
+              priceCurrency: 'USD',
+              availability: 'https://schema.org/InStock',
+            },
+          },
+        ],
+        aggregateRating: { '@type': 'AggregateRating', ratingValue: 'bad', reviewCount: 0 },
+        review: [{ '@type': 'Review' }],
+      }),
+    );
+    expect(group.status).toBe('warn');
+    expect(group.evidence.productCount).toBe(1);
+    expect(group.evidence.missing).toEqual([]);
+    expect(group.evidence.invalidFields).toEqual(['aggregateRating', 'review']);
+  });
+});
+
+describe('breadcrumb-structured-data', () => {
+  const PAGE_URL = 'https://acme.example/shoes/trail-boot';
+  const crumb = (position, name, item) => ({ '@type': 'ListItem', position, name, item });
+  const TRAIL = [
+    crumb(1, 'Home', 'https://acme.example/'),
+    crumb(2, 'Shoes', 'https://acme.example/shoes'),
+    crumb(3, 'Trail Boot'),
+  ];
+  const list = (itemListElement) => ({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement,
+  });
+  const check = (json, url = PAGE_URL) => breadcrumbStructuredData.evaluate({ ...page(json), url });
+
+  it('passes a trail whose last item leaves out its URL', () => {
+    expect(check(list(TRAIL))).toEqual({
+      status: 'pass',
+      score: 1,
+      evidence: { breadcrumbLists: 1, items: 3 },
+    });
+  });
+
+  it('returns na with no breadcrumb markup, and on the home page whatever its trail', () => {
+    expect(check(GRAPH)).toMatchObject({ status: 'na', score: null });
+    const lone = list([crumb(1, 'Home', 'https://acme.example/')]);
+    for (const home of ['https://acme.example', 'https://acme.example/?ref=x']) {
+      expect(check(lone, home)).toMatchObject({ status: 'na', score: null });
+    }
+  });
+
+  it('reads a trail in a @graph or nested in a page, with items given as objects', () => {
+    const trail = {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        crumb('1', 'Home', { '@id': 'https://acme.example/' }),
+        {
+          '@type': 'ListItem',
+          position: '2',
+          item: { '@type': 'WebPage', '@id': 'https://www.acme.example/shoes', name: 'Shoes' },
+        },
+      ],
+    };
+    const context = 'https://schema.org';
+    expect(check({ '@context': context, '@graph': [...GRAPH['@graph'], trail] }).status).toBe(
+      'pass',
+    );
+    expect(check({ '@context': context, '@type': 'WebPage', breadcrumb: trail }).status).toBe(
+      'pass',
+    );
+  });
+
+  it.each([
+    ['a gap in the order', 1, crumb(3, 'Shoes', 'https://acme.example/shoes'), 'has position 3'],
+    ['a relative URL', 1, crumb(2, 'Shoes', '/shoes'), 'is not an absolute URL'],
+    ['a relative @id', 1, crumb(2, 'Shoes', { '@id': '/shoes' }), 'is not an absolute URL'],
+    ['another site', 1, crumb(2, 'Shoes', 'https://other.example/'), 'links to another host'],
+    ['a last item elsewhere', 2, crumb(3, 'Boot', 'https://other.example/'), 'another host'],
+  ])('warns on %s', (_, index, bad, reason) => {
+    const result = check(list(TRAIL.with(index, bad)));
+    expect(result).toMatchObject({ status: 'warn', score: 0.5 });
+    expect(result.evidence.reason).toContain(`item ${index + 1} `);
+    expect(result.evidence.reason).toContain(reason);
+  });
+
+  it.each([
+    ['no items', undefined, 'fewer than two ListItems'],
+    ['one item', TRAIL[0], 'fewer than two ListItems'],
+    ['entries that are not ListItems', ['Home', null, { name: 'Shoes' }], 'fewer than two'],
+    ['a missing name', TRAIL.with(1, crumb(2, ' ', PAGE_URL)), 'item 2 has no name'],
+    [
+      'a missing position',
+      TRAIL.with(1, crumb(undefined, 'Shoes', PAGE_URL)),
+      'item 2 has no position',
+    ],
+    ['a middle item with no URL', TRAIL.with(1, crumb(2, 'Shoes')), 'item 2 has no item URL'],
+    ['a null item', TRAIL.with(1, crumb(2, 'Shoes', null)), 'item 2 has no item URL'],
+  ])('fails on %s', (_, items, reason) => {
+    const result = check(list(items));
+    expect(result).toMatchObject({ status: 'fail', score: 0 });
+    expect(result.evidence.reason).toContain(reason);
+  });
+
+  it('counts the best of several trails', () => {
+    expect(check([list([TRAIL[0]]), list(TRAIL)])).toMatchObject({
+      status: 'pass',
+      evidence: { breadcrumbLists: 2, items: 3 },
+    });
   });
 });

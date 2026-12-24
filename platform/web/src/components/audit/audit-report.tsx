@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import {
@@ -36,7 +36,11 @@ import { STATUS_COLOR, STATUS_ICON } from './status-icon';
 import { ScoreRangeMark, useScoreRangeTip } from './score-range';
 import { ScoreFormula } from './score-formula';
 import { formatMonthDay } from '@/lib/format';
+import { Link } from '@/i18n/navigation';
+import type { AuditCitationDrop } from '@/lib/audit/citation-drop';
 import { cn } from '@/lib/utils';
+import { auditNextGoal } from '@/lib/audit/next-goal';
+import { GoalCard } from '@/components/ui/goal-card';
 import { useRubricText, type RubricSignalField } from '@/hooks/use-rubric-text';
 import { useAiText } from '@/hooks/use-ai-text';
 import { auditRecommendationField } from '@/lib/i18n/ai-text-client';
@@ -78,18 +82,24 @@ function byBand<T>(
   return band === null ? none : classes[band];
 }
 
+/*
+ * Scores and their bars in one tone, ink (the owner's mockup, idea 8, 5 Dec
+ * 2026): only a Poor score, under 40, turns red, so the warning stands out
+ * instead of three colours all as loud. The band's name (Good, Needs work)
+ * still says where it stands.
+ */
 export function scoreColor(score: number | null): string {
   return byBand(score, 'text-muted-foreground', {
-    good: 'text-green-600',
-    needsWork: 'text-amber-500',
+    good: 'text-foreground',
+    needsWork: 'text-foreground',
     poor: 'text-destructive',
   });
 }
 
 export function barColor(score: number | null): string {
   return byBand(score, 'bg-muted', {
-    good: 'bg-green-600',
-    needsWork: 'bg-amber-500',
+    good: 'bg-foreground',
+    needsWork: 'bg-foreground',
     poor: 'bg-destructive',
   });
 }
@@ -119,8 +129,8 @@ export function ScoreGauge({
   const circ = 2 * Math.PI * radius;
   const dash = (p / 100) * circ;
   const stroke = byBand(score, 'stroke-muted-foreground', {
-    good: 'stroke-green-600',
-    needsWork: 'stroke-amber-500',
+    good: 'stroke-foreground',
+    needsWork: 'stroke-foreground',
     poor: 'stroke-destructive',
   });
   return (
@@ -157,6 +167,35 @@ export function ScoreGauge({
 // needed"), e.g. "[customer name]" or "[your price]". The guard takes out a
 // figure the page doesn't have: none is left to research.
 const PLACEHOLDER = /(\[[A-Za-z][A-Za-z ]{1,38}\])/;
+
+/**
+ * AI answers cited the page less after its text changed since its previous
+ * audit (#3534), with a link to that audit to compare.
+ */
+function CitationDropNote({ drop }: { drop: AuditCitationDrop }) {
+  const t = useTranslations('audit');
+  const from = formatMonthDay(drop.changedAfter);
+  return (
+    <p className="flex items-start justify-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 sm:justify-start dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
+      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+      <span>
+        {t('citationDrop', {
+          from,
+          to: formatMonthDay(drop.changedBy),
+          days: drop.days,
+          before: drop.before,
+          after: drop.after,
+        })}{' '}
+        <Link
+          href={`/dashboard/audit/${drop.previousAuditId}`}
+          className="font-medium underline underline-offset-2"
+        >
+          {t('citationDropCompare', { date: from })}
+        </Link>
+      </span>
+    </p>
+  );
+}
 
 function hasPlaceholder(text: string | null | undefined): boolean {
   return !!text && PLACEHOLDER.test(text);
@@ -407,8 +446,11 @@ export function AuditReport({
   audit,
   recheckGoogle,
   onGoogleEligibilityChange,
+  afterHeadline,
 }: {
   audit: AuditResult;
+  /** Shown right under the score card: the page's Target prompts. */
+  afterHeadline?: ReactNode;
   /** Mark fixed on a Google eligibility check: the page read again (none: no button). */
   recheckGoogle?: GoogleRecheck;
   onGoogleEligibilityChange?: (group: GoogleEligibility) => void;
@@ -446,6 +488,19 @@ export function AuditReport({
     audit.previousCreatedAt && Number.isFinite(Date.parse(audit.previousCreatedAt))
       ? formatMonthDay(audit.previousCreatedAt)
       : null;
+
+  // The next goal under the bars: fix up to three issues of one category, to reach a score.
+  const nextGoal = audit.partial
+    ? null
+    : auditNextGoal(audit.signals, audit.categoryScores, CATEGORY_META, audit.totalScore);
+  const seeTheFixes = (category: string) => {
+    setOnlyIssues(true);
+    requestAnimationFrame(() =>
+      document
+        .getElementById(`audit-category-${category}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+    );
+  };
 
   const visibleSignals = (cat: string) =>
     audit.signals.filter(
@@ -502,6 +557,7 @@ export function AuditReport({
             {range && audit.totalScore !== null && (
               <p className="text-xs text-muted-foreground">{rangeTip(range)}</p>
             )}
+            {audit.citationDrop && <CitationDropNote drop={audit.citationDrop} />}
             {audit.partial && (
               <p className="flex items-start justify-center gap-1.5 text-xs text-amber-700 sm:justify-start dark:text-amber-400">
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
@@ -514,6 +570,8 @@ export function AuditReport({
           </div>
         </CardContent>
       </Card>
+
+      {afterHeadline}
 
       {/* AI fix recommendations */}
       {recommendations.length > 0 && (
@@ -568,6 +626,31 @@ export function AuditReport({
               </div>
             );
           })}
+          {nextGoal && (
+            <GoalCard
+              data-slot="audit-next-goal"
+              className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-4 sm:py-3"
+            >
+              <p className="flex items-center gap-2 text-sm">
+                <span
+                  aria-hidden
+                  className="size-[7px] shrink-0 rounded-full bg-gold shadow-[0_0_10px_rgb(227_182_106/80%)]"
+                />
+                {t('nextGoal', {
+                  count: nextGoal.count,
+                  category: rubric.category(
+                    nextGoal.category,
+                    CATEGORY_META.find((c) => c.key === nextGoal.category)?.label ??
+                      nextGoal.category,
+                  ),
+                  score: nextGoal.reach,
+                })}
+              </p>
+              <Button size="sm" onClick={() => seeTheFixes(nextGoal.category)}>
+                {t('seeTheFixes')}
+              </Button>
+            </GoalCard>
+          )}
         </CardContent>
       </Card>
 
@@ -600,7 +683,7 @@ export function AuditReport({
           const sigs = visibleSignals(cat.key);
           if (sigs.length === 0) return null;
           return (
-            <Card key={cat.key}>
+            <Card key={cat.key} id={`audit-category-${cat.key}`} className="scroll-mt-4">
               <CardHeader>
                 <CardTitle className="text-base">{rubric.category(cat.key, cat.label)}</CardTitle>
               </CardHeader>

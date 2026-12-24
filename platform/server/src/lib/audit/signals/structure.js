@@ -1,5 +1,5 @@
 /**
- * Structure-category signal evaluators (14 signals).
+ * Structure-category signal evaluators (16 signals).
  *
  * Each evaluator is `{ key, evaluate(ctx) => { status, score, evidence } }`:
  *   - status: 'pass' | 'warn' | 'fail' | 'na'
@@ -13,6 +13,7 @@
 import { allNodes, jsonLd, typesOf, classifyLinks, metaContent } from './helpers.js';
 import { pageProse } from './readability.js';
 import { NO_JS, botProtectionPage, compareNoJs } from '../no-js.js';
+import { normHost } from '../host.js';
 
 // schema.org types that signal a specific, AI-citable content intent.
 const HIGH_VALUE_TYPES = new Set([
@@ -404,6 +405,284 @@ export const noJsContent = {
   },
 };
 
+const PRODUCT_CORE_FIELDS = [
+  'name',
+  'image',
+  'description',
+  'brand',
+  'identifier',
+  'offers.price',
+  'offers.priceCurrency',
+  'offers.availability',
+];
+
+function nonEmptyString(value) {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function toFiniteNumber(value) {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+  if (typeof value === 'string' && value.trim() !== '') {
+    const n = Number(value.trim());
+    return Number.isFinite(n) ? n : null;
+  }
+  return null;
+}
+
+function hasImage(value) {
+  if (nonEmptyString(value)) return true;
+  if (Array.isArray(value)) return value.some(hasImage);
+  if (value && typeof value === 'object') {
+    return nonEmptyString(value.url) || nonEmptyString(value.contentUrl);
+  }
+  return false;
+}
+
+function hasBrand(value) {
+  if (nonEmptyString(value)) return true;
+  if (Array.isArray(value)) return value.some(hasBrand);
+  if (value && typeof value === 'object') return nonEmptyString(value.name);
+  return false;
+}
+
+function hasIdentifier(node) {
+  if (!node || typeof node !== 'object') return false;
+  if (nonEmptyString(node.sku) || nonEmptyString(node.mpn)) return true;
+  return Object.entries(node).some(
+    ([key, val]) => /^gtin\d*$/i.test(key) && (nonEmptyString(val) || typeof val === 'number'),
+  );
+}
+
+function collectOffers(node) {
+  if (!node || typeof node !== 'object' || node.offers == null) return [];
+  return Array.isArray(node.offers) ? node.offers.filter(Boolean) : [node.offers];
+}
+
+function checkOffer(offer) {
+  if (!offer || typeof offer !== 'object') {
+    return { price: false, priceCurrency: false, availability: false };
+  }
+  const offerTypes = typesOf(offer);
+  const isAggregate = offerTypes.includes('aggregateoffer');
+  const priceSpec = offer.priceSpecification;
+  const priceSpecs = Array.isArray(priceSpec) ? priceSpec : priceSpec ? [priceSpec] : [];
+  const price = isAggregate
+    ? toFiniteNumber(offer.lowPrice) !== null || toFiniteNumber(offer.highPrice) !== null
+    : toFiniteNumber(offer.price) !== null ||
+      priceSpecs.some((spec) => spec && toFiniteNumber(spec.price) !== null);
+  const priceCurrency =
+    nonEmptyString(offer.priceCurrency) ||
+    priceSpecs.some((spec) => spec && nonEmptyString(spec.priceCurrency));
+  const availability = nonEmptyString(offer.availability);
+  return { price, priceCurrency, availability };
+}
+
+function isValidAggregateRating(value) {
+  if (!value || typeof value !== 'object') return false;
+  const rating = toFiniteNumber(value.ratingValue);
+  if (rating === null) return false;
+  const reviewCount = toFiniteNumber(value.reviewCount);
+  const ratingCount = toFiniteNumber(value.ratingCount);
+  return (reviewCount !== null && reviewCount > 0) || (ratingCount !== null && ratingCount > 0);
+}
+
+function isValidReview(value) {
+  const list = Array.isArray(value) ? value : [value];
+  if (list.length === 0) return false;
+  return list.every((item) => {
+    if (!item || typeof item !== 'object') return false;
+    const hasBody = nonEmptyString(item.reviewBody);
+    const hasRating =
+      item.reviewRating &&
+      typeof item.reviewRating === 'object' &&
+      toFiniteNumber(item.reviewRating.ratingValue) !== null;
+    return hasBody || hasRating;
+  });
+}
+
+function evaluateProductNode(node) {
+  const isGroup = typesOf(node).includes('productgroup');
+  const variants =
+    isGroup && Array.isArray(node.hasVariant)
+      ? node.hasVariant.filter((v) => v && typeof v === 'object')
+      : [];
+  const allTargets = variants.length > 0 ? [node, ...variants] : [node];
+  const offers = allTargets.flatMap(collectOffers);
+  const offerResults = offers.map(checkOffer);
+
+  const checks = {
+    name: nonEmptyString(node.name) || variants.some((v) => nonEmptyString(v.name)),
+    image: hasImage(node.image) || variants.some((v) => hasImage(v.image)),
+    description:
+      nonEmptyString(node.description) || variants.some((v) => nonEmptyString(v.description)),
+    brand: hasBrand(node.brand) || variants.some((v) => hasBrand(v.brand)),
+    identifier: hasIdentifier(node) || variants.some(hasIdentifier),
+    'offers.price': offerResults.some((o) => o.price),
+    'offers.priceCurrency': offerResults.some((o) => o.priceCurrency),
+    'offers.availability': offerResults.some((o) => o.availability),
+  };
+
+  const invalidFields = [];
+  if (node.aggregateRating !== undefined && !isValidAggregateRating(node.aggregateRating)) {
+    invalidFields.push('aggregateRating');
+  }
+  if (node.review !== undefined && !isValidReview(node.review)) {
+    invalidFields.push('review');
+  }
+
+  const present = PRODUCT_CORE_FIELDS.filter((k) => checks[k]);
+  const missing = PRODUCT_CORE_FIELDS.filter((k) => !checks[k]);
+  return { present, missing, invalidFields };
+}
+
+export const productStructuredData = {
+  key: 'product-structured-data',
+  evaluate(ctx) {
+    const nodes = allNodes(jsonLd(ctx).nodes);
+    const productNodes = nodes.filter((n) => {
+      const types = typesOf(n);
+      return types.includes('product') || types.includes('productgroup');
+    });
+
+    if (productNodes.length === 0) {
+      return { status: 'na', score: null, evidence: { productCount: 0 } };
+    }
+
+    // Prefer top-level ProductGroup nodes over nested variants already checked under them.
+    const nestedVariants = new Set();
+    for (const node of productNodes) {
+      if (typesOf(node).includes('productgroup') && Array.isArray(node.hasVariant)) {
+        for (const variant of node.hasVariant) {
+          nestedVariants.add(variant);
+        }
+      }
+    }
+    const primaryNodes = productNodes.filter((n) => !nestedVariants.has(n));
+
+    let best = evaluateProductNode(primaryNodes[0]);
+    for (let i = 1; i < primaryNodes.length; i += 1) {
+      const candidate = evaluateProductNode(primaryNodes[i]);
+      if (candidate.present.length > best.present.length) {
+        best = candidate;
+      }
+    }
+
+    const ratio = Number((best.present.length / PRODUCT_CORE_FIELDS.length).toFixed(2));
+    let status = 'fail';
+    if (best.missing.length === 0 && best.invalidFields.length === 0) {
+      status = 'pass';
+    } else if (best.present.length >= 4) {
+      status = 'warn';
+    }
+
+    const parts = [];
+    if (best.missing.length > 0) {
+      parts.push(`missing ${best.missing.join(', ')}`);
+    }
+    if (best.invalidFields.length > 0) {
+      parts.push(`invalid ${best.invalidFields.join(', ')}`);
+    }
+    const recommendation =
+      parts.length > 0 ? `Complete Product structured data: ${parts.join('; ')}.` : null;
+
+    return {
+      status,
+      score: status === 'pass' ? 1 : ratio,
+      evidence: {
+        productCount: primaryNodes.length,
+        present: best.present,
+        missing: best.missing,
+        invalidFields: best.invalidFields,
+        ...(recommendation ? { recommendation } : {}),
+      },
+    };
+  },
+};
+
+/** A crumb's target: its `item`, a URL or an object whose `@id` is one. */
+function crumbTarget(crumb) {
+  const target = crumb.item && typeof crumb.item === 'object' ? crumb.item['@id'] : crumb.item;
+  return nonEmptyString(target) ? target.trim() : null;
+}
+
+/**
+ * One BreadcrumbList read as a trail. `missing` makes it unusable: fewer
+ * than two ListItems, or one without its position, name or item (the last
+ * may leave out its item). `issues` are what a usable trail gets wrong.
+ */
+function evaluateBreadcrumb(node, pageHost) {
+  const list = node.itemListElement ?? [];
+  const crumbs = (Array.isArray(list) ? list : [list]).filter((c) =>
+    typesOf(c).includes('listitem'),
+  );
+  const missing = [];
+  const issues = [];
+  if (crumbs.length < 2) missing.push('fewer than two ListItems');
+
+  crumbs.forEach((crumb, i) => {
+    const n = i + 1;
+    const position = toFiniteNumber(crumb.position);
+    if (position === null) missing.push(`item ${n} has no position`);
+    else if (position !== n) issues.push(`item ${n} has position ${position}`);
+
+    // The name may sit on the page the crumb points at, as Google reads it.
+    if (!nonEmptyString(crumb.name) && !nonEmptyString(crumb.item?.name)) {
+      missing.push(`item ${n} has no name`);
+    }
+
+    const target = crumbTarget(crumb);
+    if (!target) {
+      if (n < crumbs.length) missing.push(`item ${n} has no item URL`);
+    } else if (!/^https?:\/\//i.test(target) || !URL.canParse(target)) {
+      issues.push(`item ${n} is not an absolute URL`);
+    } else if (normHost(target) !== pageHost) {
+      issues.push(`item ${n} links to another host`);
+    }
+  });
+
+  let status = 'pass';
+  let score = 1;
+  if (missing.length > 0) {
+    status = 'fail';
+    score = 0;
+  } else if (issues.length > 0) {
+    status = 'warn';
+    score = 0.5;
+  }
+  return { status, score, items: crumbs.length, problems: [...missing, ...issues] };
+}
+
+/**
+ * The breadcrumb trail's structure. The home page has no trail, and a page
+ * without the markup isn't failed for it (n/a). A page may carry several
+ * trails: the best one counts. Its URLs are read, never fetched.
+ */
+export const breadcrumbStructuredData = {
+  key: 'breadcrumb-structured-data',
+  evaluate(ctx) {
+    const lists = allNodes(jsonLd(ctx).nodes).filter((n) => typesOf(n).includes('breadcrumblist'));
+    if (lists.length === 0 || new URL(ctx.url).pathname === '/') {
+      return { status: 'na', score: null, evidence: { breadcrumbLists: lists.length } };
+    }
+
+    const pageHost = normHost(ctx.url);
+    const { status, score, items, problems } = lists
+      .map((node) => evaluateBreadcrumb(node, pageHost))
+      .reduce((best, trail) => (trail.score > best.score ? trail : best));
+    return {
+      status,
+      score,
+      evidence: {
+        breadcrumbLists: lists.length,
+        items,
+        ...(problems.length > 0
+          ? { reason: `Breadcrumb trail: ${problems.slice(0, 5).join('; ')}.` }
+          : {}),
+      },
+    };
+  },
+};
+
 export const structureSignals = [
   structuralDepth,
   internalLinking,
@@ -413,6 +692,8 @@ export const structureSignals = [
   jsonLdValidity,
   jsonLdRelevance,
   faqSchema,
+  productStructuredData,
+  breadcrumbStructuredData,
   h1Quality,
   h2Coverage,
   lists,
