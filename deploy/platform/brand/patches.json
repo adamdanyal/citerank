@@ -111,6 +111,73 @@
 			"replace": "  --brand-shine-edge: rgb(242 167 127 / 18%);"
 		},
 		{
+			"why": "the page, text, buttons and edges keep the plain colours our app has always had, in the light look, not the platform's stone",
+			"file": "src/app/globals.css",
+			"find": "  --background: #f0eeea;\n  --foreground: #1c1a17;\n  --card: oklch(1 0 0);\n  --card-foreground: #1c1a17;\n  --popover: oklch(1 0 0);\n  --popover-foreground: #1c1a17;\n  --primary: #b84d25;\n  --primary-foreground: #faf8f4;\n  --secondary: #f2efe9;\n  --secondary-foreground: #1c1a17;\n  --muted: #f2efe9;\n  --muted-foreground: #6e685e;\n  --accent: #f2efe9;\n  --accent-foreground: #1c1a17;\n  --destructive: oklch(0.58 0.22 27);\n  --border: #e2ded6;\n  --input: #e2ded6;\n  --ring: #b84d25;\n",
+			"replace": "  --background: oklch(0.985 0.001 106.4);\n  --foreground: oklch(0.145 0 0);\n  --card: oklch(1 0 0);\n  --card-foreground: oklch(0.145 0 0);\n  --popover: oklch(1 0 0);\n  --popover-foreground: oklch(0.145 0 0);\n  --primary: #b84d25;\n  --primary-foreground: oklch(0.985 0 0);\n  --secondary: oklch(0.97 0 0);\n  --secondary-foreground: oklch(0.205 0 0);\n  --muted: oklch(0.97 0 0);\n  --muted-foreground: oklch(0.556 0 0);\n  --accent: oklch(0.97 0 0);\n  --accent-foreground: oklch(0.205 0 0);\n  --destructive: oklch(0.58 0.22 27);\n  --border: oklch(0.922 0 0);\n  --input: oklch(0.922 0 0);\n  --ring: oklch(0.708 0 0);\n"
+		},
+		{
+			"why": "the menu keep the plain colours our app has always had, in the light look, not the platform's stone",
+			"file": "src/app/globals.css",
+			"find": "  --sidebar: #f8f6f2;\n  --sidebar-foreground: #1c1a17;\n  --sidebar-primary: #1c1a17;\n  --sidebar-primary-foreground: #faf8f4;\n  --sidebar-accent: #f2efe9;\n  --sidebar-accent-foreground: #1c1a17;\n  --sidebar-border: #e6e1d9;\n  --sidebar-hover: #eeeae3;\n  --sidebar-ring: #b84d25;\n",
+			"replace": "  --sidebar: oklch(0.945 0 0);\n  --sidebar-foreground: oklch(0.145 0 0);\n  --sidebar-primary: oklch(0.205 0 0);\n  --sidebar-primary-foreground: oklch(0.985 0 0);\n  --sidebar-accent: oklch(0.97 0 0);\n  --sidebar-accent-foreground: oklch(0.205 0 0);\n  --sidebar-border: oklch(0.922 0 0);\n  --sidebar-hover: oklch(0.91 0 0);\n  --sidebar-ring: oklch(0.708 0 0);\n"
+		},
+		{
+			"why": "the page, text, buttons and edges keep the plain colours our app has always had, in the dark look, not the platform's stone",
+			"file": "src/app/globals.css",
+			"find": "  --background: #1c1a17;\n  --foreground: #f4f1ea;\n  --card: #13120f;\n  --card-foreground: #f4f1ea;\n  --popover: #24221e;\n  --popover-foreground: #f4f1ea;\n  --primary: #b84d25;\n  --primary-foreground: oklch(0.985 0 0);\n  --secondary: #262420;\n  --secondary-foreground: #f4f1ea;\n  --muted: #262420;\n  --muted-foreground: #a8a196;\n  --accent: #2e2b26;\n  --accent-foreground: #f4f1ea;\n  --destructive: oklch(0.704 0.191 22.216);\n  --border: rgb(244 241 234 / 8%);\n  --input: rgb(244 241 234 / 13%);\n  --ring: #b84d25;\n",
+			"replace": "  --background: oklch(0.145 0 0);\n  --foreground: oklch(0.985 0 0);\n  --card: oklch(0.205 0 0);\n  --card-foreground: oklch(0.985 0 0);\n  --popover: oklch(0.205 0 0);\n  --popover-foreground: oklch(0.985 0 0);\n  --primary: #b84d25;\n  --primary-foreground: oklch(0.985 0 0);\n  --secondary: oklch(0.269 0 0);\n  --secondary-foreground: oklch(0.985 0 0);\n  --muted: oklch(0.269 0 0);\n  --muted-foreground: oklch(0.708 0 0);\n  --accent: oklch(0.371 0 0);\n  --accent-foreground: oklch(0.985 0 0);\n  --destructive: oklch(0.704 0.191 22.216);\n  --border: oklch(1 0 0 / 10%);\n  --input: oklch(1 0 0 / 15%);\n  --ring: oklch(0.556 0 0);\n"
+		},
+		{
+			"why": "the menu keep the plain colours our app has always had, in the dark look, not the platform's stone",
+			"file": "src/app/globals.css",
+			"find": "  --sidebar: #1c1a17;\n  --sidebar-foreground: #f4f1ea;\n  --sidebar-primary: oklch(0.488 0.243 264.376);\n  --sidebar-primary-foreground: #f4f1ea;\n  --sidebar-accent: #2e2b26;\n  --sidebar-accent-foreground: #f4f1ea;\n  --sidebar-hover: #2e2b26;\n  --sidebar-border: rgb(244 241 234 / 10%);\n  --sidebar-ring: #b84d25;\n",
+			"replace": "  --sidebar: oklch(0.205 0 0);\n  --sidebar-foreground: oklch(0.985 0 0);\n  --sidebar-primary: oklch(0.488 0.243 264.376);\n  --sidebar-primary-foreground: oklch(0.985 0 0);\n  --sidebar-accent: oklch(0.371 0 0);\n  --sidebar-accent-foreground: oklch(0.985 0 0);\n  --sidebar-hover: oklch(0.371 0 0);\n  --sidebar-border: oklch(1 0 0 / 10%);\n  --sidebar-ring: oklch(0.556 0 0);\n"
+		},
+		{
+			"why": "the next-goal card is a white card like the others, never a near-black one",
+			"file": "src/components/ui/goal-card.tsx",
+			"find": "'dark rounded-xl border border-[#33302a] bg-[#1c1a17] [html.dark_&]:bg-card p-4 text-foreground sm:p-5',",
+			"replace": "'rounded-xl border border-primary/25 bg-card p-4 text-foreground sm:p-5',"
+		},
+		{
+			"why": "the tabs keep their band: the page is near white again",
+			"file": "src/components/ui/tabs.tsx",
+			"find": "default: 'bg-transparent dark:bg-muted',",
+			"replace": "default: 'bg-muted',"
+		},
+		{
+			"why": "the smaller tabs keep their band too",
+			"file": "src/components/ui/tabs.tsx",
+			"find": "sub: 'gap-1 bg-transparent p-1 group-data-horizontal/tabs:h-9 dark:bg-muted',",
+			"replace": "sub: 'gap-1 bg-muted p-1 group-data-horizontal/tabs:h-9',"
+		},
+		{
+			"why": "the demo brand's band is light, in our colour, with our button",
+			"file": "src/components/billing/demo-banner.tsx",
+			"find": "'glow-shine h-10 w-full rounded-[9px] bg-[#f4f1ea] px-4 text-[15px] font-semibold text-[#1c1a17] hover:bg-[#f4f1ea]/90 md:ms-auto md:w-auto';",
+			"replace": "'h-10 w-full rounded-[9px] px-4 text-[15px] font-semibold md:ms-auto md:w-auto';"
+		},
+		{
+			"why": "the demo brand's band is light, in our colour",
+			"file": "src/components/billing/demo-banner.tsx",
+			"find": "border-b border-[#33302a] bg-[#1c1a17] px-5 py-3.5 text-[#f4f1ea] md:flex-nowrap\"\n      style={{ backgroundImage: STARS }}\n",
+			"replace": "border-b border-primary/25 bg-primary/5 px-5 py-3.5 text-foreground md:flex-nowrap\"\n"
+		},
+		{
+			"why": "the demo brand's band reads on a light ground",
+			"file": "src/components/billing/demo-banner.tsx",
+			"find": "text-[#cfcbc4]",
+			"replace": "text-muted-foreground",
+			"count": 1
+		},
+		{
+			"why": "no stars on the demo brand's band",
+			"file": "src/components/billing/demo-banner.tsx",
+			"find": "// Faint stars over the ink, as on the landing's bar: still, so nothing moves without a reason.\nconst STARS =\n  'radial-gradient(1px 1px at 12% 30%, rgb(255 255 255 / 55%), transparent), radial-gradient(1px 1px at 27% 75%, rgb(255 255 255 / 35%), transparent), radial-gradient(1px 1px at 44% 20%, rgb(255 255 255 / 45%), transparent), radial-gradient(1px 1px at 63% 65%, rgb(255 255 255 / 30%), transparent), radial-gradient(1px 1px at 78% 35%, rgb(255 255 255 / 50%), transparent), radial-gradient(1px 1px at 91% 80%, rgb(255 255 255 / 35%), transparent)';\n\n",
+			"replace": ""
+		},
+		{
 			"why": "the platform's gold: the dot on the browser tab is rust",
 			"file": "src/lib/tab-signal.ts",
 			"find": "export const TAB_DOT_COLOR = '#e3b66a';",
