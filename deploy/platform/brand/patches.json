@@ -135,6 +135,30 @@
 			"replace": "  --sidebar: oklch(0.205 0 0);\n  --sidebar-foreground: oklch(0.985 0 0);\n  --sidebar-primary: oklch(0.488 0.243 264.376);\n  --sidebar-primary-foreground: oklch(0.985 0 0);\n  --sidebar-accent: oklch(0.371 0 0);\n  --sidebar-accent-foreground: oklch(0.985 0 0);\n  --sidebar-hover: oklch(0.371 0 0);\n  --sidebar-border: oklch(1 0 0 / 10%);\n  --sidebar-ring: oklch(0.556 0 0);\n"
 		},
 		{
+			"why": "no band of light crosses a person's own brand",
+			"file": "src/app/globals.css",
+			"find": ".brand-shine[data-brand-shine='play']::after {\n    content: '';",
+			"replace": ".brand-shine[data-brand-shine='play']::after {\n    content: none;"
+		},
+		{
+			"why": "no band of light crosses a button under the pointer",
+			"file": "src/app/globals.css",
+			"find": ".glow-shine-hover::after {\n    content: '';",
+			"replace": ".glow-shine-hover::after {\n    content: none;"
+		},
+		{
+			"why": "no band of light keeps crossing the main button",
+			"file": "src/app/globals.css",
+			"find": "@utility glow-shine {\n  position: relative;\n  overflow: hidden;\n  isolation: isolate;\n  &::after {\n    content: '';",
+			"replace": "@utility glow-shine {\n  position: relative;\n  overflow: hidden;\n  isolation: isolate;\n  &::after {\n    content: none;"
+		},
+		{
+			"why": "no ring pulses out of the main button",
+			"file": "src/app/globals.css",
+			"find": "  animation: glow-pulse 2.6s ease-out infinite;",
+			"replace": "  animation: none;"
+		},
+		{
 			"why": "the next-goal card is a white card like the others, never a near-black one",
 			"file": "src/components/ui/goal-card.tsx",
 			"find": "'dark rounded-xl border border-[#33302a] bg-[#1c1a17] [html.dark_&]:bg-card p-4 text-foreground sm:p-5',",
