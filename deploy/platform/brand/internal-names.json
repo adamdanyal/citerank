@@ -1,8 +1,10 @@
 {
 	"forms": [
+		"ANSVISOR_BOT_GUIDE",
 		"ANSVISOR_ENCRYPTION_KEY",
 		"ANSVISOR_REPORT_FOOTER",
 		"ANSVISOR_SKILLS",
+		"ANSVISOR_TEST_MESSAGES_DIR",
 		"AnsvisorData",
 		"MAX_ANSVISOR_DATA",
 		"WHY_ANSVISOR",
@@ -10,6 +12,7 @@
 		"__ansvisor_posthog__",
 		"ansvisor-aeo-coach",
 		"ansvisor-aeo-coach-standalone",
+		"ansvisor-messages-",
 		"ansvisor-server",
 		"ansvisor-web-server",
 		"ansvisorData",
@@ -39,6 +42,7 @@
 		"src/lib/chat/tour-script.ts",
 		"src/lib/content-health.js",
 		"src/lib/content-inputs.js",
+		"src/lib/ga4/config.ts",
 		"src/lib/hubspot/pipeline-sync.js",
 		"src/lib/slack/approvals.js",
 		"src/lib/slack/blocks/approval.js",

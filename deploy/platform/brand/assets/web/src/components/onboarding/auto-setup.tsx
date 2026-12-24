@@ -18,7 +18,7 @@ export function AutoSetupProgress({ name, writing }: { name: string; writing: bo
   const t = useTranslations('onboarding.autoSetup');
   const doing = writing ? 1 : 0;
   return (
-    <div className="flex flex-col items-center justify-center gap-6 p-6 md:p-10">
+    <div className="flex flex-1 flex-col items-center justify-center gap-6 p-6 md:p-10">
       <div className="w-full max-w-md space-y-6" aria-live="polite">
         <div className="space-y-1 text-center">
           <h1 className="text-2xl font-bold tracking-tight text-balance">{t('title')}</h1>

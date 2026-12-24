@@ -1,6 +1,6 @@
 /**
  * The platform's own e-mails in our look. Each of its templates writes its
- * styles inline, from one small set: near-black buttons, cool greys, 14px
+ * styles inline, from one small set: near-black buttons, greys, 14px
  * text and a title that repeats the subject line. The sender (email.js)
  * passes every e-mail through here, so each leaves as ours do: a rust
  * button, warm ink, 16px text, and no title the subject has already said.
@@ -28,6 +28,11 @@ const COLOURS = {
   '#e5e7eb': LINE,
   '#d1d5db': LINE,
   '#2563eb': RUST,
+  '#1c1a17': INK,
+  '#464442': INK,
+  '#6e685e': MUTED,
+  '#ebe6de': LINE,
+  '#e2ded6': LINE,
   '#059669': '#059669',
   '#dc2626': '#dc2626',
   '#92400e': '#92400e',
@@ -62,7 +67,7 @@ const spacing = (style) =>
 function restyle(tag, style) {
   if (BOX.test(style)) return OUR_BOX;
   if (!THEIRS.test(style)) return style;
-  if (tag === 'a' && /background:#111827/i.test(style)) return MAIN_BUTTON + spacing(style);
+  if (tag === 'a' && /background:#(?:111827|1c1a17)/i.test(style)) return MAIN_BUTTON + spacing(style);
   if (tag === 'a' && /background:#ffffff/i.test(style) && /border:/i.test(style)) return QUIET_BUTTON + spacing(style);
 
   const capitals = /text-transform:\s*uppercase/i.test(style);

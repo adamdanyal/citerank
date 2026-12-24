@@ -10,7 +10,7 @@
 // BRAND_APP_URL and BRAND_API_URL replace the addresses in brand.json, for a
 // server that runs on test names.
 
-import { cpSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -109,6 +109,19 @@ if (target && !check) {
 		console.log(`added ${Object.keys(added).length} texts of our own in ${languages.length} languages`);
 	}
 
+	// Pictures of theirs that carry their name or their own screens and that
+	// nothing of ours shows. One that is gone from a release stops the build, so
+	// this list never names what is not there.
+	const removed = JSON.parse(readFileSync(join(here, "removed.json"), "utf8"))[target] ?? [];
+	for (const file of removed) {
+		if (!existsSync(file)) {
+			console.error(`removed.json names ${file}, which the release no longer has`);
+			process.exit(1);
+		}
+		rmSync(file);
+	}
+	if (removed.length > 0) console.log(`left out ${removed.length} pictures of the platform's own`);
+
 	const assets = join(here, "assets", target);
 	if (existsSync(assets)) {
 		// Our pictures replace the publisher's. Our code only adds files: one that
@@ -199,7 +212,18 @@ const VISIBLE_RULES = [
 	[files_("src/lib/help/approved-articles\\.json", "src/lib/help/search\\.ts"), "help search word", WORD, lower],
 	[files_("dashboard/chat/preview/_card-samples\\.ts"), "sample text", WORD, lower],
 	// The wording file travels in every page's source, keys included.
-	[anyFile, "wording key", /(?<=keyUse|open)Ansvisor(?=['"])/g, brand.shortName],
+	[anyFile, "wording key", /(?<=keyUse|open|by)Ansvisor(?=['"])/g, brand.shortName],
+	[anyFile, "action name", /(?<=let)Ansvisor(?=In\b)/g, brand.shortName],
+	[anyFile, "cookie or stored key", /(?<=['"`])ansvisor(?=[.:](?:first-moves|rival-alerts|value-cards|prompts\.|sidebar\.|insights\.|playbook|sheetSize|url-params|visibility-address))/g, lower],
+	[anyFile, "visit test", /ansvisor(?=_test\b|-test-)/g, lower],
+	[anyFile, "visit tag", /ansvisor(?=_(?:t|s|sq)\b)/g, lower],
+	[anyFile, "link tag", /(?<=utm_source=)ansvisor(?=_email)/g, lower],
+	[anyFile, "download name", /(?<=['"`/])ansvisor(?=-export|-sheets)/g, lower],
+	[anyFile, "guide address", /(?<=\/guides\/)ansvisor(?=-bot)/g, lower],
+	[anyFile, "metric name", /ansvisor(?=_(?:http|jobs|tracking)_)/g, lower],
+	[files_("src/lib/warehouse-export\\.(?:js|ts)"), "export name", /ansvisor(?=-\$\{organizationId|: 'test')/g, lower],
+	[files_("src/components/settings/warehouse-export-dialog\\.tsx"), "sample text", WORD, lower],
+	[files_("src/lib/bot-sender-setup\\.js"), "sign-in name", /(?<=username: ')ansvisor/g, lower],
 	[files_("messages/[A-Za-z-]+\\.json"), "wording key", /"ansvisor":/g, `"${lower}":`],
 	[files_("src/components/chat/skills/chat-skills\\.tsx", "src/components/chat/agents/agent-form\\.tsx"), "wording key", /'ansvisor'/g, `'${lower}'`],
 	[files_("dashboard/content/editor/\\[draftId\\]/_your-input\\.tsx"), "wording key", /'data\.ansvisor'/g, `'data.${lower}'`],

@@ -1,0 +1,73 @@
+---
+title: "CiteRankBot"
+description: "The name CiteRank.com reads web pages under, which features read pages, and how to let it through robots.txt, Cloudflare or another firewall."
+updated: 2026-12-24
+---
+
+CiteRankBot is the name CiteRank.com gives when a feature you use needs to read a web page. It isn't a search engine crawler: it doesn't walk the web or build an index. It reads a page when a feature needs it, mostly on your own brand's site, and a few pages at a time.
+
+Every request carries this `User-Agent` header:
+
+```text
+Mozilla/5.0 (compatible; CiteRankBot/1.0; +https://citerank.com/docs/guides/citerank-bot)
+```
+
+The name to use in robots.txt is `CiteRankBot`. In a firewall rule, match `compatible; CiteRankBot/`.
+
+## What it reads
+
+| Feature | What it reads | How often |
+|---|---|---|
+| Site Audit: AI bot access | The audited page, first as CiteRankBot, then once as each AI bot | Each audit |
+| Site Audit: other checks | Your sitemap, and the page a canonical tag points to | Each audit |
+| Your site's pages | Your sitemap and each listed page's title, description and first heading | A page every 30 days |
+| Brand facts and site trust | Your home page, About, Contact, author, pricing and product pages | Once a day per brand at most, or when you ask again |
+| AI traffic tracking check | Your home page, to find the tracking snippet | At setup and when you check again |
+| Content Editor: import a page | The page you enter, on your brand's domains only | When you import it |
+| Content Editor: trust checks | The links in a draft, 20 at most | Each link once a day at most |
+| Chat and agents | A page a person or an agent asks about | When asked |
+| Action Center | Pages AI answers cite for your prompts, yours and your competitors' | At most 12 new pages a day per brand |
+
+## How it behaves
+
+- **It only reads.** It sends `GET` requests without cookies or sign-ins. It doesn't run JavaScript, submit forms or click anything.
+- **Public pages only.** It never connects to a private or internal network address, and it checks every redirect the same way.
+- **It is gentle.** Reads happen one after another or a few at a time, stop after 10 seconds by default, and take 3 MB of a page at most.
+
+Before reading a site's pages that AI answers cite, the Action Center reads its robots.txt and skips the site when it disallows the whole site for `CiteRankBot`, or for `*` when no group names CiteRankBot. The other reads are of your own site, or of a page a person asked about.
+
+## The AI bot access test
+
+To find a firewall that turns AI bots away, Site Audit asks the page once as each of GPTBot, OAI-SearchBot, ChatGPT-User, PerplexityBot, ClaudeBot and Googlebot. These requests name the bot first and CiteRank.com after it. That is why a firewall rule should match `compatible; CiteRankBot/`: a rule for `CiteRankBot` alone would let the test through too, and hide what your firewall does to the real bots.
+
+## Let it through
+
+### robots.txt
+
+Give CiteRankBot a group of its own:
+
+```text
+User-agent: CiteRankBot
+Allow: /
+```
+
+To keep it out of the Action Center's reads, use `Disallow: /` in that group instead. To stop the reads you start on your own site, block the user agent in your firewall.
+
+### Cloudflare
+
+1. Open your domain, go to **Security rules** and click **Create rule**, then **Custom rules**.
+2. Set **Field** to **User Agent**, **Operator** to **contains** and **Value** to `compatible; CiteRankBot/`.
+3. Under **Choose action**, pick **Skip**, then **All Super Bot Fight Mode rules**.
+4. Place the rule before the rules it should skip, then click **Deploy**.
+
+Cloudflare's **Bot Fight Mode**, on the Free plan, can't be skipped with a custom rule.
+
+### Other firewalls
+
+Add an allow or skip rule for requests whose `User-Agent` contains `compatible; CiteRankBot/`, and place it before the rules that would block it. Anyone can send any user agent, so skip only the bot and challenge checks and keep your protections against attacks.
+
+## When Site Audit is blocked
+
+Site Audit reads the audited page as a browser shows it, through a page-reading service with its own addresses, not as CiteRankBot. When your site answers that read with a block or a challenge page, the audit scores nothing and doesn't use one of your audits. Look at your firewall's event log at the time of the audit, loosen what blocked that page, then audit it again.
+
+To check that a request was ours, [contact us](/support) with its time, the address it came from and the page it asked for.
