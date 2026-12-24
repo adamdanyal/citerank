@@ -943,5 +943,20 @@
 		"pt-BR": "Seu espaço de trabalho não tem um plano, então nada novo está sendo verificado. Tudo continua aqui.",
 		"tr": "Çalışma alanınızda plan yok, bu yüzden yeni hiçbir şey kontrol edilmiyor. Her şey burada duruyor.",
 		"zh-CN": "您的工作区没有方案，因此不会进行新的检查。所有内容均已保留。"
+	},
+	"onboarding.websiteOnly": {
+		"en": "Enter a website address, like acme.com. A social media handle won’t work.",
+		"ar": "أدخل عنوان موقع إلكتروني، مثل acme.com. لا يمكن استخدام اسم حساب على وسائل التواصل الاجتماعي.",
+		"de": "Gib eine Website-Adresse ein, zum Beispiel acme.com. Ein Social-Media-Name funktioniert nicht.",
+		"es": "Escribe la dirección de un sitio web, como acme.com. Un usuario de redes sociales no sirve.",
+		"fr": "Saisissez l’adresse d’un site web, comme acme.com. Un pseudo de réseau social ne convient pas.",
+		"it": "Inserisci l’indirizzo di un sito web, come acme.com. Un nome utente dei social non va bene.",
+		"ja": "acme.com のようなウェブサイトのアドレスを入力してください。SNSのアカウント名は使えません。",
+		"ko": "acme.com 같은 웹사이트 주소를 입력하세요. 소셜 미디어 계정 이름은 사용할 수 없습니다.",
+		"nl": "Vul een websiteadres in, zoals acme.com. Een accountnaam op sociale media werkt niet.",
+		"pl": "Wpisz adres strony internetowej, np. acme.com. Nazwa konta w mediach społecznościowych nie zadziała.",
+		"pt-BR": "Digite o endereço de um site, como acme.com. Um usuário de rede social não funciona.",
+		"tr": "acme.com gibi bir web sitesi adresi girin. Sosyal medya kullanıcı adı kabul edilmez.",
+		"zh-CN": "请输入网站地址，例如 acme.com。社交媒体账号名无法使用。"
 	}
 }

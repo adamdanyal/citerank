@@ -82,7 +82,7 @@ export type ReportField =
 export type ReportProblems = Partial<Record<ReportField, string>>;
 
 const PROBLEMS: Record<ReportField, string> = {
-	website: "Enter a website, such as example.com.",
+	website: "Enter a website address, such as example.com.",
 	companyName: "Enter the company’s name.",
 	companySize: "Choose the company’s size.",
 	targetCountry: "Choose a country.",
@@ -104,10 +104,31 @@ const CLIENT_AGREES = "Tick this box to confirm your client agrees.";
 const unreachable = (site?: string) =>
 	`We could not open ${site ?? "that website"}. Check the address is right and the website is online.`;
 
+/** Sites where a page is someone's profile. The app holds the same list (its website-address.ts). */
+const PROFILE_SITES = new Set([
+	"facebook.com",
+	"fb.com",
+	"instagram.com",
+	"linkedin.com",
+	"linktr.ee",
+	"pinterest.com",
+	"reddit.com",
+	"snapchat.com",
+	"t.me",
+	"telegram.me",
+	"threads.net",
+	"tiktok.com",
+	"twitter.com",
+	"wa.me",
+	"whatsapp.com",
+	"x.com",
+	"youtube.com",
+]);
+
 /** A website as typed ("https://www.Acme.com/about"), as the bare host the report measures ("acme.com"). */
 export function websiteHost(website: string): string | null {
 	let address = website.trim();
-	if (!address) return null;
+	if (!address || address.includes("@")) return null;
 	if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(address)) address = `https://${address}`;
 	let url: URL;
 	try {
@@ -120,6 +141,7 @@ export function websiteHost(website: string): string | null {
 		.toLowerCase()
 		.replace(/\.$/, "")
 		.replace(/^www\./, "");
+	if (PROFILE_SITES.has(host.split(".").slice(-2).join(".")) && url.pathname.length > 1) return null;
 	return HOST.test(host) ? host : null;
 }
 

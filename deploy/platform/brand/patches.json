@@ -901,6 +901,132 @@
 			"file": "src/lib/staff-accounts.ts",
 			"find": "tab === 'starter' ? ['starter', 'free'] : [tab]",
 			"replace": "tab === 'starter' ? ['starter', 'free', 'lite', 'check'] : [tab]"
+		},
+		{
+			"why": "a brand's website is only ever a website address: the check",
+			"file": "src/app/[locale]/(onboarding)/dashboard/onboarding/page.tsx",
+			"find": "import { syncDomains } from '@/lib/actions/brand-domain';\n",
+			"replace": "import { syncDomains } from '@/lib/actions/brand-domain';\nimport { websiteAddress } from '@/lib/website-address';\n"
+		},
+		{
+			"why": "a brand's website is only ever a website address: the check",
+			"file": "src/app/[locale]/(dashboard)/dashboard/brands/new/page.tsx",
+			"find": "import { syncDomains } from '@/lib/actions/brand-domain';\n",
+			"replace": "import { syncDomains } from '@/lib/actions/brand-domain';\nimport { websiteAddress } from '@/lib/website-address';\n"
+		},
+		{
+			"why": "a brand's website is only ever a website address: the check",
+			"file": "src/app/[locale]/(dashboard)/dashboard/settings/brands/[id]/page.tsx",
+			"find": "import { syncDomains } from '@/lib/actions/brand-domain';\n",
+			"replace": "import { syncDomains } from '@/lib/actions/brand-domain';\nimport { websiteAddress } from '@/lib/website-address';\n"
+		},
+		{
+			"why": "a brand's website is only ever a website address: set-up goes on only with one",
+			"file": "src/app/[locale]/(onboarding)/dashboard/onboarding/page.tsx",
+			"find": "      const websiteFilled = website.trim() !== '';\n",
+			"replace": "      const websiteFilled = websiteAddress(website) !== null;\n      const websiteWrong = websiteLeft && website.trim() !== '' && !websiteFilled;\n"
+		},
+		{
+			"why": "a brand's website is only ever a website address: set-up says so once the box is left",
+			"file": "src/app/[locale]/(onboarding)/dashboard/onboarding/page.tsx",
+			"find": "  const [description, setDescription] = useState('');\n  // The website typed into the marketing site's box: given in the address,\n",
+			"replace": "  const [description, setDescription] = useState('');\n  const [websiteLeft, setWebsiteLeft] = useState(false);\n  // The website typed into the marketing site's box: given in the address,\n"
+		},
+		{
+			"why": "a brand's website is only ever a website address: set-up's box",
+			"file": "src/app/[locale]/(onboarding)/dashboard/onboarding/page.tsx",
+			"find": "                    onChange={(e) => setWebsite(e.target.value)}\n                    className={cn(SETUP_FIELD_CLASS, 'rounded-s-none')}\n                  />\n                </div>\n",
+			"replace": "                    onChange={(e) => {\n                      setWebsite(e.target.value);\n                      setWebsiteLeft(false);\n                    }}\n                    onBlur={() => setWebsiteLeft(true)}\n                    aria-invalid={websiteWrong || undefined}\n                    className={cn(SETUP_FIELD_CLASS, 'rounded-s-none')}\n                  />\n                </div>\n                {websiteWrong && (\n                  <p role=\"alert\" className=\"text-sm text-destructive\">\n                    {tSetup('websiteOnly')}\n                  </p>\n                )}\n"
+		},
+		{
+			"why": "a brand's website is only ever a website address: set-up keeps its bare address",
+			"file": "src/app/[locale]/(onboarding)/dashboard/onboarding/page.tsx",
+			"find": "  const domain = website\n    .replace(/^https?:\\/\\//, '')\n    .replace(/\\/.*$/, '')\n    .trim();\n",
+			"replace": "  const domain = websiteAddress(website) ?? '';\n"
+		},
+		{
+			"why": "a brand's website is only ever a website address: Add a brand keeps its bare address",
+			"file": "src/app/[locale]/(dashboard)/dashboard/brands/new/page.tsx",
+			"find": "  const domain = website\n    .replace(/^https?:\\/\\//, '')\n    .replace(/\\/.*$/, '')\n    .trim();\n",
+			"replace": "  const domain = websiteAddress(website) ?? '';\n  const [websiteLeft, setWebsiteLeft] = useState(false);\n  const websiteWrong = websiteLeft && website.trim() !== '' && domain === '';\n"
+		},
+		{
+			"why": "a brand's website is only ever a website address: Add a brand's box",
+			"file": "src/app/[locale]/(dashboard)/dashboard/brands/new/page.tsx",
+			"find": "                  onChange={(e) => setWebsite(e.target.value)}\n                  className=\"rounded-s-none\"\n                />\n              </div>\n",
+			"replace": "                  onChange={(e) => {\n                    setWebsite(e.target.value);\n                    setWebsiteLeft(false);\n                  }}\n                  onBlur={() => setWebsiteLeft(true)}\n                  aria-invalid={websiteWrong || undefined}\n                  className=\"rounded-s-none\"\n                />\n              </div>\n              {websiteWrong && (\n                <p role=\"alert\" className=\"text-sm text-destructive\">\n                  {tWebsite('websiteOnly')}\n                </p>\n              )}\n"
+		},
+		{
+			"why": "a brand's website is only ever a website address: Add a brand goes on only with one",
+			"file": "src/app/[locale]/(dashboard)/dashboard/brands/new/page.tsx",
+			"find": "disabled={!brandName.trim() || !website.trim()}",
+			"replace": "disabled={!brandName.trim() || !domain}"
+		},
+		{
+			"why": "a brand's website is only ever a website address: a domain added in the brand's settings",
+			"file": "src/app/[locale]/(dashboard)/dashboard/settings/brands/[id]/page.tsx",
+			"find": "      brandId: brand.id,\n      domain: newDomain.trim(),\n",
+			"replace": "      brandId: brand.id,\n      domain: address,\n"
+		},
+		{
+			"why": "a brand's website is only ever a website address: a domain added in the brand's settings is refused with the reason",
+			"file": "src/app/[locale]/(dashboard)/dashboard/settings/brands/[id]/page.tsx",
+			"find": "    if (!newDomain.trim()) return;\n    const entry",
+			"replace": "    if (!newDomain.trim()) return;\n    const address = websiteAddress(newDomain);\n    if (!address) {\n      toast.error(tWebsite('websiteOnly'));\n      return;\n    }\n    const entry"
+		},
+		{
+			"why": "a brand's website is only ever a website address: the check where domains are saved",
+			"file": "src/lib/actions/brand-domain.ts",
+			"find": "import { assertWritable } from '@/lib/subscription-guard';\n",
+			"replace": "import { assertWritable } from '@/lib/subscription-guard';\nimport { websiteAddress } from '@/lib/website-address';\n\n/** The bare address to save, or a refusal: the pages check it first. */\nfunction addressOf(typed: string): string {\n  const address = websiteAddress(typed);\n  if (!address) throw new Error('Enter a website address, like acme.com');\n  return address;\n}\n"
+		},
+		{
+			"why": "a brand's website is only ever a website address: one domain saved",
+			"file": "src/lib/actions/brand-domain.ts",
+			"find": "      domain: data.domain.trim(),\n",
+			"replace": "      domain: addressOf(data.domain),\n"
+		},
+		{
+			"why": "a brand's website is only ever a website address: one domain changed",
+			"file": "src/lib/actions/brand-domain.ts",
+			"find": "payload.domain = data.domain.trim();",
+			"replace": "payload.domain = addressOf(data.domain);"
+		},
+		{
+			"why": "a brand's website is only ever a website address: a list of domains is checked before the old one goes",
+			"file": "src/lib/actions/brand-domain.ts",
+			"find": "  domains: { domain: string; country?: string; isPrimary: boolean }[],\n): Promise<BrandDomain[]> {\n  await assertWritable({ brandId });\n  const supabase = await createClient();\n",
+			"replace": "  typed: { domain: string; country?: string; isPrimary: boolean }[],\n): Promise<BrandDomain[]> {\n  await assertWritable({ brandId });\n  const domains = typed.map((d) => ({ ...d, domain: addressOf(d.domain) }));\n  const supabase = await createClient();\n"
+		},
+		{
+			"why": "a brand's website is only ever a website address: the check where a brand is made",
+			"file": "src/lib/actions/brand.ts",
+			"find": "import { BrandStoppedError, assertWritable } from '@/lib/subscription-guard';\n",
+			"replace": "import { BrandStoppedError, assertWritable } from '@/lib/subscription-guard';\nimport { websiteAddress } from '@/lib/website-address';\n"
+		},
+		{
+			"why": "a brand's website is only ever a website address: no brand is made with anything else",
+			"file": "src/lib/actions/brand.ts",
+			"find": "  await assertWritable({ onboarding: true });\n  const supabase = await createClient();\n\n  // Every brand of the organization, whatever this person sees (00390); the\n",
+			"replace": "  await assertWritable({ onboarding: true });\n  const domainsGiven = input.domains.map((d) => ({ ...d, domain: websiteAddress(d.domain) ?? '' }));\n  if (domainsGiven.some((d) => !d.domain)) {\n    throw new Error('Enter a website address, like acme.com');\n  }\n  const supabase = await createClient();\n\n  // Every brand of the organization, whatever this person sees (00390); the\n"
+		},
+		{
+			"why": "a brand's website is only ever a website address: the bare address is what a new brand keeps",
+			"file": "src/lib/actions/brand.ts",
+			"find": "        input.domains.map((d) => ({\n          brand_id: brand.id,\n          domain: d.domain.trim(),\n",
+			"replace": "        domainsGiven.map((d) => ({\n          brand_id: brand.id,\n          domain: d.domain,\n"
+		},
+		{
+			"why": "a brand's website is only ever a website address: the words for it on Add a brand",
+			"file": "src/app/[locale]/(dashboard)/dashboard/brands/new/page.tsx",
+			"find": "  const t = useTranslations('brands.new');\n",
+			"replace": "  const t = useTranslations('brands.new');\n  const tWebsite = useTranslations('onboarding');\n"
+		},
+		{
+			"why": "a brand's website is only ever a website address: the words for it in the brand's settings",
+			"file": "src/app/[locale]/(dashboard)/dashboard/settings/brands/[id]/page.tsx",
+			"find": "  const [domains, setDomains] = useState<BrandDomain[]>(brand.domains);\n",
+			"replace": "  const [domains, setDomains] = useState<BrandDomain[]>(brand.domains);\n  const tWebsite = useTranslations('onboarding');\n"
 		}
 	],
 	"server": [
