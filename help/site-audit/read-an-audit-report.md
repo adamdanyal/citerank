@@ -1,21 +1,27 @@
 ---
 title: Read a site audit report
 route: /dashboard/audit
-keywords: [audit report, audit score, signals, audit categories, grade, readability, first person, score range, evidence level, formula, llms.txt, AI bot access, robots.txt, firewall, JavaScript, server-side rendering, AI Overviews, AI Mode, Googlebot, Mark fixed]
-synonyms: [audit results, page score, what failed, E-E-A-T score, Flesch, Ateşman, reading score, score changed, plus or minus, score margin, strong evidence, likely helps, hygiene, informational, category weights, how the score is calculated, llms.txt score, GPTBot blocked, ClaudeBot blocked, PerplexityBot blocked, Cloudflare blocks AI bots, CDN blocks crawlers, WAF, client-side rendering, JS rendering, SSR, prerender, hidden content, Google AI eligibility, noindex, nosnippet, max-snippet, data-nosnippet, X-Robots-Tag, can't verify, Search Console, generative AI features, dateModified, lastmod]
+keywords: [audit report, citations dropped, text changed, content change, breadcrumb, audit score, target prompts, Aim at this page, Track, signals, audit categories, grade, readability, first person, score range, evidence level, formula, llms.txt, AI bot access, robots.txt, firewall, JavaScript, server-side rendering, AI Overviews, AI Mode, Googlebot, Mark fixed, AnsvisorBot]
+synonyms: [audit results, lost citations after an edit, why did citations drop, page rewrite lost citations, page score, does the page answer the prompt, prompts for this page, which prompts target this page, prompt target URL, what failed, E-E-A-T score, Flesch, Ateşman, reading score, score changed, plus or minus, score margin, strong evidence, likely helps, hygiene, informational, category weights, how the score is calculated, llms.txt score, GPTBot blocked, ClaudeBot blocked, PerplexityBot blocked, Cloudflare blocks AI bots, CDN blocks crawlers, WAF, client-side rendering, JS rendering, SSR, prerender, hidden content, Google AI eligibility, noindex, nosnippet, max-snippet, data-nosnippet, X-Robots-Tag, can't verify, Search Console, generative AI features, dateModified, lastmod]
 plan: all
-updated: 2026-12-01
-last_checked: 2026-12-01
+updated: 2026-12-22
+last_checked: 2026-12-22
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/guides/site-audit.mdx]
+sources: [docs/guides/site-audit.mdx, docs/guides/ansvisor-bot.mdx]
 ---
 Each audit has its own report. It opens right after you run an audit, or from a row on the **Pages** tab. It scores the page out of 100, breaks the score down by category and lists every signal checked. The icons at the top re-run the audit on the same page or, for admins and managers, delete it; **Delete audit** can't be undone.
 
 ## Total score
 
-The gauge shows the page's score out of 100 and a grade: **Good** (70 and above), **Needs work** (40 to 69) or **Poor** (below 40). When the page was audited before, a badge beside the grade shows the change since then, such as "+8 since" that audit's date. Beside it are the number of signals that **passed**, raised **warnings** or **failed**, and how many of the 49 signals were evaluated.
+The gauge shows the page's score out of 100 and a grade: **Good** (70 and above), **Needs work** (40 to 69) or **Poor** (below 40). When the page was audited before, a badge beside the grade shows the change since then, such as "+8 since" that audit's date. Beside it are the number of signals that **passed**, raised **warnings** or **failed**, and how many of the rubric's signals were evaluated.
+
+## Citations dropped after the text changed
+
+Each audit keeps a fingerprint of the page's main text. When it differs from the page's previous audit, the text changed between the two. If AI answers then cited the page clearly less, an amber note under the score says so: the citations in the days before the previous audit, and in as many days after this one (up to 14 each). **Compare with the … audit** opens the previous report.
+
+The note needs a drop of at least 40% and at least 5 citations, and a week of answers after this audit. A page audited once has none. The same line shows on a lost page in **Recover Lost Citations** in the Action Center, with **See the audits**. Nothing is read again for it: only your stored audits and citations.
 
 ## Categories
 
@@ -25,7 +31,19 @@ The gauge shows the page's score out of 100 and a grade: **Good** (70 and above)
 - **Content** (25%): whether the page answers its question directly and completely.
 - **Authority** (20%): whether it reads as expert and sourced, such as author byline, citations, statistics and freshness.
 - **E-E-A-T** (20%): experience, expertise and trust, such as case studies and author credentials.
-- **Trust** (10%): crawl-time basics such as AI bot access, HTTPS, canonical URL and meta description. **llms.txt presence** is listed here for information only.
+- **Trust** (10%): crawl-time basics such as AI bot access, HTTPS, canonical URL, hreflang annotations and meta description. **llms.txt presence** is listed here for information only.
+
+## Your next goal
+
+Under the category bars, a dark card names the fixes that would lift your score most, such as **Fix 3 E-E-A-T issues to reach 60**: up to three issues in one category, the biggest first, and the total score once they're fixed. **See the fixes** shows only the issues and scrolls to that category. A partial audit, or one with nothing left to fix, has no goal.
+
+## Target prompts
+
+Under the score, **Target prompts** shows the questions people ask AI that this page should answer. **Aimed at this page · tracked** lists your tracked prompts linked to the page, or for which it's the closest page to their words. **Does the page answer it** reads the page this audit fetched: **Yes** when one section has most of the prompt's words, named by its heading; **Partly** when the page has about half of them, or they're only in the menu or footer; **No** when they aren't there. It lists the missing words, and **How to answer it** gives advice for your kind of site. **Visibility (7 days)** shows the answers naming your brand out of all answers, and fills in as tracking runs. An audit from before this feature shows **Audit again to see**.
+
+## Track a suggestion or aim a prompt
+
+**Suggested · not tracked yet** lists suggestions from **Prompt Suggestions** that fit the page's headings or title, or for a store its catalog labels, with **Why this page** and **Demand**: **High**, **Medium** or **Low**, compared with the other suggestions there. It's a rough guess until you track the prompt. **Track** adds one to your tracked prompts and links it to the page; it counts toward your plan's prompt limit, and when the plan is full it waits for a spot. **Aim at this page** links one of your other tracked prompts to the page. Admins and managers can track and aim; members see the lists.
 
 ## How the score is worked out
 
@@ -55,7 +73,7 @@ A change to how the score is worked out counts like a change to the page. Since 
 
 ## Google AI Overviews & AI Mode eligibility
 
-This section, below **Category breakdown**, checks Google's basics. Google can show a page in AI Overviews and AI Mode when it's indexed and may show a snippet; nothing else is needed, so its fixes never suggest llms.txt or special markup. It isn't part of the score or the 49 signals.
+This section, below **Category breakdown**, checks Google's basics. Google can show a page in AI Overviews and AI Mode when it's indexed and may show a snippet; nothing else is needed, so its fixes never suggest llms.txt or special markup. It isn't part of the score or the signals.
 
 - **Indexable**: the page answers 200, no noindex in a robots or googlebot meta tag or the X-Robots-Tag header, and a canonical tag pointing to the page itself or a valid page.
 - **Snippet allowed**: no nosnippet; max-snippet of 0 fails and under 50 warns; no data-nosnippet over the main text.
@@ -93,6 +111,10 @@ The finding shows the score with its formula and language, then its parts: words
 
 A bot robots.txt keeps out, by name or with "User-agent: *", fails. A bot only your CDN or firewall refuses warns: a firewall that checks a crawler's own addresses can still let the real one in. A slow answer isn't a block. If every bot asked gets in, it passes, even when robots.txt only has "User-agent: *". If your site refuses Ansvisor's own request, robots.txt decides, and one that doesn't name the AI bots warns.
 
+## Let Ansvisor's own request in
+
+Ansvisor's own request in **AI bot access**, like its other reads of your site, comes as AnsvisorBot. When your firewall or CDN turns it away, the AI bots can't be tested. The AnsvisorBot page in Ansvisor's documentation shows how to let it in through robots.txt, Cloudflare or another firewall.
+
 ## Main text without JavaScript
 
 **Main text without JavaScript** checks how much of the page's main text is in the HTML an AI bot gets before any JavaScript runs. AI crawlers such as GPTBot, ClaudeBot and PerplexityBot don't run JavaScript, so text that only appears once it runs is text they never see. It compares the page as a browser shows it with the HTML the first AI bot let in got during **AI bot access**, so a site that prerenders pages for bots is read as the bots get it. Menus and footers don't count. 10% or less missing passes, up to 30% raises a warning, and more fails. Open it to see the share and the first passages missing. When no AI bot was let in, or the bot got a bot-protection check such as "Checking your browser" instead of the page, it shows n/a.
@@ -101,6 +123,16 @@ A bot robots.txt keeps out, by name or with "User-agent: *", fails. A bot only y
 
 **Outbound authority links** passes with links to 2 authority sites and warns at 1. Open it to see which sites counted, other sites the page links to that don't, and **What counts**: government and academic sites (.gov, .edu and their country forms, such as .gov.tr or .ac.uk), international bodies (any .int site, un.org, europa.eu…), reference and research sites, standards and the platforms' own docs (Wikipedia, doi.org, arXiv, rfc-editor.org, schema.org, developers.google.com…), major news, and the sites your brand trusts. Add those in **Settings › Content**; **Edit in Settings** takes you there.
 
+## Hreflang annotations
+
+On multi-language or multi-country pages, **Hreflang annotations** checks the page's language links (hreflang) for valid language-region codes (flagging mistakes such as en-UK or english), a link back to the page itself, and an x-default fallback. Remote return links aren't fetched in a single-page audit. Single-language pages with no hreflang links show this signal as n/a.
+
+## Breadcrumbs
+
+**Breadcrumb structured data** checks the breadcrumb trail in a page's structured data, which tells AI engines where the page sits in your site. It passes when the trail has at least two items, numbered 1, 2, 3 in order, each with a name and a full address on your own site. The last item, the page itself, may leave out its address. Numbers out of order, partial addresses and addresses on another site raise a warning. A trail with fewer than two items, or an item missing its number, name or address, fails. Your home page, and a page without breadcrumb markup, show n/a, so a missing breadcrumb never lowers the score.
+
 ## Product pages
+
+On product pages, **Product structured data** checks that Product or ProductGroup structured data includes a name, image, description, brand, an identifier such as SKU, MPN, or GTIN, offer price, currency, and availability, plus valid aggregate rating and review values when present. Other pages show this signal as n/a.
 
 On a product page, one with Product structured data, **Product description opening** checks that the description's first 40 words, or 250 characters, name the product type and at least two key attributes, such as a measure, a material, a fit or a use. ChatGPT appears to read only about that much of a description when it matches products to a shopping question. The finding shows where the opening ends. Other pages show this signal as n/a.

@@ -1,7 +1,7 @@
 {
-  "version": "v1.4",
-  "description": "49-signal AEO/GEO scoring rubric for measuring whether a page will get cited by AI answer engines. Each signal carries an evidence level; informational signals are shown but left out of the score.",
-  "totalSignals": 49,
+  "version": "v1.5",
+  "description": "50+ signal AEO/GEO scoring rubric for measuring whether a page will get cited by AI answer engines. Each signal carries an evidence level; informational signals are shown but left out of the score.",
+  "totalSignals": 52,
   "categories": [
     {
       "key": "structure",
@@ -126,6 +126,28 @@
       "howToFix": "Add FAQPage schema with 3–5 question/answer pairs that mirror real buyer queries.",
       "source": "Google SGE evaluation guide",
       "impactTier": "medium",
+      "evidenceLevel": "hygiene"
+    },
+    {
+      "key": "product-structured-data",
+      "category": "structure",
+      "label": "Product structured data",
+      "what": "Product or ProductGroup JSON-LD includes name, image, description, brand, identifier (gtin, mpn, or sku), and complete offers (price, priceCurrency, availability), plus valid aggregateRating/review when present.",
+      "why": "AI shopping answers and product rich results rely on complete, valid Product schema to quote price, availability, and ratings accurately.",
+      "howToFix": "Fill in the missing or invalid Product JSON-LD fields (including Offer, AggregateOffer, or ProductGroup variant fields).",
+      "source": "Google Product structured data documentation",
+      "impactTier": "medium",
+      "evidenceLevel": "hygiene"
+    },
+    {
+      "key": "breadcrumb-structured-data",
+      "category": "structure",
+      "label": "Breadcrumb structured data",
+      "what": "BreadcrumbList JSON-LD has at least two ListItems, each with a position (1, 2, 3… in order), a name and an item: an absolute URL on the page's own host. The last item may leave out its item.",
+      "why": "A valid breadcrumb trail tells engines where the page sits in the site, which helps them pick the right page for a question.",
+      "howToFix": "List every level from the home page down as a ListItem, numbered from 1 with no gaps, each with its name and full https:// URL on your own site.",
+      "source": "Google Breadcrumb structured data documentation",
+      "impactTier": "standard",
       "evidenceLevel": "hygiene"
     },
     {
@@ -456,6 +478,17 @@
       "why": "Without canonical, AI engines may split citations across duplicate URLs and downrank each.",
       "howToFix": "Add <link rel=canonical href=…> to every page. Self-canonical on canonical pages.",
       "source": "Google canonical docs",
+      "impactTier": "standard",
+      "evidenceLevel": "hygiene"
+    },
+    {
+      "key": "hreflang",
+      "category": "trust",
+      "label": "Hreflang annotations",
+      "what": "Valid BCP 47 <link rel=\"alternate\" hreflang=\"…\" href=\"…\"> tags with a self-reference and x-default on multi-language or multi-country pages. Single-language pages show n/a.",
+      "why": "Valid hreflang tags tell search and AI engines which language or region version to serve and avoid splitting authority across translations.",
+      "howToFix": "Use valid BCP 47 language-region codes (e.g. en-GB, not en-UK), include a self-referencing alternate link for the current page, and add an x-default fallback.",
+      "source": "Google localized versions (hreflang) docs",
       "impactTier": "standard",
       "evidenceLevel": "hygiene"
     },

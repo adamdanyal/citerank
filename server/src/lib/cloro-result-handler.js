@@ -18,7 +18,7 @@
 
 import supabaseAdmin from '../config/supabase.js';
 import { analyzeSentimentAI } from './ai-tracker.js';
-import { parseResponse, countBrandMentions } from './response-parser.js';
+import { parseResponse, countBrandMentions, unanalysedSentiment } from './response-parser.js';
 import {
   normalizeShoppingCards,
   normalizeInlineProducts,
@@ -31,6 +31,7 @@ import { queueFanoutIntents } from './fanout-intent-cache.js';
 import { classifyMerchant } from './merchant-detection.js';
 import { catalogIndexFor, matchCard } from './catalog/card-match.js';
 import { noteAnswerOutsideRun } from './out-of-run-rollups.js';
+import { noteSentimentResult } from './sentiment-failures.js';
 
 /**
  * @param {object} args
@@ -55,15 +56,20 @@ export async function handleScraperResult({
   competitors,
 }) {
   const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
+  // Neutral, with no model asked, when the answer doesn't name the brand or
+  // staff turned its sentiment off (response-parser.js).
+  const unanalysed = unanalysedSentiment(mentionCount, brandInfo);
   const sentimentResult =
-    mentionCount > 0
-      ? await analyzeSentimentAI(
-          aiResponse.text,
-          brandInfo.brandName,
-          brandInfo.domains,
-          brandInfo.aliases,
-        )
-      : { sentiment: 'neutral', confidence: 0, reason: 'Brand not mentioned' };
+    unanalysed ??
+    (await analyzeSentimentAI(
+      aiResponse.text,
+      brandInfo.brandName,
+      brandInfo.domains,
+      brandInfo.aliases,
+    ));
+  // A failed analysis is saved neutral, and counted: the brand's run reports
+  // it when it settles (sentiment-failures.js).
+  if (!unanalysed) noteSentimentResult(brandId, sentimentResult);
 
   const metrics = parseResponse(aiResponse, brandInfo, sentimentResult.sentiment, competitors);
 
@@ -126,7 +132,7 @@ export async function handleScraperResult({
  * (lib/demo) are stored in exactly the shape tracking stores.
  *
  * @param {object} args
- * @param {{ text: string, citations: Array, model: string, shopping_cards?: Array, inline_products?: Array, search_queries?: Array }} args.aiResponse
+ * @param {{ text: string, citations: Array, model: string, shopping_cards?: Array, inline_products?: Array, search_queries?: Array, follow_up_questions?: string[] }} args.aiResponse
  * @param {string} args.scraperId
  * @param {string} args.promptId
  * @param {string} args.brandId
@@ -145,6 +151,11 @@ export function resultRow({ aiResponse, scraperId, promptId, brandId, region, me
     sentiment: metrics.sentiment,
     visibility_score: metrics.visibilityScore,
     model_used: aiResponse.model,
+    // The entities the answer names (#3533); null when it named none.
+    answer_entities:
+      Array.isArray(aiResponse.entities) && aiResponse.entities.length > 0
+        ? aiResponse.entities
+        : null,
     region: region ?? null,
     competitor_mentions: metrics.competitorMentions,
     mention_position: metrics.mentionPosition,
@@ -152,6 +163,11 @@ export function resultRow({ aiResponse, scraperId, promptId, brandId, region, me
     shopping_cards: aiResponse.shopping_cards ?? [],
     inline_products: aiResponse.inline_products ?? [],
     search_queries: Array.isArray(aiResponse.search_queries) ? aiResponse.search_queries : [],
+    // ChatGPT's suggested follow-up questions (#3530); null when it gave none.
+    follow_up_questions:
+      Array.isArray(aiResponse.follow_up_questions) && aiResponse.follow_up_questions.length > 0
+        ? aiResponse.follow_up_questions
+        : null,
   };
 }
 
