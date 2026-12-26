@@ -1682,6 +1682,18 @@
 			"file": "src/lib/notifications/summary-html.js",
 			"find": "display:inline-block;background:${INK};color:#fff;text-decoration:none;padding:13px 22px;border-radius:10px;",
 			"replace": "display:inline-block;background:${RUST};color:#fff;text-decoration:none;padding:13px 22px;border-radius:10px;"
+		},
+		{
+			"why": "a question that could not reach the provider was lost for good, and a free report with it; it is now sent again after 2, 10 and 30 seconds (import)",
+			"file": "src/lib/cloro-scraper.js",
+			"find": "import { googleLocationFor, parseLocation } from './locations.js';\n",
+			"replace": "import { googleLocationFor, parseLocation } from './locations.js';\nimport { sendUntilConnected } from './connect-retry.js';\n"
+		},
+		{
+			"why": "a question that could not reach the provider was lost for good, and a free report with it; it is now sent again after 2, 10 and 30 seconds",
+			"file": "src/lib/cloro-scraper.js",
+			"find": "  const res = await fetch(`${CLORO_API}/v1/async/task`, {\n    method: 'POST',\n    headers: {\n      Authorization: `Bearer ${getApiKey()}`,\n      'Content-Type': 'application/json',\n    },\n    body: JSON.stringify(requestBody),\n  });\n",
+			"replace": "  const res = await sendUntilConnected(\n    () =>\n      fetch(`${CLORO_API}/v1/async/task`, {\n        method: 'POST',\n        headers: {\n          Authorization: `Bearer ${getApiKey()}`,\n          'Content-Type': 'application/json',\n        },\n        body: JSON.stringify(requestBody),\n      }),\n    {\n      onRetry: (err, tries) =>\n        logger.warn({ err, scraperId, tries }, 'cloro could not be reached; sending the task again'),\n    },\n  );\n"
 		}
 	]
 }
