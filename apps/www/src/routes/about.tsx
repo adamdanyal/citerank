@@ -197,11 +197,21 @@ function AboutPage() {
 					<ExternalLink href="https://trademarks.ipo.gov.uk/ipo-tmcase/page/Results/1/UK00004399266">
 						UK00004399266
 					</ExternalLink>
-					), registered UK trade marks of Danx Digital Limited
+					), registered UK trade marks of Adam Danyal, director of Danx Digital Limited
 				</>
 			),
 		},
 		{ term: "Website", detail: <ExternalLink href="https://citerank.com">citerank.com</ExternalLink> },
+		{
+			term: "LinkedIn pages",
+			detail: (
+				<>
+					<ExternalLink href="https://www.linkedin.com/company/aiforseo/">AI For SEO</ExternalLink> and{" "}
+					<ExternalLink href="https://www.linkedin.com/company/aiforsearch/">AI For Search</ExternalLink>, run by
+					CiteRank.com
+				</>
+			),
+		},
 		{
 			term: "Core offering",
 			detail:
