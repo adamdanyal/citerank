@@ -7,6 +7,7 @@ import { GLOSSARY_PATH, glossaryPath } from "@/lib/glossary-paths";
 import { MOVED_PAGES } from "@/lib/moved-pages";
 import { BRAND_SHARE_IMAGE } from "@/lib/seo";
 import { TURNSTILE_CSP } from "@/lib/turnstile";
+import { isUnlisted, UNLISTED_ROBOTS } from "@/lib/unlisted";
 
 const SECURITY_HEADERS: Record<string, string> = {
 	"Content-Security-Policy": [
@@ -263,6 +264,7 @@ export default createServerEntry({
 
 		const response = await handler.fetch(req);
 		if (NO_INDEX) response.headers.set("X-Robots-Tag", "noindex, nofollow");
+		if (isUnlisted(path)) response.headers.set("X-Robots-Tag", UNLISTED_ROBOTS);
 		if (negotiable) response.headers.set("Vary", "Accept");
 		addDiscoveryLinks(response, negotiable ? `${path}.md` : undefined);
 		return compress(request, deferScripts(request, addSecurityHeaders(response)));

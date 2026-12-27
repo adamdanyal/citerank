@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { UNLISTED_PATH } from "@/lib/unlisted";
 
 const SITE_URL = "https://citerank.com";
 
@@ -33,10 +34,13 @@ export const Route = createFileRoute("/robots.txt")({
 					"YouBot",
 				];
 
-				const robots = `User-agent: *
-Allow: /
+				// A crawler that has its own group reads only that one, so each group carries every rule.
+				const rules = `Allow: /\nDisallow: ${UNLISTED_PATH}`;
 
-${aiCrawlers.map((agent) => `User-agent: ${agent}\nAllow: /`).join("\n\n")}
+				const robots = `User-agent: *
+${rules}
+
+${aiCrawlers.map((agent) => `User-agent: ${agent}\n${rules}`).join("\n\n")}
 
 Sitemap: ${SITE_URL}/sitemap.xml
 
