@@ -207,8 +207,8 @@ function AboutPage() {
 			detail: (
 				<>
 					<ExternalLink href="https://www.linkedin.com/company/aiforseo/">AI For SEO</ExternalLink> and{" "}
-					<ExternalLink href="https://www.linkedin.com/company/aiforsearch/">AI For Search</ExternalLink>, run by
-					CiteRank.com
+					<ExternalLink href="https://www.linkedin.com/company/aiforstrategy/">AI For Strategy</ExternalLink> (formerly
+					AI For Search), run by CiteRank.com
 				</>
 			),
 		},
